@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_background.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/router.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
@@ -26,40 +29,87 @@ class MySweetHomeApp extends ConsumerStatefulWidget {
 
 class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   late final AppLifecycleListener _lifecycleListener;
+  StreamSubscription<Uri?>? _widgetClickSub;
 
   @override
   void initState() {
     super.initState();
-    _lifecycleListener = AppLifecycleListener(onResume: _scheduleRetention);
+    _lifecycleListener = AppLifecycleListener(onResume: _onAppResumed);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _rescheduleOnBoot();
-      _scheduleRetention();
+      if (!mounted) return;
+      unawaited(_rescheduleOnBoot());
+      unawaited(_scheduleRetention());
+      unawaited(_initHomeWidgets());
+      unawaited(_syncHomeWidgets());
     });
   }
 
   @override
   void dispose() {
     _lifecycleListener.dispose();
+    unawaited(_widgetClickSub?.cancel());
     super.dispose();
   }
 
-  void _rescheduleOnBoot() {
+  void _onAppResumed() {
+    unawaited(_scheduleRetention());
+    unawaited(_syncHomeWidgets());
+  }
+
+  Future<void> _initHomeWidgets() async {
     try {
-      unawaited(
-        ref.read(notificationSchedulerProvider).rescheduleAllAfterBoot(),
+      final port = ref.read(homeWidgetPortProvider);
+      _widgetClickSub ??= port.widgetClicked.listen(
+        _routeFromWidgetUri,
+        onError: (Object _, StackTrace _) {},
       );
+      try {
+        await port.registerInteractivityCallback(homeWidgetBackgroundCallback);
+      } catch (_) {
+        // Ignored when background interactivity registration is unavailable.
+      }
+      if (!mounted) return;
+      final initialUri = await port.initiallyLaunchedFromHomeWidget();
+      if (!mounted) return;
+      _routeFromWidgetUri(initialUri);
+    } catch (_) {
+      // Ignored in isolated widget tests without platform/provider overrides.
+    }
+  }
+
+  void _routeFromWidgetUri(Uri? uri) {
+    if (!mounted) return;
+    final route = HomeWidgetDeepLink.resolveRoute(uri);
+    if (route == null) return;
+    try {
+      final router = widget.router ?? ref.read<GoRouter>(appRouterProvider);
+      router.go(route);
+    } catch (_) {
+      // Ignored in isolated widget tests without router/database overrides.
+    }
+  }
+
+  Future<void> _syncHomeWidgets() async {
+    try {
+      await ref.read(homeWidgetSyncCoordinatorProvider).syncAll();
     } catch (_) {
       // Ignored in isolated widget tests without database overrides.
     }
   }
 
-  void _scheduleRetention() {
+  Future<void> _rescheduleOnBoot() async {
     try {
-      unawaited(
-        ref
-            .read(retentionNotificationCoordinatorProvider)
-            .onAppOpenedOrResumed(),
-      );
+      await ref.read(notificationSchedulerProvider).rescheduleAllAfterBoot();
+    } catch (_) {
+      // Ignored in isolated widget tests without database overrides.
+    }
+  }
+
+  Future<void> _scheduleRetention() async {
+    try {
+      await ref
+          .read(retentionNotificationCoordinatorProvider)
+          .onAppOpenedOrResumed();
     } catch (_) {
       // Ignored in isolated widget tests without database overrides.
     }
