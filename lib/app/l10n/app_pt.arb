@@ -781,6 +781,8 @@
   "settingsProductsTitle": "Produtos e Sinônimos",
   "settingsProductsSubtitle": "Gerenciar catálogo de produtos",
   "settingsSectionPrivacy": "Privacidade, Segurança e Dados",
+  "settingsHideWidgetValuesTitle": "Ocultar valores nos widgets",
+  "settingsHideWidgetValuesSubtitle": "Mascara valores financeiros nos widgets da tela inicial",
   "settingsDeleteReceiptPhotoTitle": "Apagar foto do cupom após leitura",
   "settingsDeleteReceiptPhotoSubtitle": "Excluir arquivo de imagem após processamento do OCR",
   "settingsBackupSubtitle": "Exportar, importar e gerenciar dados",

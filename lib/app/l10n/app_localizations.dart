@@ -2681,6 +2681,18 @@ abstract class AppLocalizations {
   /// **'Privacidade, Segurança e Dados'**
   String get settingsSectionPrivacy;
 
+  /// No description provided for @settingsHideWidgetValuesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar valores nos widgets'**
+  String get settingsHideWidgetValuesTitle;
+
+  /// No description provided for @settingsHideWidgetValuesSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mascara valores financeiros nos widgets da tela inicial'**
+  String get settingsHideWidgetValuesSubtitle;
+
   /// No description provided for @settingsDeleteReceiptPhotoTitle.
   ///
   /// In pt, this message translates to:
