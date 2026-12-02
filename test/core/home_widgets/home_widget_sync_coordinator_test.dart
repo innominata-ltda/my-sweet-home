@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
 
 import '../../fakes/fake_clock.dart';
+import '../../fakes/fake_diagnostic_log.dart';
 import '../../fakes/fake_home_widget_port.dart';
 import '../../fakes/fake_settings_repository.dart';
 
@@ -42,6 +44,18 @@ class _ConditionalSavePort extends FakeHomeWidgetPort {
       : super.saveWidgetData<T>(key, value);
 }
 
+class _ThrowingDiagnosticLog implements DiagnosticLogPort {
+  @override
+  Future<void> record(DiagnosticEntry entry) =>
+      Future<void>.error(StateError('log disk full'));
+
+  @override
+  Future<List<DiagnosticEntry>> entries() async => const <DiagnosticEntry>[];
+
+  @override
+  Future<void> wipe() async {}
+}
+
 void main() {
   final fixedNow = DateTime.utc(2026, 12, 1, 18, 30);
 
@@ -65,12 +79,18 @@ void main() {
     FakeSettingsRepository? settings,
     FakeClock? clock,
     List<HomeWidgetSnapshotBuilder> builders = const [],
-  }) => HomeWidgetSyncCoordinator(
-    widgetPort: port ?? FakeHomeWidgetPort(),
-    settingsRepository: settings ?? FakeSettingsRepository(),
-    clock: clock ?? FakeClock(fixedNow),
-    builders: builders,
-  );
+    DiagnosticLogPort? diagnosticLog,
+  }) {
+    final effectivePort = port ?? FakeHomeWidgetPort();
+    addTearDown(effectivePort.dispose);
+    return HomeWidgetSyncCoordinator(
+      widgetPort: effectivePort,
+      settingsRepository: settings ?? FakeSettingsRepository(),
+      clock: clock ?? FakeClock(fixedNow),
+      builders: builders,
+      diagnosticLog: diagnosticLog,
+    );
+  }
 
   HomeWidgetSnapshot? readSnapshot(FakeHomeWidgetPort port, HomeWidgetKind k) =>
       HomeWidgetSnapshot.tryFromJsonString(port.data[k.storageKey] as String?);
@@ -169,31 +189,73 @@ void main() {
     expect(snapshot.payload['amount'], HomeWidgetPrivacyMask.maskedValue);
   });
 
-  test('isolates failing builders and port exceptions', () async {
-    final port = _ConditionalSavePort(HomeWidgetKind.dueBills.storageKey);
-    final coordinator = makeCoordinator(
+  test(
+    'isolates failing builders and port exceptions and logs diagnostics',
+    () async {
+      final port = _ConditionalSavePort(HomeWidgetKind.dueBills.storageKey);
+      final log = FakeDiagnosticLog();
+      final coordinator = makeCoordinator(
+        port: port,
+        diagnosticLog: log,
+        builders: [
+          _StubBuilder(
+            HomeWidgetKind.quickActions,
+            ({required hideValues, required nowUtc}) =>
+                Future<Map<String, Object?>?>.error(StateError('builder boom')),
+          ),
+          _StubBuilder(
+            HomeWidgetKind.dueBills,
+            ({required hideValues, required nowUtc}) async => {'count': 1},
+          ),
+          todayTasksBuilder(),
+        ],
+      );
+
+      await coordinator.syncAll();
+      expect(port.data.keys, [HomeWidgetKind.todayTasks.storageKey]);
+      expect(port.updateCallCount, 1);
+
+      port.throwOnUpdate = true;
+      await expectLater(
+        coordinator.syncKind(HomeWidgetKind.todayTasks),
+        completes,
+      );
+
+      final recorded = await log.entries();
+      expect(recorded.length, 3);
+      expect(recorded[0].origin, 'home_widgets.sync.quickActions');
+      expect(recorded[0].errorType, 'StateError');
+      expect(recorded[0].level, DiagnosticLevel.warning);
+      expect(recorded[0].atUtc, fixedNow);
+      expect(recorded[1].origin, 'home_widgets.sync.dueBills');
+      expect(recorded[1].errorType, 'StateError');
+      expect(recorded[2].origin, 'home_widgets.sync.todayTasks');
+      expect(recorded[2].errorType, '_Exception');
+    },
+  );
+
+  test('logs diagnostic warning when saveWidgetData returns false and isolates log failure', () async {
+    final port = FakeHomeWidgetPort()..saveResult = false;
+    final log = FakeDiagnosticLog();
+    await makeCoordinator(
       port: port,
-      builders: [
-        _StubBuilder(
-          HomeWidgetKind.quickActions,
-          ({required hideValues, required nowUtc}) =>
-              Future<Map<String, Object?>?>.error(StateError('builder boom')),
-        ),
-        _StubBuilder(
-          HomeWidgetKind.dueBills,
-          ({required hideValues, required nowUtc}) async => {'count': 1},
-        ),
-        todayTasksBuilder(),
-      ],
-    );
+      diagnosticLog: log,
+      builders: [todayTasksBuilder()],
+    ).syncAll();
 
-    await coordinator.syncAll();
-    expect(port.data.keys, [HomeWidgetKind.todayTasks.storageKey]);
-    expect(port.updateCallCount, 1);
+    final entries = await log.entries();
+    expect(entries.length, 1);
+    expect(entries.single.origin, 'home_widgets.sync.todayTasks');
+    expect(entries.single.level, DiagnosticLevel.warning);
+    expect(entries.single.errorType, 'StateError');
+    expect(entries.single.atUtc, fixedNow);
 
-    port.throwOnUpdate = true;
     await expectLater(
-      coordinator.syncKind(HomeWidgetKind.todayTasks),
+      makeCoordinator(
+        port: FakeHomeWidgetPort()..saveResult = false,
+        diagnosticLog: _ThrowingDiagnosticLog(),
+        builders: [todayTasksBuilder()],
+      ).syncAll(),
       completes,
     );
   });
