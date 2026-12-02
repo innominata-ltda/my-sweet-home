@@ -107,10 +107,12 @@ class FakeExpenseRepository implements ExpenseRepository {
     CategoryId? category,
   }) async {
     final bounds = m.bounds;
+    final startIso = bounds.start.toIso8601String().substring(0, 10);
+    final endIso = bounds.end.toIso8601String().substring(0, 10);
     final results = _expenses.values.where((e) {
       if (e.deletedAt != null) return false;
-      if (e.occurredOn.isBefore(bounds.start) ||
-          e.occurredOn.isAfter(bounds.end)) {
+      final dayIso = e.occurredOn.toIso8601String().substring(0, 10);
+      if (dayIso.compareTo(startIso) < 0 || dayIso.compareTo(endIso) > 0) {
         return false;
       }
       if (category != null && e.categoryId != category) return false;
