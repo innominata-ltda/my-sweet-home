@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.4.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.3.0...v0.4.0) - 2026-12-02
+
+### Added
+- **infra:** add batched flutter test runner [#125] (2ee5d39)
+
+### Performance
+- **infra:** wire batched tests, check-fast, and lean deploy check [#125] (742ce16)
+
 ## [0.3.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.2.0...v0.3.0) - 2026-12-02
 
 ### Added
