@@ -82,6 +82,10 @@ platform :android do
       cmd_args << "--obfuscate"
       cmd_args << "--split-debug-info=#{symbols_dir}"
     end
+    oauth_client_id = ENV["GOOGLE_OAUTH_CLIENT_ID_ANDROID"]
+    if oauth_client_id && !oauth_client_id.strip.empty?
+      cmd_args << "--dart-define=GOOGLE_OAUTH_CLIENT_ID_ANDROID=#{oauth_client_id.strip}"
+    end
 
     run_flutter(args: cmd_args)
 
@@ -116,6 +120,10 @@ platform :android do
       symbols_dir = options[:split_debug_info] || "build/app/outputs/symbols"
       cmd_args << "--obfuscate"
       cmd_args << "--split-debug-info=#{symbols_dir}"
+    end
+    oauth_client_id = ENV["GOOGLE_OAUTH_CLIENT_ID_ANDROID"]
+    if oauth_client_id && !oauth_client_id.strip.empty?
+      cmd_args << "--dart-define=GOOGLE_OAUTH_CLIENT_ID_ANDROID=#{oauth_client_id.strip}"
     end
 
     run_flutter(args: cmd_args)
