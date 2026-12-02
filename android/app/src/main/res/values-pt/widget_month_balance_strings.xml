@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for Month Balance home screen widget -->
+    <string name="widget_month_balance_title">Balanço do mês</string>
+    <string name="widget_month_balance_description">Acompanhe os gastos do mês e o progresso do orçamento.</string>
+    <string name="widget_month_balance_spent_label">Gasto</string>
+    <string name="widget_month_balance_remaining_format">Restante: %1$s</string>
+    <string name="widget_month_balance_exceeded_format">Acima (%1$s)</string>
+    <string name="widget_month_balance_budget_format">Orçamento: %1$s</string>
+    <string name="widget_month_balance_percent_format">%1$d%%</string>
+    <string name="widget_month_balance_no_budget">Sem orçamento</string>
+    <string name="widget_month_balance_set_budget">Toque para definir orçamento</string>
+    <string name="widget_month_balance_ready">Tudo pronto para o mês</string>
+</resources>

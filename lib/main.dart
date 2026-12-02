@@ -5,8 +5,10 @@ import 'package:my_sweet_home/app/app.dart';
 import 'package:my_sweet_home/app/bootstrap.dart';
 import 'package:my_sweet_home/app/database_recovery_screen.dart';
 import 'package:my_sweet_home/app/error_boundary.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_registry.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/recurrence/materializer.dart';
@@ -95,6 +97,9 @@ Future<void> _runAppWithDatabase(AppDatabase db) async {
       overrides: [
         databaseProvider.overrideWithValue(db),
         initialRouteProvider.overrideWithValue(initialRoute),
+        homeWidgetSnapshotBuildersProvider.overrideWith(
+          buildAppHomeWidgetSnapshotBuilders,
+        ),
       ],
       child: const MySweetHomeApp(),
     ),
