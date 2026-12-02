@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_action_dispatcher.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 
 import '../../fakes/fake_home_widget_port.dart';
 
@@ -156,6 +157,102 @@ void main() {
       await expectLater(
         fake.registerInteractivityCallback(dispatcher.dispatch),
         throwsException,
+      );
+    });
+
+    test('triggers post-action refresh for registered refreshKind', () async {
+      final refreshed = <HomeWidgetKind>[];
+      final refreshDispatcher = HomeWidgetActionDispatcher(
+        onRefreshWidget: (kind) async => refreshed.add(kind),
+      );
+      refreshDispatcher.register(
+        'tasks',
+        'complete',
+        (_) async {},
+        refreshKind: HomeWidgetKind.todayTasks,
+      );
+      refreshDispatcher.register('shopping', 'noop', (_) async {});
+
+      expect(
+        await refreshDispatcher.dispatch(
+          Uri.parse('mshwidget://action/tasks/complete?id=t-1'),
+        ),
+        isTrue,
+      );
+      expect(
+        await refreshDispatcher.dispatch(
+          Uri.parse('mshwidget://action/shopping/noop'),
+        ),
+        isTrue,
+      );
+      expect(refreshed, <HomeWidgetKind>[HomeWidgetKind.todayTasks]);
+    });
+
+    test(
+      'isolates post-action refresh errors and skips refresh on failure',
+      () async {
+        var refreshCalls = 0;
+        final refreshDispatcher = HomeWidgetActionDispatcher(
+          onRefreshWidget: (_) async {
+            refreshCalls++;
+            throw StateError('refresh failed');
+          },
+        );
+        refreshDispatcher.register(
+          'tasks',
+          'complete',
+          (_) async {},
+          refreshKind: HomeWidgetKind.todayTasks,
+        );
+        refreshDispatcher.register(
+          'bills',
+          'pay',
+          (_) async => throw StateError('handler failed'),
+          refreshKind: HomeWidgetKind.dueBills,
+        );
+
+        expect(
+          await refreshDispatcher.dispatch(
+            Uri.parse('mshwidget://action/tasks/complete?id=t-1'),
+          ),
+          isTrue,
+        );
+        expect(refreshCalls, 1);
+
+        expect(
+          await refreshDispatcher.dispatch(
+            Uri.parse('mshwidget://action/bills/pay?id=b-1'),
+          ),
+          isFalse,
+        );
+        expect(refreshCalls, 1);
+      },
+    );
+
+    test('supports unregister and clear', () async {
+      dispatcher.register('tasks', 'complete', (_) async {});
+      dispatcher.register('shopping', 'toggle', (_) async {});
+
+      dispatcher.unregister('tasks', 'complete');
+      expect(
+        await dispatcher.dispatch(
+          Uri.parse('mshwidget://action/tasks/complete?id=1'),
+        ),
+        isFalse,
+      );
+      expect(
+        await dispatcher.dispatch(
+          Uri.parse('mshwidget://action/shopping/toggle?id=2'),
+        ),
+        isTrue,
+      );
+
+      dispatcher.clear();
+      expect(
+        await dispatcher.dispatch(
+          Uri.parse('mshwidget://action/shopping/toggle?id=2'),
+        ),
+        isFalse,
       );
     });
   });

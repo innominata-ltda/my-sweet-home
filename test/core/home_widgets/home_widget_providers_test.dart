@@ -9,6 +9,7 @@ import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dar
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 
 import '../../fakes/fake_clock.dart';
+import '../../fakes/fake_diagnostic_log.dart';
 import '../../fakes/fake_home_widget_port.dart';
 import '../../fakes/fake_settings_repository.dart';
 
@@ -40,10 +41,15 @@ void main() {
       );
       addTearDown(container.dispose);
 
+      expect(container.read(homeWidgetDiagnosticLogProvider), isNull);
       expect(container.read(homeWidgetPortProvider), isA<HomeWidgetAdapter>());
       expect(
         container.read(homeWidgetActionDispatcherProvider),
         isA<HomeWidgetActionDispatcher>(),
+      );
+      expect(
+        container.read(homeWidgetActionDispatcherProvider).onRefreshWidget,
+        isNotNull,
       );
       expect(container.read(homeWidgetSnapshotBuildersProvider), isEmpty);
       expect(
@@ -53,16 +59,19 @@ void main() {
     });
 
     test(
-      'wires overridden port, settings, clock, and builders into coordinator',
+      'wires overridden port, settings, clock, diagnosticLog, and builders',
       () async {
         final fakePort = FakeHomeWidgetPort();
+        addTearDown(fakePort.dispose);
         final fakeSettings = FakeSettingsRepository(hideValuesEnabled: true);
+        final fakeLog = FakeDiagnosticLog();
         final fixedNow = DateTime.utc(2026, 12, 1, 20, 0);
         final container = ProviderContainer(
           overrides: [
             homeWidgetPortProvider.overrideWithValue(fakePort),
             settingsRepositoryProvider.overrideWithValue(fakeSettings),
             clockProvider.overrideWithValue(FakeClock(fixedNow)),
+            homeWidgetDiagnosticLogProvider.overrideWithValue(fakeLog),
             homeWidgetSnapshotBuildersProvider.overrideWithValue(
               <HomeWidgetSnapshotBuilder>[_TestSnapshotBuilder()],
             ),
@@ -71,6 +80,7 @@ void main() {
         addTearDown(container.dispose);
 
         final coordinator = container.read(homeWidgetSyncCoordinatorProvider);
+        expect(coordinator.diagnosticLog, same(fakeLog));
         await coordinator.syncAll();
 
         final raw =
@@ -80,6 +90,35 @@ void main() {
         expect(snapshot!.updatedAtUtc, fixedNow);
         expect(snapshot.hideValues, isTrue);
         expect(snapshot.payload['target'], HomeWidgetPrivacyMask.maskedValue);
+
+        fakePort.throwOnUpdate = true;
+        await coordinator.syncKind(HomeWidgetKind.economyGoal);
+        final entries = await fakeLog.entries();
+        expect(entries.length, 1);
+        expect(entries.single.origin, 'home_widgets.sync.economyGoal');
+      },
+    );
+
+    test(
+      'wires homeWidgetDiagnosticLogProvider and clock into default adapter',
+      () {
+        final fakeLog = FakeDiagnosticLog();
+        final fixedNow = DateTime.utc(2026, 12, 1, 22, 0);
+        final container = ProviderContainer(
+          overrides: [
+            homeWidgetDiagnosticLogProvider.overrideWithValue(fakeLog),
+            clockProvider.overrideWithValue(FakeClock(fixedNow)),
+            settingsRepositoryProvider.overrideWithValue(
+              FakeSettingsRepository(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final adapter =
+            container.read(homeWidgetPortProvider) as HomeWidgetAdapter;
+        expect(adapter.diagnosticLog, same(fakeLog));
+        expect(adapter.clock.nowUtc(), fixedNow);
       },
     );
   });
