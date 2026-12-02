@@ -83,6 +83,8 @@ Future<GoRouter> _pumpApp(
 }
 
 void main() {
+  tearDown(() => setHomeWidgetBackgroundHandler(null));
+
   group('MySweetHomeApp home widget lifecycle and click wiring', () {
     testWidgets(
       'syncs on boot and resume and registers interactivity callback',
@@ -194,6 +196,69 @@ void main() {
         await tester.pump();
 
         expect(find.text('Home'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'routes background actions via dispatcher while mounted and restores prior handler on dispose',
+      (tester) async {
+        final fakePort = FakeHomeWidgetPort();
+        addTearDown(fakePort.dispose);
+
+        var previousCalls = 0;
+        Future<void> previousHandler(Uri? _) async {
+          previousCalls++;
+        }
+
+        setHomeWidgetBackgroundHandler(previousHandler);
+        var completedCount = 0;
+
+        await _pumpApp(
+          tester,
+          overrides: [
+            homeWidgetPortProvider.overrideWithValue(fakePort),
+            settingsRepositoryProvider.overrideWithValue(
+              FakeSettingsRepository(),
+            ),
+            clockProvider.overrideWithValue(
+              FakeClock(DateTime.utc(2026, 12, 1, 19, 30)),
+            ),
+            homeWidgetSnapshotBuildersProvider.overrideWithValue(
+              <HomeWidgetSnapshotBuilder>[_TestWidgetBuilder()],
+            ),
+          ],
+        );
+
+        expect(homeWidgetBackgroundHandler, isNot(same(previousHandler)));
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(MySweetHomeApp)),
+        );
+        container.read(homeWidgetActionDispatcherProvider).register(
+          'tasks',
+          'complete',
+          (_) async {
+            completedCount++;
+          },
+          refreshKind: HomeWidgetKind.todayTasks,
+        );
+
+        await homeWidgetBackgroundCallback(
+          Uri.parse('mshwidget://action/tasks/complete?id=t-1'),
+        );
+        expect(completedCount, 1);
+        expect(previousCalls, 0);
+        expect(fakePort.updateCallCount, 2);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+
+        expect(homeWidgetBackgroundHandler, same(previousHandler));
+        await homeWidgetBackgroundCallback(
+          Uri.parse('mshwidget://action/tasks/complete?id=t-2'),
+        );
+        expect(completedCount, 1);
+        expect(previousCalls, 1);
       },
     );
   });

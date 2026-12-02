@@ -5,7 +5,10 @@ import 'package:my_sweet_home/core/home_widgets/home_widget_action_dispatcher.da
 import '../../fakes/fake_home_widget_port.dart';
 
 void main() {
-  tearDown(() => setHomeWidgetBackgroundHandler(null));
+  tearDown(() {
+    homeWidgetBackgroundDispatcher.clear();
+    setHomeWidgetBackgroundHandler(null);
+  });
 
   group('homeWidgetBackgroundCallback', () {
     test('dispatches matching actions through default dispatcher', () async {
@@ -64,6 +67,7 @@ void main() {
 
     test('works when registered through FakeHomeWidgetPort', () async {
       final port = FakeHomeWidgetPort();
+      addTearDown(port.dispose);
       Uri? invokedWith;
       setHomeWidgetBackgroundHandler((uri) async {
         invokedWith = uri;
