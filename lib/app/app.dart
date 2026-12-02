@@ -30,6 +30,7 @@ class MySweetHomeApp extends ConsumerStatefulWidget {
 class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   late final AppLifecycleListener _lifecycleListener;
   StreamSubscription<Uri?>? _widgetClickSub;
+  HomeWidgetBackgroundHandler? _previousBackgroundHandler;
 
   @override
   void initState() {
@@ -48,6 +49,12 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   void dispose() {
     _lifecycleListener.dispose();
     unawaited(_widgetClickSub?.cancel());
+    final previousHandler = _previousBackgroundHandler;
+    if (previousHandler != null) {
+      // ignore: invalid_use_of_visible_for_testing_member
+      setHomeWidgetBackgroundHandler(previousHandler);
+      _previousBackgroundHandler = null;
+    }
     super.dispose();
   }
 
@@ -63,6 +70,12 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
         _routeFromWidgetUri,
         onError: (Object _, StackTrace _) {},
       );
+      _previousBackgroundHandler ??= homeWidgetBackgroundHandler;
+      // ignore: invalid_use_of_visible_for_testing_member
+      setHomeWidgetBackgroundHandler((uri) async {
+        if (!mounted) return;
+        await ref.read(homeWidgetActionDispatcherProvider).dispatch(uri);
+      });
       try {
         await port.registerInteractivityCallback(homeWidgetBackgroundCallback);
       } catch (_) {
