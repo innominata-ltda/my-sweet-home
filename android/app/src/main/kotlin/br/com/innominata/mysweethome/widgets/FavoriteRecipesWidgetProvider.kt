@@ -49,7 +49,9 @@ class FavoriteRecipesWidgetProvider : BaseHomeWidgetProvider() {
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_favorite_recipes)
+            views.setOnClickPendingIntent(R.id.widget_favorite_recipes_root, listLaunchIntent)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_header, listLaunchIntent)
+            views.setOnClickPendingIntent(R.id.widget_favorite_recipes_overflow, listLaunchIntent)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_empty, listLaunchIntent)
             bindWidget(context, views, snapshot)
             appWidgetManager.updateAppWidget(appWidgetId, views)
