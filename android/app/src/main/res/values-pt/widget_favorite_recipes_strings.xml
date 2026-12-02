@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for the Favorite Recipes home screen widget -->
+    <string name="widget_favorite_recipes_title">Receitas Favoritas</string>
+    <string name="widget_favorite_recipes_description">Acesso rápido às suas receitas favoritas e recentes</string>
+    <string name="widget_favorite_recipes_empty">Adicione sua primeira receita</string>
+    <string name="widget_favorite_recipes_overflow">+%1$d mais</string>
+    <string name="widget_favorite_recipes_star_cd">Receita favorita</string>
+</resources>
