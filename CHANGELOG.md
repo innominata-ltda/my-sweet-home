@@ -2,6 +2,34 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.3.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.2.0...v0.3.0) - 2026-12-02
+
+### Added
+- **infra:** add FirstHomeChecklistWidgetProvider and manifest entry [#102] (17d5826)
+- **infra:** add FavoriteRecipesWidgetProvider and manifest registration [#101] (5cb043b)
+- **infra:** register economy goal Android widget provider [#100] (5b9a1ad)
+- **infra:** add StockAlertWidgetProvider and manifest registration [#99] (225d577)
+- **infra:** implement MascotMomoWidgetProvider [#98] (cbb2394)
+- **infra:** register android shopping list widget provider [#97] (b7c20f6)
+- **infra:** register android today tasks widget provider [#96] (a277d21)
+- **infra:** add android due bills widget provider [#95] (e5885f9)
+- **infra:** register android month balance widget provider [#94] (51c8ced)
+- **infra:** register android quick actions widget provider [#93] (202551e)
+- **core:** wire post-action widget refresh and dispatcher [#92] (e89d061)
+
+### Fixed
+- **infra:** guard GoogleSignInException in Calendar and Drive adapters [#120] (8d8f0ca)
+- **infra:** bind recipes tap intent on widget root and overflow [#101] (38e6fec)
+- **infra:** bind dashboard tap intent on Mascot Momo root container [#98] (58564c8)
+- **infra:** harden quick actions widget layout and contract [#93] (fa16429)
+- **expenses:** align fake repository ofMonth calendar bounds [#104] (62089aa)
+
+### Changed
+- **app:** expose background handler setter for runtime [#92] (dfaf8f2)
+
+### Documentation
+- **repo:** document home screen widget terms in glossary [#92] (2871d66)
+
 ## [0.2.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.1.0...v0.2.0) - 2026-12-02
 
 ### Added
