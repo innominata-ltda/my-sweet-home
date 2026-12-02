@@ -121,14 +121,19 @@ void main() {
     });
 
     test('masks values with zero digits when hideValues=true', () async {
-      for (final rem in [50000, -25000, null]) {
+      const m = HomeWidgetPrivacyMask.maskedValue;
+      for (final (rem, status, pct, saved) in [
+        (50000, 'active', 40, m),
+        (-25000, 'exceeded', 0, m),
+        (null, 'noBudget', 0, ''),
+      ]) {
         final p = await _run(
           (m) => _g(m, 123456),
           (m) => Ok(_sum(m, b: rem == null ? null : 200000, r: rem)),
           hide: true,
         );
-        expect(p!['targetText'], HomeWidgetPrivacyMask.maskedValue);
-        expect(p['savedText'] as String, isNot(matches(RegExp(r'\d'))));
+        expect(p, _exp(status, pct, pct, saved, m));
+        expect(p!['savedText'] as String, isNot(matches(RegExp(r'\d'))));
         expect(p['targetText'] as String, isNot(matches(RegExp(r'\d'))));
       }
     });

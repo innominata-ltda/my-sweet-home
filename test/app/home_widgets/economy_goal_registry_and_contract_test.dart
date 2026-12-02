@@ -128,7 +128,17 @@ void main() {
       final s = HomeWidgetSnapshot.tryFromJsonString(port.data[key] as String?);
       final p = s!.payload;
       const m = HomeWidgetPrivacyMask.maskedValue;
-      expect([s.hideValues, p['savedText'], p['targetText']], [true, m, m]);
+      expect(
+        [
+          s.hideValues,
+          p['status'],
+          p['percent'],
+          p['progressBar'],
+          p['savedText'],
+          p['targetText'],
+        ],
+        [true, 'active', 60, 60, m, m],
+      );
     });
 
     test('deep link, manifest, XML, strings parity, and provider', () {
@@ -136,7 +146,8 @@ void main() {
       expect(HomeWidgetDeepLink.resolveRoute(u), '/economia');
       final manifest = _read('android/app/src/main/AndroidManifest.xml');
       expect(manifest, contains('android:allowBackup="false"'));
-      const prev = 'QuickActions,MonthBalance,DueBills,TodayTasks,ShoppingList';
+      const prev =
+          'QuickActions,MonthBalance,DueBills,TodayTasks,ShoppingList,MascotMomo,StockAlert';
       for (final w in prev.split(',')) {
         expect(manifest, contains('.widgets.${w}WidgetProvider'));
       }
