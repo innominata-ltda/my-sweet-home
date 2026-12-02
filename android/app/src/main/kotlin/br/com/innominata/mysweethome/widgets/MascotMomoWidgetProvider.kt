@@ -39,20 +39,21 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
         val mascotIntent = createLaunchPendingIntent(context, URI_MASCOT)
         val dashboardIntent = createLaunchPendingIntent(context, URI_DASHBOARD)
 
+        views.setOnClickPendingIntent(R.id.widget_mascot_momo_root, dashboardIntent)
         views.setOnClickPendingIntent(R.id.widget_mascot_momo_content, dashboardIntent)
         views.setOnClickPendingIntent(R.id.widget_mascot_momo_body, dashboardIntent)
         views.setOnClickPendingIntent(R.id.widget_mascot_momo_empty, dashboardIntent)
         views.setOnClickPendingIntent(R.id.widget_mascot_momo_avatar, mascotIntent)
 
         val payload = snapshot?.payload
-        val hasContent = snapshot != null && payload != null
+        val hasContent = payload != null
         applyEmptyOrContentState(
             views,
             hasContent,
             R.id.widget_mascot_momo_content,
             R.id.widget_mascot_momo_empty,
         )
-        if (!hasContent || snapshot == null || payload == null) return views
+        if (snapshot == null || payload == null) return views
 
         val name = payload.optCleanString("name")
             .ifEmpty { context.getString(R.string.widget_mascot_momo_title) }
