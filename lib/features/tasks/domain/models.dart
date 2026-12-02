@@ -188,6 +188,9 @@ final class CalendarFailure extends Failure {
   final bool isNetworkError;
 
   const CalendarFailure(this.message, {this.isNetworkError = false});
+
+  @override
+  String toString() => 'CalendarFailure($message)';
 }
 
 class TaskEvent {

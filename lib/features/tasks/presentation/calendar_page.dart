@@ -16,7 +16,23 @@ import 'package:my_sweet_home/features/tasks/presentation/week_view.dart';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
+
+String _formatCalendarSyncFailure(Failure? failure) {
+  if (failure is CalendarFailure) {
+    if (failure.isNetworkError) {
+      return userMessageFor(const NetworkFailure(isOffline: false));
+    }
+    final message = failure.message.trim();
+    if (message.isNotEmpty) return message;
+  }
+  if (failure != null) {
+    return userMessageFor(failure);
+  }
+  return userMessageFor(const StorageFailure(detail: 'unknown'));
+}
 
 class CalendarBill {
   final String id;
@@ -259,6 +275,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
 
               final res = await syncService.sync(window: window);
               if (!context.mounted) return;
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
               if (res.isOk) {
                 ScaffoldMessenger.of(
@@ -269,7 +286,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      l10n.taskQuickAddError(res.failureOrNull.toString()),
+                      l10n.taskQuickAddError(
+                        _formatCalendarSyncFailure(res.failureOrNull),
+                      ),
                     ),
                   ),
                 );
