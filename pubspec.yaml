@@ -2,7 +2,7 @@ name: my_sweet_home
 description: "Organização financeira, doméstica e de rotina para quem mora sozinho"
 publish_to: none
 
-version: 0.1.0+2
+version: 0.2.0+3
 
 environment:
   sdk: ">=3.13.4 <4.0.0"
