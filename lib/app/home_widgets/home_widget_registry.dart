@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/home_widgets/actions/check_shopping_item_widget_action.dart';
 import 'package:my_sweet_home/app/home_widgets/actions/complete_task_widget_action.dart';
 import 'package:my_sweet_home/app/home_widgets/builders/due_bills_snapshot_builder.dart';
+import 'package:my_sweet_home/app/home_widgets/builders/economy_goal_snapshot_builder.dart';
 import 'package:my_sweet_home/app/home_widgets/builders/mascot_snapshot_builder.dart';
 import 'package:my_sweet_home/app/home_widgets/builders/month_balance_snapshot_builder.dart';
 import 'package:my_sweet_home/app/home_widgets/builders/shopping_list_snapshot_builder.dart';
@@ -13,6 +14,7 @@ import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
+import 'package:my_sweet_home/features/extras/data/savings_goal_repository_provider.dart';
 import 'package:my_sweet_home/features/extras/data/stock_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
@@ -45,6 +47,10 @@ List<HomeWidgetSnapshotBuilder> buildAppHomeWidgetSnapshotBuilders(
   StockAlertSnapshotBuilder(
     stockRepository: ref.watch(stockRepositoryProvider),
     productRepository: ref.watch(productRepositoryProvider),
+  ),
+  EconomyGoalSnapshotBuilder(
+    savingsGoalRepository: ref.watch(savingsGoalRepositoryProvider),
+    monthSummaryRepository: ref.watch(monthSummaryRepositoryProvider),
   ),
 ];
 
