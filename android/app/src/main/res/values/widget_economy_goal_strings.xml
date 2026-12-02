@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English strings for Economy Goal home screen widget -->
+    <string name="widget_economy_goal_title">Economy goal</string>
+    <string name="widget_economy_goal_description">Track monthly savings goal progress at a glance.</string>
+    <string name="widget_economy_goal_saved_label">Saved</string>
+    <string name="widget_economy_goal_completed_label">Goal reached</string>
+    <string name="widget_economy_goal_exceeded_label">Over budget</string>
+    <string name="widget_economy_goal_target_label">Target</string>
+    <string name="widget_economy_goal_target_format">Goal: %1$s</string>
+    <string name="widget_economy_goal_percent_format">%1$d%%</string>
+    <string name="widget_economy_goal_no_goal">No goal</string>
+    <string name="widget_economy_goal_set_goal">No savings goal set for this month</string>
+    <string name="widget_economy_goal_tap_to_set">Tap to set a goal</string>
+    <string name="widget_economy_goal_no_budget">No budget</string>
+    <string name="widget_economy_goal_set_budget">Set a monthly budget to track</string>
+</resources>

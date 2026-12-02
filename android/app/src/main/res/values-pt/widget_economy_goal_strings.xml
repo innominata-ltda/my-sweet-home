@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for Economy Goal home screen widget -->
+    <string name="widget_economy_goal_title">Meta de economia</string>
+    <string name="widget_economy_goal_description">Acompanhe o progresso da meta de economia do mês.</string>
+    <string name="widget_economy_goal_saved_label">Economizado</string>
+    <string name="widget_economy_goal_completed_label">Meta atingida</string>
+    <string name="widget_economy_goal_exceeded_label">Acima do orçamento</string>
+    <string name="widget_economy_goal_target_label">Meta</string>
+    <string name="widget_economy_goal_target_format">Meta: %1$s</string>
+    <string name="widget_economy_goal_percent_format">%1$d%%</string>
+    <string name="widget_economy_goal_no_goal">Sem meta</string>
+    <string name="widget_economy_goal_set_goal">Nenhuma meta para este mês</string>
+    <string name="widget_economy_goal_tap_to_set">Toque para definir meta</string>
+    <string name="widget_economy_goal_no_budget">Sem orçamento</string>
+    <string name="widget_economy_goal_set_budget">Defina um orçamento mensal</string>
+</resources>
