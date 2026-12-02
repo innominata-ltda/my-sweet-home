@@ -109,9 +109,9 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.action != 'promote_to_production' }}
         run: flutter pub get
 
-      - name: Validate pre-build integrity (make check)
+      - name: Validate pre-build formatting, generated code, and static analysis
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.action != 'promote_to_production' }}
-        run: make check
+        run: make format check-gen analyze
 
       - name: Run Deploy or Promotion via Fastlane
         working-directory: android
