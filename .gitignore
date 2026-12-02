@@ -56,6 +56,7 @@ ios/Runner/GoogleService-Info.plist
 # Testes e ferramentas
 failures/
 test/**/failures/
+test/.optimized_test_batch_*.dart
 .coverage
 __pycache__/
 *.pyc
