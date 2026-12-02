@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:home_widget/home_widget.dart';
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_port.dart';
+import 'package:my_sweet_home/core/time/clock.dart';
 
 /// Function signature matching `HomeWidget.saveWidgetData`.
 typedef HomeWidgetSaveDataFn = Future<bool?> Function<T>(String key, T? value);
@@ -45,6 +48,8 @@ class HomeWidgetAdapter implements HomeWidgetPort {
     HomeWidgetInitialLaunchFn? initiallyLaunchedFromHomeWidget,
     HomeWidgetClickStreamFn? widgetClickedStream,
     HomeWidgetRegisterInteractivityFn? registerInteractivityCallback,
+    this.diagnosticLog,
+    Clock? clock,
     this.isSupportedOverride,
     this.androidPackagePrefix = 'widgets.',
   }) : _saveWidgetData = saveWidgetData ?? HomeWidget.saveWidgetData,
@@ -58,7 +63,8 @@ class HomeWidgetAdapter implements HomeWidgetPort {
            widgetClickedStream ?? _defaultWidgetClickedStream,
        _registerInteractivityCallback =
            registerInteractivityCallback ??
-           HomeWidget.registerInteractivityCallback;
+           HomeWidget.registerInteractivityCallback,
+       clock = clock ?? const SystemClock();
 
   final HomeWidgetSaveDataFn _saveWidgetData;
   final HomeWidgetGetDataFn _getWidgetData;
@@ -67,6 +73,12 @@ class HomeWidgetAdapter implements HomeWidgetPort {
   final HomeWidgetInitialLaunchFn _initiallyLaunchedFromHomeWidget;
   final HomeWidgetClickStreamFn _widgetClickedStream;
   final HomeWidgetRegisterInteractivityFn _registerInteractivityCallback;
+
+  /// Optional diagnostic log used to record isolated platform failures.
+  final DiagnosticLogPort? diagnosticLog;
+
+  /// Clock providing UTC timestamps for diagnostic entries.
+  final Clock clock;
 
   /// Optional platform-support override used in tests.
   final bool? isSupportedOverride;
@@ -85,7 +97,12 @@ class HomeWidgetAdapter implements HomeWidgetPort {
     try {
       final saved = await _saveWidgetData<T>(key, value);
       return saved ?? false;
-    } on Object {
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        'home_widgets.adapter.saveWidgetData',
+        error,
+        stack,
+      );
       return false;
     }
   }
@@ -96,7 +113,12 @@ class HomeWidgetAdapter implements HomeWidgetPort {
     try {
       final value = await _getWidgetData<T>(key, defaultValue: defaultValue);
       return value ?? defaultValue;
-    } on Object {
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        'home_widgets.adapter.getWidgetData',
+        error,
+        stack,
+      );
       return defaultValue;
     }
   }
@@ -124,7 +146,12 @@ class HomeWidgetAdapter implements HomeWidgetPort {
         qualifiedAndroidName: resolvedQualifiedAndroidName,
       );
       return updated ?? false;
-    } on Object {
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        'home_widgets.adapter.updateWidget',
+        error,
+        stack,
+      );
       return false;
     }
   }
@@ -134,8 +161,12 @@ class HomeWidgetAdapter implements HomeWidgetPort {
     if (!_isSupported) return;
     try {
       await _setAppGroupId(appGroupId);
-    } on Object {
-      // Ignore platform failures so callers degrade gracefully.
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        'home_widgets.adapter.setAppGroupId',
+        error,
+        stack,
+      );
     }
   }
 
@@ -144,7 +175,12 @@ class HomeWidgetAdapter implements HomeWidgetPort {
     if (!_isSupported) return null;
     try {
       return await _initiallyLaunchedFromHomeWidget();
-    } on Object {
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        'home_widgets.adapter.initiallyLaunchedFromHomeWidget',
+        error,
+        stack,
+      );
       return null;
     }
   }
@@ -156,7 +192,10 @@ class HomeWidgetAdapter implements HomeWidgetPort {
     }
     try {
       return _widgetClickedStream();
-    } on Object {
+    } on Object catch (error, stack) {
+      unawaited(
+        _recordDiagnostic('home_widgets.adapter.widgetClicked', error, stack),
+      );
       return const Stream<Uri?>.empty();
     }
   }
@@ -168,8 +207,34 @@ class HomeWidgetAdapter implements HomeWidgetPort {
     if (!_isSupported) return;
     try {
       await _registerInteractivityCallback(callback);
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        'home_widgets.adapter.registerInteractivityCallback',
+        error,
+        stack,
+      );
+    }
+  }
+
+  Future<void> _recordDiagnostic(
+    String origin,
+    Object error,
+    StackTrace stack,
+  ) async {
+    final log = diagnosticLog;
+    if (log == null) return;
+    try {
+      await log.record(
+        DiagnosticEntry.fromError(
+          atUtc: clock.nowUtc().toUtc(),
+          level: DiagnosticLevel.warning,
+          origin: origin,
+          error: error,
+          stack: stack,
+        ),
+      );
     } on Object {
-      // Ignore platform failures so background setup never crashes callers.
+      // Ignore diagnostic log failures so platform calls degrade gracefully.
     }
   }
 }

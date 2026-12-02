@@ -1,3 +1,4 @@
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
@@ -27,6 +28,7 @@ class HomeWidgetSyncCoordinator {
     required this.clock,
     List<HomeWidgetSnapshotBuilder> builders =
         const <HomeWidgetSnapshotBuilder>[],
+    this.diagnosticLog,
   }) : _builders = List<HomeWidgetSnapshotBuilder>.unmodifiable(builders);
 
   /// Port used to persist snapshots and notify OS widgets.
@@ -38,31 +40,30 @@ class HomeWidgetSyncCoordinator {
   /// Clock providing UTC timestamps for generated snapshots.
   final Clock clock;
 
+  /// Optional diagnostic log used to record isolated widget sync failures.
+  final DiagnosticLogPort? diagnosticLog;
+
   final List<HomeWidgetSnapshotBuilder> _builders;
 
   /// Rebuilds and publishes snapshots for all registered builders.
   ///
   /// Failures in individual builders or port calls are isolated so remaining
   /// widgets still synchronize.
-  Future<void> syncAll() async {
-    if (_builders.isEmpty) return;
-    final hideValues = await _readHideValuesSafely();
-    final nowUtc = clock.nowUtc().toUtc();
-    for (final builder in _builders) {
-      await _syncBuilder(builder, hideValues: hideValues, nowUtc: nowUtc);
-    }
-  }
+  Future<void> syncAll() => _syncBuilders(_builders);
 
   /// Rebuilds and publishes snapshots for builders matching [kind].
-  Future<void> syncKind(HomeWidgetKind kind) async {
+  Future<void> syncKind(HomeWidgetKind kind) {
     final matching = _builders
         .where((builder) => builder.kind == kind)
         .toList(growable: false);
-    if (matching.isEmpty) return;
+    return _syncBuilders(matching);
+  }
 
+  Future<void> _syncBuilders(List<HomeWidgetSnapshotBuilder> builders) async {
+    if (builders.isEmpty) return;
     final hideValues = await _readHideValuesSafely();
     final nowUtc = clock.nowUtc().toUtc();
-    for (final builder in matching) {
+    for (final builder in builders) {
       await _syncBuilder(builder, hideValues: hideValues, nowUtc: nowUtc);
     }
   }
@@ -81,6 +82,8 @@ class HomeWidgetSyncCoordinator {
     required bool hideValues,
     required DateTime nowUtc,
   }) async {
+    final kind = builder.kind;
+    final origin = 'home_widgets.sync.${kind.name}';
     try {
       final payload = await builder.buildPayload(
         hideValues: hideValues,
@@ -93,19 +96,53 @@ class HomeWidgetSyncCoordinator {
         hideValues: hideValues,
         payload: payload,
       );
-      final kind = builder.kind;
       final saved = await widgetPort.saveWidgetData<String>(
         kind.storageKey,
         snapshot.toJsonString(),
       );
-      if (!saved) return;
+      if (!saved) {
+        await _recordDiagnostic(
+          atUtc: nowUtc,
+          origin: origin,
+          error: StateError('saveWidgetData returned false'),
+        );
+        return;
+      }
 
       await widgetPort.updateWidget(
         androidName: kind.androidProviderName,
         iOSName: kind.iOSKindName,
       );
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        atUtc: nowUtc,
+        origin: origin,
+        error: error,
+        stack: stack,
+      );
+    }
+  }
+
+  Future<void> _recordDiagnostic({
+    required DateTime atUtc,
+    required String origin,
+    required Object error,
+    StackTrace? stack,
+  }) async {
+    final log = diagnosticLog;
+    if (log == null) return;
+    try {
+      await log.record(
+        DiagnosticEntry.fromError(
+          atUtc: atUtc,
+          level: DiagnosticLevel.warning,
+          origin: origin,
+          error: error,
+          stack: stack,
+        ),
+      );
     } on Object {
-      // Isolate builder and platform failures so other widgets still update.
+      // Isolate diagnostic log failures so widget synchronization stays safe.
     }
   }
 }
