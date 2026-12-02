@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for the Today's Tasks home screen widget -->
+    <string name="widget_today_tasks_label">Tarefas de Hoje</string>
+    <string name="widget_today_tasks_description">Veja e conclua as tarefas pendentes de hoje</string>
+    <string name="widget_today_tasks_title">Tarefas de Hoje</string>
+    <string name="widget_today_tasks_empty">Tudo concluído por hoje</string>
+    <string name="widget_today_tasks_overflow">+%1$d mais</string>
+    <string name="widget_today_tasks_complete_action">Concluir tarefa</string>
+    <string name="widget_today_tasks_complete_cd">Concluir tarefa %1$s</string>
+    <string name="widget_today_tasks_overdue_badge">Atrasada</string>
+</resources>
