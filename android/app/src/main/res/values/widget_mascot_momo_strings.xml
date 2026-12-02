@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English strings for Mascot Momo home screen widget -->
+    <string name="widget_mascot_momo_title">Momo</string>
+    <string name="widget_mascot_momo_description">Follow Momo\'s mood and daily household updates.</string>
+    <string name="widget_mascot_momo_customize_hint">Tap Momo to customize</string>
+    <string name="widget_mascot_momo_avatar_cd">Customize %1$s</string>
+    <string name="widget_mascot_momo_mood_happy">Happy</string>
+    <string name="widget_mascot_momo_mood_alert">Attention</string>
+    <string name="widget_mascot_momo_mood_relaxed">Take it easy</string>
+    <string name="widget_mascot_momo_mood_celebrating">Celebrating</string>
+    <string name="widget_mascot_momo_msg_overdue_one">You have 1 overdue bill</string>
+    <string name="widget_mascot_momo_msg_overdue_many">You have %1$d overdue bills</string>
+    <string name="widget_mascot_momo_msg_budget_exceeded_amount">Monthly budget exceeded by %1$s</string>
+    <string name="widget_mascot_momo_msg_budget_exceeded_generic">Check your monthly budget</string>
+    <string name="widget_mascot_momo_msg_budget_warning_amount">%1$d%% of budget used (%2$s left)</string>
+    <string name="widget_mascot_momo_msg_budget_warning_generic">Your monthly budget is close to the limit</string>
+    <string name="widget_mascot_momo_msg_pending_one">1 task waiting for you today</string>
+    <string name="widget_mascot_momo_msg_pending_many">%1$d tasks waiting for you today</string>
+    <string name="widget_mascot_momo_msg_all_done_one">Today\'s task is completed!</string>
+    <string name="widget_mascot_momo_msg_all_done_many">All %1$d tasks completed today!</string>
+    <string name="widget_mascot_momo_msg_greeting">Everything looks calm around the house</string>
+</resources>
