@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for the shopping list home screen widget -->
+    <string name="widget_shopping_list_title">Lista de compras</string>
+    <string name="widget_shopping_list_description">Veja e marque itens da sua lista de compras ativa</string>
+    <string name="widget_shopping_list_empty">Lista de compras vazia</string>
+    <string name="widget_shopping_list_empty_hint">Toque para adicionar itens</string>
+    <string name="widget_shopping_list_more_items">+%1$d mais</string>
+    <string name="widget_shopping_list_check_item_cd">Marcar item como comprado</string>
+</resources>
