@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English strings for the Quick Actions home screen widget -->
+    <string name="widget_quick_actions_name">Quick Actions</string>
+    <string name="widget_quick_actions_description">One-tap shortcuts for New Expense, Receipt OCR, Shopping List, and Today\'s Tasks</string>
+    <string name="widget_quick_expense_label">New Expense</string>
+    <string name="widget_quick_expense_cd">Open New Expense</string>
+    <string name="widget_quick_ocr_label">Scan Receipt</string>
+    <string name="widget_quick_ocr_cd">Open Scan Receipt OCR</string>
+    <string name="widget_quick_shopping_label">Shopping List</string>
+    <string name="widget_quick_shopping_cd">Open Shopping List</string>
+    <string name="widget_quick_tasks_label">Today\'s Tasks</string>
+    <string name="widget_quick_tasks_cd">Open Today\'s Tasks</string>
+</resources>
