@@ -11,6 +11,7 @@ import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' show AppDatabase;
 import 'package:my_sweet_home/features/recipes/data/recipe_repository_provider.dart';
@@ -22,13 +23,33 @@ import '../../fakes/fake_home_widget_port.dart';
 import '../../fakes/fake_recipe_repository.dart';
 import '../../fakes/fake_settings_repository.dart';
 
+class _FaultableRecipeRepo extends FakeRecipeRepository {
+  _FaultableRecipeRepo(super.clock);
+
+  bool fail = false;
+  bool throwErr = false;
+
+  @override
+  Future<Result<List<Recipe>, Failure>> search({
+    String? query,
+    Set<String> tags = const {},
+    bool? favorite,
+  }) async {
+    if (throwErr) throw StateError('db locked');
+    if (fail) return const Err(StorageFailure(detail: 'db error'));
+    return super.search(query: query, tags: tags, favorite: favorite);
+  }
+}
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final now = DateTime.utc(2026, 12, 2, 10);
 
-  Future<(FakeHomeWidgetPort, ProviderContainer)> scope([String? route]) async {
+  Future<(FakeHomeWidgetPort, _FaultableRecipeRepo, ProviderContainer)> scope([
+    String? route,
+  ]) async {
     final db = AppDatabase.memory();
-    final repo = FakeRecipeRepository(FakeClock(now));
+    final repo = _FaultableRecipeRepo(FakeClock(now));
     await repo.upsert(
       const NewRecipe(
         id: 'r-2',
@@ -67,21 +88,23 @@ void main() {
     addTearDown(db.close);
     addTearDown(port.dispose);
     addTearDown(c.dispose);
-    return (port, c);
+    return (port, repo, c);
   }
 
   test(
     'buildAppHomeWidgetSnapshotBuilders syncs favorite recipes via coordinator',
     () async {
-      final (port, c) = await scope();
+      final (port, repo, c) = await scope();
       final kinds = c
           .read(homeWidgetSnapshotBuildersProvider)
           .map((b) => b.kind);
       expect(kinds, contains(HomeWidgetKind.favoriteRecipes));
 
       await c.read(homeWidgetSyncCoordinatorProvider).syncAll();
-      final raw =
-          port.data[HomeWidgetKind.favoriteRecipes.storageKey] as String?;
+      final key = HomeWidgetKind.favoriteRecipes.storageKey;
+      final raw = port.data[key] as String?;
+      expect(raw, isNotNull);
+      expect(raw, isNot(contains(r'R$')));
       final items =
           (HomeWidgetSnapshot.tryFromJsonString(raw)!.payload['items']! as List)
               .cast<Map<String, Object?>>();
@@ -93,6 +116,19 @@ void main() {
         port.updatedAndroidNames,
         contains('FavoriteRecipesWidgetProvider'),
       );
+
+      final updatesBefore = port.updateCallCount;
+      repo.fail = true;
+      await c
+          .read(homeWidgetSyncCoordinatorProvider)
+          .syncKind(HomeWidgetKind.favoriteRecipes);
+      repo.fail = false;
+      repo.throwErr = true;
+      await c
+          .read(homeWidgetSyncCoordinatorProvider)
+          .syncKind(HomeWidgetKind.favoriteRecipes);
+      expect(port.data[key], raw);
+      expect(port.updateCallCount, updatesBefore);
     },
   );
 
@@ -106,7 +142,7 @@ void main() {
       expect(HomeWidgetDeepLink.resolveRoute(Uri.parse(uri)), route);
     }
 
-    final (_, c) = await scope('mshwidget://recipes/r-1');
+    final (_, _, c) = await scope('mshwidget://recipes/r-1');
     final router = c.read(appRouterProvider);
     await t.pumpWidget(
       UncontrolledProviderScope(
@@ -146,7 +182,7 @@ void main() {
 
     final manifest = check(
       '$mainDir/AndroidManifest.xml',
-      'android:allowBackup="false";.widgets.QuickActionsWidgetProvider;.widgets.ShoppingListWidgetProvider',
+      'android:allowBackup="false";QuickActionsWidgetProvider;MonthBalanceWidgetProvider;DueBillsWidgetProvider;TodayTasksWidgetProvider;ShoppingListWidgetProvider;MascotMomoWidgetProvider;StockAlertWidgetProvider;EconomyGoalWidgetProvider',
     );
     final receiverMatch = RegExp(
       r'<receiver\b[^>]*android:name="\.widgets\.FavoriteRecipesWidgetProvider"[\s\S]*?</receiver>',
@@ -175,7 +211,7 @@ void main() {
     }
     check(
       '$mainDir/kotlin/br/com/innominata/mysweethome/widgets/FavoriteRecipesWidgetProvider.kt',
-      'BaseHomeWidgetProvider();msh_widget_favorite_recipes;mshwidget://recipes;Uri.encode;widget_favorite_recipes_header;widget_favorite_recipes_empty',
+      'BaseHomeWidgetProvider();msh_widget_favorite_recipes;mshwidget://recipes;Uri.encode;widget_favorite_recipes_root;widget_favorite_recipes_header;widget_favorite_recipes_overflow;widget_favorite_recipes_empty',
     );
 
     final en = check(
