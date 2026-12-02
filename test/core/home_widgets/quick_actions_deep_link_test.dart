@@ -108,7 +108,7 @@ void main() {
       expect(manifest.contains('android:allowBackup="false"'), isTrue);
 
       final block = RegExp(
-        r'<receiver[\s\S]*?android:name="\.widgets\.QuickActionsWidgetProvider"[\s\S]*?</receiver>',
+        r'<receiver\b[^>]*android:name="\.widgets\.QuickActionsWidgetProvider"[\s\S]*?</receiver>',
       ).stringMatch(manifest);
       expect(block, isNotNull);
       expect(block!.contains('android:exported="true"'), isTrue);

@@ -15,7 +15,6 @@
         <LinearLayout
             android:id="@+id/btn_quick_expense"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
             android:clickable="true" android:focusable="true"
             android:contentDescription="@string/widget_quick_expense_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
@@ -35,7 +34,6 @@
         <LinearLayout
             android:id="@+id/btn_quick_ocr"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
             android:clickable="true" android:focusable="true"
             android:contentDescription="@string/widget_quick_ocr_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
@@ -55,7 +53,6 @@
         <LinearLayout
             android:id="@+id/btn_quick_shopping"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
             android:clickable="true" android:focusable="true"
             android:contentDescription="@string/widget_quick_shopping_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
@@ -75,7 +72,6 @@
         <LinearLayout
             android:id="@+id/btn_quick_tasks"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
             android:clickable="true" android:focusable="true"
             android:contentDescription="@string/widget_quick_tasks_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
@@ -106,7 +102,6 @@
             <LinearLayout
                 android:id="@+id/btn_quick_expense_grid"
                 android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                android:background="?android:attr/selectableItemBackground"
                 android:clickable="true" android:focusable="true"
                 android:contentDescription="@string/widget_quick_expense_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
@@ -126,7 +121,6 @@
             <LinearLayout
                 android:id="@+id/btn_quick_ocr_grid"
                 android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                android:background="?android:attr/selectableItemBackground"
                 android:clickable="true" android:focusable="true"
                 android:contentDescription="@string/widget_quick_ocr_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
@@ -151,7 +145,6 @@
             <LinearLayout
                 android:id="@+id/btn_quick_shopping_grid"
                 android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                android:background="?android:attr/selectableItemBackground"
                 android:clickable="true" android:focusable="true"
                 android:contentDescription="@string/widget_quick_shopping_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
@@ -171,7 +164,6 @@
             <LinearLayout
                 android:id="@+id/btn_quick_tasks_grid"
                 android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                android:background="?android:attr/selectableItemBackground"
                 android:clickable="true" android:focusable="true"
                 android:contentDescription="@string/widget_quick_tasks_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
