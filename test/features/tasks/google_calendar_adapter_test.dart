@@ -21,6 +21,9 @@ class MockGoogleSignIn extends Mock implements GoogleSignIn {}
 
 class MockGoogleSignInAccount extends Mock implements GoogleSignInAccount {}
 
+class MockGoogleSignInAuthorizationClient extends Mock
+    implements GoogleSignInAuthorizationClient {}
+
 class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class FakeEvent extends Fake implements calendar.Event {}
@@ -424,6 +427,93 @@ void main() {
           final failure = result.failureOrNull as CalendarFailure;
           expect(failure.isNetworkError, isFalse);
           expect(failure.message, contains('cancelada ou indisponível'));
+          expect(failure.toString(), contains('CalendarFailure('));
+          expect(failure.toString(), isNot(contains('Instance of')));
+        },
+      );
+
+      test(
+        'surfaces clientConfigurationError details from GoogleSignInException',
+        () async {
+          final adapterWithoutMockApi = GoogleCalendarAdapter(
+            googleSignIn: mockGoogleSignIn,
+            secureStorage: mockSecureStorage,
+            clock: FakeClock(now),
+          );
+
+          when(
+            () => mockGoogleSignIn.initialize(
+              serverClientId: any(named: 'serverClientId'),
+            ),
+          ).thenAnswer((_) async {});
+          when(() => mockGoogleSignIn.attemptLightweightAuthentication())
+              .thenAnswer((_) async => null);
+          when(
+            () => mockGoogleSignIn.authenticate(
+              scopeHint: any(named: 'scopeHint'),
+            ),
+          ).thenThrow(
+            const GoogleSignInException(
+              code: GoogleSignInExceptionCode.clientConfigurationError,
+              description: 'serverClientId must be provided on Android',
+            ),
+          );
+
+          final result = await adapterWithoutMockApi.deleteRemote(
+            'ev1',
+            'etag1',
+          );
+
+          expect(result.isErr, isTrue);
+          final failure = result.failureOrNull as CalendarFailure;
+          expect(failure.isNetworkError, isFalse);
+          expect(
+            failure.message,
+            contains('serverClientId must be provided on Android'),
+          );
+        },
+      );
+
+      test(
+        'catches GoogleSignInException thrown by authorizationHeaders',
+        () async {
+          final adapterWithoutMockApi = GoogleCalendarAdapter(
+            googleSignIn: mockGoogleSignIn,
+            secureStorage: mockSecureStorage,
+            clock: FakeClock(now),
+          );
+          final mockAccount = MockGoogleSignInAccount();
+          final mockAuthClient = MockGoogleSignInAuthorizationClient();
+          when(() => mockAccount.authorizationClient)
+              .thenReturn(mockAuthClient);
+
+          when(
+            () => mockGoogleSignIn.initialize(
+              serverClientId: any(named: 'serverClientId'),
+            ),
+          ).thenAnswer((_) async {});
+          when(() => mockGoogleSignIn.attemptLightweightAuthentication())
+              .thenAnswer((_) async => mockAccount);
+          when(
+            () => mockAuthClient.authorizationHeaders(
+              any(),
+              promptIfNecessary: any(named: 'promptIfNecessary'),
+            ),
+          ).thenThrow(
+            const GoogleSignInException(
+              code: GoogleSignInExceptionCode.clientConfigurationError,
+              description: 'OAuth scope denied',
+            ),
+          );
+
+          final result = await adapterWithoutMockApi.deleteRemote(
+            'ev1',
+            'etag1',
+          );
+
+          expect(result.isErr, isTrue);
+          final failure = result.failureOrNull as CalendarFailure;
+          expect(failure.message, contains('OAuth scope denied'));
         },
       );
     });

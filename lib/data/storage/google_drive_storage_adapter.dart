@@ -160,21 +160,22 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
 
     await _ensureInitialized();
     const scopes = [drive.DriveApi.driveFileScope];
-    final GoogleSignInAccount account;
+    final Map<String, String>? authHeaders;
     try {
       final lightweight = _googleSignIn.attemptLightweightAuthentication();
       final existing = lightweight != null ? await lightweight : null;
-      account = existing ?? await _googleSignIn.authenticate(scopeHint: scopes);
+      final account =
+          existing ?? await _googleSignIn.authenticate(scopeHint: scopes);
+      authHeaders = await account.authorizationClient.authorizationHeaders(
+        scopes,
+        promptIfNecessary: true,
+      );
     } on GoogleSignInException catch (e) {
       throw FormatException(
         'Google authentication canceled or unavailable: ${e.description ?? e.code.name}',
       );
     }
 
-    final authHeaders = await account.authorizationClient.authorizationHeaders(
-      scopes,
-      promptIfNecessary: true,
-    );
     if (authHeaders == null) {
       throw const FormatException(
         'Google authentication canceled or unavailable',
