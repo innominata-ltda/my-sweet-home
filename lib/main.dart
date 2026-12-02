@@ -100,6 +100,9 @@ Future<void> _runAppWithDatabase(AppDatabase db) async {
         homeWidgetSnapshotBuildersProvider.overrideWith(
           buildAppHomeWidgetSnapshotBuilders,
         ),
+        homeWidgetActionDispatcherProvider.overrideWith(
+          buildAppHomeWidgetActionDispatcher,
+        ),
       ],
       child: const MySweetHomeApp(),
     ),
