@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English strings for the First-Home Checklist home screen widget -->
+    <string name="widget_checklist_label">First-Home Checklist</string>
+    <string name="widget_checklist_title">First-Home</string>
+    <string name="widget_checklist_description">Track first-home setup progress and next pending items</string>
+    <string name="widget_checklist_progress_format">%1$d/%2$d</string>
+    <string name="widget_checklist_percent_format">%1$d%%</string>
+    <string name="widget_checklist_overflow">+%1$d more</string>
+    <string name="widget_checklist_completed">First home ready!</string>
+    <string name="widget_checklist_empty">No checklist items yet</string>
+</resources>
