@@ -51,7 +51,6 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     unawaited(_widgetClickSub?.cancel());
     final previousHandler = _previousBackgroundHandler;
     if (previousHandler != null) {
-      // ignore: invalid_use_of_visible_for_testing_member
       setHomeWidgetBackgroundHandler(previousHandler);
       _previousBackgroundHandler = null;
     }
@@ -71,7 +70,6 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
         onError: (Object _, StackTrace _) {},
       );
       _previousBackgroundHandler ??= homeWidgetBackgroundHandler;
-      // ignore: invalid_use_of_visible_for_testing_member
       setHomeWidgetBackgroundHandler((uri) async {
         if (!mounted) return;
         await ref.read(homeWidgetActionDispatcherProvider).dispatch(uri);

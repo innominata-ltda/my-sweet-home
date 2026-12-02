@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_action_dispatcher.dart';
 
 /// Async handler invoked for interactive widget callbacks in background mode.
@@ -19,9 +18,8 @@ HomeWidgetBackgroundHandler _backgroundHandler = _defaultBackgroundHandler;
 HomeWidgetBackgroundHandler get homeWidgetBackgroundHandler =>
     _backgroundHandler;
 
-/// Replaces [homeWidgetBackgroundHandler] for testing, or restores the default
+/// Replaces [homeWidgetBackgroundHandler], or restores the default
 /// [homeWidgetBackgroundDispatcher] runner when `null` is passed.
-@visibleForTesting
 void setHomeWidgetBackgroundHandler(HomeWidgetBackgroundHandler? handler) {
   _backgroundHandler = handler ?? _defaultBackgroundHandler;
 }
