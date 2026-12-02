@@ -42,6 +42,15 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="mshsync" android:host="invite"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="mshwidget"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.LAUNCH"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -57,6 +66,123 @@
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
+        </receiver>
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".widgets.QuickActionsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_quick_actions_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_actions_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.MonthBalanceWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_month_balance_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_month_balance_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.DueBillsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_due_bills_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_due_bills_info"/>
+        </receiver>
+        <receiver
+            android:name=".widgets.TodayTasksWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_today_tasks_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_tasks_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.ShoppingListWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_shopping_list_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_shopping_list_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.MascotMomoWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_mascot_momo_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mascot_momo_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.StockAlertWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_stock_alert_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stock_alert_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.EconomyGoalWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_economy_goal_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_economy_goal_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.FavoriteRecipesWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_favorite_recipes_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_favorite_recipes_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.FirstHomeChecklistWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_checklist_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_first_home_checklist_info" />
         </receiver>
     </application>
     <!-- Required to query activities that can process text, see:

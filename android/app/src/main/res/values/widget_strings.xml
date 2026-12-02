@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared English strings for home screen widgets (default locale) -->
+    <string name="widget_app_name">My Sweet Home</string>
+    <string name="widget_masked_value">••••</string>
+    <string name="widget_values_hidden">Values hidden</string>
+    <string name="widget_no_data">Open the app to update</string>
+    <string name="widget_tap_to_open">Tap to open</string>
+    <string name="widget_updated_label">Updated</string>
+    <string name="widget_empty_state">Nothing to show right now</string>
+    <string name="widget_action_refresh">Refresh</string>
+</resources>

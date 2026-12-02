@@ -134,3 +134,42 @@ class ReceiptFormatNotifier extends Notifier<String> {
 final receiptFormatProvider = NotifierProvider<ReceiptFormatNotifier, String>(
   ReceiptFormatNotifier.new,
 );
+
+/// Notifier for hiding monetary values on home screen widgets (RN-253, CA-3.2).
+class HideValuesNotifier extends Notifier<bool> {
+  bool _hasExplicitUpdate = false;
+
+  @override
+  bool build() {
+    _hasExplicitUpdate = false;
+    _loadInitial();
+    return false;
+  }
+
+  Future<void> _loadInitial() async {
+    try {
+      final repo = ref.read(settingsRepositoryProvider);
+      final value = await repo.isHideValuesEnabled();
+      if (!_hasExplicitUpdate) {
+        state = value;
+      }
+    } catch (_) {
+      // Ignored in test environments where databaseProvider is unconfigured.
+    }
+  }
+
+  /// Updates [state] and persists the privacy setting via [SettingsRepository].
+  Future<void> setEnabled(bool enabled) async {
+    _hasExplicitUpdate = true;
+    state = enabled;
+    try {
+      final repo = ref.read(settingsRepositoryProvider);
+      await repo.setHideValuesEnabled(enabled);
+    } catch (_) {}
+  }
+}
+
+/// Provider exposing whether monetary values are masked on home screen widgets.
+final hideValuesEnabledProvider = NotifierProvider<HideValuesNotifier, bool>(
+  HideValuesNotifier.new,
+);

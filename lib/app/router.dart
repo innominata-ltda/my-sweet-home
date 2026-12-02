@@ -51,6 +51,7 @@ import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart'
 import 'package:my_sweet_home/features/tasks/presentation/quick_add_task_sheet.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/task_preset_catalog_page.dart';
 import 'package:my_sweet_home/features/sync/presentation/household_screen.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
 
 part 'router.g.dart';
 
@@ -68,6 +69,9 @@ GoRouter appRouter(Ref ref) {
     redirect: (context, state) {
       if (state.uri.scheme == 'mshsync') {
         return '/ajustes/casa?invite=${Uri.encodeComponent(state.uri.toString())}';
+      }
+      if (HomeWidgetDeepLink.isWidgetUri(state.uri)) {
+        return HomeWidgetDeepLink.resolveRoute(state.uri) ?? '/';
       }
       return null;
     },

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English strings for the shopping list home screen widget (default locale) -->
+    <string name="widget_shopping_list_title">Shopping list</string>
+    <string name="widget_shopping_list_description">View and check off items from your active shopping list</string>
+    <string name="widget_shopping_list_empty">Empty shopping list</string>
+    <string name="widget_shopping_list_empty_hint">Tap to add items</string>
+    <string name="widget_shopping_list_more_items">+%1$d more</string>
+    <string name="widget_shopping_list_check_item_cd">Mark item as bought</string>
+</resources>

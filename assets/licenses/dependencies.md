@@ -32,3 +32,4 @@
 | `build_runner` | BSD-3 | Code generation runner |
 | `http` | BSD-3 | HTTP client utilities |
 | `lottie` | MIT | UI animations |
+| `home_widget` | BSD-3 | Native home screen widget data and update bridge |

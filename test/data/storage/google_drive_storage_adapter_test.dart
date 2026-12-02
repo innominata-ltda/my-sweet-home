@@ -15,6 +15,11 @@ class MockFilesResource extends Mock implements drive.FilesResource {}
 
 class MockGoogleSignIn extends Mock implements GoogleSignIn {}
 
+class MockGoogleSignInAccount extends Mock implements GoogleSignInAccount {}
+
+class MockGoogleSignInAuthorizationClient extends Mock
+    implements GoogleSignInAuthorizationClient {}
+
 class MockFlutterSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class FakeDriveFile extends Fake implements drive.File {}
@@ -414,6 +419,50 @@ void main() {
         final res = await adapter.backupSizeBytes(fileName: 'missing.enc');
         expect(res.isErr, isTrue);
         expect(res.failureOrNull, isA<StorageFailure>());
+      },
+    );
+
+    test(
+      'listBackups catches GoogleSignInException during authorizationHeaders',
+      () async {
+        final mockGoogleSignIn = MockGoogleSignIn();
+        final mockSecureStorage = MockFlutterSecureStorage();
+        final mockAccount = MockGoogleSignInAccount();
+        final mockAuthClient = MockGoogleSignInAuthorizationClient();
+        when(() => mockAccount.authorizationClient).thenReturn(mockAuthClient);
+        when(() => mockSecureStorage.read(key: any(named: 'key')))
+            .thenAnswer((_) async => null);
+        when(
+          () => mockGoogleSignIn.initialize(
+            serverClientId: any(named: 'serverClientId'),
+          ),
+        ).thenAnswer((_) async {});
+        when(() => mockGoogleSignIn.attemptLightweightAuthentication())
+            .thenAnswer((_) async => mockAccount);
+        when(
+          () => mockAuthClient.authorizationHeaders(
+            any(),
+            promptIfNecessary: any(named: 'promptIfNecessary'),
+          ),
+        ).thenThrow(
+          const GoogleSignInException(
+            code: GoogleSignInExceptionCode.clientConfigurationError,
+            description: 'serverClientId must be provided on Android',
+          ),
+        );
+
+        final authAdapter = GoogleDriveStorageAdapter(
+          googleSignIn: mockGoogleSignIn,
+          secureStorage: mockSecureStorage,
+        );
+
+        final res = await authAdapter.listBackups();
+        expect(res.isErr, isTrue);
+        final failure = res.failureOrNull as StorageFailure;
+        expect(
+          failure.detail,
+          contains('serverClientId must be provided on Android'),
+        );
       },
     );
   });

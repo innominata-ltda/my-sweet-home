@@ -121,6 +121,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           PLAY_STORE_JSON_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
+          GOOGLE_OAUTH_CLIENT_ID_ANDROID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID_ANDROID }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_TRACK: ${{ inputs.track || 'internal' }}
           INPUT_ACTION: ${{ inputs.action || 'build_and_deploy' }}

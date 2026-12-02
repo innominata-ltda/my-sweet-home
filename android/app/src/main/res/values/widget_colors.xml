@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme tokens for home screen widgets -->
+    <color name="widget_surface">#FFFFFFFF</color>
+    <color name="widget_surface_variant">#FFF0F4F8</color>
+    <color name="widget_border">#FFE0E5EC</color>
+    <color name="widget_primary">#FF3D5A80</color>
+    <color name="widget_on_primary">#FFFFFFFF</color>
+    <color name="widget_primary_container">#FFD6E3F5</color>
+    <color name="widget_on_primary_container">#FF142A47</color>
+    <color name="widget_text_primary">#FF1A1C1E</color>
+    <color name="widget_text_secondary">#FF535E6B</color>
+    <color name="widget_positive">#FF1E7E4E</color>
+    <color name="widget_warning">#FFB45309</color>
+    <color name="widget_negative">#FFC62828</color>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English strings for the Due Bills home screen widget -->
+    <string name="widget_due_bills_title">Due bills</string>
+    <string name="widget_due_bills_description">Shows overdue and upcoming bills</string>
+    <string name="widget_due_bills_empty">All bills paid</string>
+    <string name="widget_due_bills_urgency_overdue">Overdue</string>
+    <string name="widget_due_bills_urgency_today">Today</string>
+    <string name="widget_due_bills_urgency_upcoming">Upcoming</string>
+    <string name="widget_due_bills_overflow">+%1$d more</string>
+</resources>

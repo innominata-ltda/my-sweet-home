@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for the Due Bills home screen widget -->
+    <string name="widget_due_bills_title">Contas a vencer</string>
+    <string name="widget_due_bills_description">Mostra contas vencidas e a vencer</string>
+    <string name="widget_due_bills_empty">Todas as contas pagas</string>
+    <string name="widget_due_bills_urgency_overdue">Vencida</string>
+    <string name="widget_due_bills_urgency_today">Hoje</string>
+    <string name="widget_due_bills_urgency_upcoming">A vencer</string>
+    <string name="widget_due_bills_overflow">+%1$d mais</string>
+</resources>

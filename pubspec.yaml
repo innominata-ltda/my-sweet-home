@@ -2,7 +2,7 @@ name: my_sweet_home
 description: "Organização financeira, doméstica e de rotina para quem mora sozinho"
 publish_to: none
 
-version: 0.2.0+3
+version: 0.3.0+4
 
 environment:
   sdk: ">=3.13.4 <4.0.0"
@@ -27,6 +27,7 @@ dependencies:
   google_sign_in: ^7.2.0
   googleapis: ^19.0.0
   googleapis_auth: ^2.3.4
+  home_widget: ^0.10.0
   http: ^1.6.0
   image: ^4.10.1
   image_picker: ^1.2.3

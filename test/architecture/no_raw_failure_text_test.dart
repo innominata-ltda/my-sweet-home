@@ -9,6 +9,7 @@ void main() {
         RegExp(r'\bfailure\.detail\b'),
         RegExp(r'\bfailure\.cause\b'),
         RegExp(r'\bfailure\.toString\(\)'),
+        RegExp(r'\bfailureOrNull\.toString\(\)'),
         RegExp(r'StorageFailure\([^\)]*\)\s*:\s*final\s+detail'),
       ];
 

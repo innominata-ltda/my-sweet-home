@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for the Stock Alert home screen widget -->
+    <string name="widget_stock_alert_title">Alertas de estoque</string>
+    <string name="widget_stock_alert_description">Mostra itens em falta e com estoque baixo</string>
+    <string name="widget_stock_alert_empty">Tudo abastecido</string>
+    <string name="widget_stock_alert_severity_critical">Em falta</string>
+    <string name="widget_stock_alert_severity_warning">Baixo</string>
+    <string name="widget_stock_alert_overflow">+%1$d mais</string>
+</resources>

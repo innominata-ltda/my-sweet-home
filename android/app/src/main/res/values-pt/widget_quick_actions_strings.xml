@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portuguese strings for the Quick Actions home screen widget -->
+    <string name="widget_quick_actions_name">Ações Rápidas</string>
+    <string name="widget_quick_actions_description">Atalhos em um toque para Nova Despesa, OCR de Cupom, Lista de Compras e Tarefas de Hoje</string>
+    <string name="widget_quick_expense_label">Nova Despesa</string>
+    <string name="widget_quick_expense_cd">Abrir Nova Despesa</string>
+    <string name="widget_quick_ocr_label">Escanear OCR</string>
+    <string name="widget_quick_ocr_cd">Abrir Leitor de Cupom OCR</string>
+    <string name="widget_quick_shopping_label">Lista de Compras</string>
+    <string name="widget_quick_shopping_cd">Abrir Lista de Compras</string>
+    <string name="widget_quick_tasks_label">Tarefas de Hoje</string>
+    <string name="widget_quick_tasks_cd">Abrir Tarefas de Hoje</string>
+</resources>

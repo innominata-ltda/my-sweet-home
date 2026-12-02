@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/WidgetContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="8dp">
+
+    <!-- 4x1 horizontal strip layout -->
+    <LinearLayout
+        android:id="@+id/quick_actions_row_container"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:baselineAligned="false" android:gravity="center_vertical"
+        android:orientation="horizontal" android:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/btn_quick_expense"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:clickable="true" android:focusable="true"
+            android:contentDescription="@string/widget_quick_expense_cd"
+            android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
+            <ImageView
+                android:layout_width="22dp" android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_expense" android:tint="@color/widget_primary" />
+            <TextView
+                style="@style/WidgetCaption"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="2"
+                android:text="@string/widget_quick_expense_label"
+                android:textColor="@color/widget_text_primary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_quick_ocr"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:clickable="true" android:focusable="true"
+            android:contentDescription="@string/widget_quick_ocr_cd"
+            android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
+            <ImageView
+                android:layout_width="22dp" android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_ocr" android:tint="@color/widget_primary" />
+            <TextView
+                style="@style/WidgetCaption"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="2"
+                android:text="@string/widget_quick_ocr_label"
+                android:textColor="@color/widget_text_primary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_quick_shopping"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:clickable="true" android:focusable="true"
+            android:contentDescription="@string/widget_quick_shopping_cd"
+            android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
+            <ImageView
+                android:layout_width="22dp" android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_shopping" android:tint="@color/widget_primary" />
+            <TextView
+                style="@style/WidgetCaption"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="2"
+                android:text="@string/widget_quick_shopping_label"
+                android:textColor="@color/widget_text_primary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_quick_tasks"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:clickable="true" android:focusable="true"
+            android:contentDescription="@string/widget_quick_tasks_cd"
+            android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
+            <ImageView
+                android:layout_width="22dp" android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_tasks" android:tint="@color/widget_primary" />
+            <TextView
+                style="@style/WidgetCaption"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="2"
+                android:text="@string/widget_quick_tasks_label"
+                android:textColor="@color/widget_text_primary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 2x2 grid layout for compact square/vertical widget sizes -->
+    <LinearLayout
+        android:id="@+id/quick_actions_grid_container"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/btn_quick_expense_grid"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:clickable="true" android:focusable="true"
+                android:contentDescription="@string/widget_quick_expense_cd"
+                android:gravity="center" android:orientation="vertical" android:padding="4dp">
+                <ImageView
+                    android:layout_width="22dp" android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_expense" android:tint="@color/widget_primary" />
+                <TextView
+                    style="@style/WidgetCaption"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:gravity="center"
+                    android:includeFontPadding="false" android:maxLines="2"
+                    android:text="@string/widget_quick_expense_label"
+                    android:textColor="@color/widget_text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_quick_ocr_grid"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:clickable="true" android:focusable="true"
+                android:contentDescription="@string/widget_quick_ocr_cd"
+                android:gravity="center" android:orientation="vertical" android:padding="4dp">
+                <ImageView
+                    android:layout_width="22dp" android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_ocr" android:tint="@color/widget_primary" />
+                <TextView
+                    style="@style/WidgetCaption"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:gravity="center"
+                    android:includeFontPadding="false" android:maxLines="2"
+                    android:text="@string/widget_quick_ocr_label"
+                    android:textColor="@color/widget_text_primary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/btn_quick_shopping_grid"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:clickable="true" android:focusable="true"
+                android:contentDescription="@string/widget_quick_shopping_cd"
+                android:gravity="center" android:orientation="vertical" android:padding="4dp">
+                <ImageView
+                    android:layout_width="22dp" android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_shopping" android:tint="@color/widget_primary" />
+                <TextView
+                    style="@style/WidgetCaption"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:gravity="center"
+                    android:includeFontPadding="false" android:maxLines="2"
+                    android:text="@string/widget_quick_shopping_label"
+                    android:textColor="@color/widget_text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_quick_tasks_grid"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:clickable="true" android:focusable="true"
+                android:contentDescription="@string/widget_quick_tasks_cd"
+                android:gravity="center" android:orientation="vertical" android:padding="4dp">
+                <ImageView
+                    android:layout_width="22dp" android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_tasks" android:tint="@color/widget_primary" />
+                <TextView
+                    style="@style/WidgetCaption"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:gravity="center"
+                    android:includeFontPadding="false" android:maxLines="2"
+                    android:text="@string/widget_quick_tasks_label"
+                    android:textColor="@color/widget_text_primary" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

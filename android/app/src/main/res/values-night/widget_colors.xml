@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme tokens for home screen widgets (avoiding pure black #000000) -->
+    <color name="widget_surface">#FF1B1F26</color>
+    <color name="widget_surface_variant">#FF252B35</color>
+    <color name="widget_border">#FF333B48</color>
+    <color name="widget_primary">#FFA5C8FF</color>
+    <color name="widget_on_primary">#FF0D2A4A</color>
+    <color name="widget_primary_container">#FF264469</color>
+    <color name="widget_on_primary_container">#FFD6E3F5</color>
+    <color name="widget_text_primary">#FFE4E7EC</color>
+    <color name="widget_text_secondary">#FF9EA8B7</color>
+    <color name="widget_positive">#FF6EE7B7</color>
+    <color name="widget_warning">#FFFBBF24</color>
+    <color name="widget_negative">#FFF87171</color>
+</resources>

@@ -781,6 +781,8 @@
   "settingsProductsTitle": "Products & Aliases",
   "settingsProductsSubtitle": "Manage product catalog",
   "settingsSectionPrivacy": "Privacy, Security & Data",
+  "settingsHideWidgetValuesTitle": "Hide values on widgets",
+  "settingsHideWidgetValuesSubtitle": "Mask monetary amounts on home screen widgets",
   "settingsDeleteReceiptPhotoTitle": "Delete receipt photo after scanning",
   "settingsDeleteReceiptPhotoSubtitle": "Delete image file after OCR processing",
   "settingsBackupSubtitle": "Export, import, and manage data",

@@ -127,21 +127,28 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
 
     await _ensureInitialized();
     const scopes = [calendar.CalendarApi.calendarEventsScope];
-    final GoogleSignInAccount account;
+    final Map<String, String>? authHeaders;
     try {
       final lightweight = _googleSignIn.attemptLightweightAuthentication();
       final existing = lightweight != null ? await lightweight : null;
-      account = existing ?? await _googleSignIn.authenticate(scopeHint: scopes);
-    } on GoogleSignInException {
+      final account =
+          existing ?? await _googleSignIn.authenticate(scopeHint: scopes);
+      authHeaders = await account.authorizationClient.authorizationHeaders(
+        scopes,
+        promptIfNecessary: true,
+      );
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError) {
+        throw FormatException(
+          'Google Sign-In client configuration error: '
+          '${e.description ?? e.code.name}',
+        );
+      }
       throw const FormatException(
         'Autenticação com Google cancelada ou indisponível',
       );
     }
 
-    final authHeaders = await account.authorizationClient.authorizationHeaders(
-      scopes,
-      promptIfNecessary: true,
-    );
     if (authHeaders == null) {
       throw const FormatException(
         'Autenticação com Google cancelada ou indisponível',

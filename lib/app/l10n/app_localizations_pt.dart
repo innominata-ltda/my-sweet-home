@@ -1483,6 +1483,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSectionPrivacy => 'Privacidade, Segurança e Dados';
 
   @override
+  String get settingsHideWidgetValuesTitle => 'Ocultar valores nos widgets';
+
+  @override
+  String get settingsHideWidgetValuesSubtitle =>
+      'Mascara valores financeiros nos widgets da tela inicial';
+
+  @override
   String get settingsDeleteReceiptPhotoTitle =>
       'Apagar foto do cupom após leitura';
 
