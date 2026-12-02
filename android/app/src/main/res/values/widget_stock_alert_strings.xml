@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English strings for the Stock Alert home screen widget -->
+    <string name="widget_stock_alert_title">Stock alerts</string>
+    <string name="widget_stock_alert_description">Shows out-of-stock and low-stock household items</string>
+    <string name="widget_stock_alert_empty">All stocked up</string>
+    <string name="widget_stock_alert_severity_critical">Out</string>
+    <string name="widget_stock_alert_severity_warning">Low</string>
+    <string name="widget_stock_alert_overflow">+%1$d more</string>
+</resources>
