@@ -33,52 +33,46 @@ void main() {
   setUp(() => h = _Harness());
 
   group('MascotSnapshotBuilder', () {
-    test(
-      'AC1: publishes customized mascot config and greeting default',
-      () async {
-        h.mascot.config = const MascotConfig(
-          animal: MascotAnimal.bunny,
-          palette: MascotPalette.lavender,
-          accessory: MascotAccessory.bow,
-          name: '  Luna  ',
-        );
-        final b = h.builder();
-        final p = await b.buildPayload(hideValues: false, nowUtc: now);
-        expect(b.kind, HomeWidgetKind.mascotMomo);
-        expect(p, {
-          'name': 'Luna',
-          'animal': 'bunny',
-          'palette': 'lavender',
-          'mood': 'happy',
-          'messageKey': 'greeting',
-          'count': 0,
-          'amountText': '',
-        });
-      },
-    );
+    test('publishes customized mascot config and greeting default', () async {
+      h.mascot.config = const MascotConfig(
+        animal: MascotAnimal.bunny,
+        palette: MascotPalette.lavender,
+        accessory: MascotAccessory.bow,
+        name: '  Luna  ',
+      );
+      final b = h.builder();
+      final p = await b.buildPayload(hideValues: false, nowUtc: now);
+      expect(b.kind, HomeWidgetKind.mascotMomo);
+      expect(p, {
+        'name': 'Luna',
+        'animal': 'bunny',
+        'palette': 'lavender',
+        'mood': 'happy',
+        'messageKey': 'greeting',
+        'count': 0,
+        'amountText': '',
+      });
+    });
 
-    test(
-      'AC3: falls back to defaultMomo on Err, throw, or blank name',
-      () async {
-        h.mascot.failure = const StorageFailure(detail: 'corrupt settings');
-        var p = await h.builder().buildPayload(hideValues: false, nowUtc: now);
-        expect(p!['name'], 'Momo');
-        expect(p['animal'], 'cat');
-        expect(p['palette'], 'rose');
+    test('falls back to defaultMomo on Err, throw, or blank name', () async {
+      h.mascot.failure = const StorageFailure(detail: 'corrupt settings');
+      var p = await h.builder().buildPayload(hideValues: false, nowUtc: now);
+      expect(p!['name'], 'Momo');
+      expect(p['animal'], 'cat');
+      expect(p['palette'], 'rose');
 
-        h.mascot
-          ..failure = null
-          ..throwOnLoad = true;
-        p = await h.builder().buildPayload(hideValues: false, nowUtc: now);
-        expect(p!['name'], 'Momo');
+      h.mascot
+        ..failure = null
+        ..throwOnLoad = true;
+      p = await h.builder().buildPayload(hideValues: false, nowUtc: now);
+      expect(p!['name'], 'Momo');
 
-        h.mascot
-          ..throwOnLoad = false
-          ..config = MascotConfig.defaultMomo.copyWith(name: '   ');
-        p = await h.builder().buildPayload(hideValues: false, nowUtc: now);
-        expect(p!['name'], 'Momo');
-      },
-    );
+      h.mascot
+        ..throwOnLoad = false
+        ..config = MascotConfig.defaultMomo.copyWith(name: '   ');
+      p = await h.builder().buildPayload(hideValues: false, nowUtc: now);
+      expect(p!['name'], 'Momo');
+    });
 
     test('prioritizes overdue unpaid bills over budget and tasks', () async {
       h.bill.bills = [
@@ -106,7 +100,7 @@ void main() {
       expect(p['amountText'], '');
     });
 
-    test('AC2: budget exceeded and warning sanitize monetary digits', () async {
+    test('budget exceeded and warning sanitize monetary digits', () async {
       h.summary.summary = mascotSummary(now, 135050, 100000, -35050);
       var p = await h.builder().buildPayload(hideValues: false, nowUtc: now);
       expect(p!['mood'], 'alert');

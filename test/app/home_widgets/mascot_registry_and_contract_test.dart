@@ -37,7 +37,7 @@ void main() {
         animal: MascotAnimal.dog,
         palette: MascotPalette.mint,
         accessory: MascotAccessory.scarf,
-        name: 'Biscoito',
+        name: 'Biscuit',
       ),
     );
     final summaryRepo = ConfigurableMonthSummaryRepo()
@@ -87,10 +87,25 @@ void main() {
     );
     expect(snap, isNotNull);
     expect(snap!.hideValues, isTrue);
-    expect(snap.payload['name'], 'Biscoito');
+    expect(snap.payload['name'], 'Biscuit');
     expect(snap.payload['mood'], 'alert');
     expect(snap.payload['messageKey'], 'budget_exceeded');
     expect(snap.payload['amountText'], '');
+
+    final coord = container.read(homeWidgetSyncCoordinatorProvider);
+    mascotRepo.throwOnLoad = true;
+    summaryRepo.throwOnSummarize = true;
+    await coord.syncKind(HomeWidgetKind.mascotMomo);
+    final fallbackRaw =
+        port.data[HomeWidgetKind.mascotMomo.storageKey] as String?;
+    final fallback = HomeWidgetSnapshot.tryFromJsonString(fallbackRaw);
+    expect(fallback!.payload['name'], 'Momo');
+    expect(fallback.payload['messageKey'], 'greeting');
+
+    port.throwOnSave = true;
+    await coord.syncKind(HomeWidgetKind.mascotMomo);
+    expect(port.data[HomeWidgetKind.mascotMomo.storageKey], fallbackRaw);
+    expect(port.updateCallCount, 2);
   });
 
   test(
