@@ -1473,6 +1473,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionPrivacy => 'Privacy, Security & Data';
 
   @override
+  String get settingsHideWidgetValuesTitle => 'Hide values on widgets';
+
+  @override
+  String get settingsHideWidgetValuesSubtitle =>
+      'Mask monetary amounts on home screen widgets';
+
+  @override
   String get settingsDeleteReceiptPhotoTitle =>
       'Delete receipt photo after scanning';
 

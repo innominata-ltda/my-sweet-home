@@ -103,3 +103,9 @@
 -dontwarn com.google.mlkit.vision.text.japanese.**
 -dontwarn com.google.mlkit.vision.text.korean.**
 
+# =====================================================================
+# Home Widgets (home_widget plugin & AppWidgetProvider subclasses)
+# =====================================================================
+-keep class es.antonborri.home_widget.** { *; }
+-keep class br.com.innominata.mysweethome.widgets.** { *; }
+

@@ -88,6 +88,16 @@
 				<string>mshsync</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>br.com.innominata.mysweethome.widget</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mshwidget</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

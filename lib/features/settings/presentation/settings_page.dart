@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
@@ -37,7 +40,9 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   ProviderSubscription<bool>? _visualEffectsSub;
+  ProviderSubscription<bool>? _hideWidgetValuesSub;
   bool _visualEffects = true;
+  bool _hideWidgetValues = false;
   bool _deleteReceiptPhoto = true;
   bool _retentionNotifications = true;
   String _appLocale = AppLocaleRegistry.systemLocaleId;
@@ -55,6 +60,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void dispose() {
     _visualEffectsSub?.close();
+    _hideWidgetValuesSub?.close();
     super.dispose();
   }
 
@@ -71,6 +77,16 @@ class _SettingsPageState extends State<SettingsPage> {
         }
       });
       _visualEffects = container.read(visualEffectsEnabledProvider);
+
+      _hideWidgetValuesSub = container.listen<bool>(hideValuesEnabledProvider, (
+        prev,
+        next,
+      ) {
+        if (mounted) {
+          setState(() => _hideWidgetValues = next);
+        }
+      });
+      _hideWidgetValues = container.read(hideValuesEnabledProvider);
 
       final repo = container.read(settingsRepositoryProvider);
       repo.isDeleteReceiptPhotoEnabled().then((v) {
@@ -97,6 +113,17 @@ class _SettingsPageState extends State<SettingsPage> {
       await container
           .read(visualEffectsEnabledProvider.notifier)
           .setEnabled(value);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleHideWidgetValues(bool value) async {
+    setState(() => _hideWidgetValues = value);
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      await container
+          .read(hideValuesEnabledProvider.notifier)
+          .setEnabled(value);
+      unawaited(container.read(homeWidgetSyncCoordinatorProvider).syncAll());
     } catch (_) {}
   }
 
@@ -385,6 +412,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
           // ── 3. Privacy, Security and Data ─────────────────────────────────────
           _buildSectionHeader(context, l10n.settingsSectionPrivacy),
+          SwitchListTile(
+            key: const Key('settings_hide_widget_values_switch'),
+            secondary: const Icon(AppIcons.lockBackup),
+            title: Text(l10n.settingsHideWidgetValuesTitle),
+            subtitle: Text(l10n.settingsHideWidgetValuesSubtitle),
+            value: _hideWidgetValues,
+            onChanged: _toggleHideWidgetValues,
+          ),
           SwitchListTile(
             key: const Key('settings_delete_receipt_photo_switch'),
             secondary: const Icon(AppIcons.delete),

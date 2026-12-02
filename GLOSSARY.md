@@ -7,6 +7,8 @@ Canonical domain and architectural terms used across `my-sweet-home`.
 - **Drift**: Type-safe reactive SQLite persistence framework for Dart and Flutter.
 - **Riverpod**: Declarative reactive state management and dependency injection framework.
 - **GoRouter**: Declarative URL-based routing system handling app navigation and nested tab routes.
+- **Home Screen Widget**: Native OS home screen surface (Android AppWidget / iOS WidgetKit) displaying offline household summaries or triggering `mshwidget://` deep links and interactive actions without direct SQLite access.
+- **Widget Snapshot**: Versioned JSON envelope (`HomeWidgetSnapshot`) published by Flutter through `HomeWidgetPort` to native widget storage, carrying UTC freshness timestamps, the `hideValues` flag, and pre-masked display payloads.
 
 ## Domain Concepts
 - **Household**: Collaborative household unit sharing products, shopping lists, expenses, and fixed bills across peer devices.
