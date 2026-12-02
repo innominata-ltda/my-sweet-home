@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.widget.RemoteViews
 import br.com.innominata.mysweethome.R
+import org.json.JSONObject
 
 /**
  * Android home screen widget provider for Mascot Momo (2x2 / 4x2).
@@ -53,13 +54,12 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
         )
         if (!hasContent || snapshot == null || payload == null) return views
 
-        val name = payload.optString("name", "")
-            .trim()
+        val name = payload.optCleanString("name")
             .ifEmpty { context.getString(R.string.widget_mascot_momo_title) }
-        val mood = payload.optString("mood", "happy")
-        val messageKey = payload.optString("messageKey", "greeting")
+        val mood = payload.optCleanString("mood", "happy")
+        val messageKey = payload.optCleanString("messageKey", "greeting")
         val count = payload.optInt("count", 0)
-        val rawAmountText = payload.optString("amountText", "").trim()
+        val rawAmountText = payload.optCleanString("amountText")
         val amountText = if (snapshot.hideValues) "" else rawAmountText
 
         views.setImageViewResource(R.id.widget_mascot_momo_image, moodDrawableRes(mood))
@@ -141,4 +141,7 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
         }
         else -> context.getString(R.string.widget_mascot_momo_msg_greeting)
     }
+
+    private fun JSONObject.optCleanString(key: String, fallback: String = ""): String =
+        if (isNull(key)) fallback else optString(key, fallback).trim().ifEmpty { fallback }
 }

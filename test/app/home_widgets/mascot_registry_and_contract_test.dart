@@ -142,6 +142,8 @@ void main() {
       ).readAsStringSync();
       expect(provider, contains('mshwidget://mascot'));
       expect(provider, contains('mshwidget://dashboard'));
+      expect(provider, contains('isNull('));
+      expect(provider, contains('optString('));
 
       final info = File(
         'android/app/src/main/res/xml/widget_mascot_momo_info.xml',
