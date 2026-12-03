@@ -50,6 +50,7 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
         val budgetIntent = createLaunchPendingIntent(context, URI_BUDGET)
 
         views.setOnClickPendingIntent(R.id.widget_month_balance_root, expensesIntent)
+        views.setOnClickPendingIntent(R.id.widget_month_balance_add, createLaunchPendingIntent(context, "mshwidget://quick/expense"))
         views.setOnClickPendingIntent(R.id.widget_month_balance_budget_badge, budgetIntent)
         views.setOnClickPendingIntent(R.id.widget_month_balance_progress_container, budgetIntent)
         views.setOnClickPendingIntent(R.id.widget_month_balance_budget_limit, budgetIntent)

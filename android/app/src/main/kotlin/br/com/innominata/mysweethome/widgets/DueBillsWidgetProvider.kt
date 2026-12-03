@@ -31,6 +31,7 @@ class DueBillsWidgetProvider : BaseHomeWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_due_bills)
             views.setOnClickPendingIntent(R.id.widget_due_bills_header, launchIntent)
+            views.setOnClickPendingIntent(R.id.widget_due_bills_add, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_due_bills_empty, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_due_bills_overflow, launchIntent)
 

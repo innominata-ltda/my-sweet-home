@@ -9,4 +9,5 @@
     <string name="widget_updated_label">Atualizado</string>
     <string name="widget_empty_state">Nada para mostrar agora</string>
     <string name="widget_action_refresh">Atualizar</string>
+    <string name="widget_quick_add_cd">Adicionar rapido</string>
 </resources>
