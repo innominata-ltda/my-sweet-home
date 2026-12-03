@@ -127,7 +127,7 @@ void main() {
         }
         await tester.pumpAndSettle();
 
-        expect(fakePort.updateCallCount, 2);
+        expect(fakePort.updateCallCount, 3);
       },
     );
 
@@ -261,5 +261,35 @@ void main() {
         expect(previousCalls, 1);
       },
     );
+
+    testWidgets('syncs home widgets when app transitions to paused', (
+      tester,
+    ) async {
+      final fakePort = FakeHomeWidgetPort();
+      addTearDown(fakePort.dispose);
+
+      await _pumpApp(
+        tester,
+        overrides: [
+          homeWidgetPortProvider.overrideWithValue(fakePort),
+          settingsRepositoryProvider.overrideWithValue(
+            FakeSettingsRepository(),
+          ),
+          clockProvider.overrideWithValue(
+            FakeClock(DateTime.utc(2026, 12, 1, 19, 30)),
+          ),
+          homeWidgetSnapshotBuildersProvider.overrideWithValue(
+            <HomeWidgetSnapshotBuilder>[_TestWidgetBuilder()],
+          ),
+        ],
+      );
+
+      final initialCalls = fakePort.updateCallCount;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      await tester.pump();
+
+      expect(fakePort.updateCallCount, greaterThan(initialCalls));
+    });
   });
 }
