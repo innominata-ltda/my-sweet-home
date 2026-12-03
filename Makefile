@@ -9,9 +9,10 @@ FLUTTER ?= flutter
 DART ?= dart
 endif
 PY ?= python3
+TEST_JOBS ?= $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup gen check-gen format analyze test golden arch coverage check clean
+.PHONY: help setup gen check-gen format analyze test test-fast golden arch coverage check check-fast clean
 
 help: ## Show available make targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t24
@@ -34,8 +35,11 @@ analyze: ## Run static analysis and custom_lint
 	@$(DART) analyze lib test
 	@grep -q "custom_lint:" pubspec.yaml && $(DART) run custom_lint || true
 
-test: ## Run unit and widget tests with coverage
-	@$(FLUTTER) test --no-pub --coverage --test-randomize-ordering-seed=random --reporter=failures-only
+test: ## Run unit and widget tests with coverage (batched)
+	@$(PY) scripts/run_tests_batched.py --jobs $(TEST_JOBS) --flutter "$(FLUTTER)"
+
+test-fast: ## Run tests matching locally changed files without coverage
+	@$(PY) scripts/run_changed_tests.py --jobs $(TEST_JOBS) --flutter "$(FLUTTER)"
 
 golden: ## Run golden tests
 	@$(FLUTTER) test --no-pub --tags golden --reporter=failures-only
@@ -47,6 +51,8 @@ coverage: ## Verify code coverage thresholds
 	@$(PY) scripts/check_coverage.py coverage/lcov.info
 
 check: format check-gen analyze test coverage ## Project gate: run full validation suite
+
+check-fast: format check-gen analyze test-fast ## Fast local gate: format, gen, analyze, changed tests
 
 clean: ## Clean build and coverage artifacts
 	$(FLUTTER) clean
