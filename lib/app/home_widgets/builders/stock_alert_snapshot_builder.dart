@@ -23,7 +23,7 @@ class StockAlertSnapshotBuilder implements HomeWidgetSnapshotBuilder {
   });
 
   /// Maximum number of alerted items included in the widget payload.
-  static const int maxVisibleItems = 4;
+  static const int maxVisibleItems = 20;
 
   /// Repository queried for household stock entries and low-stock thresholds.
   final StockRepository stockRepository;

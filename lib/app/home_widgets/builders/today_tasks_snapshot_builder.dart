@@ -10,7 +10,7 @@ class TodayTasksSnapshotBuilder implements HomeWidgetSnapshotBuilder {
   const TodayTasksSnapshotBuilder({required this.taskRepository});
 
   /// Maximum number of task rows rendered directly in the widget layout.
-  static const int maxVisibleItems = 4;
+  static const int maxVisibleItems = 20;
 
   /// Repository queried for today's pending tasks.
   final TaskRepository taskRepository;

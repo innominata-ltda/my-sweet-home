@@ -95,15 +95,21 @@ void main() {
     expect(block, isNotNull);
     expect(block, contains('@xml/widget_shopping_list_info'));
 
+    expect(manifest, contains('WidgetListRemoteViewsService'));
+
     final layout = File(
       'android/app/src/main/res/layout/widget_shopping_list.xml',
     ).readAsStringSync();
-    for (var i = 0; i < 5; i++) {
-      expect(layout, contains('widget_shopping_row_$i'));
-      expect(layout, contains('widget_shopping_check_$i'));
-    }
+    expect(layout, contains('<ListView'));
+    expect(layout, contains('widget_shopping_list'));
     expect(layout, contains('widget_shopping_overflow'));
     expect(layout, contains('widget_shopping_empty'));
+
+    final itemLayout = File(
+      'android/app/src/main/res/layout/widget_list_item_shopping.xml',
+    ).readAsStringSync();
+    expect(itemLayout, contains('widget_list_shopping_check'));
+    expect(itemLayout, contains('android:minHeight="40dp"'));
 
     final pt = File(
       'android/app/src/main/res/values-pt/widget_shopping_list_strings.xml',

@@ -151,11 +151,16 @@ void main() {
           .split(' '),
     );
     final layout = hasAll('res/layout/widget_first_home_checklist.xml', [
-      ...'widget_checklist_root widget_checklist_progress_label widget_checklist_percent_badge widget_checklist_progress_bar @android:style/Widget.ProgressBar.Horizontal ellipsize="end" maxLines="1" widget_checklist_overflow widget_checklist_completed widget_checklist_empty'
+      ...'widget_checklist_root widget_checklist_progress_label widget_checklist_percent_badge widget_checklist_progress_bar @android:style/Widget.ProgressBar.Horizontal <ListView widget_checklist_list widget_checklist_overflow widget_checklist_completed widget_checklist_empty'
           .split(' '),
-      for (var i = 0; i < 3; i++) ...['row_checklist_$i', 'checklist_title_$i'],
     ]);
     expect(layout, isNot(contains('?android:')));
+    hasAll('res/layout/widget_list_item_checklist.xml', [
+      'widget_list_checklist_check',
+      'widget_list_checklist_title',
+      'ellipsize="end"',
+      'maxLines="1"',
+    ]);
 
     final en = hasAll('res/values/widget_first_home_checklist_strings.xml', [
       'First home ready!',

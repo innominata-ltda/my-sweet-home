@@ -46,12 +46,14 @@ void main() {
       ),
     );
     expect(payload['remainingCount'], 6);
-    expect(payload['overflowCount'], 2);
+    expect(payload['overflowCount'], 0);
     expect(payload['items'], [
       {'id': 'od', 'title': 'Overdue', 'overdue': true},
       {'id': 'eq', 'title': 'Exact', 'overdue': false},
       {'id': 's1', 'title': 'Same A', 'overdue': false},
       {'id': 's2', 'title': 'Same B', 'overdue': false},
+      {'id': 'n1', 'title': 'Null 1', 'overdue': false},
+      {'id': 'n2', 'title': 'Null 2', 'overdue': false},
     ]);
 
     repo.tasks.removeWhere((t) => !t.isCompleted && !t.isDeleted);

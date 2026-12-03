@@ -144,16 +144,23 @@ void main() {
         expect(manifest, contains('android.appwidget.action.APPWIDGET_UPDATE'));
         expect(manifest, contains('@xml/widget_due_bills_info'));
 
+        expect(manifest, contains('WidgetListRemoteViewsService'));
+        expect(manifest, contains('android.permission.BIND_REMOTEVIEWS'));
+
         final layout = File(
           'android/app/src/main/res/layout/widget_due_bills.xml',
         ).readAsStringSync();
-        for (var i = 0; i < 4; i++) {
-          expect(layout, contains('row_bill_$i'));
-        }
+        expect(layout, contains('<ListView'));
+        expect(layout, contains('widget_due_bills_list'));
         expect(layout, contains('widget_due_bills_overflow'));
-        expect(layout, contains('widget_due_bills_empty_container'));
-        expect(layout, contains('android:ellipsize="end"'));
-        expect(layout, contains('android:maxLines="1"'));
+        expect(layout, contains('widget_due_bills_empty'));
+
+        final itemLayout = File(
+          'android/app/src/main/res/layout/widget_list_item_bill.xml',
+        ).readAsStringSync();
+        expect(itemLayout, contains('widget_list_bill_row'));
+        expect(itemLayout, contains('android:ellipsize="end"'));
+        expect(itemLayout, contains('android:maxLines="1"'));
 
         final info = File(
           'android/app/src/main/res/xml/widget_due_bills_info.xml',
