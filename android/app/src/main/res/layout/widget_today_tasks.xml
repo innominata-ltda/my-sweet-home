@@ -42,9 +42,10 @@
             android:visibility="gone">
             <ImageButton
                 android:id="@+id/widget_today_tasks_checkbox_1"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="8dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:padding="9dp"
                 android:background="@drawable/widget_card_background"
                 android:contentDescription="@string/widget_today_tasks_complete_action" />
             <TextView
@@ -74,9 +75,10 @@
             android:visibility="gone">
             <ImageButton
                 android:id="@+id/widget_today_tasks_checkbox_2"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="8dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:padding="9dp"
                 android:background="@drawable/widget_card_background"
                 android:contentDescription="@string/widget_today_tasks_complete_action" />
             <TextView
@@ -106,9 +108,10 @@
             android:visibility="gone">
             <ImageButton
                 android:id="@+id/widget_today_tasks_checkbox_3"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="8dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:padding="9dp"
                 android:background="@drawable/widget_card_background"
                 android:contentDescription="@string/widget_today_tasks_complete_action" />
             <TextView
@@ -138,9 +141,10 @@
             android:visibility="gone">
             <ImageButton
                 android:id="@+id/widget_today_tasks_checkbox_4"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginEnd="8dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:padding="9dp"
                 android:background="@drawable/widget_card_background"
                 android:contentDescription="@string/widget_today_tasks_complete_action" />
             <TextView

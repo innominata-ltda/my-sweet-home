@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/home_widgets/actions/check_shopping_item_widget_action.dart';
 import 'package:my_sweet_home/app/home_widgets/actions/complete_task_widget_action.dart';
+import 'package:my_sweet_home/app/home_widgets/actions/toggle_checklist_item_widget_action.dart';
 import 'package:my_sweet_home/app/home_widgets/builders/due_bills_snapshot_builder.dart';
 import 'package:my_sweet_home/app/home_widgets/builders/economy_goal_snapshot_builder.dart';
 import 'package:my_sweet_home/app/home_widgets/builders/favorite_recipes_snapshot_builder.dart';
@@ -75,6 +76,9 @@ HomeWidgetActionDispatcher buildAppHomeWidgetActionDispatcher(Ref ref) {
   CheckShoppingItemWidgetAction(
     shoppingListRepository: ref.watch(shoppingListRepositoryProvider),
     clock: ref.watch(clockProvider),
+  ).registerOn(dispatcher);
+  ToggleChecklistItemWidgetAction(
+    checklistRepository: ref.watch(checklistRepositoryProvider),
   ).registerOn(dispatcher);
   return dispatcher;
 }
