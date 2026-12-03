@@ -25,7 +25,7 @@ gradle.taskGraph.whenReady {
 
 android {
     namespace = "br.com.innominata.mysweethome"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
