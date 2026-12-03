@@ -30,6 +30,15 @@ data class WidgetSnapshot(
 )
 
 /**
+ * Launcher-allocated widget dimensions in dp.
+ */
+data class WidgetSize(val widthDp: Int, val heightDp: Int) {
+    val isCompactWidth: Boolean get() = widthDp in 1 until 190
+    val isCompactHeight: Boolean get() = heightDp in 1 until 130
+    val isExpandedHeight: Boolean get() = heightDp >= 180
+}
+
+/**
  * Shared base class for all My Sweet Home Android home screen widgets.
  *
  * Centralizes versioned snapshot JSON deserialization, privacy masking helpers,
@@ -94,6 +103,16 @@ abstract class BaseHomeWidgetProvider : HomeWidgetProvider() {
             intArrayOf(appWidgetId),
             HomeWidgetPlugin.getData(context),
         )
+    }
+
+    protected fun readWidgetSize(
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+    ): WidgetSize {
+        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+        val widthDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+        val heightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+        return WidgetSize(widthDp = widthDp, heightDp = heightDp)
     }
 
     /**
