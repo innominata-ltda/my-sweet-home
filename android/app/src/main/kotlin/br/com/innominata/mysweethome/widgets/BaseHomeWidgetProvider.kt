@@ -1,14 +1,20 @@
 package br.com.innominata.mysweethome.widgets
 
 import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import br.com.innominata.mysweethome.MainActivity
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+import es.antonborri.home_widget.HomeWidgetBackgroundReceiver
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
+import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 import org.json.JSONException
 import org.json.JSONObject
@@ -27,13 +33,16 @@ data class WidgetSnapshot(
  * Shared base class for all My Sweet Home Android home screen widgets.
  *
  * Centralizes versioned snapshot JSON deserialization, privacy masking helpers,
- * empty-state visibility toggles, and `home_widget` [PendingIntent] creation.
+ * empty-state visibility toggles, resize re-rendering, and `home_widget`
+ * [PendingIntent] creation.
  */
 abstract class BaseHomeWidgetProvider : HomeWidgetProvider() {
 
     companion object {
         const val SUPPORTED_SCHEMA_VERSION = 1
         const val MASKED_VALUE = "••••"
+        private const val ACTION_LAUNCH = "es.antonborri.home_widget.action.LAUNCH"
+        private const val ACTION_BACKGROUND = "es.antonborri.home_widget.action.BACKGROUND"
 
         /**
          * Parses a JSON snapshot envelope string matching schema version 1.
@@ -70,6 +79,21 @@ abstract class BaseHomeWidgetProvider : HomeWidgetProvider() {
                 null
             }
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        onUpdate(
+            context,
+            appWidgetManager,
+            intArrayOf(appWidgetId),
+            HomeWidgetPlugin.getData(context),
+        )
     }
 
     /**
@@ -115,6 +139,61 @@ abstract class BaseHomeWidgetProvider : HomeWidgetProvider() {
             context,
             Uri.parse(uriString),
         )
+    }
+
+    /**
+     * Creates a mutable [PendingIntent] template for `ListView` widget items
+     * that dispatches `fillInIntent` URIs to `HomeWidgetBackgroundReceiver`.
+     */
+    protected fun createBackgroundTemplatePendingIntent(
+        context: Context,
+        requestCode: Int = 0,
+    ): PendingIntent {
+        val intent = Intent(context, HomeWidgetBackgroundReceiver::class.java).apply {
+            action = ACTION_BACKGROUND
+        }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+        return PendingIntent.getBroadcast(context, requestCode, intent, flags)
+    }
+
+    /**
+     * Creates a mutable [PendingIntent] template for `ListView` widget items
+     * that launches [MainActivity] with `fillInIntent` deep-link URIs.
+     */
+    protected fun createLaunchTemplatePendingIntent(
+        context: Context,
+        requestCode: Int = 0,
+    ): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            action = ACTION_LAUNCH
+        }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+        return PendingIntent.getActivity(context, requestCode, intent, flags)
+    }
+
+    /**
+     * Binds [WidgetListRemoteViewsService] to [listViewId] and triggers data refresh.
+     */
+    protected fun bindRemoteListAdapter(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        views: RemoteViews,
+        listViewId: Int,
+        widgetKind: String,
+        pendingIntentTemplate: PendingIntent,
+    ) {
+        val serviceIntent = Intent(context, WidgetListRemoteViewsService::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            putExtra(WidgetListRemoteViewsService.EXTRA_WIDGET_KIND, widgetKind)
+            data = Uri.parse("mshwidget://remote_adapter/$widgetKind/$appWidgetId")
+        }
+        @Suppress("DEPRECATION")
+        views.setRemoteAdapter(listViewId, serviceIntent)
+        views.setPendingIntentTemplate(listViewId, pendingIntentTemplate)
+        appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, listViewId)
     }
 
     /**
