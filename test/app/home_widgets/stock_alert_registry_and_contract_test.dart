@@ -111,16 +111,15 @@ void main() {
     );
     final layout = _hasAll(
       '$a/res/layout/widget_stock_alert.xml',
-      'widget_stock_alert_total_badge|widget_stock_alert_overflow|'
-          'widget_stock_alert_empty|WidgetContainer|WidgetTitle|WidgetCaption',
+      '<ListView|widget_stock_alert_list|widget_stock_alert_total_badge|'
+          'widget_stock_alert_overflow|widget_stock_alert_empty|'
+          'WidgetContainer|WidgetTitle|WidgetCaption',
     );
     expect(layout, isNot(contains('?android:')));
-    for (var i = 0; i < 4; i++) {
-      _tokens(
-        layout,
-        'row_stock_$i|stock_severity_$i|stock_name_$i|stock_qty_$i',
-      );
-    }
+    _hasAll(
+      '$a/res/layout/widget_list_item_stock.xml',
+      'widget_list_stock_row|widget_list_stock_severity|widget_list_stock_name|widget_list_stock_qty',
+    );
 
     final en = _hasAll(
       '$a/res/values/widget_stock_alert_strings.xml',

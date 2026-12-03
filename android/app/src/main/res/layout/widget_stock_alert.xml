@@ -2,141 +2,69 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_stock_alert_root"
     style="@style/WidgetContainer"
-    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingBottom="10dp" android:paddingTop="10dp">
+    android:paddingBottom="10dp"
+    android:paddingTop="10dp">
 
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_vertical" android:orientation="horizontal"
+        android:id="@+id/widget_stock_alert_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingBottom="4dp">
         <TextView
             android:id="@+id/widget_stock_alert_title"
             style="@style/WidgetTitle"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/widget_stock_alert_title"
             android:textSize="14sp" />
         <TextView
             android:id="@+id/widget_stock_alert_total_badge"
             style="@style/WidgetBadge"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:visibility="gone" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/widget_stock_alert_content"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:orientation="vertical">
-
-        <LinearLayout
-            android:id="@+id/row_stock_0"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="2dp" android:visibility="gone">
-            <TextView
-                android:id="@+id/stock_severity_0" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:background="@color/widget_surface_variant"
-                android:paddingHorizontal="6dp" android:paddingVertical="1dp" android:textStyle="bold" />
-            <TextView
-                android:id="@+id/stock_name_0"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:ellipsize="end" android:maxLines="1"
-                android:textColor="@color/widget_text_primary" android:textSize="12sp" />
-            <TextView
-                android:id="@+id/stock_qty_0" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="6dp" android:maxLines="1" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/row_stock_1"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="2dp" android:visibility="gone">
-            <TextView
-                android:id="@+id/stock_severity_1" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:background="@color/widget_surface_variant"
-                android:paddingHorizontal="6dp" android:paddingVertical="1dp" android:textStyle="bold" />
-            <TextView
-                android:id="@+id/stock_name_1"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:ellipsize="end" android:maxLines="1"
-                android:textColor="@color/widget_text_primary" android:textSize="12sp" />
-            <TextView
-                android:id="@+id/stock_qty_1" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="6dp" android:maxLines="1" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/row_stock_2"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="2dp" android:visibility="gone">
-            <TextView
-                android:id="@+id/stock_severity_2" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:background="@color/widget_surface_variant"
-                android:paddingHorizontal="6dp" android:paddingVertical="1dp" android:textStyle="bold" />
-            <TextView
-                android:id="@+id/stock_name_2"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:ellipsize="end" android:maxLines="1"
-                android:textColor="@color/widget_text_primary" android:textSize="12sp" />
-            <TextView
-                android:id="@+id/stock_qty_2" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="6dp" android:maxLines="1" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/row_stock_3"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="2dp" android:visibility="gone">
-            <TextView
-                android:id="@+id/stock_severity_3" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:background="@color/widget_surface_variant"
-                android:paddingHorizontal="6dp" android:paddingVertical="1dp" android:textStyle="bold" />
-            <TextView
-                android:id="@+id/stock_name_3"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:ellipsize="end" android:maxLines="1"
-                android:textColor="@color/widget_text_primary" android:textSize="12sp" />
-            <TextView
-                android:id="@+id/stock_qty_3" style="@style/WidgetCaption"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="6dp" android:maxLines="1" />
-        </LinearLayout>
-
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <ListView
+            android:id="@+id/widget_stock_alert_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:divider="@null"
+            android:dividerHeight="0dp" />
         <TextView
             android:id="@+id/widget_stock_alert_overflow"
             style="@style/WidgetCaption"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:paddingTop="2dp"
-            android:textColor="@color/widget_primary" android:textStyle="bold"
+            android:textColor="@color/widget_primary"
+            android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
 
-    <LinearLayout
+    <TextView
         android:id="@+id/widget_stock_alert_empty"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center" android:orientation="vertical" android:visibility="gone">
-        <TextView
-            android:id="@+id/widget_stock_alert_empty_text"
-            style="@style/WidgetSubtitle"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:gravity="center" android:maxLines="2"
-            android:text="@string/widget_stock_alert_empty" />
-        <TextView
-            android:id="@+id/widget_stock_alert_empty_hint"
-            style="@style/WidgetCaption"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:gravity="center" android:paddingTop="2dp"
-            android:text="@string/widget_tap_to_open" />
-    </LinearLayout>
+        style="@style/WidgetSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:maxLines="2"
+        android:text="@string/widget_no_data"
+        android:visibility="visible" />
 </LinearLayout>

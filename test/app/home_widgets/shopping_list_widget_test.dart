@@ -110,14 +110,28 @@ void main() {
         expect(payload!['listId'], 'default');
         expect(payload['listName'], 'Groceries');
         expect(payload['totalUnchecked'], 7);
-        expect(payload['overflowCount'], 2);
+        expect(payload['overflowCount'], 0);
         expect(payload['items'], [
           {'id': 'i1', 'name': 'Rice', 'quantity': '1 kg'},
           {'id': 'i2', 'name': 'Sugar', 'quantity': '500 g'},
           {'id': 'i3', 'name': 'Eggs', 'quantity': '2 un'},
           {'id': 'i4', 'name': 'Milk', 'quantity': '1.5 l'},
           {'id': 'i5', 'name': 'Salt', 'quantity': ''},
+          {'id': 'i6', 'name': 'Fallback Coffee', 'quantity': '0.25 g'},
+          {'id': 'i7', 'name': 'Bread', 'quantity': ''},
         ]);
+
+        final cappedRepo = _FakeShoppingListRepository([
+          makeList(
+            'default',
+            items: [for (var i = 0; i < 22; i++) item('x$i', 'Item $i')],
+          ),
+        ]);
+        final capped = (await ShoppingListSnapshotBuilder(
+          shoppingListRepository: cappedRepo,
+        ).buildPayload(hideValues: false, nowUtc: fixedNow))!;
+        expect((capped['items'] as List).length, 20);
+        expect(capped['overflowCount'], 2);
 
         final repo2 = _FakeShoppingListRepository([
           makeList(

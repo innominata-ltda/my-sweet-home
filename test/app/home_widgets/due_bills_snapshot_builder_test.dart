@@ -163,14 +163,16 @@ void main() {
           nowUtc: nowUtc,
         );
         expect(payload!['totalCount'], 6);
-        expect(payload['overflowCount'], 2);
+        expect(payload['overflowCount'], 0);
         final items = dueBillItemsOf(payload);
-        expect(items.length, 4);
+        expect(items.length, 6);
         expect(items.map((e) => e['title']), [
           'Alpha',
           'Alpha',
           'Zulu',
           'Gamma',
+          'Delta',
+          'Echo',
         ]);
         expect(items[0]['amountText'], r'R$ 11,00');
         expect(items[1]['amountText'], r'R$ 22,00');

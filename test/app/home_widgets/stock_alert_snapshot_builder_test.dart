@@ -30,7 +30,7 @@ void main() {
   });
 
   group('StockAlertSnapshotBuilder', () {
-    test('sorts critical/warning, normalizes units, caps at 4', () async {
+    test('sorts critical/warning, normalizes units, caps at 20', () async {
       productRepo.seedPairs(
         'p1:Milk,p2:Butter,p3:Rice,p4:Sugar,p5:apple,p6:Banana,p7:Coffee,p8:Beans',
       );
@@ -49,13 +49,23 @@ void main() {
       final payload = await run();
       expect(builder.kind, HomeWidgetKind.stockAlert);
       expect(payload!['totalAlerts'], 6);
-      expect(payload['overflowCount'], 2);
+      expect(payload['overflowCount'], 0);
       expect(_fmt(payload), [
         's-crit-neg|critical|-0.5 g|Butter',
         's-crit-0|critical|0 un|Milk',
         's-warn-a|warning|1 un|apple',
         's-warn-cross|warning|1 un|Banana',
+        's-warn-frac|warning|0.25 l|Coffee',
+        's-warn-dim|warning|500 g|Rice',
       ]);
+
+      stockRepo.seed([
+        for (var i = 0; i < 22; i++)
+          _s('s-$i', 'p1', 0, Unit.un, 1000, Unit.un),
+      ]);
+      final capped = (await run())!;
+      expect((capped['items'] as List).length, 20);
+      expect(capped['overflowCount'], 2);
     });
 
     test('tie-breaks equal normalized qty and name by id', () async {

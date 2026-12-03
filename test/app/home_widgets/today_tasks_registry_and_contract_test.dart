@@ -110,13 +110,15 @@ void main() {
       '@layout/widget_today_tasks',
     ]);
     hasAll('android/app/src/main/res/layout/widget_today_tasks.xml', [
-      for (var i = 1; i <= 4; i++) ...[
-        'widget_today_tasks_checkbox_$i',
-        'widget_today_tasks_title_$i',
-        'widget_today_tasks_overdue_$i',
-      ],
+      '<ListView',
+      'widget_today_tasks_list',
       'widget_today_tasks_overflow',
       'widget_today_tasks_empty',
+    ]);
+    hasAll('android/app/src/main/res/layout/widget_list_item_task.xml', [
+      'widget_list_task_check',
+      'widget_list_task_title',
+      'widget_list_task_overdue',
     ]);
     hasAll('android/app/src/main/res/values/widget_today_tasks_strings.xml', [
       'All done for today',

@@ -47,7 +47,7 @@ void main() {
   final nowUtc = DateTime.utc(2026, 12, 2, 10);
 
   group('FirstHomeChecklistSnapshotBuilder', () {
-    test('computes progress, sorts pending deterministically, caps at 3 with overflow', () async {
+    test('computes progress, sorts pending deterministically, caps at 20 with overflow', () async {
       final repo = _FakeChecklistRepo([
         _item('m1', 'Broom', marked: true, position: 0),
         _item('m2', 'Mop', marked: true, position: 1),
@@ -71,12 +71,23 @@ void main() {
       expect(payload['completedCount'], 2);
       expect(payload['percent'], 28);
       expect(payload['isCompleted'], isFalse);
-      expect(payload['pendingOverflowCount'], 2);
+      expect(payload['pendingOverflowCount'], 0);
       expect(payload['pendingItems'], <Map<String, Object?>>[
         {'id': 'p1', 'title': 'First', 'roomCategory': 'Kitchen'},
         {'id': 'p2', 'title': 'Alpha', 'roomCategory': 'Living'},
         {'id': 'p4', 'title': 'alpha', 'roomCategory': 'Bath'},
+        {'id': 'p3', 'title': 'Beta', 'roomCategory': 'Kitchen'},
+        {'id': 'p5', 'title': 'Zebra', 'roomCategory': 'Bedroom'},
       ]);
+
+      final cappedRepo = _FakeChecklistRepo([
+        for (var i = 0; i < 23; i++) _item('c$i', 'Item $i', position: i),
+      ]);
+      final cappedPayload = (await FirstHomeChecklistSnapshotBuilder(
+        checklistRepository: cappedRepo,
+      ).buildPayload(hideValues: false, nowUtc: nowUtc))!;
+      expect((cappedPayload['pendingItems'] as List).length, 20);
+      expect(cappedPayload['pendingOverflowCount'], 3);
     });
 
     test('computes 0% when items exist and none are marked', () async {

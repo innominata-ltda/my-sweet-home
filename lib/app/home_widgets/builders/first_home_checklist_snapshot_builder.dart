@@ -10,7 +10,7 @@ class FirstHomeChecklistSnapshotBuilder implements HomeWidgetSnapshotBuilder {
   const FirstHomeChecklistSnapshotBuilder({required this.checklistRepository});
 
   /// Maximum number of pending items rendered directly in the widget layout.
-  static const int maxVisiblePendingItems = 3;
+  static const int maxVisiblePendingItems = 20;
 
   /// Repository queried for first-home checklist items.
   final ChecklistRepository checklistRepository;
