@@ -3,6 +3,7 @@ package br.com.innominata.mysweethome.widgets
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import br.com.innominata.mysweethome.R
@@ -34,11 +35,16 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
         for (appWidgetId in appWidgetIds) {
-            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot))
+            val size = readWidgetSize(appWidgetManager, appWidgetId)
+            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size))
         }
     }
 
-    internal fun buildRemoteViews(context: Context, snapshot: WidgetSnapshot?): RemoteViews {
+    internal fun buildRemoteViews(
+        context: Context,
+        snapshot: WidgetSnapshot?,
+        size: WidgetSize = WidgetSize(0, 0),
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_month_balance)
         val expensesIntent = createLaunchPendingIntent(context, URI_EXPENSES)
         val budgetIntent = createLaunchPendingIntent(context, URI_BUDGET)
@@ -65,9 +71,15 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
         val spentDisplay = formatValueOrMask(rawSpent, hideValues, context.getString(R.string.widget_no_data))
         views.setTextViewText(R.id.widget_month_balance_month, formatMonthLabel(context, payload.optString("monthIso", "")))
         views.setTextViewText(R.id.widget_month_balance_spent_value, spentDisplay)
+        val spentSp = when {
+            size.isCompactHeight -> 18f
+            size.isExpandedHeight -> 26f
+            else -> 22f
+        }
+        views.setTextViewTextSize(R.id.widget_month_balance_spent_value, TypedValue.COMPLEX_UNIT_SP, spentSp)
 
         if (status == "noBudget") {
-            bindNoBudgetState(views, context, hideValues, payload.optBoolean("hasExpenses", false))
+            bindNoBudgetState(views, context, hideValues, payload.optBoolean("hasExpenses", false), size)
             return views
         }
 
@@ -90,7 +102,10 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
         }
         views.setTextViewText(R.id.widget_month_balance_remaining, context.getString(remainingFormat, remainingDisplay))
         views.setTextColor(R.id.widget_month_balance_remaining, context.getColor(statusColorRes(status)))
-        views.setViewVisibility(R.id.widget_month_balance_budget_limit, View.VISIBLE)
+        views.setViewVisibility(
+            R.id.widget_month_balance_budget_limit,
+            if (size.isCompactHeight) View.GONE else View.VISIBLE,
+        )
         views.setTextViewText(
             R.id.widget_month_balance_budget_limit,
             context.getString(R.string.widget_month_balance_budget_format, budgetDisplay),
@@ -103,6 +118,7 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
         context: Context,
         hideValues: Boolean,
         hasExpenses: Boolean,
+        size: WidgetSize,
     ) {
         views.setTextViewText(R.id.widget_month_balance_budget_badge, context.getString(R.string.widget_month_balance_no_budget))
         views.setViewVisibility(R.id.widget_month_balance_progress_container, View.GONE)
@@ -116,7 +132,7 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
         views.setTextViewText(R.id.widget_month_balance_remaining, remainingLabel)
         views.setTextColor(R.id.widget_month_balance_remaining, context.getColor(colorRes))
 
-        if (!hideValues && !hasExpenses) {
+        if (!hideValues && !hasExpenses && !size.isCompactHeight) {
             views.setViewVisibility(R.id.widget_month_balance_budget_limit, View.VISIBLE)
             views.setTextViewText(R.id.widget_month_balance_budget_limit, context.getString(R.string.widget_month_balance_set_budget))
         } else {

@@ -3,6 +3,7 @@ package br.com.innominata.mysweethome.widgets
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import br.com.innominata.mysweethome.R
@@ -34,11 +35,16 @@ class EconomyGoalWidgetProvider : BaseHomeWidgetProvider() {
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
         for (appWidgetId in appWidgetIds) {
-            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot))
+            val size = readWidgetSize(appWidgetManager, appWidgetId)
+            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size))
         }
     }
 
-    internal fun buildRemoteViews(context: Context, snapshot: WidgetSnapshot?): RemoteViews {
+    internal fun buildRemoteViews(
+        context: Context,
+        snapshot: WidgetSnapshot?,
+        size: WidgetSize = WidgetSize(0, 0),
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_economy_goal)
         views.setOnClickPendingIntent(R.id.widget_economy_goal_root, createLaunchPendingIntent(context, DEEP_LINK_URI))
 
@@ -82,6 +88,13 @@ class EconomyGoalWidgetProvider : BaseHomeWidgetProvider() {
         views.setTextViewText(R.id.widget_economy_goal_saved_label, context.getString(savedLabelRes))
         views.setTextViewText(R.id.widget_economy_goal_saved_value, formatValueOrMask(rawSaved, hideValues, masked))
         views.setTextColor(R.id.widget_economy_goal_saved_value, context.getColor(savedColorRes))
+        val savedSp = when {
+            size.isCompactHeight -> 16f
+            size.isExpandedHeight -> 24f
+            else -> 20f
+        }
+        views.setTextViewTextSize(R.id.widget_economy_goal_saved_value, TypedValue.COMPLEX_UNIT_SP, savedSp)
+        views.setViewVisibility(R.id.widget_economy_goal_target, if (size.isCompactHeight) View.GONE else View.VISIBLE)
         views.setTextViewText(R.id.widget_economy_goal_target, context.getString(R.string.widget_economy_goal_target_format, targetDisplay))
         views.setTextColor(R.id.widget_economy_goal_target, context.getColor(R.color.widget_text_secondary))
         return views

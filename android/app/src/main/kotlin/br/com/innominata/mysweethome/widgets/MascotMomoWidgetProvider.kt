@@ -3,6 +3,8 @@ package br.com.innominata.mysweethome.widgets
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import br.com.innominata.mysweethome.R
 import org.json.JSONObject
@@ -30,11 +32,16 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
         for (appWidgetId in appWidgetIds) {
-            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot))
+            val size = readWidgetSize(appWidgetManager, appWidgetId)
+            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size))
         }
     }
 
-    internal fun buildRemoteViews(context: Context, snapshot: WidgetSnapshot?): RemoteViews {
+    internal fun buildRemoteViews(
+        context: Context,
+        snapshot: WidgetSnapshot?,
+        size: WidgetSize = WidgetSize(0, 0),
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_mascot_momo)
         val mascotIntent = createLaunchPendingIntent(context, URI_MASCOT)
         val dashboardIntent = createLaunchPendingIntent(context, URI_DASHBOARD)
@@ -69,6 +76,10 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
             context.getString(R.string.widget_mascot_momo_avatar_cd, name),
         )
         views.setTextViewText(R.id.widget_mascot_momo_name, name)
+        views.setViewVisibility(
+            R.id.widget_mascot_momo_mood_label,
+            if (size.isCompactWidth) View.GONE else View.VISIBLE,
+        )
         views.setTextViewText(
             R.id.widget_mascot_momo_mood_label,
             context.getString(moodLabelRes(mood)),
@@ -77,6 +88,18 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
             R.id.widget_mascot_momo_mood_label,
             context.getColor(moodColorRes(mood)),
         )
+        val msgSp = when {
+            size.isCompactHeight || size.isCompactWidth -> 12f
+            size.isExpandedHeight -> 14f
+            else -> 13f
+        }
+        val msgLines = when {
+            size.isCompactHeight -> 2
+            size.isExpandedHeight -> 4
+            else -> 3
+        }
+        views.setTextViewTextSize(R.id.widget_mascot_momo_message, TypedValue.COMPLEX_UNIT_SP, msgSp)
+        views.setInt(R.id.widget_mascot_momo_message, "setMaxLines", msgLines)
         views.setTextViewText(
             R.id.widget_mascot_momo_message,
             resolveMessage(context, messageKey, count, amountText),
