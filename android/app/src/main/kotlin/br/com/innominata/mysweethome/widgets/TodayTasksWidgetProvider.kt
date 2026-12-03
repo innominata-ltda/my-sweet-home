@@ -31,6 +31,7 @@ class TodayTasksWidgetProvider : BaseHomeWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_today_tasks)
             views.setOnClickPendingIntent(R.id.widget_today_tasks_header, launchIntent)
+            views.setOnClickPendingIntent(R.id.widget_today_tasks_add, createLaunchPendingIntent(context, "mshwidget://quick/tasks"))
             views.setOnClickPendingIntent(R.id.widget_today_tasks_empty, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_today_tasks_overflow, launchIntent)
 

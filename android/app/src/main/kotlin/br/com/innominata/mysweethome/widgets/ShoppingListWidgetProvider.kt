@@ -42,6 +42,7 @@ class ShoppingListWidgetProvider : BaseHomeWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_shopping_list)
             views.setOnClickPendingIntent(R.id.widget_shopping_header, launchIntent)
+            views.setOnClickPendingIntent(R.id.widget_shopping_add, createLaunchPendingIntent(context, "mshwidget://quick/shopping"))
             views.setOnClickPendingIntent(R.id.widget_shopping_empty, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_shopping_overflow, launchIntent)
             views.setTextViewText(R.id.widget_shopping_title, listName)
