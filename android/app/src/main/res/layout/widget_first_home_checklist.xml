@@ -45,11 +45,13 @@
             android:id="@+id/row_checklist_0"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="1dp" android:visibility="gone">
+            android:visibility="gone">
             <TextView
+                android:id="@+id/checklist_check_0"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:text="•"
-                android:textColor="@color/widget_primary" android:textSize="12sp" />
+                android:contentDescription="@string/widget_checklist_label"
+                android:gravity="center" android:minHeight="40dp" android:minWidth="40dp"
+                android:text="☐" android:textColor="@color/widget_primary" android:textSize="16sp" />
             <TextView
                 android:id="@+id/checklist_title_0"
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
@@ -60,11 +62,13 @@
             android:id="@+id/row_checklist_1"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="1dp" android:visibility="gone">
+            android:visibility="gone">
             <TextView
+                android:id="@+id/checklist_check_1"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:text="•"
-                android:textColor="@color/widget_primary" android:textSize="12sp" />
+                android:contentDescription="@string/widget_checklist_label"
+                android:gravity="center" android:minHeight="40dp" android:minWidth="40dp"
+                android:text="☐" android:textColor="@color/widget_primary" android:textSize="16sp" />
             <TextView
                 android:id="@+id/checklist_title_1"
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
@@ -75,11 +79,13 @@
             android:id="@+id/row_checklist_2"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="1dp" android:visibility="gone">
+            android:visibility="gone">
             <TextView
+                android:id="@+id/checklist_check_2"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:text="•"
-                android:textColor="@color/widget_primary" android:textSize="12sp" />
+                android:contentDescription="@string/widget_checklist_label"
+                android:gravity="center" android:minHeight="40dp" android:minWidth="40dp"
+                android:text="☐" android:textColor="@color/widget_primary" android:textSize="16sp" />
             <TextView
                 android:id="@+id/checklist_title_2"
                 android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
