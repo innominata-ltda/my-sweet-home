@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.4.1](https://github.com/innominata-ltda/my-sweet-home/compare/v0.4.0...v0.4.1) - 2026-12-04
+
+### Added
+- **app:** add quick add header buttons to high-use widgets [#137] (d2fbca1)
+- **app:** add checklist preview and contract test [#136] (c644e74)
+- **app:** add resize breakpoints to summary and recipes widgets [#135] (419bfd7)
+- **app:** update stock alert widget layout to ListView [#134] (6c02f94)
+- **app:** wire checklist check-off and 40dp widget touch targets [#133] (08c3eb0)
+
+### Fixed
+- **app:** bootstrap database and dispatcher in widget background isolate [#132] (1d09505)
+
 ## [0.4.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.3.0...v0.4.0) - 2026-12-02
 
 ### Added
