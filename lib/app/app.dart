@@ -35,7 +35,10 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycleListener = AppLifecycleListener(onResume: _onAppResumed);
+    _lifecycleListener = AppLifecycleListener(
+      onResume: _onAppResumed,
+      onPause: _onAppPaused,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_rescheduleOnBoot());
@@ -59,6 +62,10 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
 
   void _onAppResumed() {
     unawaited(_scheduleRetention());
+    unawaited(_syncHomeWidgets());
+  }
+
+  void _onAppPaused() {
     unawaited(_syncHomeWidgets());
   }
 

@@ -10,7 +10,7 @@ import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
 
 /// Maximum number of due bill rows rendered in the 4x2 Android home widget.
-const int dueBillsWidgetMaxVisibleItems = 4;
+const int dueBillsWidgetMaxVisibleItems = 20;
 
 /// Builds the JSON payload for the Due Bills home screen widget.
 class DueBillsSnapshotBuilder implements HomeWidgetSnapshotBuilder {

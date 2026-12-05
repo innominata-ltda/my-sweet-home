@@ -2,6 +2,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_due_bills_description"
     android:initialLayout="@layout/widget_due_bills"
+    android:previewLayout="@layout/widget_due_bills_preview"
     android:minHeight="110dp"
     android:minWidth="250dp"
     android:resizeMode="horizontal|vertical"

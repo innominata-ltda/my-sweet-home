@@ -48,17 +48,29 @@ class FavoriteRecipesWidgetProvider : BaseHomeWidgetProvider() {
         val listLaunchIntent = createLaunchPendingIntent(context, DEEP_LINK_RECIPES)
 
         for (appWidgetId in appWidgetIds) {
+            val size = readWidgetSize(appWidgetManager, appWidgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_favorite_recipes)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_root, listLaunchIntent)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_header, listLaunchIntent)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_overflow, listLaunchIntent)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_empty, listLaunchIntent)
-            bindWidget(context, views, snapshot)
+            bindWidget(context, views, snapshot, size)
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
     }
 
-    private fun bindWidget(context: Context, views: RemoteViews, snapshot: WidgetSnapshot?) {
+    private fun maxRowsForSize(size: WidgetSize): Int = when {
+        size.heightDp in 1 until 130 -> 2
+        size.heightDp in 130 until 165 -> 3
+        else -> MAX_VISIBLE_ROWS
+    }
+
+    private fun bindWidget(
+        context: Context,
+        views: RemoteViews,
+        snapshot: WidgetSnapshot?,
+        size: WidgetSize = WidgetSize(0, 0),
+    ) {
         val payload = snapshot?.payload
         val items = extractVisibleItems(payload?.optJSONArray("items"))
         val hasContent = items.isNotEmpty()
@@ -85,8 +97,10 @@ class FavoriteRecipesWidgetProvider : BaseHomeWidgetProvider() {
         views.setViewVisibility(R.id.widget_favorite_recipes_badge, View.VISIBLE)
         views.setTextViewText(R.id.widget_favorite_recipes_badge, totalCount.toString())
 
+        val maxRows = maxRowsForSize(size)
+        val visibleCount = minOf(items.size, maxRows)
         for ((index, slot) in ROW_SLOTS.withIndex()) {
-            if (index >= items.size) {
+            if (index >= visibleCount) {
                 views.setViewVisibility(slot.rowId, View.GONE)
                 continue
             }
@@ -113,7 +127,7 @@ class FavoriteRecipesWidgetProvider : BaseHomeWidgetProvider() {
             views.setOnClickPendingIntent(slot.rowId, createLaunchPendingIntent(context, detailUri))
         }
 
-        val overflowCount = (payload?.optInt("overflowCount", 0) ?: 0).coerceAtLeast(0)
+        val overflowCount = (totalCount - visibleCount).coerceAtLeast(0)
         if (overflowCount > 0) {
             views.setViewVisibility(R.id.widget_favorite_recipes_overflow, View.VISIBLE)
             views.setTextViewText(

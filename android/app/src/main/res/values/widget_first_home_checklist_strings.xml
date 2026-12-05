@@ -9,4 +9,5 @@
     <string name="widget_checklist_overflow">+%1$d more</string>
     <string name="widget_checklist_completed">First home ready!</string>
     <string name="widget_checklist_empty">No checklist items yet</string>
+    <string name="widget_checklist_check_item_cd">Mark %1$s as completed</string>
 </resources>

@@ -18,7 +18,7 @@ class ShoppingListSnapshotBuilder implements HomeWidgetSnapshotBuilder {
   static const String defaultListId = 'default';
 
   /// Maximum number of unchecked items included in the widget payload.
-  static const int maxVisibleItems = 5;
+  static const int maxVisibleItems = 20;
 
   /// Repository queried for the active shopping list.
   final ShoppingListRepository shoppingListRepository;

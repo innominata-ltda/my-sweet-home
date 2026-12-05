@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_preview_month_label">Dez 2026</string>
+    <string name="widget_preview_month_spent">R$ 1.840,00</string>
+    <string name="widget_preview_month_percent">62%</string>
+    <string name="widget_preview_month_remaining">Restam R$ 1.160,00</string>
+
+    <string name="widget_preview_bill_1">Aluguel</string>
+    <string name="widget_preview_bill_1_amt">R$ 1.500</string>
+    <string name="widget_preview_bill_2">Internet</string>
+    <string name="widget_preview_bill_2_amt">R$ 119</string>
+
+    <string name="widget_preview_task_1">Tirar o lixo</string>
+    <string name="widget_preview_task_2">Regar plantas</string>
+
+    <string name="widget_preview_shop_1">Leite</string>
+    <string name="widget_preview_shop_1_qty">2 L</string>
+    <string name="widget_preview_shop_2">Café</string>
+    <string name="widget_preview_shop_2_qty">500 g</string>
+
+    <string name="widget_preview_momo_msg">2 tarefas esperando por você hoje</string>
+
+    <string name="widget_preview_stock_1">Arroz</string>
+    <string name="widget_preview_stock_1_qty">0 un</string>
+    <string name="widget_preview_stock_2">Detergente</string>
+    <string name="widget_preview_stock_2_qty">1 un</string>
+
+    <string name="widget_preview_goal_saved">R$ 850,00</string>
+    <string name="widget_preview_goal_percent">85%</string>
+    <string name="widget_preview_goal_target">Meta: R$ 1.000,00</string>
+
+    <string name="widget_preview_recipe_1">Bolo de Fubá</string>
+    <string name="widget_preview_recipe_1_time">40 min</string>
+    <string name="widget_preview_recipe_2">Arroz com Alho</string>
+    <string name="widget_preview_recipe_2_time">20 min</string>
+
+    <string name="widget_preview_check_progress">8/12</string>
+    <string name="widget_preview_check_percent">67%</string>
+    <string name="widget_preview_check_1">Comprar chaleira</string>
+    <string name="widget_preview_check_2">Instalar internet</string>
+</resources>

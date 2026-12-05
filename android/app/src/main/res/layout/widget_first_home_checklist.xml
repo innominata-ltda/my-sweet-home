@@ -11,98 +11,96 @@
 
     <LinearLayout
         android:id="@+id/widget_checklist_header"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_vertical" android:orientation="horizontal">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
         <TextView
-            android:id="@+id/widget_checklist_title" style="@style/WidgetCaption"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:text="@string/widget_checklist_title" android:textColor="@color/widget_text_primary"
-            android:textSize="13sp" android:textStyle="bold" />
+            android:id="@+id/widget_checklist_title"
+            style="@style/WidgetCaption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/widget_checklist_title"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
         <TextView
-            android:id="@+id/widget_checklist_progress_label" style="@style/WidgetCaption"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="4dp" android:textStyle="bold" android:visibility="gone" />
+            android:id="@+id/widget_checklist_progress_label"
+            style="@style/WidgetCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:textStyle="bold"
+            android:visibility="gone" />
         <TextView
-            android:id="@+id/widget_checklist_percent_badge" style="@style/WidgetBadge"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="6dp" android:visibility="gone" />
+            android:id="@+id/widget_checklist_percent_badge"
+            style="@style/WidgetBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <ProgressBar
         android:id="@+id/widget_checklist_progress_bar"
         style="@android:style/Widget.ProgressBar.Horizontal"
-        android:layout_width="match_parent" android:layout_height="6dp"
-        android:layout_marginTop="4dp" android:layout_marginBottom="4dp"
-        android:max="100" android:progress="0"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:max="100"
+        android:progress="0"
         android:progressBackgroundTint="@color/widget_surface_variant"
-        android:progressTint="@color/widget_primary" android:visibility="gone" />
+        android:progressTint="@color/widget_primary"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/widget_checklist_content"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:orientation="vertical" android:visibility="gone">
-        <LinearLayout
-            android:id="@+id/row_checklist_0"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="1dp" android:visibility="gone">
-            <TextView
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:text="•"
-                android:textColor="@color/widget_primary" android:textSize="12sp" />
-            <TextView
-                android:id="@+id/checklist_title_0"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:ellipsize="end" android:maxLines="1"
-                android:textColor="@color/widget_text_primary" android:textSize="12sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/row_checklist_1"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="1dp" android:visibility="gone">
-            <TextView
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:text="•"
-                android:textColor="@color/widget_primary" android:textSize="12sp" />
-            <TextView
-                android:id="@+id/checklist_title_1"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:ellipsize="end" android:maxLines="1"
-                android:textColor="@color/widget_text_primary" android:textSize="12sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/row_checklist_2"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingVertical="1dp" android:visibility="gone">
-            <TextView
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp" android:text="•"
-                android:textColor="@color/widget_primary" android:textSize="12sp" />
-            <TextView
-                android:id="@+id/checklist_title_2"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:ellipsize="end" android:maxLines="1"
-                android:textColor="@color/widget_text_primary" android:textSize="12sp" />
-        </LinearLayout>
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <ListView
+            android:id="@+id/widget_checklist_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:divider="@null"
+            android:dividerHeight="0dp" />
         <TextView
-            android:id="@+id/widget_checklist_overflow" style="@style/WidgetCaption"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:paddingTop="2dp" android:textColor="@color/widget_primary"
-            android:textStyle="bold" android:visibility="gone" />
+            android:id="@+id/widget_checklist_overflow"
+            style="@style/WidgetCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="2dp"
+            android:textColor="@color/widget_primary"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/widget_checklist_completed" style="@style/WidgetSubtitle"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center" android:maxLines="2"
-        android:text="@string/widget_checklist_completed" android:textColor="@color/widget_positive"
-        android:textStyle="bold" android:visibility="gone" />
+        android:id="@+id/widget_checklist_completed"
+        style="@style/WidgetSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:maxLines="2"
+        android:text="@string/widget_checklist_completed"
+        android:textColor="@color/widget_positive"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <TextView
-        android:id="@+id/widget_checklist_empty" style="@style/WidgetSubtitle"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center" android:maxLines="2"
-        android:text="@string/widget_no_data" android:visibility="visible" />
+        android:id="@+id/widget_checklist_empty"
+        style="@style/WidgetSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:maxLines="2"
+        android:text="@string/widget_no_data"
+        android:visibility="visible" />
 </LinearLayout>
