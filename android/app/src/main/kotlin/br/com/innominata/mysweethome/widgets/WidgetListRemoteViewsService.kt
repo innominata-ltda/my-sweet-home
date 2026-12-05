@@ -150,7 +150,7 @@ private class WidgetListRemoteViewsFactory(
         val isCritical = optStr(item, "severity") == "critical"
         views.setTextViewText(R.id.widget_list_stock_name, optStr(item, "productName"))
         views.setTextViewText(R.id.widget_list_stock_qty, optStr(item, "quantityText"))
-        views.setTextViewText(R.id.widget_list_stock_severity, context.getString(if (isCritical) R.string.widget_stock_alert_critical else R.string.widget_stock_alert_warning))
+        views.setTextViewText(R.id.widget_list_stock_severity, context.getString(if (isCritical) R.string.widget_stock_alert_severity_critical else R.string.widget_stock_alert_severity_warning))
         views.setTextColor(R.id.widget_list_stock_severity, context.getColor(if (isCritical) R.color.widget_negative else R.color.widget_warning))
         views.setOnClickFillInIntent(R.id.widget_list_stock_row, Intent().setData(Uri.parse(StockAlertWidgetProvider.DEEP_LINK_URI)))
         return views
