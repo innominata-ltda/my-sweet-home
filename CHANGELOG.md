@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.4.2](https://github.com/innominata-ltda/my-sweet-home/compare/v0.4.1...v0.4.2) - 2026-12-06
+
+### Added
+- **app:** replace sub-12px font sizes in bills, mascot, sync, and ocr [#153] (e356ea1)
+- **app:** raise layout and list item textSize to 13sp-15sp (#152) [#152] (891e5e7)
+
+### Fixed
+- **app:** notify ListView data changes after updateAppWidget [#151] (7bb405f)
+
 ## [0.4.1](https://github.com/innominata-ltda/my-sweet-home/compare/v0.4.0...v0.4.1) - 2026-12-04
 
 ### Added
