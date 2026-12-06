@@ -52,7 +52,7 @@ TextTheme _buildNunitoTextTheme(ColorScheme scheme) {
     titleSmall: titleStyle(fontSize: 14, height: 20 / 14, letterSpacing: 0.1),
     bodyLarge: bodyStyle(fontSize: 16, height: 24 / 16, letterSpacing: 0.5),
     bodyMedium: bodyStyle(fontSize: 14, height: 20 / 14, letterSpacing: 0.25),
-    bodySmall: bodyStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0.4),
+    bodySmall: bodyStyle(fontSize: 13, height: 18 / 13, letterSpacing: 0.4),
     labelLarge: bodyStyle(
       fontSize: 14,
       height: 20 / 14,
@@ -60,14 +60,14 @@ TextTheme _buildNunitoTextTheme(ColorScheme scheme) {
       letterSpacing: 0.1,
     ),
     labelMedium: bodyStyle(
-      fontSize: 12,
-      height: 16 / 12,
+      fontSize: 13,
+      height: 18 / 13,
       weight: FontWeight.w500,
       letterSpacing: 0.5,
     ),
     labelSmall: bodyStyle(
-      fontSize: 11,
-      height: 16 / 11,
+      fontSize: 12,
+      height: 16 / 12,
       weight: FontWeight.w500,
       letterSpacing: 0.5,
     ),

@@ -110,5 +110,17 @@ void main() {
             'minimum WCAG AA is 4.5:1',
       );
     });
+
+    test('typography floor enforces minimum readable sizes', () {
+      for (final theme in [lightTheme(), darkTheme()]) {
+        final textTheme = theme.textTheme;
+        expect(textTheme.labelSmall?.fontSize, greaterThanOrEqualTo(12));
+        expect(textTheme.labelSmall?.fontSize, equals(12));
+        expect(textTheme.bodySmall?.fontSize, greaterThanOrEqualTo(13));
+        expect(textTheme.bodySmall?.fontSize, equals(13));
+        expect(textTheme.labelMedium?.fontSize, greaterThanOrEqualTo(13));
+        expect(textTheme.labelMedium?.fontSize, equals(13));
+      }
+    });
   });
 }
