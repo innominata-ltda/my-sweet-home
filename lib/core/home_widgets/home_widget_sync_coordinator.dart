@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
@@ -45,11 +47,37 @@ class HomeWidgetSyncCoordinator {
 
   final List<HomeWidgetSnapshotBuilder> _builders;
 
+  Future<void>? _activeSyncAll;
+  Completer<void>? _queuedSyncAllCompleter;
+
   /// Rebuilds and publishes snapshots for all registered builders.
   ///
-  /// Failures in individual builders or port calls are isolated so remaining
-  /// widgets still synchronize.
-  Future<void> syncAll() => _syncBuilders(_builders);
+  /// Overlapping calls are coalesced so at most one sync runs at a time and
+  /// any concurrent callers share a single trailing rerun. Failures in
+  /// individual builders or port calls are isolated so remaining widgets still
+  /// synchronize.
+  Future<void> syncAll() {
+    if (_activeSyncAll == null) {
+      return _startSyncAll();
+    }
+    final queued = _queuedSyncAllCompleter ??= Completer<void>();
+    return queued.future;
+  }
+
+  Future<void> _startSyncAll() {
+    late final Future<void> run;
+    run = _syncBuilders(_builders).whenComplete(() {
+      if (!identical(_activeSyncAll, run)) return;
+      _activeSyncAll = null;
+      final queued = _queuedSyncAllCompleter;
+      if (queued != null) {
+        _queuedSyncAllCompleter = null;
+        _startSyncAll().then(queued.complete, onError: queued.completeError);
+      }
+    });
+    _activeSyncAll = run;
+    return run;
+  }
 
   /// Rebuilds and publishes snapshots for builders matching [kind].
   Future<void> syncKind(HomeWidgetKind kind) {
@@ -63,9 +91,12 @@ class HomeWidgetSyncCoordinator {
     if (builders.isEmpty) return;
     final hideValues = await _readHideValuesSafely();
     final nowUtc = clock.nowUtc().toUtc();
-    for (final builder in builders) {
-      await _syncBuilder(builder, hideValues: hideValues, nowUtc: nowUtc);
-    }
+    await Future.wait(
+      builders.map(
+        (builder) =>
+            _syncBuilder(builder, hideValues: hideValues, nowUtc: nowUtc),
+      ),
+    );
   }
 
   Future<bool> _readHideValuesSafely() async {
