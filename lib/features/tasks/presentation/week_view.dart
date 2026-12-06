@@ -190,12 +190,12 @@ class WeekView extends StatelessWidget {
                           padding: const EdgeInsets.all(2.0),
                           child: Text(
                             task.title,
-                            style: TextStyle(
-                              fontSize: 10,
-                              decoration: task.isCompleted
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  decoration: task.isCompleted
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
