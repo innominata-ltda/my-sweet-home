@@ -93,4 +93,45 @@ void main() {
       expect(find.text('Faxina geral'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'renders long task titles without overflow at 1.3x text scale on 360dp width',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final focusedDate = DateTime.utc(2026, 10, 16);
+      final longTask = Task(
+        id: 't-long',
+        title:
+            'Tarefa com título muito longo para caber em uma célula estreita',
+        allDay: true,
+        dueAt: DateTime.utc(2026, 10, 16),
+        isCompleted: false,
+        syncState: SyncState.synced,
+        createdAt: DateTime.utc(2026, 10, 1),
+        updatedAt: DateTime.utc(2026, 10, 1),
+      );
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: buildSubject(focusedDate: focusedDate, tasks: [longTask]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Tarefa com título muito longo para caber em uma célula estreita',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
