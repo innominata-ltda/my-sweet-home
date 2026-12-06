@@ -263,8 +263,7 @@ class _BillsListScreenState extends State<BillsListScreen> {
               ),
               child: Text(
                 'Destaque',
-                style: TextStyle(
-                  fontSize: 11,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onPrimary,
                 ),
@@ -285,7 +284,12 @@ class _BillsListScreenState extends State<BillsListScreen> {
                 children: [
                   Icon(statusIcon, size: 14, color: statusColor),
                   const SizedBox(width: 4),
-                  Text(statusText, style: TextStyle(color: statusColor)),
+                  Flexible(
+                    child: Text(
+                      statusText,
+                      style: TextStyle(color: statusColor),
+                    ),
+                  ),
                 ],
               ),
               Text(

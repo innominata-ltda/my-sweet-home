@@ -436,7 +436,6 @@ class MascotPlaceholder extends StatelessWidget {
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
                                 color: paletteColor,
-                                fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
                           maxLines: 1,
