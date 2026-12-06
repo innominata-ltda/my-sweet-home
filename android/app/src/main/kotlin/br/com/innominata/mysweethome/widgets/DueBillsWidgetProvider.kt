@@ -35,6 +35,7 @@ class DueBillsWidgetProvider : BaseHomeWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_due_bills_empty, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_due_bills_overflow, launchIntent)
 
+            var notifyListViewId: Int? = null
             if (snapshot == null) {
                 renderEmptyState(context, views, R.string.widget_no_data)
             } else {
@@ -55,13 +56,13 @@ class DueBillsWidgetProvider : BaseHomeWidgetProvider() {
 
                     bindRemoteListAdapter(
                         context = context,
-                        appWidgetManager = appWidgetManager,
                         appWidgetId = appWidgetId,
                         views = views,
                         listViewId = R.id.widget_due_bills_list,
                         widgetKind = WidgetListRemoteViewsService.KIND_BILLS,
                         pendingIntentTemplate = launchTemplate,
                     )
+                    notifyListViewId = R.id.widget_due_bills_list
 
                     val overflowCount = payload.optInt("overflowCount", 0).coerceAtLeast(0)
                     if (overflowCount > 0) {
@@ -76,7 +77,12 @@ class DueBillsWidgetProvider : BaseHomeWidgetProvider() {
                 }
             }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            updateAppWidgetWithOptionalList(
+                appWidgetManager = appWidgetManager,
+                appWidgetId = appWidgetId,
+                views = views,
+                notifyListViewId = notifyListViewId,
+            )
         }
     }
 

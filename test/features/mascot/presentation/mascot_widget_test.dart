@@ -395,5 +395,34 @@ void main() {
         handle.dispose();
       },
     );
+
+    testWidgets(
+      'Placeholder accessory badge renders without overflow at 1.3x text scale',
+      (tester) async {
+        const withBow = MascotConfig(
+          animal: MascotAnimal.cat,
+          palette: MascotPalette.rose,
+          accessory: MascotAccessory.bow,
+          name: 'Momo',
+        );
+
+        await tester.pumpWidget(
+          buildTestHarness(
+            child: const MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
+              child: MascotWidget(
+                config: withBow,
+                size: 80,
+                resolver: _FakeResolver(hasAsset: null),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.text(MascotAccessory.bow.label), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

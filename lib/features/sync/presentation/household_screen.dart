@@ -928,7 +928,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                   qrData,
                   key: const Key('pairing_invite_code'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11),
+                  style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: Spacing.sm),
                 Row(

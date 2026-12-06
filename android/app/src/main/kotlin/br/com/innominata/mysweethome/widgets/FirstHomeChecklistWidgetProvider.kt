@@ -37,36 +37,39 @@ class FirstHomeChecklistWidgetProvider : BaseHomeWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_checklist_empty, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_checklist_overflow, launchIntent)
 
-            bindSnapshot(
+            val notifyListViewId = bindSnapshot(
                 context = context,
-                appWidgetManager = appWidgetManager,
                 appWidgetId = appWidgetId,
                 views = views,
                 snapshot = snapshot,
                 backgroundTemplate = backgroundTemplate,
             )
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            updateAppWidgetWithOptionalList(
+                appWidgetManager = appWidgetManager,
+                appWidgetId = appWidgetId,
+                views = views,
+                notifyListViewId = notifyListViewId,
+            )
         }
     }
 
     private fun bindSnapshot(
         context: Context,
-        appWidgetManager: AppWidgetManager,
         appWidgetId: Int,
         views: RemoteViews,
         snapshot: WidgetSnapshot?,
         backgroundTemplate: android.app.PendingIntent,
-    ) {
+    ): Int? {
         if (snapshot == null) {
             renderEmptyFallback(views, context.getString(R.string.widget_no_data))
-            return
+            return null
         }
 
         val payload = snapshot.payload
         val totalCount = payload.optInt("totalCount", 0).coerceAtLeast(0)
         if (totalCount == 0) {
             renderEmptyFallback(views, context.getString(R.string.widget_checklist_empty))
-            return
+            return null
         }
 
         val completedCount = payload.optInt("completedCount", 0).coerceIn(0, totalCount)
@@ -89,7 +92,7 @@ class FirstHomeChecklistWidgetProvider : BaseHomeWidgetProvider() {
         if (isCompleted) {
             views.setViewVisibility(R.id.widget_checklist_overflow, View.GONE)
             setBodyVisibility(views, content = View.GONE, completed = View.VISIBLE, empty = View.GONE)
-            return
+            return null
         }
 
         val pendingItems = payload.optJSONArray("pendingItems")
@@ -100,13 +103,12 @@ class FirstHomeChecklistWidgetProvider : BaseHomeWidgetProvider() {
                 R.id.widget_checklist_empty,
                 context.getString(R.string.widget_checklist_empty),
             )
-            return
+            return null
         }
 
         setBodyVisibility(views, content = View.VISIBLE, completed = View.GONE, empty = View.GONE)
         bindRemoteListAdapter(
             context = context,
-            appWidgetManager = appWidgetManager,
             appWidgetId = appWidgetId,
             views = views,
             listViewId = R.id.widget_checklist_list,
@@ -124,6 +126,7 @@ class FirstHomeChecklistWidgetProvider : BaseHomeWidgetProvider() {
         } else {
             views.setViewVisibility(R.id.widget_checklist_overflow, View.GONE)
         }
+        return R.id.widget_checklist_list
     }
 
     private fun renderEmptyFallback(views: RemoteViews, message: String) {

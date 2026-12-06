@@ -437,7 +437,7 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
                               p.categoryId,
                               p.defaultUnit.name,
                             ),
-                            style: const TextStyle(fontSize: 11),
+                            style: Theme.of(dialogCtx).textTheme.bodySmall,
                           ),
                           onTap: () {
                             Navigator.of(dialogCtx).pop(

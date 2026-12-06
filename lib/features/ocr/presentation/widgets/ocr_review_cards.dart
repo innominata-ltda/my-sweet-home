@@ -40,7 +40,10 @@ extension _OcrReviewCards on _OcrReviewScreenState {
             const SizedBox(height: 4),
 
             // CNPJ display and validation (RN-194)
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   loc.ocrCnpjLabel(
@@ -48,7 +51,6 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                   ),
                   style: theme.textTheme.bodyMedium,
                 ),
-                const SizedBox(width: 8),
                 if (!store.isCnpjValid &&
                     (store.cnpj != null || store.rawCnpj != null))
                   Container(
@@ -70,12 +72,13 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                           color: Colors.orange.shade900,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          loc.ocrCnpjUnconfirmed,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.orange.shade900,
+                        Flexible(
+                          child: Text(
+                            loc.ocrCnpjUnconfirmed,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange.shade900,
+                            ),
                           ),
                         ),
                       ],
@@ -91,9 +94,11 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                 children: [
                   const Icon(AppIcons.calendar, size: 16, color: Colors.grey),
                   const SizedBox(width: 6),
-                  Text(
-                    'Data: ${_formatDateTime(_draft.purchasedAt!)}',
-                    style: theme.textTheme.bodySmall,
+                  Expanded(
+                    child: Text(
+                      'Data: ${_formatDateTime(_draft.purchasedAt!)}',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
                 ],
               ),

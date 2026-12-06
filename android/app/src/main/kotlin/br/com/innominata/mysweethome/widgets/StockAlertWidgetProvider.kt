@@ -34,6 +34,7 @@ class StockAlertWidgetProvider : BaseHomeWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_stock_alert_empty, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_stock_alert_overflow, launchIntent)
 
+            var notifyListViewId: Int? = null
             if (snapshot == null) {
                 renderEmptyState(context, views, R.string.widget_no_data)
             } else {
@@ -54,13 +55,13 @@ class StockAlertWidgetProvider : BaseHomeWidgetProvider() {
 
                     bindRemoteListAdapter(
                         context = context,
-                        appWidgetManager = appWidgetManager,
                         appWidgetId = appWidgetId,
                         views = views,
                         listViewId = R.id.widget_stock_alert_list,
                         widgetKind = WidgetListRemoteViewsService.KIND_STOCK,
                         pendingIntentTemplate = launchTemplate,
                     )
+                    notifyListViewId = R.id.widget_stock_alert_list
 
                     val overflow = payload.optInt("overflowCount", 0).coerceAtLeast(0)
                     if (overflow > 0) {
@@ -75,7 +76,12 @@ class StockAlertWidgetProvider : BaseHomeWidgetProvider() {
                 }
             }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            updateAppWidgetWithOptionalList(
+                appWidgetManager = appWidgetManager,
+                appWidgetId = appWidgetId,
+                views = views,
+                notifyListViewId = notifyListViewId,
+            )
         }
     }
 

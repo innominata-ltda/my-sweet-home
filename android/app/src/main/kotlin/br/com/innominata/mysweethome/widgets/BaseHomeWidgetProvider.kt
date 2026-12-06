@@ -193,11 +193,15 @@ abstract class BaseHomeWidgetProvider : HomeWidgetProvider() {
     }
 
     /**
-     * Binds [WidgetListRemoteViewsService] to [listViewId] and triggers data refresh.
+     * Binds [WidgetListRemoteViewsService] to [listViewId] on [views].
+     *
+     * Callers must invoke [updateAppWidgetWithOptionalList] (or
+     * `appWidgetManager.notifyAppWidgetViewDataChanged` strictly after
+     * `appWidgetManager.updateAppWidget`) so the launcher has the updated
+     * [RemoteViews] before refreshing list items.
      */
     protected fun bindRemoteListAdapter(
         context: Context,
-        appWidgetManager: AppWidgetManager,
         appWidgetId: Int,
         views: RemoteViews,
         listViewId: Int,
@@ -212,7 +216,22 @@ abstract class BaseHomeWidgetProvider : HomeWidgetProvider() {
         @Suppress("DEPRECATION")
         views.setRemoteAdapter(listViewId, serviceIntent)
         views.setPendingIntentTemplate(listViewId, pendingIntentTemplate)
-        appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, listViewId)
+    }
+
+    /**
+     * Publishes [views] for [appWidgetId] and, when [notifyListViewId] is
+     * non-null, triggers `notifyAppWidgetViewDataChanged` strictly afterwards.
+     */
+    protected fun updateAppWidgetWithOptionalList(
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        views: RemoteViews,
+        notifyListViewId: Int? = null,
+    ) {
+        appWidgetManager.updateAppWidget(appWidgetId, views)
+        if (notifyListViewId != null) {
+            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, notifyListViewId)
+        }
     }
 
     /**

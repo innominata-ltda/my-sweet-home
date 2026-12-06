@@ -371,4 +371,35 @@ void main() {
       });
     },
   );
+
+  testWidgets(
+    'OcrReviewScreen with unconfirmed CNPJ renders without overflow at 1.3x text scale on 360dp width',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final unconfirmedDraft = sampleDraft.copyWith(
+        store: const StoreDraft(
+          name: 'Mercado Bairro',
+          cnpj: '12.345.678/0001-99',
+          isCnpjValid: false,
+        ),
+      );
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: buildSubject(draft: unconfirmedDraft),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('12.345.678/0001-99'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

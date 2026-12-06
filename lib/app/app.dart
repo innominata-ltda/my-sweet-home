@@ -5,7 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_background.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_reactive_sync.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
@@ -31,11 +33,13 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   late final AppLifecycleListener _lifecycleListener;
   StreamSubscription<Uri?>? _widgetClickSub;
   HomeWidgetBackgroundHandler? _previousBackgroundHandler;
+  HomeWidgetReactiveSync? _reactiveWidgetSync;
 
   @override
   void initState() {
     super.initState();
     _lifecycleListener = AppLifecycleListener(
+      onInactive: _onAppInactive,
       onResume: _onAppResumed,
       onPause: _onAppPaused,
     );
@@ -44,6 +48,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
       unawaited(_rescheduleOnBoot());
       unawaited(_scheduleRetention());
       unawaited(_initHomeWidgets());
+      _initReactiveWidgetSync();
       unawaited(_syncHomeWidgets());
     });
   }
@@ -51,6 +56,8 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   @override
   void dispose() {
     _lifecycleListener.dispose();
+    unawaited(_reactiveWidgetSync?.dispose());
+    _reactiveWidgetSync = null;
     unawaited(_widgetClickSub?.cancel());
     final previousHandler = _previousBackgroundHandler;
     if (previousHandler != null) {
@@ -60,6 +67,10 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     super.dispose();
   }
 
+  void _onAppInactive() {
+    unawaited(_syncHomeWidgets());
+  }
+
   void _onAppResumed() {
     unawaited(_scheduleRetention());
     unawaited(_syncHomeWidgets());
@@ -67,6 +78,20 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
 
   void _onAppPaused() {
     unawaited(_syncHomeWidgets());
+  }
+
+  void _initReactiveWidgetSync() {
+    if (_reactiveWidgetSync != null) return;
+    try {
+      final database = ref.read(databaseProvider);
+      final coordinator = ref.read(homeWidgetSyncCoordinatorProvider);
+      _reactiveWidgetSync = HomeWidgetReactiveSync.fromDatabase(
+        coordinator: coordinator,
+        database: database,
+      );
+    } catch (_) {
+      // Ignored in isolated widget tests without database overrides.
+    }
   }
 
   Future<void> _initHomeWidgets() async {

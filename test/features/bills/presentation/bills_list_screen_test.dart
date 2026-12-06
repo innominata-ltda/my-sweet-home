@@ -451,4 +451,51 @@ void main() {
       expect(tileWidget.selected, isTrue);
     },
   );
+
+  testWidgets(
+    'highlighted bill badge renders without overflow at 1.3x text scale on 360dp width',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final billItem = BillListItem(
+        bill: Bill(
+          id: 'bill-highlight',
+          title: 'Condomínio Residencial Jardins das Palmeiras',
+          categoryId: CategoryId('1'),
+          dueDay: 10,
+          recurrence: RecurrenceRule.tryParse('FREQ=MONTHLY')!,
+          isEstimated: false,
+        ),
+        payment: BillPayment(
+          id: 'p1',
+          billId: 'bill-highlight',
+          dueOn: DateTime.now(),
+        ),
+        status: BillStatus.pending,
+      );
+      final controller = FakeBillsListController(
+        BillsListSuccess(
+          items: [billItem],
+          permissionState: PermissionState.granted,
+          hasDismissedWarning: false,
+        ),
+      );
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: buildApp(controller, highlightedBillId: 'bill-highlight'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Destaque'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

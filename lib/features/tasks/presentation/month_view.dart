@@ -145,47 +145,50 @@ class _MonthDayCell extends StatelessWidget {
             ),
             Expanded(
               child: Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (tasksCount > 0)
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .secondaryContainer,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '$tasksCount',
-                          style: TextStyle(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (tasksCount > 0)
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
                             color: Theme.of(context)
                                 .colorScheme
-                                .onSecondaryContainer,
-                            fontSize: 10,
+                                .secondaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '$tasksCount',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSecondaryContainer,
+                                ),
                           ),
                         ),
-                      ),
-                    if (tasksCount > 0 && billsCount > 0)
-                      const SizedBox(width: 2),
-                    if (billsCount > 0)
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.shade800,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '$billsCount',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                      if (tasksCount > 0 && billsCount > 0)
+                        const SizedBox(width: 2),
+                      if (billsCount > 0)
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.shade800,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '$billsCount',
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
