@@ -66,7 +66,6 @@ class TodayTasksWidgetProvider : BaseHomeWidgetProvider() {
 
                 bindRemoteListAdapter(
                     context = context,
-                    appWidgetManager = appWidgetManager,
                     appWidgetId = appWidgetId,
                     views = views,
                     listViewId = R.id.widget_today_tasks_list,
@@ -86,7 +85,12 @@ class TodayTasksWidgetProvider : BaseHomeWidgetProvider() {
                 }
             }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            updateAppWidgetWithOptionalList(
+                appWidgetManager = appWidgetManager,
+                appWidgetId = appWidgetId,
+                views = views,
+                notifyListViewId = if (hasContent) R.id.widget_today_tasks_list else null,
+            )
         }
     }
 }

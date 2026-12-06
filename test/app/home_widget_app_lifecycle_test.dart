@@ -291,5 +291,35 @@ void main() {
 
       expect(fakePort.updateCallCount, greaterThan(initialCalls));
     });
+
+    testWidgets('syncs home widgets when app transitions to inactive', (
+      tester,
+    ) async {
+      final fakePort = FakeHomeWidgetPort();
+      addTearDown(fakePort.dispose);
+
+      await _pumpApp(
+        tester,
+        overrides: [
+          homeWidgetPortProvider.overrideWithValue(fakePort),
+          settingsRepositoryProvider.overrideWithValue(
+            FakeSettingsRepository(),
+          ),
+          clockProvider.overrideWithValue(
+            FakeClock(DateTime.utc(2026, 12, 1, 19, 30)),
+          ),
+          homeWidgetSnapshotBuildersProvider.overrideWithValue(
+            <HomeWidgetSnapshotBuilder>[_TestWidgetBuilder()],
+          ),
+        ],
+      );
+
+      final initialCalls = fakePort.updateCallCount;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      await tester.pump();
+
+      expect(fakePort.updateCallCount, greaterThan(initialCalls));
+    });
   });
 }

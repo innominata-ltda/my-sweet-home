@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
@@ -258,5 +260,100 @@ void main() {
       ).syncAll(),
       completes,
     );
+  });
+
+  test('executes all builders concurrently while isolating failures', () async {
+    final port = FakeHomeWidgetPort();
+    final log = FakeDiagnosticLog();
+    final allStarted = Completer<void>();
+    final releaseGate = Completer<void>();
+    var startedCount = 0;
+
+    final kinds = HomeWidgetKind.values.take(9).toList(growable: false);
+    final builders = <HomeWidgetSnapshotBuilder>[
+      for (final kind in kinds)
+        _StubBuilder(kind, ({required hideValues, required nowUtc}) async {
+          startedCount++;
+          if (startedCount == kinds.length && !allStarted.isCompleted) {
+            allStarted.complete();
+          }
+          await releaseGate.future;
+          if (kind == HomeWidgetKind.dueBills) {
+            throw StateError('concurrent builder failure');
+          }
+          return <String, Object?>{'kind': kind.name};
+        }),
+    ];
+
+    final coordinator = makeCoordinator(
+      port: port,
+      diagnosticLog: log,
+      builders: builders,
+    );
+
+    final syncFuture = coordinator.syncAll();
+    // If builders ran sequentially, the 2nd builder would never start until
+    // the 1st resolved releaseGate.
+    await allStarted.future.timeout(const Duration(seconds: 1));
+    expect(startedCount, kinds.length);
+
+    releaseGate.complete();
+    await syncFuture;
+
+    expect(port.updateCallCount, kinds.length - 1);
+    expect(port.data.containsKey(HomeWidgetKind.dueBills.storageKey), isFalse);
+    final entries = await log.entries();
+    expect(entries.length, 1);
+    expect(entries.single.origin, 'home_widgets.sync.dueBills');
+  });
+
+  test('coalesces overlapping syncAll calls into one trailing rerun', () async {
+    final port = FakeHomeWidgetPort();
+    var buildCount = 0;
+    var activeBuilds = 0;
+    var maxConcurrentBuilds = 0;
+    Completer<void> firstGate = Completer<void>();
+
+    final coordinator = makeCoordinator(
+      port: port,
+      builders: [
+        _StubBuilder(HomeWidgetKind.todayTasks, ({
+          required hideValues,
+          required nowUtc,
+        }) async {
+          buildCount++;
+          activeBuilds++;
+          if (activeBuilds > maxConcurrentBuilds) {
+            maxConcurrentBuilds = activeBuilds;
+          }
+          if (buildCount == 1) {
+            await firstGate.future;
+          }
+          activeBuilds--;
+          return <String, Object?>{'run': buildCount};
+        }),
+      ],
+    );
+
+    final first = coordinator.syncAll();
+    // Allow _readHideValuesSafely() to resolve and enter buildPayload().
+    await Future<void>.delayed(Duration.zero);
+    expect(buildCount, 1);
+
+    final second = coordinator.syncAll();
+    final third = coordinator.syncAll();
+
+    firstGate.complete();
+    await Future.wait([first, second, third]);
+
+    // First run + 1 coalesced trailing rerun for second & third callers.
+    expect(buildCount, 2);
+    expect(maxConcurrentBuilds, 1);
+    expect(port.updateCallCount, 2);
+
+    // Subsequent syncAll after completion runs normally.
+    await coordinator.syncAll();
+    expect(buildCount, 3);
+    expect(port.updateCallCount, 3);
   });
 }
