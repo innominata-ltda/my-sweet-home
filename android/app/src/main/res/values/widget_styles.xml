@@ -8,7 +8,7 @@
 
     <style name="WidgetTitle">
         <item name="android:textColor">@color/widget_text_primary</item>
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
@@ -16,21 +16,21 @@
 
     <style name="WidgetSubtitle">
         <item name="android:textColor">@color/widget_text_secondary</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="WidgetBody">
         <item name="android:textColor">@color/widget_text_primary</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="WidgetCaption">
         <item name="android:textColor">@color/widget_text_secondary</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
@@ -38,7 +38,7 @@
     <style name="WidgetBadge">
         <item name="android:background">@color/widget_primary_container</item>
         <item name="android:textColor">@color/widget_on_primary_container</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:paddingHorizontal">8dp</item>
         <item name="android:paddingVertical">2dp</item>
