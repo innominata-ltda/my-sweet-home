@@ -28,6 +28,7 @@ import 'package:my_sweet_home/features/sync/presentation/providers/household_pro
 import 'package:my_sweet_home/features/sync/presentation/qr_scanner_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_drive_dialogs.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_members_card.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -313,7 +314,6 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     Household household,
     AppLocalizations? l10n,
   ) {
-    final membersAsync = ref.watch(householdMembersStreamProvider);
     final pendingChangesAsync = ref.watch(householdPendingChangesProvider);
     final hasPending = pendingChangesAsync.value ?? false;
 
@@ -504,66 +504,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         const SizedBox(height: Spacing.lg),
 
         // 3. Section: Household members
-        Text(
-          l10n.householdMembersTitle,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: Spacing.xs),
-        membersAsync.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.all(Spacing.md),
-            child: AppLoading(),
-          ),
-          error: (err, _) => Text(l10n.householdMembersLoadError('$err')),
-          data: (members) {
-            return Column(
-              children: members.map((member) {
-                final isSelf = member.siteId == household.localSiteId;
-                return AppCard(
-                  key: Key('member_card_${member.id}'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Spacing.md,
-                    vertical: Spacing.sm,
-                  ),
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const CircleAvatar(
-                      child: Icon(AppIcons.wifi, size: 20),
-                    ),
-                    title: Text(member.name),
-                    subtitle: Text(
-                      isSelf
-                          ? l10n.householdThisDevice
-                          : l10n.householdLastSeen(
-                              member.lastSeenAt != null
-                                  ? member.lastSeenAt!.toIso8601String()
-                                  : l10n.householdNeverSynced,
-                            ),
-                      style: TextStyle(
-                        color: isSelf
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
-                        fontWeight: isSelf
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
-                    trailing: isSelf
-                        ? null
-                        : IconButton(
-                            key: Key('remove_member_button_${member.id}'),
-                            icon: const Icon(AppIcons.delete),
-                            tooltip: l10n.householdRemoveMemberTooltip,
-                            onPressed: () =>
-                                _confirmRemoveMember(context, member),
-                          ),
-                  ),
-                );
-              }).toList(),
-            );
-          },
-        ),
+        HouseholdMembersCard(household: household, l10n: l10n),
         const SizedBox(height: Spacing.lg),
 
         // 4. Section: Shared areas
@@ -1128,39 +1069,6 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => const BundleImportDialog(),
-    );
-  }
-
-  void _confirmRemoveMember(BuildContext context, Member member) {
-    final loc = AppLocalizations.of(context);
-    showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          key: const Key('confirm_remove_member_dialog'),
-          title: Text(loc.householdRemoveMemberDialogTitle(member.name)),
-          content: Text(loc.householdRemoveMemberDialogBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(loc.commonCancel),
-            ),
-            FilledButton(
-              key: const Key('confirm_remove_member_button'),
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              onPressed: () async {
-                Navigator.of(ctx).pop();
-                try {
-                  final useCase = ref.read(removeMemberUseCaseProvider);
-                  await useCase.execute(memberId: member.id);
-                  ref.invalidate(householdMembersStreamProvider);
-                } catch (_) {}
-              },
-              child: Text(loc.householdRemoveMemberConfirm),
-            ),
-          ],
-        );
-      },
     );
   }
 
