@@ -10,6 +10,52 @@ import 'package:my_sweet_home/features/extras/data/repositories/fake_global_sear
 import 'package:my_sweet_home/features/extras/domain/models/global_search_result.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
 
+Future<void> _seedLargeSearchDatabase(AppDatabase db) async {
+  // Batch population of large database
+  await db.transaction(() async {
+    // 5,000 products
+    final productCompanions = List.generate(
+      5000,
+      (i) => ProductsCompanion.insert(
+        id: 'prod-$i',
+        canonicalName: i == 2500 ? 'Arroz Parboilizado' : 'Produto Generico $i',
+        defaultUnit: 'un',
+      ),
+    );
+    await db.batch((batch) {
+      batch.insertAll(db.products, productCompanions);
+    });
+
+    // 10,000 expenses
+    final expenseCompanions = List.generate(
+      10000,
+      (i) => ExpensesCompanion.insert(
+        id: 'exp-$i',
+        amountCents: 1000 + i,
+        occurredOn: '2026-09-01',
+        description: Value(
+          i == 5000 ? 'Compra de Arroz no Mercado' : 'Despesa Variada $i',
+        ),
+      ),
+    );
+    await db.batch((batch) {
+      batch.insertAll(db.expenses, expenseCompanions);
+    });
+
+    // 200 recipes
+    final recipeCompanions = List.generate(
+      200,
+      (i) => RecipesCompanion.insert(
+        id: 'rec-$i',
+        title: i == 100 ? 'Arroz Carreteiro' : 'Receita Especial $i',
+      ),
+    );
+    await db.batch((batch) {
+      batch.insertAll(db.recipes, recipeCompanions);
+    });
+  });
+}
+
 void main() {
   group('T-09 — Busca Global FakeGlobalSearchRepository (RF-010, RN-256)', () {
     late FakeGlobalSearchRepository repository;
@@ -210,60 +256,10 @@ void main() {
         },
       );
 
-      test('CA-4.1: Dada uma base com 5.000 produtos, 10.000 despesas e 200 receitas, busca por "arroz" responde em menos de 200ms', () async {
-        // Batch population of large database
-        await db.transaction(() async {
-          // 5.000 produtos
-          final productCompanions = List.generate(
-            5000,
-            (i) => ProductsCompanion.insert(
-              id: 'prod-$i',
-              canonicalName: i == 2500
-                  ? 'Arroz Parboilizado'
-                  : 'Produto Generico $i',
-              defaultUnit: 'un',
-            ),
-          );
-          await db.batch((batch) {
-            batch.insertAll(db.products, productCompanions);
-          });
+      test('CA-4.1: search for "arroz" matches items across 5,000 products, 10,000 expenses, and 200 recipes', () async {
+        await _seedLargeSearchDatabase(db);
 
-          // 10.000 despesas
-          final expenseCompanions = List.generate(
-            10000,
-            (i) => ExpensesCompanion.insert(
-              id: 'exp-$i',
-              amountCents: 1000 + i,
-              occurredOn: '2026-09-01',
-              description: Value(
-                i == 5000 ? 'Compra de Arroz no Mercado' : 'Despesa Variada $i',
-              ),
-            ),
-          );
-          await db.batch((batch) {
-            batch.insertAll(db.expenses, expenseCompanions);
-          });
-
-          // 200 receitas
-          final recipeCompanions = List.generate(
-            200,
-            (i) => RecipesCompanion.insert(
-              id: 'rec-$i',
-              title: i == 100 ? 'Arroz Carreteiro' : 'Receita Especial $i',
-            ),
-          );
-          await db.batch((batch) {
-            batch.insertAll(db.recipes, recipeCompanions);
-          });
-        });
-
-        // Warm-up query
-        await driftRepo.search('teste');
-
-        // Medir tempo de resposta para "arroz"
-        final stopwatch = Stopwatch()..start();
         final result = await driftRepo.search('arroz');
-        stopwatch.stop();
 
         expect(result.isOk, isTrue);
         final results = result.valueOrNull!;
@@ -273,13 +269,29 @@ void main() {
         expect(grouped[GlobalSearchResultType.product]!.length, equals(1));
         expect(grouped[GlobalSearchResultType.expense]!.length, equals(1));
         expect(grouped[GlobalSearchResultType.recipe]!.length, equals(1));
-
-        expect(
-          stopwatch.elapsedMilliseconds,
-          lessThan(200),
-          reason: 'A busca global deve responder em menos de 200ms',
-        );
       });
+
+      test(
+        'CA-4.1: search for "arroz" across large database responds in < 200ms',
+        tags: 'performance',
+        () async {
+          await _seedLargeSearchDatabase(db);
+
+          // Warm-up query
+          await driftRepo.search('teste');
+
+          final stopwatch = Stopwatch()..start();
+          final result = await driftRepo.search('arroz');
+          stopwatch.stop();
+
+          expect(result.isOk, isTrue);
+          expect(
+            stopwatch.elapsedMilliseconds,
+            lessThan(200),
+            reason: 'Global search must respond in < 200ms',
+          );
+        },
+      );
     },
   );
 
