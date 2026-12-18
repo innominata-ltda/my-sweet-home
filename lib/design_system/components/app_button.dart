@@ -98,11 +98,11 @@ class AppButton extends StatelessWidget {
         children: [
           icon!,
           const SizedBox(width: Spacing.sm),
-          Text(label),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
         ],
       );
     } else {
-      content = Text(label);
+      content = Text(label, textAlign: TextAlign.center);
     }
 
     switch (variant) {
