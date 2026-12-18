@@ -1,3 +1,6 @@
+@Tags(['performance'])
+library;
+
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/data/database/database.dart';
