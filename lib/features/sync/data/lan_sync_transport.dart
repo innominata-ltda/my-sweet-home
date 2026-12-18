@@ -594,9 +594,6 @@ class LanSyncTransport implements SyncTransportPort {
         return const Ok(SyncReport());
       }
 
-      var sentCount = 0;
-      var appliedCount = 0;
-      var contacted = 0;
       final localDeviceName = await _resolveLocalDeviceName(household);
       Map<String, VersionVector>? memberAcks;
       final ackStore =
@@ -608,84 +605,25 @@ class LanSyncTransport implements SyncTransportPort {
         } catch (_) {}
       }
 
-      for (final peer in List<DiscoveredPeer>.from(_peers)) {
-        Socket? clientSocket;
-        FrameReader? reader;
-        try {
-          clientSocket = await Socket.connect(
-            peer.address,
-            peer.port,
-            timeout: limits.lanPreAuthTimeout,
-          );
-          reader = FrameReader(clientSocket);
-
-          // Mutual authentication via challenge-response (RN-403, RN-404, CA-2.1)
-          final handshake = LanAuthHandshake(
-            key: key,
-            randomBytes: _getRandomBytes,
-          );
-          final authResult = await handshake.runAsClient(
-            reader,
-            clientSocket,
-            limits,
-            localSiteId: household.localSiteId,
-            localDeviceName: localDeviceName,
-          );
-          if (authResult.isErr) {
-            continue;
-          }
-          contacted++;
-
-          final session = authResult.valueOrNull!;
-          final authSiteId =
-              (session.remoteSiteId != null && session.remoteSiteId!.isNotEmpty)
-              ? session.remoteSiteId!
-              : peer.siteId;
-
-          // 1. Generate batch with delta changes for this peer
-          final batch = await _buildOutboundBatch(
+      final outcomes = await Future.wait(
+        List<DiscoveredPeer>.from(_peers).map(
+          (peer) => _syncWithPeer(
+            peer: peer,
             household: household,
-            peerVector: memberAcks?[authSiteId],
-          );
+            key: key,
+            localDeviceName: localDeviceName,
+            memberAcks: memberAcks,
+          ),
+        ),
+      );
 
-          final sealRes = await codec.seal(batch, session.sessionKey);
-          if (sealRes.isOk) {
-            final bytes = sealRes.valueOrNull!;
-            await _writeMessage(clientSocket, bytes);
-            sentCount += batch.changes.length;
-
-            // 2. Read response with server changes (two-way sync)
-            appliedCount += await _readAndApplyResponse(
-              reader: reader,
-              session: session,
-              household: household,
-              peer: peer,
-            );
-          }
-
-          // Update contacted member in local database with authenticated data
-          final effectivePeerName =
-              (session.remoteDeviceName != null &&
-                  session.remoteDeviceName!.isNotEmpty)
-              ? session.remoteDeviceName!
-              : ((peer.name != null && peer.name!.isNotEmpty)
-                    ? peer.name!
-                    : 'Aparelho Conectado');
-          final effectivePeerSiteId =
-              (session.remoteSiteId != null && session.remoteSiteId!.isNotEmpty)
-              ? session.remoteSiteId!
-              : peer.siteId;
-          await householdRepository.upsertMember(
-            siteId: effectivePeerSiteId,
-            deviceName: effectivePeerName,
-            lastSeenAt: clock.nowUtc(),
-          );
-        } catch (e) {
-          // Network error with specific peer does not abort overall synchronization (CA-6.2)
-        } finally {
-          await reader?.cancel();
-          clientSocket?.destroy();
-        }
+      var sentCount = 0;
+      var appliedCount = 0;
+      var contacted = 0;
+      for (final outcome in outcomes) {
+        sentCount += outcome.sent;
+        appliedCount += outcome.applied;
+        contacted += outcome.contacted;
       }
 
       return Ok(
@@ -697,6 +635,86 @@ class LanSyncTransport implements SyncTransportPort {
       );
     } catch (e) {
       return const Err(NetworkFailure(isOffline: false));
+    }
+  }
+
+  Future<_PeerSyncOutcome> _syncWithPeer({
+    required DiscoveredPeer peer,
+    required Household household,
+    required HouseholdKey key,
+    required String localDeviceName,
+    required Map<String, VersionVector>? memberAcks,
+  }) async {
+    var sentCount = 0;
+    var appliedCount = 0;
+    Socket? clientSocket;
+    FrameReader? reader;
+    try {
+      clientSocket = await Socket.connect(
+        peer.address,
+        peer.port,
+        timeout: limits.lanPreAuthTimeout,
+      );
+      reader = FrameReader(clientSocket);
+
+      // Mutual authentication via challenge-response (RN-403, RN-404, CA-2.1)
+      final handshake = LanAuthHandshake(
+        key: key,
+        randomBytes: _getRandomBytes,
+      );
+      final authResult = await handshake.runAsClient(
+        reader,
+        clientSocket,
+        limits,
+        localSiteId: household.localSiteId,
+        localDeviceName: localDeviceName,
+      );
+      if (authResult.isErr) return const _PeerSyncOutcome();
+
+      final session = authResult.valueOrNull!;
+      final authSiteId =
+          (session.remoteSiteId != null && session.remoteSiteId!.isNotEmpty)
+          ? session.remoteSiteId!
+          : peer.siteId;
+
+      final batch = await _buildOutboundBatch(
+        household: household,
+        peerVector: memberAcks?[authSiteId],
+      );
+      final sealRes = await codec.seal(batch, session.sessionKey);
+      if (sealRes.isOk) {
+        await _writeMessage(clientSocket, sealRes.valueOrNull!);
+        sentCount = batch.changes.length;
+        appliedCount = await _readAndApplyResponse(
+          reader: reader,
+          session: session,
+          household: household,
+          peer: peer,
+        );
+      }
+
+      final effectivePeerName =
+          (session.remoteDeviceName != null &&
+              session.remoteDeviceName!.isNotEmpty)
+          ? session.remoteDeviceName!
+          : ((peer.name != null && peer.name!.isNotEmpty)
+                ? peer.name!
+                : 'Aparelho Conectado');
+      await householdRepository.upsertMember(
+        siteId: authSiteId,
+        deviceName: effectivePeerName,
+        lastSeenAt: clock.nowUtc(),
+      );
+      return _PeerSyncOutcome(
+        sent: sentCount,
+        applied: appliedCount,
+        contacted: 1,
+      );
+    } catch (_) {
+      return const _PeerSyncOutcome();
+    } finally {
+      await reader?.cancel();
+      clientSocket?.destroy();
     }
   }
 
@@ -780,4 +798,12 @@ class LanSyncTransport implements SyncTransportPort {
     stop();
     _peersController.close();
   }
+}
+
+final class _PeerSyncOutcome {
+  final int sent;
+  final int applied;
+  final int contacted;
+
+  const _PeerSyncOutcome({this.sent = 0, this.applied = 0, this.contacted = 0});
 }
