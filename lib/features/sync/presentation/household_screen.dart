@@ -29,6 +29,7 @@ import 'package:my_sweet_home/features/sync/presentation/qr_scanner_dialog.dart'
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_drive_dialogs.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_members_card.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_pairing_dialogs.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -669,13 +670,10 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     BuildContext context,
     AppLocalizations? l10n,
   ) {
-    showDialog<void>(
+    showCreateHouseholdDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (ctx) => _CreateHouseholdDialog(
-        l10n: l10n,
-        onCreateSuccess: _maybeShowFirstTimeTutorial,
-      ),
+      l10n: l10n,
+      onCreateSuccess: _maybeShowFirstTimeTutorial,
     );
   }
 
@@ -1091,195 +1089,6 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
       onFolderIdUpdated: (folderId) {
         if (mounted) setState(() => _remoteSyncFolderId = folderId);
       },
-    );
-  }
-}
-
-/// Stateful dialog for creating shared household with feedback and error handling (T-B01, RF-120).
-class _CreateHouseholdDialog extends ConsumerStatefulWidget {
-  final AppLocalizations? l10n;
-  final VoidCallback onCreateSuccess;
-
-  const _CreateHouseholdDialog({
-    required this.l10n,
-    required this.onCreateSuccess,
-  });
-
-  @override
-  ConsumerState<_CreateHouseholdDialog> createState() =>
-      _CreateHouseholdDialogState();
-}
-
-class _CreateHouseholdDialogState
-    extends ConsumerState<_CreateHouseholdDialog> {
-  late final TextEditingController _houseNameController;
-  late final TextEditingController _deviceNameController;
-  bool _initialized = false;
-  bool _isSubmitting = false;
-  String? _errorMessage;
-
-  @override
-  void initState() {
-    super.initState();
-    _houseNameController = TextEditingController();
-    _deviceNameController = TextEditingController();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialized) {
-      _initialized = true;
-      final loc = widget.l10n ?? AppLocalizations.of(context);
-      _houseNameController.text = loc.householdDefaultHouseName;
-      _deviceNameController.text = loc.householdDefaultDeviceNameAlt;
-    }
-  }
-
-  @override
-  void dispose() {
-    _houseNameController.dispose();
-    _deviceNameController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final loc = widget.l10n ?? AppLocalizations.of(context);
-    final houseName = _houseNameController.text.trim();
-    final deviceName = _deviceNameController.text.trim();
-
-    if (houseName.isEmpty) {
-      setState(() => _errorMessage = loc.householdEmptyHouseNameError);
-      return;
-    }
-    if (deviceName.isEmpty) {
-      setState(() => _errorMessage = loc.householdEmptyDeviceNameError);
-      return;
-    }
-
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final useCase = ref.read(createHouseholdUseCaseProvider);
-      final result = await useCase.execute(
-        householdName: houseName,
-        deviceName: deviceName,
-        sharedAreas: {SyncArea.catalog, SyncArea.home, SyncArea.finance},
-      );
-
-      if (!mounted) return;
-
-      if (result.isErr) {
-        setState(() {
-          _isSubmitting = false;
-          _errorMessage = formatHouseholdFailure(result.failureOrNull, loc);
-        });
-        return;
-      }
-
-      Navigator.of(context).pop();
-      widget.onCreateSuccess();
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-          _errorMessage = loc.householdUnexpectedErrorWithDetail('$e');
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = widget.l10n ?? AppLocalizations.of(context);
-    return PopScope(
-      canPop: !_isSubmitting,
-      child: AlertDialog(
-        title: Text(loc.householdCreateButton),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                key: const Key('household_name_input'),
-                controller: _houseNameController,
-                enabled: !_isSubmitting,
-                decoration: InputDecoration(
-                  labelText: loc.householdHouseNameLabel,
-                ),
-                onChanged: (_) {
-                  if (_errorMessage != null) {
-                    setState(() => _errorMessage = null);
-                  }
-                },
-              ),
-              const SizedBox(height: Spacing.sm),
-              TextField(
-                key: const Key('device_name_input'),
-                controller: _deviceNameController,
-                enabled: !_isSubmitting,
-                decoration: InputDecoration(
-                  labelText: loc.householdDeviceNameLabel,
-                ),
-                onChanged: (_) {
-                  if (_errorMessage != null) {
-                    setState(() => _errorMessage = null);
-                  }
-                },
-              ),
-              if (_errorMessage != null) ...[
-                const SizedBox(height: Spacing.sm),
-                Text(
-                  _errorMessage!,
-                  key: const Key('create_household_error_text'),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-              if (_isSubmitting) ...[
-                const SizedBox(height: Spacing.md),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const AppLoading.spinner(),
-                    const SizedBox(width: Spacing.sm),
-                    Flexible(
-                      child: Text(
-                        loc.householdCreatingProgress,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('cancel_create_household_button'),
-            onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-            child: Text(loc.commonCancel),
-          ),
-          FilledButton(
-            key: const Key('confirm_create_household_button'),
-            onPressed: _isSubmitting ? null : _submit,
-            child: _isSubmitting
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: AppLoading.spinner(size: 16),
-                  )
-                : Text(loc.householdCreateShortButton),
-          ),
-        ],
-      ),
     );
   }
 }
