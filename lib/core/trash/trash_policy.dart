@@ -171,7 +171,9 @@ final class DriftTrashPolicy implements TrashPolicy {
     }
 
     try {
-      return await db.transaction(() async {
+      final touchedTables = <String>{};
+      final result = await db.transaction(() async {
+        touchedTables.clear();
         final rows = await db
             .customSelect(
               'SELECT * FROM $normalizedTable WHERE id = ?;',
@@ -180,7 +182,9 @@ final class DriftTrashPolicy implements TrashPolicy {
             .get();
 
         if (rows.isEmpty) {
-          return Err(NotFoundFailure(what: 'Record not found: $table.$id'));
+          return Err<TrashTicket, Failure>(
+            NotFoundFailure(what: 'Record not found: $table.$id'),
+          );
         }
 
         final now = clock.nowUtc();
@@ -193,43 +197,57 @@ final class DriftTrashPolicy implements TrashPolicy {
             'UPDATE purchases SET deleted_at = ? WHERE id = ?;',
             [nowIso, id],
           );
+          touchedTables.add('purchases');
           if (expenseId != null) {
             await db.customStatement(
               'UPDATE expenses SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL;',
               [nowIso, expenseId],
             );
+            touchedTables.add('expenses');
           }
           await db.customStatement(
             'UPDATE expenses SET deleted_at = ? WHERE purchase_id = ? AND deleted_at IS NULL;',
             [nowIso, id],
           );
+          touchedTables.add('expenses');
         } else if (normalizedTable == 'expenses') {
           parentId = rows.first.readNullable<String>('purchase_id');
           await db.customStatement(
             'UPDATE expenses SET deleted_at = ? WHERE id = ?;',
             [nowIso, id],
           );
+          touchedTables.add('expenses');
           if (parentId != null) {
             await db.customStatement(
               'UPDATE purchases SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL;',
               [nowIso, parentId],
             );
+            touchedTables.add('purchases');
           }
           await db.customStatement(
             'UPDATE purchases SET deleted_at = ? WHERE expense_id = ? AND deleted_at IS NULL;',
             [nowIso, id],
           );
+          touchedTables.add('purchases');
         } else if (normalizedTable == 'tasks') {
           await db.customStatement(
             'UPDATE tasks SET deleted_at = ? WHERE id = ?;',
             [nowIso, id],
           );
+          touchedTables.add('tasks');
         }
 
-        return Ok(
+        return Ok<TrashTicket, Failure>(
           TrashTicket(table: table, id: id, deletedAt: now, parentId: parentId),
         );
       });
+      if (result.isOk && touchedTables.isNotEmpty) {
+        db.notifyUpdates({
+          for (final t in touchedTables)
+            TableUpdate(t, kind: UpdateKind.update),
+        });
+      }
+      return result;
     } catch (e) {
       return Err(
         StorageFailure(detail: 'Error deleting $table.$id: $e', cause: e),
@@ -249,7 +267,9 @@ final class DriftTrashPolicy implements TrashPolicy {
     }
 
     try {
-      return await db.transaction(() async {
+      final touchedTables = <String>{};
+      final result = await db.transaction(() async {
+        touchedTables.clear();
         final rows = await db
             .customSelect(
               'SELECT * FROM $normalizedTable WHERE id = ?;',
@@ -258,7 +278,7 @@ final class DriftTrashPolicy implements TrashPolicy {
             .get();
 
         if (rows.isEmpty) {
-          return Err(
+          return Err<void, Failure>(
             NotFoundFailure(
               what: 'Record not found: ${ticket.table}.${ticket.id}',
             ),
@@ -271,21 +291,25 @@ final class DriftTrashPolicy implements TrashPolicy {
             'UPDATE purchases SET deleted_at = NULL WHERE id = ?;',
             [ticket.id],
           );
+          touchedTables.add('purchases');
           if (expenseId != null) {
             await db.customStatement(
               'UPDATE expenses SET deleted_at = NULL WHERE id = ?;',
               [expenseId],
             );
+            touchedTables.add('expenses');
           }
           await db.customStatement(
             'UPDATE expenses SET deleted_at = NULL WHERE purchase_id = ?;',
             [ticket.id],
           );
+          touchedTables.add('expenses');
           if (ticket.parentId != null) {
             await db.customStatement(
               'UPDATE expenses SET deleted_at = NULL WHERE id = ?;',
               [ticket.parentId],
             );
+            touchedTables.add('expenses');
           }
         } else if (normalizedTable == 'expenses') {
           final purchaseId = rows.first.readNullable<String>('purchase_id');
@@ -293,31 +317,43 @@ final class DriftTrashPolicy implements TrashPolicy {
             'UPDATE expenses SET deleted_at = NULL WHERE id = ?;',
             [ticket.id],
           );
+          touchedTables.add('expenses');
           if (purchaseId != null) {
             await db.customStatement(
               'UPDATE purchases SET deleted_at = NULL WHERE id = ?;',
               [purchaseId],
             );
+            touchedTables.add('purchases');
           }
           await db.customStatement(
             'UPDATE purchases SET deleted_at = NULL WHERE expense_id = ?;',
             [ticket.id],
           );
+          touchedTables.add('purchases');
           if (ticket.parentId != null) {
             await db.customStatement(
               'UPDATE purchases SET deleted_at = NULL WHERE id = ?;',
               [ticket.parentId],
             );
+            touchedTables.add('purchases');
           }
         } else if (normalizedTable == 'tasks') {
           await db.customStatement(
             'UPDATE tasks SET deleted_at = NULL WHERE id = ?;',
             [ticket.id],
           );
+          touchedTables.add('tasks');
         }
 
-        return const Ok(null);
+        return const Ok<void, Failure>(null);
       });
+      if (result.isOk && touchedTables.isNotEmpty) {
+        db.notifyUpdates({
+          for (final t in touchedTables)
+            TableUpdate(t, kind: UpdateKind.update),
+        });
+      }
+      return result;
     } catch (e) {
       return Err(
         StorageFailure(
@@ -331,7 +367,9 @@ final class DriftTrashPolicy implements TrashPolicy {
   @override
   Future<Result<int, Failure>> sweepExpired() async {
     try {
-      return await db.transaction(() async {
+      final touchedTables = <String>{};
+      final result = await db.transaction(() async {
+        touchedTables.clear();
         final now = clock.nowUtc();
         final expiredPurchases = <String>[];
         final expiredExpenses = <String>[];
@@ -382,7 +420,7 @@ final class DriftTrashPolicy implements TrashPolicy {
             expiredTasks.length;
 
         if (totalCount == 0) {
-          return const Ok(0);
+          return const Ok<int, Failure>(0);
         }
 
         // Disconnect foreign keys before hard deletion
@@ -399,6 +437,7 @@ final class DriftTrashPolicy implements TrashPolicy {
             'UPDATE purchases SET expense_id = NULL WHERE id = ?;',
             [pId],
           );
+          touchedTables.addAll({'price_points', 'purchase_items', 'expenses'});
         }
 
         for (final eId in expiredExpenses) {
@@ -410,22 +449,32 @@ final class DriftTrashPolicy implements TrashPolicy {
             'UPDATE bill_payments SET expense_id = NULL WHERE expense_id = ?;',
             [eId],
           );
+          touchedTables.addAll({'purchases', 'bill_payments'});
         }
 
         for (final pId in expiredPurchases) {
           await db.customStatement('DELETE FROM purchases WHERE id = ?;', [
             pId,
           ]);
+          touchedTables.add('purchases');
         }
         for (final eId in expiredExpenses) {
           await db.customStatement('DELETE FROM expenses WHERE id = ?;', [eId]);
+          touchedTables.add('expenses');
         }
         for (final tId in expiredTasks) {
           await db.customStatement('DELETE FROM tasks WHERE id = ?;', [tId]);
+          touchedTables.add('tasks');
         }
 
-        return Ok(totalCount);
+        return Ok<int, Failure>(totalCount);
       });
+      if (result.isOk &&
+          (result.valueOrNull ?? 0) > 0 &&
+          touchedTables.isNotEmpty) {
+        db.notifyUpdates({for (final t in touchedTables) TableUpdate(t)});
+      }
+      return result;
     } catch (e) {
       return Err(StorageFailure(detail: 'Error sweeping trash: $e', cause: e));
     }
