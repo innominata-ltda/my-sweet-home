@@ -1,29 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
-import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/design_system/components/app_button.dart';
-import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
-import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
-import 'package:my_sweet_home/features/sync/domain/ports/pairing_channel.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dart';
-import 'package:my_sweet_home/features/sync/domain/sync_batch.dart';
 import 'package:my_sweet_home/features/sync/presentation/bundle/bundle_import_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/bundle/bundle_share_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/household_tutorial_dialog.dart';
-import 'package:my_sweet_home/features/sync/presentation/join_preview.dart';
 import 'package:my_sweet_home/features/sync/presentation/leave_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
-import 'package:my_sweet_home/features/sync/presentation/qr_scanner_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_drive_dialogs.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_header_card.dart';
@@ -45,8 +37,6 @@ class HouseholdScreen extends ConsumerStatefulWidget {
 }
 
 class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
-  static const double _compactActionsBreakpoint = 320.0;
-
   bool _syncing = false;
   bool _householdSyncRemote = false;
   bool _calendarOwner = true;
@@ -59,14 +49,9 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final invite = widget.initialInviteUri;
       if (mounted && invite != null && invite.isNotEmpty) {
-        _showJoinHouseholdDialog(context, null, initialInvite: invite);
+        _openJoinDialog(context, null, initialInvite: invite);
       }
     });
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   @override
@@ -295,7 +280,11 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
               label: l10n?.householdCreateButton ?? 'Criar casa',
               icon: const Icon(AppIcons.add),
               fullWidth: true,
-              onPressed: () => _showCreateHouseholdDialog(context, l10n),
+              onPressed: () => showCreateHouseholdDialog(
+                context: context,
+                l10n: l10n,
+                onCreateSuccess: _maybeShowFirstTimeTutorial,
+              ),
             ),
             const SizedBox(height: Spacing.md),
             AppButton.secondary(
@@ -303,7 +292,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
               label: l10n?.householdJoinButton ?? 'Entrar numa casa',
               icon: const Icon(AppIcons.qrScanner),
               fullWidth: true,
-              onPressed: () => _showJoinHouseholdDialog(context, l10n),
+              onPressed: () => _openJoinDialog(context, l10n),
             ),
           ],
         ),
@@ -335,30 +324,47 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
           l10n: l10n,
           syncing: _syncing,
           onSyncNow: _syncNow,
-          onInviteDevice: () => _showInviteDeviceDialog(context, household),
+          onInviteDevice: () => showInviteDeviceDialog(
+            context: context,
+            ref: ref,
+            household: household,
+          ),
           onGenerateBundle: () => showDialog<void>(
             context: context,
-            builder: (ctx) => BundleShareDialog(
+            builder: (_) => BundleShareDialog(
               onGenerateBundle: () async {
-                final transport = ref.read(bundleSyncTransportProvider);
-                final res = await transport.generateBundle();
+                final res = await ref
+                    .read(bundleSyncTransportProvider)
+                    .generateBundle();
                 return res.valueOrNull;
               },
             ),
           ),
-          onImportBundle: () => _showImportBundleDialog(context),
+          onImportBundle: () => showDialog<void>(
+            context: context,
+            builder: (_) => const BundleImportDialog(),
+          ),
         ),
         const SizedBox(height: Spacing.md),
 
-        // Remote sync and Calendar Owner
         HouseholdSyncCard(
           l10n: l10n!,
           remoteSyncEnabled: _householdSyncRemote,
           remoteSyncFolderId: _remoteSyncFolderId,
           calendarOwner: _calendarOwner,
           onToggleRemoteSync: _toggleRemoteSync,
-          onShareDriveFolder: () => _showShareDriveFolderDialog(context),
-          onLinkDriveFolder: () => _showLinkDriveFolderDialog(context),
+          onShareDriveFolder: () => showShareDriveFolderDialog(
+            context: context,
+            ref: ref,
+            currentFolderId: _remoteSyncFolderId,
+            onFolderIdUpdated: _setRemoteFolderId,
+          ),
+          onLinkDriveFolder: () => showLinkDriveFolderDialog(
+            context: context,
+            ref: ref,
+            currentFolderId: _remoteSyncFolderId,
+            onFolderIdUpdated: _setRemoteFolderId,
+          ),
           onToggleCalendarOwner: _toggleCalendarOwner,
         ),
         const SizedBox(height: Spacing.lg),
@@ -393,18 +399,11 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     );
   }
 
-  void _showCreateHouseholdDialog(
-    BuildContext context,
-    AppLocalizations? l10n,
-  ) {
-    showCreateHouseholdDialog(
-      context: context,
-      l10n: l10n,
-      onCreateSuccess: _maybeShowFirstTimeTutorial,
-    );
+  void _setRemoteFolderId(String folderId) {
+    if (mounted) setState(() => _remoteSyncFolderId = folderId);
   }
 
-  void _showJoinHouseholdDialog(
+  void _openJoinDialog(
     BuildContext context,
     AppLocalizations? l10n, {
     String? initialInvite,
@@ -413,47 +412,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     ref: ref,
     l10n: l10n,
     initialInvite: initialInvite,
-    onRemoteFolderUpdated: (folderId) {
-      if (mounted) setState(() => _remoteSyncFolderId = folderId);
-    },
+    onRemoteFolderUpdated: _setRemoteFolderId,
     onJoined: _maybeShowFirstTimeTutorial,
   );
-
-  Future<void> _showInviteDeviceDialog(
-    BuildContext context,
-    Household household,
-  ) => showInviteDeviceDialog(
-    context: context,
-    ref: ref,
-    household: household,
-  );
-
-  void _showImportBundleDialog(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => const BundleImportDialog(),
-    );
-  }
-
-  Future<void> _showShareDriveFolderDialog(BuildContext context) async {
-    await showShareDriveFolderDialog(
-      context: context,
-      ref: ref,
-      currentFolderId: _remoteSyncFolderId,
-      onFolderIdUpdated: (folderId) {
-        if (mounted) setState(() => _remoteSyncFolderId = folderId);
-      },
-    );
-  }
-
-  Future<void> _showLinkDriveFolderDialog(BuildContext context) async {
-    await showLinkDriveFolderDialog(
-      context: context,
-      ref: ref,
-      currentFolderId: _remoteSyncFolderId,
-      onFolderIdUpdated: (folderId) {
-        if (mounted) setState(() => _remoteSyncFolderId = folderId);
-      },
-    );
-  }
 }

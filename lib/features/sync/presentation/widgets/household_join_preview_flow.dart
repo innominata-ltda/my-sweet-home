@@ -26,9 +26,9 @@ Future<void> openHouseholdJoinPreview({
     invite = Invite.fromQrString(code);
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(loc.householdInvalidInviteError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(loc.householdInvalidInviteError)));
     }
     return;
   }

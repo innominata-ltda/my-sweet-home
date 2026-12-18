@@ -50,9 +50,9 @@ Future<void> showInviteDeviceDialog({
   } catch (_) {
     if (context.mounted) {
       final loc = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(loc.householdInviteGenerateError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(loc.householdInviteGenerateError)));
     }
     return;
   }
@@ -60,9 +60,9 @@ Future<void> showInviteDeviceDialog({
   if (invite == null) {
     if (context.mounted) {
       final loc = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(loc.householdInviteGenerateError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(loc.householdInviteGenerateError)));
     }
     return;
   }
@@ -81,10 +81,7 @@ Future<void> showInviteDeviceDialog({
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              loc.householdInviteDialogPrompt,
-              textAlign: TextAlign.center,
-            ),
+            Text(loc.householdInviteDialogPrompt, textAlign: TextAlign.center),
             const SizedBox(height: Spacing.md),
             Container(
               padding: const EdgeInsets.all(Spacing.sm),
@@ -134,9 +131,7 @@ Future<void> showInviteDeviceDialog({
                   label: Text(loc.householdBundleShareAction),
                   onPressed: () async {
                     try {
-                      await SharePlus.instance.share(
-                        ShareParams(text: qrData),
-                      );
+                      await SharePlus.instance.share(ShareParams(text: qrData));
                     } catch (_) {}
                   },
                 ),

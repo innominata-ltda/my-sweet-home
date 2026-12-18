@@ -53,7 +53,10 @@ class HouseholdSyncCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(AppIcons.cloudBackup, color: scheme.onSurfaceVariant),
+                      Icon(
+                        AppIcons.cloudBackup,
+                        color: scheme.onSurfaceVariant,
+                      ),
                       const SizedBox(width: Spacing.md),
                       Expanded(
                         child: Column(
