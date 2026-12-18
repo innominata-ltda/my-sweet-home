@@ -359,17 +359,23 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                           : Theme.of(context).colorScheme.onPrimaryContainer,
                     ),
                     const SizedBox(width: Spacing.xs),
-                    Text(
-                      hasPending
-                          ? (l10n?.householdOnlyThisDevice ??
-                                'Mudanças só neste aparelho')
-                          : (l10n?.householdAllSynced ?? 'Tudo sincronizado'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: hasPending
-                            ? Theme.of(context).colorScheme.onTertiaryContainer
-                            : Theme.of(context).colorScheme.onPrimaryContainer,
+                    Flexible(
+                      child: Text(
+                        hasPending
+                            ? (l10n?.householdOnlyThisDevice ??
+                                  'Mudanças só neste aparelho')
+                            : (l10n?.householdAllSynced ?? 'Tudo sincronizado'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: hasPending
+                              ? Theme.of(context)
+                                    .colorScheme
+                                    .onTertiaryContainer
+                              : Theme.of(context)
+                                    .colorScheme
+                                    .onPrimaryContainer,
+                        ),
                       ),
                     ),
                   ],
@@ -454,27 +460,81 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
               ),
               if (_householdSyncRemote) ...[
                 const Divider(height: 1),
-                ListTile(
+                Padding(
                   key: const Key('household_drive_folder_tile'),
-                  leading: const Icon(AppIcons.cloudBackup),
-                  title: Text(l10n.householdDriveFolderTitle),
-                  subtitle: Text(
-                    _remoteSyncFolderId != null
-                        ? l10n.householdDriveFolderLinked(_remoteSyncFolderId!)
-                        : l10n.householdDriveFolderUnlinked,
-                  ),
-                  trailing: Wrap(
-                    spacing: Spacing.xs,
+                  padding: const EdgeInsets.all(Spacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextButton(
-                        key: const Key('household_drive_share_button'),
-                        onPressed: () => _showShareDriveFolderDialog(context),
-                        child: Text(l10n.householdDriveShareButton),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            AppIcons.cloudBackup,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                          const SizedBox(width: Spacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.householdDriveFolderTitle,
+                                  style: Theme.of(context).textTheme.bodyLarge,
+                                ),
+                                const SizedBox(height: Spacing.xs),
+                                Text(
+                                  _remoteSyncFolderId != null
+                                      ? l10n.householdDriveFolderLinked(
+                                          _remoteSyncFolderId!,
+                                        )
+                                      : l10n.householdDriveFolderUnlinked,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      TextButton(
-                        key: const Key('household_drive_link_button'),
-                        onPressed: () => _showLinkDriveFolderDialog(context),
-                        child: Text(l10n.householdDriveLinkButton),
+                      const SizedBox(height: Spacing.sm),
+                      Wrap(
+                        spacing: Spacing.sm,
+                        runSpacing: Spacing.xs,
+                        children: [
+                          OutlinedButton(
+                            key: const Key('household_drive_share_button'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(
+                                Spacing.touchTarget,
+                                Spacing.touchTarget,
+                              ),
+                            ),
+                            onPressed: () =>
+                                _showShareDriveFolderDialog(context),
+                            child: Text(l10n.householdDriveShareButton),
+                          ),
+                          TextButton(
+                            key: const Key('household_drive_link_button'),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(
+                                Spacing.touchTarget,
+                                Spacing.touchTarget,
+                              ),
+                            ),
+                            onPressed: () =>
+                                _showLinkDriveFolderDialog(context),
+                            child: Text(l10n.householdDriveLinkButton),
+                          ),
+                        ],
                       ),
                     ],
                   ),
