@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_sweet_home/app/app_lifecycle_coordinator.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_background.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_reactive_sync.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
@@ -33,6 +34,7 @@ class MySweetHomeApp extends ConsumerStatefulWidget {
 
 class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   late final AppLifecycleListener _lifecycleListener;
+  late final AppLifecycleCoordinator _lifecycleCoordinator;
   StreamSubscription<Uri?>? _widgetClickSub;
   HomeWidgetBackgroundHandler? _previousBackgroundHandler;
   HomeWidgetReactiveSync? _reactiveWidgetSync;
@@ -41,118 +43,118 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   @override
   void initState() {
     super.initState();
+    _lifecycleCoordinator = _buildLifecycleCoordinator();
     _lifecycleListener = AppLifecycleListener(
-      onInactive: _onAppInactive,
-      onResume: _onAppResumed,
-      onPause: _onAppPaused,
+      onInactive: () => unawaited(_lifecycleCoordinator.onInactive()),
+      onResume: () => unawaited(_lifecycleCoordinator.onResume()),
+      onPause: () => unawaited(_lifecycleCoordinator.onPause()),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(_rescheduleOnBoot());
-      unawaited(_scheduleRetention());
-      unawaited(_initHomeWidgets());
-      _initReactiveWidgetSync();
-      _initHouseholdSync();
-      _initCalendarSync();
-      unawaited(_syncHomeWidgets());
+      unawaited(_lifecycleCoordinator.init());
     });
   }
 
   @override
   void dispose() {
     _lifecycleListener.dispose();
-    _householdSyncCoordinator = null;
-    unawaited(_reactiveWidgetSync?.dispose());
+    unawaited(_lifecycleCoordinator.dispose());
+    super.dispose();
+  }
+
+  AppLifecycleCoordinator _buildLifecycleCoordinator() {
+    return AppLifecycleCoordinator(
+      participants: [
+        AppLifecycleParticipant(
+          onInit: () =>
+              ref.read(notificationSchedulerProvider).rescheduleAllAfterBoot(),
+        ),
+        AppLifecycleParticipant(
+          onInit: _scheduleRetention,
+          onResume: _scheduleRetention,
+        ),
+        AppLifecycleParticipant(
+          onInit: _initHomeWidgets,
+          onDispose: _disposeHomeWidgets,
+        ),
+        AppLifecycleParticipant(
+          onInit: _initReactiveWidgetSync,
+          onDispose: _disposeReactiveWidgetSync,
+        ),
+        AppLifecycleParticipant(
+          onInit: _initHouseholdSync,
+          onResume: () => _householdSyncCoordinator?.onAppResumed(),
+          onDispose: () => _householdSyncCoordinator = null,
+        ),
+        AppLifecycleParticipant(
+          onInit: () => ref.read(calendarSyncCoordinatorProvider),
+          onResume: () =>
+              ref.read(calendarSyncCoordinatorProvider).onAppResumed(),
+        ),
+        AppLifecycleParticipant(
+          onInit: _syncHomeWidgets,
+          onInactive: _syncHomeWidgets,
+          onResume: _syncHomeWidgets,
+          onPause: _syncHomeWidgets,
+        ),
+      ],
+    );
+  }
+
+  void _initHouseholdSync() {
+    if (_householdSyncCoordinator != null) return;
+    final coordinator = ref.read(householdSyncCoordinatorProvider);
+    coordinator.start();
+    _householdSyncCoordinator = coordinator;
+  }
+
+  void _initReactiveWidgetSync() {
+    if (_reactiveWidgetSync != null) return;
+    final database = ref.read(databaseProvider);
+    final coordinator = ref.read(homeWidgetSyncCoordinatorProvider);
+    _reactiveWidgetSync = HomeWidgetReactiveSync.fromDatabase(
+      coordinator: coordinator,
+      database: database,
+    );
+  }
+
+  Future<void>? _disposeReactiveWidgetSync() {
+    final reactiveSync = _reactiveWidgetSync;
     _reactiveWidgetSync = null;
-    unawaited(_widgetClickSub?.cancel());
+    return reactiveSync?.dispose();
+  }
+
+  Future<void> _initHomeWidgets() async {
+    final port = ref.read(homeWidgetPortProvider);
+    _widgetClickSub ??= port.widgetClicked.listen(
+      _routeFromWidgetUri,
+      onError: (Object _, StackTrace _) {},
+    );
+    _previousBackgroundHandler ??= homeWidgetBackgroundHandler;
+    setHomeWidgetBackgroundHandler((uri) async {
+      if (!mounted) return;
+      await ref.read(homeWidgetActionDispatcherProvider).dispatch(uri);
+    });
+    try {
+      await port.registerInteractivityCallback(homeWidgetBackgroundCallback);
+    } catch (_) {
+      // Ignored when background interactivity registration is unavailable.
+    }
+    if (!mounted) return;
+    final initialUri = await port.initiallyLaunchedFromHomeWidget();
+    if (!mounted) return;
+    _routeFromWidgetUri(initialUri);
+  }
+
+  Future<void>? _disposeHomeWidgets() {
     final previousHandler = _previousBackgroundHandler;
     if (previousHandler != null) {
       setHomeWidgetBackgroundHandler(previousHandler);
       _previousBackgroundHandler = null;
     }
-    super.dispose();
-  }
-
-  void _onAppInactive() {
-    unawaited(_syncHomeWidgets());
-  }
-
-  void _onAppResumed() {
-    unawaited(_scheduleRetention());
-    unawaited(_syncHomeWidgets());
-    _householdSyncCoordinator?.onAppResumed();
-    unawaited(_syncCalendarOnResume());
-  }
-
-  void _onAppPaused() {
-    unawaited(_syncHomeWidgets());
-  }
-
-  void _initHouseholdSync() {
-    if (_householdSyncCoordinator != null) return;
-    try {
-      final coordinator = ref.read(householdSyncCoordinatorProvider);
-      coordinator.start();
-      _householdSyncCoordinator = coordinator;
-    } catch (_) {
-      // Ignored in isolated widget tests without database overrides.
-    }
-  }
-
-  void _initCalendarSync() {
-    try {
-      ref.read(calendarSyncCoordinatorProvider);
-    } catch (_) {
-      // Ignored in isolated widget tests without database overrides.
-    }
-  }
-
-  Future<void> _syncCalendarOnResume() async {
-    try {
-      await ref.read(calendarSyncCoordinatorProvider).onAppResumed();
-    } catch (_) {
-      // Ignored in isolated widget tests without database overrides.
-    }
-  }
-
-  void _initReactiveWidgetSync() {
-    if (_reactiveWidgetSync != null) return;
-    try {
-      final database = ref.read(databaseProvider);
-      final coordinator = ref.read(homeWidgetSyncCoordinatorProvider);
-      _reactiveWidgetSync = HomeWidgetReactiveSync.fromDatabase(
-        coordinator: coordinator,
-        database: database,
-      );
-    } catch (_) {
-      // Ignored in isolated widget tests without database overrides.
-    }
-  }
-
-  Future<void> _initHomeWidgets() async {
-    try {
-      final port = ref.read(homeWidgetPortProvider);
-      _widgetClickSub ??= port.widgetClicked.listen(
-        _routeFromWidgetUri,
-        onError: (Object _, StackTrace _) {},
-      );
-      _previousBackgroundHandler ??= homeWidgetBackgroundHandler;
-      setHomeWidgetBackgroundHandler((uri) async {
-        if (!mounted) return;
-        await ref.read(homeWidgetActionDispatcherProvider).dispatch(uri);
-      });
-      try {
-        await port.registerInteractivityCallback(homeWidgetBackgroundCallback);
-      } catch (_) {
-        // Ignored when background interactivity registration is unavailable.
-      }
-      if (!mounted) return;
-      final initialUri = await port.initiallyLaunchedFromHomeWidget();
-      if (!mounted) return;
-      _routeFromWidgetUri(initialUri);
-    } catch (_) {
-      // Ignored in isolated widget tests without platform/provider overrides.
-    }
+    final sub = _widgetClickSub;
+    _widgetClickSub = null;
+    return sub?.cancel();
   }
 
   void _routeFromWidgetUri(Uri? uri) {
@@ -167,31 +169,11 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     }
   }
 
-  Future<void> _syncHomeWidgets() async {
-    try {
-      await ref.read(homeWidgetSyncCoordinatorProvider).syncAll();
-    } catch (_) {
-      // Ignored in isolated widget tests without database overrides.
-    }
-  }
+  Future<void> _syncHomeWidgets() =>
+      ref.read(homeWidgetSyncCoordinatorProvider).syncAll();
 
-  Future<void> _rescheduleOnBoot() async {
-    try {
-      await ref.read(notificationSchedulerProvider).rescheduleAllAfterBoot();
-    } catch (_) {
-      // Ignored in isolated widget tests without database overrides.
-    }
-  }
-
-  Future<void> _scheduleRetention() async {
-    try {
-      await ref
-          .read(retentionNotificationCoordinatorProvider)
-          .onAppOpenedOrResumed();
-    } catch (_) {
-      // Ignored in isolated widget tests without database overrides.
-    }
-  }
+  Future<void> _scheduleRetention() =>
+      ref.read(retentionNotificationCoordinatorProvider).onAppOpenedOrResumed();
 
   @override
   Widget build(BuildContext context) {
