@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.5.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.4.2...v0.5.0) - 2026-12-18
+
+### Added
+- **app:** mount CalendarSyncCoordinator and status indicator [#163] (c181d86)
+- **sync:** add debounced triggers, echo suppression, and backoff [#162] (b500b92)
+
+### Fixed
+- **sync:** use local syncDiagnosticLogProvider [#164] (89305e1)
+- **tasks:** persist and reuse calendar_last_sync_at_utc [#163] (5c01aa1)
+- **sync:** remove data layer import from HouseholdScreen [#162] (738e995)
+- **app:** read app version dynamically via package_info_plus [#161] (a99683e)
+
+### Changed
+- **sync:** extract _buildOutboundBatch in LanSyncTransport [#162] (815af79)
+
 ## [0.4.2](https://github.com/innominata-ltda/my-sweet-home/compare/v0.4.1...v0.4.2) - 2026-12-06
 
 ### Added
