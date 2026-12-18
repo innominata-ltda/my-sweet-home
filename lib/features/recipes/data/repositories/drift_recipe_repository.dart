@@ -37,19 +37,24 @@ class DriftRecipeRepository implements RecipeRepository {
               ),
             );
 
-        // Update tags
-        await (_db.delete(
-          _db.recipeTags,
-        )..where((t) => t.recipeId.equals(id))).go();
+        // Update tags (delete only removed tags to avoid spurious tombstones)
         if (r.tags.isNotEmpty) {
+          await (_db.delete(
+            _db.recipeTags,
+          )..where((t) => t.recipeId.equals(id) & t.tag.isNotIn(r.tags))).go();
           await _db.batch((batch) {
             batch.insertAll(
               _db.recipeTags,
               r.tags.map(
                 (tag) => db.RecipeTagsCompanion.insert(recipeId: id, tag: tag),
               ),
+              mode: InsertMode.insertOrIgnore,
             );
           });
+        } else {
+          await (_db.delete(
+            _db.recipeTags,
+          )..where((t) => t.recipeId.equals(id))).go();
         }
 
         // Update ingredients
@@ -193,6 +198,9 @@ class DriftRecipeRepository implements RecipeRepository {
       final deletedAt = _clock.nowUtc();
 
       await _db.transaction(() async {
+        await (_db.delete(
+          _db.recipeTags,
+        )..where((t) => t.recipeId.equals(id))).go();
         await (_db.delete(_db.recipes)..where((t) => t.id.equals(id))).go();
       });
 
