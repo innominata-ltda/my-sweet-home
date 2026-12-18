@@ -72,6 +72,7 @@ final class SyncBatch {
   final int protocolVersion;
   final String householdId;
   final String fromSiteId;
+  final String? fromDeviceName;
   final VersionVector senderVector;
   final List<ColumnVersion> changes;
   final List<RowTombstone> purged;
@@ -81,6 +82,7 @@ final class SyncBatch {
     this.protocolVersion = currentProtocolVersion,
     required this.householdId,
     required this.fromSiteId,
+    this.fromDeviceName,
     required this.senderVector,
     this.changes = const [],
     this.purged = const [],
@@ -91,6 +93,7 @@ final class SyncBatch {
     'protocol_version': protocolVersion,
     'household_id': householdId,
     'from_site_id': fromSiteId,
+    if (fromDeviceName != null) 'from_device_name': fromDeviceName,
     'sender_vector': senderVector.toJson(),
     'changes': changes.map((c) => c.toJson()).toList(),
     'purged': purged.map((t) => t.toJson()).toList(),
@@ -107,6 +110,7 @@ final class SyncBatch {
       protocolVersion: (json['protocol_version'] as num?)?.toInt() ?? 1,
       householdId: json['household_id'] as String,
       fromSiteId: json['from_site_id'] as String,
+      fromDeviceName: json['from_device_name'] as String?,
       senderVector: VersionVector.fromJson(
         (json['sender_vector'] as Map).cast<String, dynamic>(),
       ),
@@ -128,6 +132,7 @@ final class SyncBatch {
           protocolVersion == other.protocolVersion &&
           householdId == other.householdId &&
           fromSiteId == other.fromSiteId &&
+          fromDeviceName == other.fromDeviceName &&
           senderVector == other.senderVector &&
           _listEquals(changes, other.changes) &&
           _listEquals(purged, other.purged) &&
@@ -138,6 +143,7 @@ final class SyncBatch {
     protocolVersion,
     householdId,
     fromSiteId,
+    fromDeviceName,
     senderVector,
     Object.hashAll(changes),
     Object.hashAll(purged),

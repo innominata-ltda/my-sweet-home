@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNotNull, isNull;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
+import 'package:my_sweet_home/core/sync/domain/version_vector.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_capture.dart';
@@ -14,7 +18,9 @@ import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
 import 'package:my_sweet_home/features/sync/data/drift_household_repository.dart';
 import 'package:my_sweet_home/features/sync/data/remote_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/sync_batch_codec_impl.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
+import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_cloud_storage_port.dart';
@@ -310,6 +316,7 @@ void main() {
     test(
       'T-B02: failure in listBackups propagates error without silencing',
       () async {
+        settingsRepoA.memberAnnounced = true;
         cloudMailbox.shouldFail = true;
 
         final res = await transportA.syncNow();
@@ -483,6 +490,187 @@ void main() {
         diagA.recorded.map((e) => e.origin),
         contains('sync.remote.apply'),
       );
+    });
+
+    test('joined device with zero edits sends one-time presence batch and owner emits it', () async {
+      final houseA = (await repoA.getHousehold()).valueOrNull!;
+      final joinDb = AppDatabase.memory();
+      addTearDown(joinDb.close);
+      final joinKeyStore = FakeHouseholdKeyStore();
+      final joinSettings = FakeSettingsRepository(
+        householdSyncRemoteAllowed: true,
+        memberAnnounced: true,
+      );
+      final joinRepo = DriftHouseholdRepository(
+        db: joinDb,
+        keyStore: joinKeyStore,
+        settingsRepository: joinSettings,
+        clock: clock,
+      );
+
+      final joinedRes = await joinRepo.joinHousehold(
+        householdId: houseA.id,
+        householdName: houseA.name,
+        deviceName: 'Phone B',
+        sharedAreas: houseA.sharedAreas,
+        key: sharedKey,
+      );
+      expect(joinedRes.isOk, isTrue);
+      expect(await joinSettings.isMemberAnnounced(), isFalse);
+      final houseB = joinedRes.valueOrNull!;
+
+      final joinTransport = RemoteSyncTransport(
+        householdRepository: joinRepo,
+        keyStore: joinKeyStore,
+        changeSource: DriftChangeSource(db: joinDb, registry: registry),
+        tombstoneStore: TombstoneStore(db: joinDb, clock: clock),
+        codec: codec,
+        batchApplier: DriftBatchApplier(
+          db: joinDb,
+          registry: registry,
+          changeCapture: ChangeCapture(db: joinDb, clock: clock),
+          clock: clock,
+        ),
+        settingsRepository: joinSettings,
+        cloudStoragePort: cloudMailbox,
+        clock: clock,
+      );
+
+      // First empty sync uploads a one-time presence batch
+      final firstB = await joinTransport.syncNow();
+      expect(firstB.isOk, isTrue);
+      expect(cloudMailbox.uploadCallCount, 1);
+      expect(await joinSettings.isMemberAnnounced(), isTrue);
+
+      // Second empty sync must not upload again
+      final secondB = await joinTransport.syncNow();
+      expect(secondB.isOk, isTrue);
+      expect(cloudMailbox.uploadCallCount, 1);
+
+      // Owner syncs and stream provider emits Phone B with lastSeenAt
+      clock.advance(const Duration(minutes: 5));
+      final seenAt = clock.nowUtc();
+      final container = ProviderContainer(
+        overrides: [householdRepositoryProvider.overrideWithValue(repoA)],
+      );
+      addTearDown(container.dispose);
+
+      final emitted = <List<Member>>[];
+      final sub = container.listen(householdMembersStreamProvider, (_, next) {
+        final value = next.value;
+        if (value != null) emitted.add(value);
+      }, fireImmediately: true);
+      addTearDown(sub.close);
+
+      final syncA = await transportA.syncNow();
+      expect(syncA.isOk, isTrue);
+      await pumpEventQueue();
+
+      expect(
+        emitted.any(
+          (list) => list.any(
+            (m) =>
+                m.siteId == houseB.localSiteId &&
+                m.name == 'Phone B' &&
+                m.lastSeenAt == seenAt,
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test(
+      'factory populates fromDeviceName via repository and DB fallback',
+      () async {
+        final houseA = (await repoA.getHousehold()).valueOrNull!;
+        final factoryWithRepo = SyncBatchFactory(
+          db: dbA,
+          householdRepository: repoA,
+          clock: clock,
+        );
+        final batchRepo = (await factoryWithRepo.forRecipient(null))
+            .valueOrNull!;
+        expect(batchRepo.fromDeviceName, 'Aparelho A');
+
+        final factoryDbOnly = SyncBatchFactory(db: dbA, clock: clock);
+        final batchDb = (await factoryDbOnly.forRecipient(null)).valueOrNull!;
+        expect(batchDb.fromDeviceName, 'Aparelho A');
+
+        final joinDb = AppDatabase.memory();
+        addTearDown(joinDb.close);
+        final joinSettings = FakeSettingsRepository(
+          householdSyncRemoteAllowed: true,
+        );
+        final joinKeyStore = FakeHouseholdKeyStore(sharedKey);
+        final joinRepo = DriftHouseholdRepository(
+          db: joinDb,
+          keyStore: joinKeyStore,
+          settingsRepository: joinSettings,
+          clock: clock,
+        );
+        await joinRepo.joinHousehold(
+          householdId: houseA.id,
+          householdName: houseA.name,
+          deviceName: 'Tablet B',
+          sharedAreas: houseA.sharedAreas,
+          key: sharedKey,
+        );
+
+        final wiredB = RemoteSyncTransport(
+          householdRepository: joinRepo,
+          keyStore: joinKeyStore,
+          changeSource: DriftChangeSource(db: joinDb, registry: registry),
+          tombstoneStore: TombstoneStore(db: joinDb, clock: clock),
+          codec: codec,
+          batchApplier: DriftBatchApplier(
+            db: joinDb,
+            registry: registry,
+            changeCapture: ChangeCapture(db: joinDb, clock: clock),
+            clock: clock,
+          ),
+          batchFactory: SyncBatchFactory(
+            db: joinDb,
+            householdRepository: joinRepo,
+            clock: clock,
+          ),
+          settingsRepository: joinSettings,
+          cloudStoragePort: cloudMailbox,
+          clock: clock,
+        );
+
+        expect((await wiredB.syncNow()).isOk, isTrue);
+        expect((await transportA.syncNow()).isOk, isTrue);
+        final membersA = (await repoA.getMembers()).valueOrNull!;
+        expect(membersA.any((m) => m.name == 'Tablet B'), isTrue);
+      },
+    );
+
+    test('fault injection: missing fromDeviceName falls back and failed upload keeps flag false', () async {
+      final houseA = (await repoA.getHousehold()).valueOrNull!;
+      final legacyBatch = SyncBatch(
+        householdId: houseA.id,
+        fromSiteId: 'legacy-peer-1',
+        senderVector: VersionVector.empty,
+      );
+      final sealed = (await codec.seal(legacyBatch, sharedKey)).valueOrNull!;
+      cloudMailbox
+              .remoteFiles['sync_${houseA.id}_legacy-peer-1_100.syncbatch'] =
+          base64Encode(sealed);
+
+      final syncRes = await transportA.syncNow();
+      expect(syncRes.isOk, isTrue);
+      final legacyMember = (await repoA.getMembers()).valueOrNull!.firstWhere(
+        (m) => m.siteId == 'legacy-peer-1',
+      );
+      expect(legacyMember.name, 'Aparelho Conectado');
+      expect(legacyMember.lastSeenAt, clock.nowUtc());
+
+      // Failed presence upload must not mark memberAnnounced true
+      settingsRepoB.memberAnnounced = false;
+      cloudMailbox.shouldFail = true;
+      final failedRes = await transportB.syncNow();
+      expect(failedRes.isErr, isTrue);
+      expect(await settingsRepoB.isMemberAnnounced(), isFalse);
     });
   });
 }
