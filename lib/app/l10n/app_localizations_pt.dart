@@ -3724,6 +3724,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get householdSyncRetryButton => 'Tentar novamente';
 
   @override
+  String get householdSyncAreaOther => 'Outros';
+
+  @override
   String householdLoadError(String error) {
     return 'Erro ao carregar dados da casa: $error';
   }

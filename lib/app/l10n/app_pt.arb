@@ -2267,6 +2267,7 @@
   },
   "householdSyncSummaryNoChanges": "Nenhuma alteração enviada ou recebida.",
   "householdSyncRetryButton": "Tentar novamente",
+  "householdSyncAreaOther": "Outros",
   "householdLoadError": "Erro ao carregar dados da casa: {error}",
   "@householdLoadError": {
     "placeholders": {

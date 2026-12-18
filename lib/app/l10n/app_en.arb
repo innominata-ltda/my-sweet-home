@@ -2267,6 +2267,7 @@
   },
   "householdSyncSummaryNoChanges": "No changes sent or received.",
   "householdSyncRetryButton": "Retry",
+  "householdSyncAreaOther": "Other",
   "householdLoadError": "Error loading household data: {error}",
   "@householdLoadError": {
     "placeholders": {

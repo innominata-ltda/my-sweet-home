@@ -6503,6 +6503,12 @@ abstract class AppLocalizations {
   /// **'Tentar novamente'**
   String get householdSyncRetryButton;
 
+  /// No description provided for @householdSyncAreaOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get householdSyncAreaOther;
+
   /// No description provided for @householdLoadError.
   ///
   /// In pt, this message translates to:

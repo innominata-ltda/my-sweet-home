@@ -3690,6 +3690,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get householdSyncRetryButton => 'Retry';
 
   @override
+  String get householdSyncAreaOther => 'Other';
+
+  @override
   String householdLoadError(String error) {
     return 'Error loading household data: $error';
   }
