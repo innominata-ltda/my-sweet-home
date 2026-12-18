@@ -185,5 +185,85 @@ void main() {
         );
       },
     );
+
+    test(
+      'interactive: true falls back to authenticate() and handles null headers',
+      () async {
+        when(() => signIn.attemptLightweightAuthentication())
+            .thenAnswer((_) async => null);
+        when(() => signIn.authenticate(scopeHint: any(named: 'scopeHint')))
+            .thenAnswer((_) async => account);
+        when(
+          () => authClient.authorizationHeaders(any(), promptIfNecessary: true),
+        ).thenAnswer((_) async => null);
+
+        await expectLater(
+          () => manager.getAuthHeaders(),
+          throwsA(isA<GoogleAuthUnavailableException>()),
+        );
+        verify(() => signIn.authenticate(scopeHint: ['scope_a'])).called(1);
+      },
+    );
+
+    test('maps GoogleSignInException with default or custom builder', () async {
+      when(() => signIn.attemptLightweightAuthentication())
+          .thenAnswer((_) async => account);
+      when(
+        () => authClient.authorizationHeaders(
+          any(),
+          promptIfNecessary: any(named: 'promptIfNecessary'),
+        ),
+      ).thenThrow(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.canceled,
+          description: 'user canceled',
+        ),
+      );
+
+      await expectLater(
+        manager.getAuthHeaders,
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('user canceled'),
+          ),
+        ),
+      );
+
+      final custom = buildManager(
+        signInExceptionBuilder: (e) => StateError('mapped:${e.code.name}'),
+      );
+      await expectLater(
+        custom.getAuthHeaders,
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            'mapped:canceled',
+          ),
+        ),
+      );
+    });
+
+    test(
+      'clearTokens wipes storage and memory, disconnect falls back to signOut',
+      () async {
+        await manager.storeTokens(accessToken: 'tok_x', refreshToken: 'ref_x');
+        expect(manager.hasValidCachedToken, isTrue);
+
+        await manager.clearTokens();
+        expect(manager.hasValidCachedToken, isFalse);
+        expect(await manager.getStoredAccessToken(), isNull);
+        expect(await manager.getStoredRefreshToken(), isNull);
+        expect(await manager.getStoredTokenExpiry(), isNull);
+
+        when(() => signIn.disconnect()).thenThrow(Exception('offline'));
+        when(() => signIn.signOut()).thenAnswer((_) async {});
+        await manager.disconnect();
+        verify(() => signIn.disconnect()).called(1);
+        verify(() => signIn.signOut()).called(1);
+      },
+    );
   });
 }
