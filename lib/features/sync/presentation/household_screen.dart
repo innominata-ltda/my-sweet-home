@@ -27,6 +27,7 @@ import 'package:my_sweet_home/features/sync/presentation/qr_scanner_dialog.dart'
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_drive_dialogs.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_invite_dialog.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_join_preview_flow.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_members_card.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_pairing_dialogs.dart';
 
@@ -754,129 +755,18 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                 if (deviceName.isEmpty) return;
 
                 Navigator.of(ctx).pop();
-
-                Invite invite;
-                try {
-                  invite = Invite.fromQrString(code);
-                } catch (_) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(loc.householdInvalidInviteError)),
-                    );
-                  }
-                  return;
-                }
-
-                String sasCode = invite.sasCode;
-                HouseholdKey householdKey = HouseholdKey(
-                  invite.publicKey.length == 32
-                      ? invite.publicKey
-                      : List.generate(32, (i) => (i + 7) & 0xff),
-                );
-                try {
-                  final channel = ref.read(pairingChannelProvider);
-                  final joinRes = await channel.join(invite);
-                  if (joinRes.isErr) {
-                    if (joinRes.failureOrNull is InviteExpiredFailure &&
-                        context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('${joinRes.failureOrNull}')),
-                      );
-                      return;
-                    }
-                  } else {
-                    final session = joinRes.valueOrNull!;
-                    sasCode = session.sasCode;
-                    if (invite.sealedKey != null) {
-                      final confirmRes = await channel.confirm(
-                        session,
-                        accepted: true,
-                      );
-                      if (confirmRes.isOk) {
-                        householdKey = confirmRes.valueOrNull!;
-                      }
-                    }
-                  }
-                } catch (_) {}
-
-                final sharedAreas = <SyncArea>{
-                  SyncArea.catalog,
-                  SyncArea.home,
-                  SyncArea.finance,
-                };
-                if (invite.sharedAreas != null &&
-                    invite.sharedAreas!.isNotEmpty) {
-                  sharedAreas
-                    ..clear()
-                    ..add(SyncArea.catalog);
-                  for (final name in invite.sharedAreas!) {
-                    for (final area in SyncArea.values) {
-                      if (area.name == name) {
-                        sharedAreas.add(area);
-                      }
-                    }
-                  }
-                }
-
-                if (invite.lanHost != null && invite.lanPort != null) {
-                  ref
-                      .read(lanSyncTransportProvider)
-                      .registerPeer(
-                        DiscoveredPeer(
-                          siteId: invite.hostSiteId ?? 'host_peer',
-                          name: invite.hostDeviceName,
-                          address: invite.lanHost!,
-                          port: invite.lanPort!,
-                        ),
-                      );
-                }
-
-                if (!context.mounted) return;
-                await showDialog<void>(
+                await openHouseholdJoinPreview(
                   context: context,
-                  builder: (previewCtx) => JoinPreviewDialog(
-                    key: const Key('join_preview_dialog'),
-                    householdId: invite.householdId,
-                    householdName: invite.householdName,
-                    sharedAreas: sharedAreas,
-                    householdKey: householdKey,
-                    initialDeviceName: deviceName,
-                    sasCode: sasCode,
-                    useCase: ref.read(joinHouseholdUseCaseProvider),
-                    existingMembers: [
-                      if (invite.hostSiteId != null)
-                        Member(
-                          id: 'mem_${invite.hostSiteId}',
-                          householdId: invite.householdId,
-                          siteId: invite.hostSiteId!,
-                          name:
-                              invite.hostDeviceName ??
-                              loc.householdHostDeviceFallback,
-                          joinedAt: ref.read(clockProvider).nowUtc(),
-                          lastSeenAt: ref.read(clockProvider).nowUtc(),
-                        ),
-                    ],
-                    onJoined: () {
-                      final folderId = invite.remoteSyncFolderId;
-                      if (folderId != null && folderId.isNotEmpty) {
-                        ref
-                            .read(settingsRepositoryProvider)
-                            .setRemoteSyncFolderId(folderId);
-                        if (mounted) {
-                          setState(() => _remoteSyncFolderId = folderId);
-                        }
-                      }
-                      ref.invalidate(householdStreamProvider);
-                      try {
-                        ref.read(householdSyncCoordinatorProvider).syncNow();
-                      } catch (_) {
-                        try {
-                          ref.read(syncNowUseCaseProvider).execute();
-                        } catch (_) {}
-                      }
-                      _maybeShowFirstTimeTutorial();
-                    },
-                  ),
+                  ref: ref,
+                  loc: loc,
+                  code: code,
+                  deviceName: deviceName,
+                  onRemoteFolderUpdated: (folderId) {
+                    if (mounted) {
+                      setState(() => _remoteSyncFolderId = folderId);
+                    }
+                  },
+                  onJoined: _maybeShowFirstTimeTutorial,
                 );
               },
               child: Text(loc.commonContinue),
