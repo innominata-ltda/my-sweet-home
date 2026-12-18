@@ -401,7 +401,9 @@ class RemoteSyncTransport implements SyncTransportPort {
     } catch (e) {
       return (
         fileName: fileName,
-        result: Err(StorageFailure(detail: 'Download failed: $e', cause: e)),
+        result: Err<String, Failure>(
+          StorageFailure(detail: 'Download failed: $e', cause: e),
+        ),
       );
     }
   }
