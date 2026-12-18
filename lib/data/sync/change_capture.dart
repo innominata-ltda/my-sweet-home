@@ -187,7 +187,8 @@ class ChangeCapture {
     }
   }
 
-  /// Returns the highest HLC recorded in the database for [siteId], checking versions and vectors.
+  /// Returns the highest HLC recorded in the database for [siteId],
+  /// checking column versions, tombstones, peer vectors, and compaction horizon.
   Future<Hlc?> getMaxRecordedHlc(String siteId) async {
     final cvRows = await db
         .customSelect(
@@ -201,6 +202,20 @@ class ChangeCapture {
       candidateHlc = cvRows.first.data['max_hlc'] as String?;
     }
 
+    final tombRows = await db
+        .customSelect(
+          'SELECT MAX(hlc) AS max_hlc FROM sync_row_tombstones WHERE substr(hlc, 32) = ?',
+          variables: [Variable.withString(siteId)],
+        )
+        .get();
+    if (tombRows.isNotEmpty) {
+      final tombHlc = tombRows.first.data['max_hlc'] as String?;
+      if (tombHlc != null &&
+          (candidateHlc == null || tombHlc.compareTo(candidateHlc) > 0)) {
+        candidateHlc = tombHlc;
+      }
+    }
+
     final pvRows = await db
         .customSelect(
           'SELECT hlc FROM sync_peer_vectors WHERE site_id = ? '
@@ -210,10 +225,24 @@ class ChangeCapture {
         .get();
     if (pvRows.isNotEmpty) {
       final pvHlc = pvRows.first.data['hlc'] as String?;
-      if (pvHlc != null) {
-        if (candidateHlc == null || pvHlc.compareTo(candidateHlc) > 0) {
-          candidateHlc = pvHlc;
-        }
+      if (pvHlc != null &&
+          (candidateHlc == null || pvHlc.compareTo(candidateHlc) > 0)) {
+        candidateHlc = pvHlc;
+      }
+    }
+
+    final horizonRows = await db
+        .customSelect(
+          'SELECT hlc FROM sync_compaction_horizon WHERE origin_site_id = ? '
+          'AND household_id = (SELECT id FROM sync_household WHERE active = 1 LIMIT 1)',
+          variables: [Variable.withString(siteId)],
+        )
+        .get();
+    if (horizonRows.isNotEmpty) {
+      final hlc = horizonRows.first.data['hlc'] as String?;
+      if (hlc != null &&
+          (candidateHlc == null || hlc.compareTo(candidateHlc) > 0)) {
+        candidateHlc = hlc;
       }
     }
 

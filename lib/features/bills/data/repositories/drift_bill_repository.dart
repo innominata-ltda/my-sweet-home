@@ -58,9 +58,7 @@ class DriftBillRepository implements BillRepository {
         isActive: const Value(true),
       );
 
-      await _db
-          .into(_db.bills)
-          .insert(companion, mode: InsertMode.insertOrReplace);
+      await _db.into(_db.bills).insertOnConflictUpdate(companion);
 
       final row = await (_db.select(
         _db.bills,

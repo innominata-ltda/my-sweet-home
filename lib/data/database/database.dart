@@ -72,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   static const List<String> searchIndexTriggers = [
     '''
@@ -337,6 +337,18 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "UPDATE sync_members SET is_active = 0 WHERE site_id LIKE 'probed\\_%' ESCAPE '\\' OR site_id = 'cached_peer';",
         );
+      }
+      if (from < 8) {
+        final existingSyncTriggers = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'trg_sync_%';",
+        ).get();
+        for (final row in existingSyncTriggers) {
+          final triggerName = row.read<String>('name');
+          await customStatement('DROP TRIGGER IF EXISTS $triggerName;');
+        }
+        for (final stmt in SyncTriggers.createStatements) {
+          await customStatement(stmt);
+        }
       }
     },
     beforeOpen: (details) async {

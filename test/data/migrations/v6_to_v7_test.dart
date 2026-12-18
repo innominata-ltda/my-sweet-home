@@ -41,11 +41,14 @@ void main() {
         }
       });
 
-      test('schemaVersion foi atualizado para 7', () async {
+      test('schemaVersion foi atualizado para 7 ou superior', () async {
         final versionResult = await db
             .customSelect('PRAGMA user_version')
             .getSingle();
-        expect(versionResult.read<int>('user_version'), equals(7));
+        expect(
+          versionResult.read<int>('user_version'),
+          greaterThanOrEqualTo(7),
+        );
       });
 
       test(

@@ -37,6 +37,25 @@ class SyncTableRegistryImpl implements SyncTableRegistry {
     return {...selectedAreas, SyncArea.catalog};
   }
 
+  /// Returns whether [table] belongs to any area in [areas] for tombstone filtering.
+  ///
+  /// Derived and unregistered tables are excluded. Tables with row-dependent
+  /// area mapping (such as `recurring_rules`) cannot resolve a row map after
+  /// physical deletion, so they are included whenever any functional area is active.
+  static bool isTableInAreas(
+    SyncTableRegistry registry,
+    String table,
+    Set<SyncArea> areas,
+  ) {
+    final spec = registry.findTable(table);
+    if (spec == null || spec.derived) return false;
+    try {
+      return areas.contains(spec.areaOf(const {}));
+    } on ArgumentError {
+      return areas.contains(SyncArea.home) || areas.contains(SyncArea.finance);
+    }
+  }
+
   /// Strictly local tables that must NOT be synchronized (RN-312).
   ///
   /// Includes settings, consents, local image attachments, local OCR denials,
