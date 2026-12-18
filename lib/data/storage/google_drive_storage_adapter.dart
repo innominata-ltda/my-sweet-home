@@ -92,16 +92,16 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
     String? refreshToken,
     DateTime? expiry,
   }) async {
+    final effectiveExpiry =
+        expiry ?? clock.nowUtc().add(const Duration(minutes: 55));
     await _secureStorage.write(key: keyAccessToken, value: accessToken);
     if (refreshToken != null) {
       await _secureStorage.write(key: keyRefreshToken, value: refreshToken);
     }
-    if (expiry != null) {
-      await _secureStorage.write(
-        key: keyTokenExpiry,
-        value: expiry.toUtc().toIso8601String(),
-      );
-    }
+    await _secureStorage.write(
+      key: keyTokenExpiry,
+      value: effectiveExpiry.toUtc().toIso8601String(),
+    );
   }
 
   /// Reads the securely stored access token.
