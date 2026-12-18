@@ -39,18 +39,21 @@ class CompositeSyncTransport implements SyncTransportPort {
 
   @override
   Future<Result<SyncReport, Failure>> syncNow() async {
-    // 1. Executes local network synchronization (LAN)
-    final lanResult = await lanTransport.syncNow();
-
-    // 2. Checks whether remote synchronization (cloud) is permitted by user
+    // 1. Check whether remote synchronization (cloud) is permitted by user
     final isRemoteAllowed = await settingsRepository
         .isHouseholdSyncRemoteAllowed();
     if (!isRemoteAllowed) {
-      return lanResult;
+      return lanTransport.syncNow();
     }
 
-    // 3. Executes remote synchronization via user cloud
-    final remoteResult = await remoteTransport.syncNow();
+    // 2. Execute LAN and remote synchronization concurrently so unreachable LAN
+    // peers do not stall cloud sync (FR4).
+    final results = await Future.wait([
+      lanTransport.syncNow(),
+      remoteTransport.syncNow(),
+    ]);
+    final lanResult = results[0];
+    final remoteResult = results[1];
 
     // 4. Result handling and error propagation
     if (remoteResult.isErr) {
