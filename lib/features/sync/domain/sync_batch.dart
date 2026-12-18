@@ -173,3 +173,16 @@ final class SyncBatch {
     return true;
   }
 }
+
+/// Counts changes and tombstones in [batch] grouped by table name.
+Map<String, int> countBatchByTable(SyncBatch batch) {
+  if (batch.changes.isEmpty && batch.purged.isEmpty) return const {};
+  final counts = <String, int>{};
+  for (final change in batch.changes) {
+    counts[change.table] = (counts[change.table] ?? 0) + 1;
+  }
+  for (final tombstone in batch.purged) {
+    counts[tombstone.table] = (counts[tombstone.table] ?? 0) + 1;
+  }
+  return Map.unmodifiable(counts);
+}
