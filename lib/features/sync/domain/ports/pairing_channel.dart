@@ -49,6 +49,7 @@ final class Invite {
   final List<String>? sharedAreas;
   final String? hostSiteId;
   final String? hostDeviceName;
+  final String? remoteSyncFolderId;
 
   const Invite({
     required this.householdId,
@@ -61,6 +62,7 @@ final class Invite {
     this.sharedAreas,
     this.hostSiteId,
     this.hostDeviceName,
+    this.remoteSyncFolderId,
   });
 
   bool isExpired(DateTime now) => now.isAfter(expiresAt);
@@ -93,6 +95,7 @@ final class Invite {
       if (sharedAreas != null) 'sa': sharedAreas,
       if (hostSiteId != null) 'hs': hostSiteId,
       if (hostDeviceName != null) 'hn': hostDeviceName,
+      if (remoteSyncFolderId != null) 'rf': remoteSyncFolderId,
     };
     return 'mshsync://invite?data=${base64UrlEncode(utf8.encode(jsonEncode(map)))}';
   }
@@ -129,6 +132,7 @@ final class Invite {
           .toList(),
       hostSiteId: json['hs'] as String?,
       hostDeviceName: json['hn'] as String?,
+      remoteSyncFolderId: json['rf'] as String?,
     );
   }
 }
@@ -155,6 +159,7 @@ abstract interface class PairingChannel {
     Duration ttl = const Duration(minutes: 10),
     String? lanHost,
     int? lanPort,
+    String? remoteSyncFolderId,
   });
 
   /// Joins household by reading [invite]. Returns session with 6-digit code (SAS).
