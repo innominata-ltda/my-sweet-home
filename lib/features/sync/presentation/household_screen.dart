@@ -14,7 +14,6 @@ import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
-import 'package:my_sweet_home/features/sync/data/household_sync_coordinator.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/pairing_channel.dart';
@@ -116,19 +115,14 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     setState(() => _syncing = true);
     try {
       final l10n = AppLocalizations.of(context);
-      final Result<SyncReport, Failure> report;
-      HouseholdSyncCoordinator? coordinator;
+      Future<Result<SyncReport, Failure>> syncFuture;
       try {
-        coordinator = ref.read(householdSyncCoordinatorProvider);
+        final coordinator = ref.read(householdSyncCoordinatorProvider);
+        syncFuture = coordinator.syncNow();
       } catch (_) {
-        // Ignore absence of coordinator in isolated widget tests without DB overrides.
+        syncFuture = ref.read(syncNowUseCaseProvider).execute();
       }
-      if (coordinator != null) {
-        report = await coordinator.syncNow();
-      } else {
-        final useCase = ref.read(syncNowUseCaseProvider);
-        report = await useCase.execute();
-      }
+      final report = await syncFuture;
       if (mounted) {
         if (report.isErr) {
           final err = report.failureOrNull;
