@@ -40,6 +40,8 @@ class HouseholdScreen extends ConsumerStatefulWidget {
 }
 
 class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
+  static const double _compactActionsBreakpoint = 320.0;
+
   bool _syncing = false;
   bool _householdSyncRemote = false;
   bool _calendarOwner = true;
@@ -387,62 +389,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         const SizedBox(height: Spacing.md),
 
         // 2. Quick actions (Sync, Invite device, Bundles)
-        Row(
-          children: [
-            Expanded(
-              child: AppButton.primary(
-                key: const Key('sync_now_button'),
-                label: _syncing
-                    ? (l10n?.householdSyncing ?? 'Sincronizando...')
-                    : (l10n?.householdSyncNowButton ?? 'Sincronizar agora'),
-                icon: const Icon(AppIcons.sync),
-                onPressed: _syncNow,
-              ),
-            ),
-            const SizedBox(width: Spacing.sm),
-            Expanded(
-              child: AppButton.secondary(
-                key: const Key('invite_device_button'),
-                label: l10n?.householdInviteButton ?? 'Convidar aparelho',
-                icon: const Icon(AppIcons.qrCode),
-                onPressed: () => _showInviteDeviceDialog(context, household),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: Spacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton.secondary(
-                key: const Key('generate_bundle_button'),
-                label: l10n?.householdGenerateBundleButton ?? 'Gerar pacote',
-                icon: const Icon(AppIcons.fileExport),
-                onPressed: () {
-                  showDialog<void>(
-                    context: context,
-                    builder: (ctx) => BundleShareDialog(
-                      onGenerateBundle: () async {
-                        final transport = ref.read(bundleSyncTransportProvider);
-                        final res = await transport.generateBundle();
-                        return res.valueOrNull;
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(width: Spacing.sm),
-            Expanded(
-              child: AppButton.secondary(
-                key: const Key('import_bundle_button'),
-                label: l10n!.householdImportBundleButton,
-                icon: const Icon(AppIcons.fileImport),
-                onPressed: () => _showImportBundleDialog(context),
-              ),
-            ),
-          ],
-        ),
+        _buildQuickActions(context, household, l10n),
         const SizedBox(height: Spacing.md),
 
         // Remote sync and Calendar Owner
@@ -453,7 +400,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
               SwitchListTile(
                 key: const Key('household_sync_remote_switch'),
                 secondary: const Icon(AppIcons.sync),
-                title: Text(l10n.householdCloudSyncTitle),
+                title: Text(l10n!.householdCloudSyncTitle),
                 subtitle: Text(l10n.householdCloudSyncSubtitle),
                 value: _householdSyncRemote,
                 onChanged: _toggleRemoteSync,
@@ -685,6 +632,93 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildQuickActions(
+    BuildContext context,
+    Household household,
+    AppLocalizations? l10n,
+  ) {
+    final buttons = [
+      AppButton.primary(
+        key: const Key('sync_now_button'),
+        label: _syncing
+            ? (l10n?.householdSyncing ?? 'Sincronizando...')
+            : (l10n?.householdSyncNowButton ?? 'Sincronizar agora'),
+        icon: const Icon(AppIcons.sync),
+        onPressed: _syncNow,
+      ),
+      AppButton.secondary(
+        key: const Key('invite_device_button'),
+        label: l10n?.householdInviteButton ?? 'Convidar aparelho',
+        icon: const Icon(AppIcons.qrCode),
+        onPressed: () => _showInviteDeviceDialog(context, household),
+      ),
+      AppButton.secondary(
+        key: const Key('generate_bundle_button'),
+        label: l10n?.householdGenerateBundleButton ?? 'Gerar pacote',
+        icon: const Icon(AppIcons.fileExport),
+        onPressed: () {
+          showDialog<void>(
+            context: context,
+            builder: (ctx) => BundleShareDialog(
+              onGenerateBundle: () async {
+                final transport = ref.read(bundleSyncTransportProvider);
+                final res = await transport.generateBundle();
+                return res.valueOrNull;
+              },
+            ),
+          );
+        },
+      ),
+      AppButton.secondary(
+        key: const Key('import_bundle_button'),
+        label: l10n!.householdImportBundleButton,
+        icon: const Icon(AppIcons.fileImport),
+        onPressed: () => _showImportBundleDialog(context),
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < _compactActionsBreakpoint) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < buttons.length; i++) ...[
+                if (i > 0) const SizedBox(height: Spacing.sm),
+                buttons[i],
+              ],
+            ],
+          );
+        }
+        return Column(
+          children: [
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: buttons[0]),
+                  const SizedBox(width: Spacing.sm),
+                  Expanded(child: buttons[1]),
+                ],
+              ),
+            ),
+            const SizedBox(height: Spacing.sm),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: buttons[2]),
+                  const SizedBox(width: Spacing.sm),
+                  Expanded(child: buttons[3]),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
