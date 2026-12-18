@@ -8,125 +8,92 @@ import 'package:http/http.dart' as http;
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
+import 'package:my_sweet_home/data/auth/google_auth_session_manager.dart';
 import 'package:my_sweet_home/features/tasks/domain/calendar_gateway_port.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
 import 'package:my_sweet_home/features/tasks/domain/repositories.dart';
 
-/// Custom HTTP client to attach OAuth headers (Access Token).
-class GoogleAuthClient extends http.BaseClient {
-  final Map<String, String> _headers;
-  final http.Client _client;
-
-  GoogleAuthClient(this._headers, [http.Client? client])
-    : _client = client ?? http.Client();
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
-    request.headers.addAll(_headers);
-    return _client.send(request);
-  }
-
-  @override
-  void close() {
-    _client.close();
-    super.close();
-  }
-}
-
-/// Adapter real que implementa [CalendarGatewayPort] utilizando `googleapis` (Google Calendar API v3)
-/// e `google_sign_in`, armazenando tokens de forma segura no `flutter_secure_storage` (RN-160).
+/// Adapter implementing [CalendarGatewayPort] with Google Calendar API v3
+/// and encrypted token persistence via [GoogleAuthSessionManager] (RN-160).
 class GoogleCalendarAdapter implements CalendarGatewayPort {
-  final GoogleSignIn _googleSignIn;
-  final FlutterSecureStorage _secureStorage;
-  final Clock clock;
+  final GoogleAuthSessionManager _authSession;
   final calendar.CalendarApi? _injectedCalendarApi;
   final http.Client Function()? _httpClientFactory;
-  final String? _clientId;
-  Future<void>? _initFuture;
   calendar.CalendarApi? _cachedCalendarApi;
-  DateTime? _cachedTokenExpiry;
 
   static const String keyAccessToken = 'google_calendar_access_token';
   static const String keyRefreshToken = 'google_calendar_refresh_token';
   static const String keyTokenExpiry = 'google_calendar_token_expiry';
 
-  // ignore: prefer_initializing_formals
   GoogleCalendarAdapter({
     GoogleSignIn? googleSignIn,
     FlutterSecureStorage? secureStorage,
-    this.clock = const SystemClock(),
+    Clock clock = const SystemClock(),
     calendar.CalendarApi? calendarApi,
     http.Client Function()? httpClientFactory,
     String? clientId,
   }) : _injectedCalendarApi = calendarApi,
+       // ignore: prefer_initializing_formals
        _httpClientFactory = httpClientFactory,
-       _clientId = clientId ?? _resolveClientId(),
-       _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
-       _secureStorage = secureStorage ?? const FlutterSecureStorage();
+       _authSession = GoogleAuthSessionManager(
+         scopes: const [calendar.CalendarApi.calendarEventsScope],
+         tokenKeyPrefix: 'google_calendar_',
+         googleSignIn: googleSignIn,
+         secureStorage: secureStorage,
+         clock: clock,
+         clientId: clientId,
+         permissionFailureBuilder: () => const FormatException(
+           'Silent Google authentication unavailable; reconnect required',
+         ),
+         signInExceptionBuilder: (e) {
+           if (e.code == GoogleSignInExceptionCode.clientConfigurationError) {
+             return FormatException(
+               'Google Sign-In client configuration error: '
+               '${e.description ?? e.code.name}',
+             );
+           }
+           return const GoogleAuthUnavailableException();
+         },
+       );
 
-  Future<void> _ensureInitialized() {
-    return _initFuture ??= _googleSignIn.initialize(serverClientId: _clientId);
-  }
+  /// Clock used for token expiration checks.
+  Clock get clock => _authSession.clock;
 
-  /// Tries to resolve Google OAuth Client ID from environment variable.
-  static String? _resolveClientId() {
-    if (Platform.environment.containsKey('GOOGLE_OAUTH_CLIENT_ID_ANDROID')) {
-      final val = Platform.environment['GOOGLE_OAUTH_CLIENT_ID_ANDROID'];
-      if (val != null && val.isNotEmpty) return val;
-    }
-    const fromEnv = String.fromEnvironment('GOOGLE_OAUTH_CLIENT_ID_ANDROID');
-    if (fromEnv.isNotEmpty) return fromEnv;
-    return null;
-  }
-
-  /// Retorna o Client ID OAuth configurado.
-  String? get clientId => _clientId;
+  /// Returns the configured OAuth Client ID.
+  String? get clientId => _authSession.clientId;
 
   /// Returns the cached [calendar.CalendarApi] instance, if authenticated.
   calendar.CalendarApi? get cachedCalendarApi => _cachedCalendarApi;
 
-  /// Armazena tokens em `FlutterSecureStorage` sem plain text (RN-160).
+  /// Stores tokens in [FlutterSecureStorage] without plain text (RN-160).
   Future<void> storeTokens({
     required String accessToken,
     String? refreshToken,
     DateTime? expiry,
-  }) async {
-    final effectiveExpiry =
-        expiry ?? clock.nowUtc().add(const Duration(minutes: 55));
-    await _secureStorage.write(key: keyAccessToken, value: accessToken);
-    if (refreshToken != null) {
-      await _secureStorage.write(key: keyRefreshToken, value: refreshToken);
-    }
-    await _secureStorage.write(
-      key: keyTokenExpiry,
-      value: effectiveExpiry.toUtc().toIso8601String(),
+  }) {
+    _cachedCalendarApi = null;
+    return _authSession.storeTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      expiry: expiry,
     );
   }
 
   /// Reads securely stored access token.
-  Future<String?> getStoredAccessToken() async {
-    return _secureStorage.read(key: keyAccessToken);
-  }
+  Future<String?> getStoredAccessToken() => _authSession.getStoredAccessToken();
 
   /// Reads securely stored refresh token.
-  Future<String?> getStoredRefreshToken() async {
-    return _secureStorage.read(key: keyRefreshToken);
-  }
+  Future<String?> getStoredRefreshToken() =>
+      _authSession.getStoredRefreshToken();
 
   /// Reads stored token expiration.
-  Future<DateTime?> getStoredTokenExpiry() async {
-    final raw = await _secureStorage.read(key: keyTokenExpiry);
-    if (raw == null) return null;
-    return DateTime.tryParse(raw)?.toUtc();
-  }
+  Future<DateTime?> getStoredTokenExpiry() =>
+      _authSession.getStoredTokenExpiry();
 
   /// Clears all tokens from secure storage and in-memory caches (RN-158).
-  Future<void> clearTokens() async {
+  Future<void> clearTokens() {
     _cachedCalendarApi = null;
-    _cachedTokenExpiry = null;
-    await _secureStorage.delete(key: keyAccessToken);
-    await _secureStorage.delete(key: keyRefreshToken);
-    await _secureStorage.delete(key: keyTokenExpiry);
+    return _authSession.clearTokens();
   }
 
   /// Returns a functional instance of Google Calendar API.
@@ -138,84 +105,30 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
       return _injectedCalendarApi;
     }
 
-    if (!forceRefresh && _cachedCalendarApi != null) {
-      final isMemoryExpired =
-          _cachedTokenExpiry != null &&
-          !_cachedTokenExpiry!.isAfter(clock.nowUtc());
-      if (!isMemoryExpired) {
-        return _cachedCalendarApi!;
-      }
-      _cachedCalendarApi = null;
-      _cachedTokenExpiry = null;
+    if (!forceRefresh &&
+        _cachedCalendarApi != null &&
+        _authSession.hasValidCachedToken) {
+      return _cachedCalendarApi!;
     }
+    _cachedCalendarApi = null;
 
-    if (!forceRefresh) {
-      final storedToken = await getStoredAccessToken();
-      final expiry = await getStoredTokenExpiry();
-      final isExpired = expiry != null && !expiry.isAfter(clock.nowUtc());
-      if (storedToken != null && storedToken.isNotEmpty && !isExpired) {
-        final authClient = GoogleAuthClient({
-          'Authorization': 'Bearer $storedToken',
-        }, _httpClientFactory?.call());
-        _cachedCalendarApi = calendar.CalendarApi(authClient);
-        _cachedTokenExpiry = expiry;
-        return _cachedCalendarApi!;
-      }
-    }
-
-    await _ensureInitialized();
-    const scopes = [calendar.CalendarApi.calendarEventsScope];
-    final Map<String, String>? authHeaders;
+    final Map<String, String> authHeaders;
     try {
-      final lightweight = _googleSignIn.attemptLightweightAuthentication();
-      final existing = lightweight != null ? await lightweight : null;
-      final GoogleSignInAccount account;
-      if (existing != null) {
-        account = existing;
-      } else if (interactive) {
-        account = await _googleSignIn.authenticate(scopeHint: scopes);
-      } else {
-        throw const FormatException(
-          'Silent Google authentication unavailable; reconnect required',
-        );
-      }
-      authHeaders = await account.authorizationClient.authorizationHeaders(
-        scopes,
-        promptIfNecessary: interactive,
+      authHeaders = await _authSession.getAuthHeaders(
+        forceRefresh: forceRefresh,
+        interactive: interactive,
       );
-    } on GoogleSignInException catch (e) {
-      _cachedCalendarApi = null;
-      _cachedTokenExpiry = null;
-      if (e.code == GoogleSignInExceptionCode.clientConfigurationError) {
-        throw FormatException(
-          'Google Sign-In client configuration error: '
-          '${e.description ?? e.code.name}',
-        );
-      }
+    } on GoogleAuthUnavailableException {
       throw const FormatException(
         'Autenticação com Google cancelada ou indisponível',
       );
     }
 
-    if (authHeaders == null) {
-      _cachedCalendarApi = null;
-      _cachedTokenExpiry = null;
-      throw const FormatException(
-        'Autenticação com Google cancelada ou indisponível',
-      );
-    }
-    final token = authHeaders['Authorization']?.replaceAll('Bearer ', '');
-    final expiry = clock.nowUtc().add(const Duration(minutes: 55));
-    if (token != null && token.isNotEmpty) {
-      await storeTokens(accessToken: token, expiry: expiry);
-    }
-
-    final authClient = GoogleAuthClient(
+    final authClient = GoogleBearerAuthClient(
       authHeaders,
       _httpClientFactory?.call(),
     );
     _cachedCalendarApi = calendar.CalendarApi(authClient);
-    _cachedTokenExpiry = expiry;
     return _cachedCalendarApi!;
   }
 
@@ -439,17 +352,9 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
     bool clearRemoteLinks = true,
   }) async {
     try {
-      // 1. Apaga tokens salvos em FlutterSecureStorage (RN-158, CA-5.1)
-      await clearTokens();
-
-      // 2. Clears authentication state in GoogleSignIn
-      try {
-        await _googleSignIn.disconnect();
-      } catch (_) {
-        try {
-          await _googleSignIn.signOut();
-        } catch (_) {}
-      }
+      // 1-2. Clear saved tokens and GoogleSignIn session (RN-158, CA-5.1)
+      _cachedCalendarApi = null;
+      await _authSession.disconnect();
 
       // 3. Preserves all local tasks in repository unlinking remoteEventId/remoteEtag
       if (repository != null && clearRemoteLinks) {

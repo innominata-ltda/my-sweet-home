@@ -37,7 +37,7 @@ import 'package:my_sweet_home/features/sync/domain/usecases/set_areas_usecase.da
 import 'package:my_sweet_home/features/sync/domain/usecases/sync_now_usecase.dart';
 
 final householdKeyStoreProvider = Provider<HouseholdKeyStore>((ref) {
-  return SecureHouseholdKeyStore();
+  return SecureHouseholdKeyStore(storage: ref.watch(secureStorageProvider));
 });
 
 final syncBatchCodecProvider = Provider<SyncBatchCodec>((ref) {
