@@ -74,7 +74,17 @@ final class SyncBatchFactory {
       }
 
       final changes = changesRes.valueOrNull ?? const [];
-      final tombstones = await tombstoneStore.getAllTombstones();
+      final allTombstones = await tombstoneStore.getAllTombstones();
+      final tombstones = allTombstones.where((t) {
+        if (!SyncTableRegistryImpl.isTableInAreas(
+          registry,
+          t.table,
+          householdInfo.sharedAreas,
+        )) {
+          return false;
+        }
+        return !effectivePeerVector.covers(t.hlc);
+      }).toList();
       final localVector = (await changeSource.localVector()).merge(
         currentHorizon,
       );

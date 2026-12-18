@@ -224,8 +224,10 @@ class DriftBatchApplier implements BatchApplier {
 
     try {
       // Run under remote echo guard to disable local triggers
+      final cascadeAffectedTables = <String>{};
       final report = await changeCapture.runAsRemote(() async {
         return await db.transaction(() async {
+          cascadeAffectedTables.clear();
           // Defer foreign keys to check only at transaction commit
           await db.customStatement('PRAGMA defer_foreign_keys = ON;');
 
@@ -288,6 +290,10 @@ class DriftBatchApplier implements BatchApplier {
               tombstone.table,
               tombstone.rowId,
             );
+            final cascadeDeps = _deleteCascadeAndFkTables[tombstone.table];
+            if (cascadeDeps != null) {
+              cascadeAffectedTables.addAll(cascadeDeps);
+            }
 
             // Physically delete the row in the local database
             if (tombstone.table == 'recipe_tags') {
@@ -401,6 +407,10 @@ class DriftBatchApplier implements BatchApplier {
                 }
 
                 await _disconnectForeignKeysForDelete(table, localRowId);
+                final cascadeDeps = _deleteCascadeAndFkTables[table];
+                if (cascadeDeps != null) {
+                  cascadeAffectedTables.addAll(cascadeDeps);
+                }
                 if (table == 'recipe_tags') {
                   final parts = localRowId.split(':');
                   final recipeId = parts[0];
@@ -679,9 +689,19 @@ class DriftBatchApplier implements BatchApplier {
             fromSiteId: batch.fromSiteId,
             touchedTables: report.touchedTables,
             touchedRowIds: report.touchedRowIds,
-            changesAppliedCount: report.appliedChangesCount,
+            changesAppliedCount:
+                report.appliedChangesCount + report.appliedTombstonesCount,
           ),
         );
+        final notifyTables = <String>{
+          ...report.touchedTables,
+          ...cascadeAffectedTables,
+        };
+        if (notifyTables.isNotEmpty) {
+          db.notifyUpdates({
+            for (final table in notifyTables) TableUpdate(table),
+          });
+        }
       }
 
       return Ok(report);
@@ -710,6 +730,26 @@ class DriftBatchApplier implements BatchApplier {
   static int _compareTableReverseOrder(String a, String b) {
     return _compareTableOrder(b, a);
   }
+
+  static const Map<String, Set<String>> _deleteCascadeAndFkTables = {
+    'purchases': {'purchase_items', 'price_points', 'expenses'},
+    'expenses': {'purchases', 'bill_payments'},
+    'bills': {'expenses', 'bill_payments'},
+    'recurring_rules': {'expenses', 'tasks'},
+    'recipes': {'recipe_ingredients', 'recipe_tags'},
+    'shopping_lists': {'shopping_items'},
+    'stores': {'purchases', 'shopping_lists', 'price_points'},
+    'categories': {'products', 'expenses', 'budgets', 'bills', 'tasks'},
+    'products': {
+      'product_aliases',
+      'product_denials',
+      'stock_items',
+      'purchase_items',
+      'price_points',
+      'shopping_items',
+      'recipe_ingredients',
+    },
+  };
 
   Future<void> _disconnectForeignKeysForDelete(
     String table,
@@ -760,6 +800,10 @@ class DriftBatchApplier implements BatchApplier {
         await db.customStatement(
           'DELETE FROM recipe_tags WHERE recipe_id = ?;',
           [rowId],
+        );
+        await db.customStatement(
+          "DELETE FROM sync_column_versions WHERE table_name = 'recipe_tags' AND substr(row_id, 1, length(?) + 1) = ? || ':';",
+          [rowId, rowId],
         );
       case 'stores':
         await db.customStatement(

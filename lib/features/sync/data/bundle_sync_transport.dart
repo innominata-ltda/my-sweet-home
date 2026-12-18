@@ -8,6 +8,7 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
+import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_key_store.dart';
@@ -80,7 +81,16 @@ class BundleSyncTransport {
       }
 
       final changes = changesResult.valueOrNull ?? [];
-      final tombstones = await tombstoneStore.getAllTombstones();
+      final registry = SyncTableRegistryImpl();
+      final tombstones = (await tombstoneStore.getAllTombstones())
+          .where(
+            (t) => SyncTableRegistryImpl.isTableInAreas(
+              registry,
+              t.table,
+              effectiveAreas,
+            ),
+          )
+          .toList();
       final localVector = await changeSource.localVector();
 
       batch = SyncBatch(

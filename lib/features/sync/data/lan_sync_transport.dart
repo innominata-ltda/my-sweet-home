@@ -684,7 +684,7 @@ class LanSyncTransport implements SyncTransportPort {
       final sealRes = await codec.seal(batch, session.sessionKey);
       if (sealRes.isOk) {
         await _writeMessage(clientSocket, sealRes.valueOrNull!);
-        sentCount = batch.changes.length;
+        sentCount = batch.changes.length + batch.purged.length;
         appliedCount = await _readAndApplyResponse(
           reader: reader,
           session: session,
