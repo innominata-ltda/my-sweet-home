@@ -210,6 +210,20 @@ void main() {
       expect(members.first.name, 'Telefone Principal');
     });
 
+    test('resets memberAnnounced to false when creating household', () async {
+      settingsRepository.memberAnnounced = true;
+
+      final res = await repository.createHousehold(
+        name: 'New Household',
+        deviceName: 'Phone A',
+        sharedAreas: {SyncArea.home},
+        key: testKey,
+      );
+
+      expect(res.isOk, isTrue);
+      expect(settingsRepository.memberAnnounced, isFalse);
+    });
+
     test('fails and does not create if key write fails', () async {
       keyStore.failNext = true;
 
@@ -498,6 +512,7 @@ void main() {
         expect(leaveRes.isOk, isTrue);
 
         expect(settingsRepository.householdSyncAllowed, isFalse);
+        expect(settingsRepository.memberAnnounced, isFalse);
         expect((await keyStore.read()).valueOrNull, isNull);
 
         final household = (await repository.getHousehold()).valueOrNull;
@@ -699,6 +714,7 @@ void main() {
         expect(household.id, 'h-joined');
         expect(household.name, 'Nossa Casa Compartilhada');
         expect(settingsRepository.householdSyncAllowed, isTrue);
+        expect(settingsRepository.memberAnnounced, isFalse);
 
         final members = (await repository.getMembers()).valueOrNull!;
         expect(members.length, 3);
@@ -843,5 +859,41 @@ void main() {
       expect(res.isErr, isTrue);
       expect(res.failureOrNull, isA<HouseholdFailure>());
     });
+
+    test(
+      'watchMembers emits upserted remote member with name and lastSeenAt',
+      () async {
+        await repository.createHousehold(
+          name: 'Home',
+          deviceName: 'Phone A',
+          sharedAreas: {SyncArea.home},
+          key: testKey,
+        );
+
+        final seenAt = DateTime.utc(2026, 12, 18, 12, 0);
+        final expectation = expectLater(
+          repository.watchMembers(),
+          emitsThrough(
+            predicate<List<Member>>(
+              (list) => list.any(
+                (m) =>
+                    m.siteId == 'site-phone-b' &&
+                    m.name == 'Phone B' &&
+                    m.lastSeenAt == seenAt,
+              ),
+            ),
+          ),
+        );
+
+        await pumpEventQueue();
+        await repository.upsertMember(
+          siteId: 'site-phone-b',
+          deviceName: 'Phone B',
+          lastSeenAt: seenAt,
+        );
+
+        await expectation;
+      },
+    );
   });
 }

@@ -13,6 +13,7 @@ import 'package:my_sweet_home/data/sync/change_source.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_key_store.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_batch_codec.dart';
@@ -56,6 +57,17 @@ class RemoteSyncTransport implements SyncTransportPort {
   });
 
   static String _ledgerKey(String fileName) => 'remote:$fileName';
+
+  Future<String?> _resolveLocalMemberName(Household household) async {
+    final membersRes = await householdRepository.getMembers();
+    final members = membersRes.valueOrNull ?? const [];
+    for (final m in members) {
+      if (m.siteId == household.localSiteId && m.name.isNotEmpty) {
+        return m.name;
+      }
+    }
+    return null;
+  }
 
   Future<void> _recordDiagnostic(
     String origin,
@@ -160,6 +172,7 @@ class RemoteSyncTransport implements SyncTransportPort {
             SyncBatch(
               householdId: household.id,
               fromSiteId: household.localSiteId,
+              fromDeviceName: await _resolveLocalMemberName(household),
               senderVector: await changeSource.localVector(),
               changes:
                   (await changeSource.changesNotCoveredBy(
@@ -181,13 +194,19 @@ class RemoteSyncTransport implements SyncTransportPort {
         localBatch = SyncBatch(
           householdId: household.id,
           fromSiteId: household.localSiteId,
+          fromDeviceName: await _resolveLocalMemberName(household),
           senderVector: localVector,
           changes: changes,
           purged: tombstones,
         );
       }
 
-      if (localBatch.changes.isNotEmpty || localBatch.purged.isNotEmpty) {
+      final hasChanges =
+          localBatch.changes.isNotEmpty || localBatch.purged.isNotEmpty;
+      final needsPresence =
+          !hasChanges && !(await settingsRepository.isMemberAnnounced());
+
+      if (hasChanges || needsPresence) {
         final sealRes = await codec.seal(localBatch, key);
         if (sealRes.isErr) {
           return Err(sealRes.failureOrNull!);
@@ -208,6 +227,7 @@ class RemoteSyncTransport implements SyncTransportPort {
         }
         uploadedFileName = fileName;
         sentCount = localBatch.changes.length + localBatch.purged.length;
+        await settingsRepository.setMemberAnnounced(true);
       }
     } catch (e, stack) {
       await _recordDiagnostic(
@@ -287,6 +307,17 @@ class RemoteSyncTransport implements SyncTransportPort {
           final remoteBatch = openRes.valueOrNull!;
           if (remoteBatch.householdId == household.id) {
             contactedPeers.add(remoteBatch.fromSiteId);
+            if (remoteBatch.fromSiteId != household.localSiteId) {
+              await householdRepository.upsertMember(
+                siteId: remoteBatch.fromSiteId,
+                deviceName:
+                    (remoteBatch.fromDeviceName != null &&
+                        remoteBatch.fromDeviceName!.isNotEmpty)
+                    ? remoteBatch.fromDeviceName!
+                    : 'Aparelho Conectado',
+                lastSeenAt: clock.nowUtc(),
+              );
+            }
             final applyRes = await batchApplier.apply(remoteBatch);
             if (applyRes.isOk) {
               appliedCount +=

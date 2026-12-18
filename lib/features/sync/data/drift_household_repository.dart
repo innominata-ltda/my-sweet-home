@@ -112,6 +112,7 @@ class DriftHouseholdRepository implements HouseholdRepository {
   }) async {
     try {
       await _settingsRepository.setHouseholdSyncAllowed(true);
+      await _settingsRepository.setMemberAnnounced(false);
 
       final householdId = _idGenerator.newId();
       final siteId = _idGenerator.newId();
@@ -329,6 +330,7 @@ class DriftHouseholdRepository implements HouseholdRepository {
       // Apagar chave segura e revogar consentimento
       await _keyStore.wipe();
       await _settingsRepository.setHouseholdSyncAllowed(false);
+      await _settingsRepository.setMemberAnnounced(false);
 
       return const Ok(null);
     } catch (e) {
@@ -405,6 +407,7 @@ class DriftHouseholdRepository implements HouseholdRepository {
   }) async {
     try {
       await _settingsRepository.setHouseholdSyncAllowed(true);
+      await _settingsRepository.setMemberAnnounced(false);
 
       final keyResult = await _keyStore.write(key);
       if (keyResult.isErr) {

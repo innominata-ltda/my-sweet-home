@@ -234,7 +234,7 @@ class LanSyncTransport implements SyncTransportPort {
     }
   }
 
-  Future<String> _resolveLocalDeviceName(Household household) async {
+  Future<String?> _resolveLocalMemberName(Household household) async {
     final membersRes = await householdRepository.getMembers();
     final members = membersRes.valueOrNull ?? [];
     for (final m in members) {
@@ -242,7 +242,11 @@ class LanSyncTransport implements SyncTransportPort {
         return m.name;
       }
     }
-    return household.name;
+    return null;
+  }
+
+  Future<String> _resolveLocalDeviceName(Household household) async {
+    return await _resolveLocalMemberName(household) ?? household.name;
   }
 
   Future<void> _authenticateAndRegisterCandidate(
@@ -344,7 +348,8 @@ class LanSyncTransport implements SyncTransportPort {
       }
 
       // Mutual authentication via challenge-response (RN-403, RN-404, CA-2.1)
-      final localDeviceName = await _resolveLocalDeviceName(household);
+      final localMemberName = await _resolveLocalMemberName(household);
+      final localDeviceName = localMemberName ?? household.name;
       final handshake = LanAuthHandshake(
         key: key,
         randomBytes: _getRandomBytes,
@@ -469,6 +474,7 @@ class LanSyncTransport implements SyncTransportPort {
                     SyncBatch(
                       householdId: household.id,
                       fromSiteId: household.localSiteId,
+                      fromDeviceName: localMemberName,
                       senderVector: await changeSource.localVector(),
                       changes:
                           (await changeSource.changesNotCoveredBy(
@@ -490,6 +496,7 @@ class LanSyncTransport implements SyncTransportPort {
                 responseBatch = SyncBatch(
                   householdId: household.id,
                   fromSiteId: household.localSiteId,
+                  fromDeviceName: localMemberName,
                   senderVector: localVector,
                   changes: localChanges,
                   purged: tombstones,
@@ -594,7 +601,8 @@ class LanSyncTransport implements SyncTransportPort {
         return const Ok(SyncReport());
       }
 
-      final localDeviceName = await _resolveLocalDeviceName(household);
+      final localMemberName = await _resolveLocalMemberName(household);
+      final localDeviceName = localMemberName ?? household.name;
       Map<String, VersionVector>? memberAcks;
       final ackStore =
           memberAckStore ??
@@ -612,6 +620,7 @@ class LanSyncTransport implements SyncTransportPort {
             household: household,
             key: key,
             localDeviceName: localDeviceName,
+            localMemberName: localMemberName,
             memberAcks: memberAcks,
           ),
         ),
@@ -643,6 +652,7 @@ class LanSyncTransport implements SyncTransportPort {
     required Household household,
     required HouseholdKey key,
     required String localDeviceName,
+    required String? localMemberName,
     required Map<String, VersionVector>? memberAcks,
   }) async {
     var sentCount = 0;
@@ -680,6 +690,7 @@ class LanSyncTransport implements SyncTransportPort {
       final batch = await _buildOutboundBatch(
         household: household,
         peerVector: memberAcks?[authSiteId],
+        localMemberName: localMemberName,
       );
       final sealRes = await codec.seal(batch, session.sessionKey);
       if (sealRes.isOk) {
@@ -774,6 +785,7 @@ class LanSyncTransport implements SyncTransportPort {
   Future<SyncBatch> _buildOutboundBatch({
     required Household household,
     required VersionVector? peerVector,
+    String? localMemberName,
   }) async {
     if (batchFactory != null) {
       final factoryRes = await batchFactory!.forRecipient(peerVector);
@@ -788,6 +800,7 @@ class LanSyncTransport implements SyncTransportPort {
     return SyncBatch(
       householdId: household.id,
       fromSiteId: household.localSiteId,
+      fromDeviceName: localMemberName,
       senderVector: await changeSource.localVector(),
       changes: changesRes.valueOrNull ?? [],
       purged: await tombstoneStore.getAllTombstones(),
