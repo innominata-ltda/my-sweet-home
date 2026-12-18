@@ -33,6 +33,7 @@ class TaskSyncService {
     required DateTimeRange window,
     DateTime? lastSyncAt,
     bool syncFutureOnly = false,
+    bool interactive = true,
   }) async {
     if (settingsRepository != null) {
       final hasConsent = await settingsRepository!.isCloudBackupAllowed();
@@ -41,6 +42,9 @@ class TaskSyncService {
         return const Err(PermissionFailure(permission: 'calendar_sync'));
       }
     }
+
+    final effectiveLastSyncAt =
+        lastSyncAt ?? await settingsRepository?.getCalendarLastSyncAt();
 
     final localRes = await repository.allTasksForSync();
     if (localRes.isErr) return Err(localRes.failureOrNull!);
@@ -53,16 +57,26 @@ class TaskSyncService {
           .toList();
     }
 
-    final remoteRes = await gateway.pull(window, updatedMin: lastSyncAt);
+    final remoteRes = await gateway.pull(
+      window,
+      updatedMin: effectiveLastSyncAt,
+      interactive: interactive,
+    );
     if (remoteRes.isErr) return Err(remoteRes.failureOrNull!);
     final remoteSnapshot = remoteRes.valueOrNull!;
 
     final plan = reconciler.reconcile(
       local: localTasks,
       remote: remoteSnapshot,
-      lastSyncAt: lastSyncAt,
+      lastSyncAt: effectiveLastSyncAt,
     );
 
-    return executor.apply(plan);
+    final applyRes = await executor.apply(plan, interactive: interactive);
+    if (applyRes.isOk && settingsRepository != null) {
+      await settingsRepository!.setCalendarLastSyncAt(
+        remoteSnapshot.snapshotAt.toUtc(),
+      );
+    }
+    return applyRes;
   }
 }

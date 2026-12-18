@@ -482,6 +482,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
       // 4. Revokes consent in settings if provided
       if (settingsRepository != null) {
         await settingsRepository.setCloudBackupAllowed(false);
+        await settingsRepository.setCalendarLastSyncAt(null);
       }
 
       return const Ok(null);

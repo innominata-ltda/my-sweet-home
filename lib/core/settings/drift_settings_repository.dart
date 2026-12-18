@@ -291,4 +291,32 @@ class DriftSettingsRepository implements SettingsRepository {
           ),
         );
   }
+
+  @override
+  Future<DateTime?> getCalendarLastSyncAt() async {
+    final setting =
+        await (_db.select(_db.settings)
+              ..where((tbl) => tbl.key.equals('calendar_last_sync_at_utc')))
+            .getSingleOrNull();
+    if (setting == null || setting.value.isEmpty) return null;
+    return DateTime.tryParse(setting.value)?.toUtc();
+  }
+
+  @override
+  Future<void> setCalendarLastSyncAt(DateTime? timestamp) async {
+    if (timestamp == null) {
+      await (_db.delete(
+        _db.settings,
+      )..where((tbl) => tbl.key.equals('calendar_last_sync_at_utc'))).go();
+      return;
+    }
+    await _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion(
+            key: const Value('calendar_last_sync_at_utc'),
+            value: Value(timestamp.toUtc().toIso8601String()),
+          ),
+        );
+  }
 }
