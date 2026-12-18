@@ -3293,6 +3293,44 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sincronizar fora do Wi-Fi doméstico com criptografia de ponta a ponta';
 
   @override
+  String get householdDriveFolderTitle => 'Pasta compartilhada no Google Drive';
+
+  @override
+  String householdDriveFolderLinked(String folderId) {
+    return 'Pasta vinculada: $folderId';
+  }
+
+  @override
+  String get householdDriveFolderUnlinked =>
+      'Compartilhe por e-mail ou vincule o ID da pasta';
+
+  @override
+  String get householdDriveShareButton => 'Compartilhar';
+
+  @override
+  String get householdDriveLinkButton => 'Vincular ID';
+
+  @override
+  String get householdDriveShareTitle => 'Compartilhar pasta de sincronização';
+
+  @override
+  String get householdDriveEmailLabel => 'E-mail Google do membro';
+
+  @override
+  String get householdDriveLinkTitle => 'Vincular pasta compartilhada';
+
+  @override
+  String get householdDriveFolderIdLabel => 'ID ou URL da pasta do Drive';
+
+  @override
+  String householdDriveSharedSuccess(String email) {
+    return 'Pasta compartilhada com $email.';
+  }
+
+  @override
+  String get householdDriveLinkedSuccess => 'Pasta compartilhada vinculada.';
+
+  @override
   String get householdCalendarLocalTitle => 'Sincronizar agenda neste aparelho';
 
   @override

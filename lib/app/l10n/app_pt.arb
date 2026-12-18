@@ -2027,6 +2027,31 @@
   "householdImportBundleButton": "Importar pacote",
   "householdCloudSyncTitle": "Permitir sincronização remota da casa (nuvem)",
   "householdCloudSyncSubtitle": "Sincronizar fora do Wi-Fi doméstico com criptografia de ponta a ponta",
+  "householdDriveFolderTitle": "Pasta compartilhada no Google Drive",
+  "householdDriveFolderLinked": "Pasta vinculada: {folderId}",
+  "@householdDriveFolderLinked": {
+    "placeholders": {
+      "folderId": {
+        "type": "String"
+      }
+    }
+  },
+  "householdDriveFolderUnlinked": "Compartilhe por e-mail ou vincule o ID da pasta",
+  "householdDriveShareButton": "Compartilhar",
+  "householdDriveLinkButton": "Vincular ID",
+  "householdDriveShareTitle": "Compartilhar pasta de sincronização",
+  "householdDriveEmailLabel": "E-mail Google do membro",
+  "householdDriveLinkTitle": "Vincular pasta compartilhada",
+  "householdDriveFolderIdLabel": "ID ou URL da pasta do Drive",
+  "householdDriveSharedSuccess": "Pasta compartilhada com {email}.",
+  "@householdDriveSharedSuccess": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "householdDriveLinkedSuccess": "Pasta compartilhada vinculada.",
   "householdCalendarLocalTitle": "Sincronizar agenda neste aparelho",
   "householdCalendarLocalSubtitle": "Evita duplicação sincronizando tarefas do Google Calendar só aqui",
   "householdMembersLoadError": "Erro ao carregar membros: {error}",
