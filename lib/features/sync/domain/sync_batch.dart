@@ -2,10 +2,11 @@ library;
 
 import 'dart:convert';
 
+import 'package:my_sweet_home/core/sync/domain/row_tombstone.dart';
+
 import '../../../../core/result/result.dart';
 import '../../../../core/sync/domain/column_version.dart';
 import '../../../../core/sync/domain/version_vector.dart';
-import '../../../../data/sync/tombstones.dart';
 
 /// 256-bit symmetric key (AES-256-GCM) for shared household (ADR-0007, RN-302).
 final class HouseholdKey {

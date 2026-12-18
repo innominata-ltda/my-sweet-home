@@ -1,8 +1,9 @@
 library;
 
+import 'package:my_sweet_home/core/sync/domain/row_tombstone.dart';
+
 import '../../../core/config/security_limits.dart';
 import '../../../core/sync/domain/version_vector.dart';
-import '../../../data/sync/tombstones.dart';
 
 /// Pure policy for tombstone removal eligibility and compaction (RN-428, RN-429, CA-5.6).
 final class CompactionPolicy {
