@@ -26,6 +26,8 @@ import 'package:my_sweet_home/features/sync/presentation/join_preview.dart';
 import 'package:my_sweet_home/features/sync/presentation/leave_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
 import 'package:my_sweet_home/features/sync/presentation/qr_scanner_dialog.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_drive_dialogs.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -134,7 +136,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                l10n.householdSyncFailure(_formatFailure(err, l10n)),
+                l10n.householdSyncFailure(formatHouseholdFailure(err, l10n)),
               ),
             ),
           );
@@ -1163,111 +1165,25 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
   }
 
   Future<void> _showShareDriveFolderDialog(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController();
-    final email = await showDialog<String>(
+    await showShareDriveFolderDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.householdDriveShareTitle),
-        content: TextField(
-          key: const Key('household_drive_email_field'),
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          decoration: InputDecoration(labelText: l10n.householdDriveEmailLabel),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            key: const Key('household_drive_share_confirm'),
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: Text(l10n.householdDriveShareButton),
-          ),
-        ],
-      ),
-    );
-    if (email == null || email.isEmpty || !mounted) return;
-
-    final cloudPort = ref.read(cloudStoragePortProvider);
-    final settings = ref.read(settingsRepositoryProvider);
-    var folderId = _remoteSyncFolderId;
-    if (folderId == null || folderId.isEmpty) {
-      final folderRes = await cloudPort.ensureSyncFolder();
-      if (folderRes.isErr) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(_formatFailure(folderRes.failureOrNull, l10n)),
-            ),
-          );
-        }
-        return;
-      }
-      folderId = folderRes.valueOrNull!;
-      await settings.setRemoteSyncFolderId(folderId);
-      if (mounted) setState(() => _remoteSyncFolderId = folderId);
-    }
-
-    final shareRes = await cloudPort.shareFolderWithEmail(
-      folderId: folderId,
-      email: email,
-    );
-    if (!context.mounted) return;
-    if (shareRes.isErr) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_formatFailure(shareRes.failureOrNull, l10n))),
-      );
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.householdDriveSharedSuccess(email))),
+      ref: ref,
+      currentFolderId: _remoteSyncFolderId,
+      onFolderIdUpdated: (folderId) {
+        if (mounted) setState(() => _remoteSyncFolderId = folderId);
+      },
     );
   }
 
   Future<void> _showLinkDriveFolderDialog(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: _remoteSyncFolderId ?? '');
-    final raw = await showDialog<String>(
+    await showLinkDriveFolderDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.householdDriveLinkTitle),
-        content: TextField(
-          key: const Key('household_drive_folder_id_field'),
-          controller: controller,
-          decoration: InputDecoration(
-            labelText: l10n.householdDriveFolderIdLabel,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            key: const Key('household_drive_link_confirm'),
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: Text(l10n.commonConfirm),
-          ),
-        ],
-      ),
+      ref: ref,
+      currentFolderId: _remoteSyncFolderId,
+      onFolderIdUpdated: (folderId) {
+        if (mounted) setState(() => _remoteSyncFolderId = folderId);
+      },
     );
-    if (raw == null || raw.isEmpty || !mounted) return;
-
-    final folderId = _extractDriveFolderId(raw);
-    await ref.read(settingsRepositoryProvider).setRemoteSyncFolderId(folderId);
-    if (mounted) setState(() => _remoteSyncFolderId = folderId);
-    if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.householdDriveLinkedSuccess)));
-    }
-  }
-
-  static String _extractDriveFolderId(String raw) {
-    final match = RegExp(r'/folders/([a-zA-Z0-9_-]+)').firstMatch(raw);
-    return match != null ? match.group(1)! : raw.trim();
   }
 }
 
@@ -1351,7 +1267,7 @@ class _CreateHouseholdDialogState
       if (result.isErr) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = _formatFailure(result.failureOrNull, loc);
+          _errorMessage = formatHouseholdFailure(result.failureOrNull, loc);
         });
         return;
       }
@@ -1458,32 +1374,4 @@ class _CreateHouseholdDialogState
       ),
     );
   }
-}
-
-String _formatFailure(Failure? err, AppLocalizations l10n) {
-  if (err == null) return l10n.householdErrorUnknown;
-  if (err is HouseholdFailure) return err.message;
-  if (err is StorageFailure) {
-    final detail = err.detail.trim();
-    if (detail.contains('/') ||
-        detail.contains(r'\') ||
-        detail.contains('Exception') ||
-        detail.contains('Sqlite')) {
-      return l10n.householdErrorStorageDetail;
-    }
-    return detail.isNotEmpty ? detail : l10n.householdErrorStorageAccess;
-  }
-  if (err is ValidationFailure) return err.fields.values.join('; ');
-  if (err is NetworkFailure) {
-    return err.isOffline
-        ? l10n.householdErrorNoInternet
-        : l10n.householdErrorNetwork;
-  }
-  if (err is PermissionFailure) {
-    return l10n.householdErrorPermissionRequired(err.permission);
-  }
-  if (err is CancelledFailure) {
-    return err.reason ?? l10n.householdErrorCancelled;
-  }
-  return l10n.householdErrorGeneric;
 }
