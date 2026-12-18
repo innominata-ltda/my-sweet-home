@@ -48,6 +48,7 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
   final drive.DriveApi? _injectedDriveApi;
   final Clock clock;
   final String? _clientId;
+  final bool interactive;
   Future<void>? _initFuture;
   drive.DriveApi? _cachedDriveApi;
   String? _cachedFolderId;
@@ -59,6 +60,7 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
     this.clock = const SystemClock(),
     String? clientId,
     String? initialFolderId,
+    this.interactive = true,
   }) : _injectedDriveApi = driveApi,
        _clientId = clientId ?? _resolveClientId(),
        _secureStorage =
@@ -165,10 +167,16 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
       final lightweight = _googleSignIn.attemptLightweightAuthentication();
       final existing = lightweight != null ? await lightweight : null;
       final account =
-          existing ?? await _googleSignIn.authenticate(scopeHint: scopes);
+          existing ??
+          (interactive
+              ? await _googleSignIn.authenticate(scopeHint: scopes)
+              : null);
+      if (account == null) {
+        throw const PermissionFailure(permission: 'google_drive_auth');
+      }
       authHeaders = await account.authorizationClient.authorizationHeaders(
         scopes,
-        promptIfNecessary: true,
+        promptIfNecessary: interactive,
       );
     } on GoogleSignInException catch (e) {
       throw FormatException(
@@ -177,6 +185,9 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
     }
 
     if (authHeaders == null) {
+      if (!interactive) {
+        throw const PermissionFailure(permission: 'google_drive_auth');
+      }
       throw const FormatException(
         'Google authentication canceled or unavailable',
       );
@@ -258,13 +269,73 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
     }
   }
 
+  Future<String> _resolveFolderId(drive.DriveApi api, String? folderId) {
+    if (folderId != null && folderId.isNotEmpty) {
+      return Future.value(folderId);
+    }
+    return _getOrCreateSyncFolder(api);
+  }
+
+  String _buildFileQuery(String folderId, String fileName) {
+    return folderId == 'root'
+        ? "name = '$fileName' and trashed = false"
+        : "'$folderId' in parents and name = '$fileName' and trashed = false";
+  }
+
+  @override
+  Future<Result<String, Failure>> ensureSyncFolder() async {
+    return _runWithRetry(
+      (api) => _getOrCreateSyncFolder(api),
+      failurePrefix: 'Failed to ensure sync folder on Google Drive',
+    );
+  }
+
+  @override
+  Future<Result<void, Failure>> shareFolderWithEmail({
+    required String folderId,
+    required String email,
+  }) async {
+    return _runWithRetry((api) async {
+      final permission = drive.Permission()
+        ..type = 'user'
+        ..role = 'writer'
+        ..emailAddress = email;
+      await api.permissions.create(
+        permission,
+        folderId,
+        sendNotificationEmail: false,
+      );
+    }, failurePrefix: 'Failed to share Google Drive folder');
+  }
+
+  @override
+  Future<Result<void, Failure>> deleteBackup({
+    required String fileName,
+    String? folderId,
+  }) async {
+    return _runWithRetry((api) async {
+      final targetFolderId = await _resolveFolderId(api, folderId);
+      final query = _buildFileQuery(targetFolderId, fileName);
+      final existingList = await api.files.list(
+        q: query,
+        $fields: 'files(id, name)',
+      );
+      for (final file in existingList.files ?? const <drive.File>[]) {
+        if (file.id != null) {
+          await api.files.delete(file.id!);
+        }
+      }
+    }, failurePrefix: 'Failed to delete file on Google Drive');
+  }
+
   @override
   Future<Result<void, Failure>> uploadBackup({
     required String fileName,
     required String encryptedContent,
+    String? folderId,
   }) async {
     return _runWithRetry((api) async {
-      final folderId = await _getOrCreateSyncFolder(api);
+      final targetFolderId = await _resolveFolderId(api, folderId);
       final bytes = utf8.encode(encryptedContent);
       final media = drive.Media(
         Stream.value(bytes),
@@ -272,9 +343,7 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
         contentType: 'text/plain',
       );
 
-      final query = folderId == 'root'
-          ? "name = '$fileName' and trashed = false"
-          : "'$folderId' in parents and name = '$fileName' and trashed = false";
+      final query = _buildFileQuery(targetFolderId, fileName);
 
       final existingList = await api.files.list(
         q: query,
@@ -288,7 +357,7 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
       } else {
         final newFile = drive.File()
           ..name = fileName
-          ..parents = folderId == 'root' ? null : [folderId];
+          ..parents = targetFolderId == 'root' ? null : [targetFolderId];
         await api.files.create(newFile, uploadMedia: media);
       }
     }, failurePrefix: 'Failed to upload to Google Drive');
@@ -297,13 +366,11 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
   @override
   Future<Result<String, Failure>> downloadBackup({
     required String fileName,
+    String? folderId,
   }) async {
     return _runWithRetry((api) async {
-      final folderId = await _getOrCreateSyncFolder(api);
-
-      final query = folderId == 'root'
-          ? "name = '$fileName' and trashed = false"
-          : "'$folderId' in parents and name = '$fileName' and trashed = false";
+      final targetFolderId = await _resolveFolderId(api, folderId);
+      final query = _buildFileQuery(targetFolderId, fileName);
 
       final existingList = await api.files.list(
         q: query,
@@ -342,13 +409,11 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
   @override
   Future<Result<int, Failure>> backupSizeBytes({
     required String fileName,
+    String? folderId,
   }) async {
     return _runWithRetry((api) async {
-      final folderId = await _getOrCreateSyncFolder(api);
-
-      final query = folderId == 'root'
-          ? "name = '$fileName' and trashed = false"
-          : "'$folderId' in parents and name = '$fileName' and trashed = false";
+      final targetFolderId = await _resolveFolderId(api, folderId);
+      final query = _buildFileQuery(targetFolderId, fileName);
 
       final fileList = await api.files.list(
         q: query,
@@ -368,13 +433,13 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
   }
 
   @override
-  Future<Result<List<String>, Failure>> listBackups() async {
+  Future<Result<List<String>, Failure>> listBackups({String? folderId}) async {
     return _runWithRetry((api) async {
-      final folderId = await _getOrCreateSyncFolder(api);
+      final targetFolderId = await _resolveFolderId(api, folderId);
 
-      final query = folderId == 'root'
+      final query = targetFolderId == 'root'
           ? "mimeType != 'application/vnd.google-apps.folder' and trashed = false"
-          : "'$folderId' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false";
+          : "'$targetFolderId' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false";
 
       final fileList = await api.files.list(
         q: query,
