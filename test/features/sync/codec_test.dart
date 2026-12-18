@@ -197,4 +197,60 @@ void main() {
       );
     });
   });
+
+  group('SyncBatch.fromDeviceName JSON compatibility', () {
+    test('round-trips fromDeviceName through JSON and AES-GCM codec', () async {
+      final hlc = Hlc.parse('2026-10-22T12:00:00.000Z:00001:device-b');
+      final batch = SyncBatch(
+        householdId: 'hh-1',
+        fromSiteId: 'device-b',
+        fromDeviceName: 'Phone B',
+        senderVector: VersionVector({'device-b': hlc}),
+      );
+
+      final json = batch.toJson();
+      expect(json['from_device_name'], equals('Phone B'));
+
+      final decoded = SyncBatch.fromJson(json);
+      expect(decoded.fromDeviceName, equals('Phone B'));
+      expect(decoded, equals(batch));
+      expect(decoded.hashCode, equals(batch.hashCode));
+
+      final sealed = (await codec.seal(batch, keyA)).valueOrNull!;
+      final opened = (await codec.open(sealed, keyA)).valueOrNull!;
+      expect(opened.fromDeviceName, equals('Phone B'));
+    });
+
+    test('omits from_device_name when null and decodes legacy JSON', () {
+      final hlc = Hlc.parse('2026-10-22T12:00:00.000Z:00001:device-a');
+      final batch = SyncBatch(
+        householdId: 'hh-1',
+        fromSiteId: 'device-a',
+        senderVector: VersionVector({'device-a': hlc}),
+      );
+
+      final json = batch.toJson();
+      expect(json.containsKey('from_device_name'), isFalse);
+
+      final legacy = SyncBatch.fromJson({
+        'protocol_version': 1,
+        'household_id': 'hh-1',
+        'from_site_id': 'device-a',
+        'sender_vector': VersionVector({'device-a': hlc}).toJson(),
+        'changes': const [],
+        'purged': const [],
+      });
+      expect(legacy.fromDeviceName, isNull);
+      expect(legacy, equals(batch));
+
+      final named = SyncBatch(
+        householdId: 'hh-1',
+        fromSiteId: 'device-a',
+        fromDeviceName: 'Phone A',
+        senderVector: VersionVector({'device-a': hlc}),
+      );
+      expect(named, isNot(equals(batch)));
+      expect(named.hashCode, isNot(equals(batch.hashCode)));
+    });
+  });
 }
