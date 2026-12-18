@@ -686,59 +686,12 @@ class LanSyncTransport implements SyncTransportPort {
             sentCount += batch.changes.length;
 
             // 2. Read response with server changes (two-way sync)
-            try {
-              final responseBytes = await reader.next(
-                maxBytes: limits.lanMaxMessageBytes,
-                timeout: limits.lanReadTimeout,
-              );
-              if (responseBytes != null && responseBytes.isNotEmpty) {
-                final openRes = await codec.open(
-                  responseBytes,
-                  session.sessionKey,
-                );
-                if (openRes.isOk) {
-                  final responseBatch = openRes.valueOrNull!;
-                  if (responseBatch.householdId == household.id) {
-                    final applyRes = await batchApplier.apply(responseBatch);
-                    if (applyRes.isOk) {
-                      final report = applyRes.valueOrNull;
-                      if (report != null) {
-                        appliedCount +=
-                            report.appliedChangesCount +
-                            report.appliedTombstonesCount;
-                      }
-                    }
-                    final peerName =
-                        (session.remoteDeviceName != null &&
-                            session.remoteDeviceName!.isNotEmpty)
-                        ? session.remoteDeviceName!
-                        : ((peer.name != null && peer.name!.isNotEmpty)
-                              ? peer.name!
-                              : 'Aparelho Conectado');
-                    final effectiveSiteId =
-                        (session.remoteSiteId != null &&
-                            session.remoteSiteId!.isNotEmpty)
-                        ? session.remoteSiteId!
-                        : responseBatch.fromSiteId;
-                    registerPeer(
-                      DiscoveredPeer(
-                        siteId: effectiveSiteId,
-                        name: peerName,
-                        address: peer.address,
-                        port: peer.port,
-                      ),
-                    );
-                    await householdRepository.upsertMember(
-                      siteId: effectiveSiteId,
-                      deviceName: peerName,
-                      lastSeenAt: clock.nowUtc(),
-                    );
-                  }
-                }
-              }
-            } catch (_) {
-              // Tolerante se o par for unidirecional ou falhar ao responder
-            }
+            appliedCount += await _readAndApplyResponse(
+              reader: reader,
+              session: session,
+              household: household,
+              peer: peer,
+            );
           }
 
           // Update contacted member in local database with authenticated data
@@ -775,6 +728,59 @@ class LanSyncTransport implements SyncTransportPort {
       );
     } catch (e) {
       return const Err(NetworkFailure(isOffline: false));
+    }
+  }
+
+  Future<int> _readAndApplyResponse({
+    required FrameReader reader,
+    required LanAuthSession session,
+    required Household household,
+    required DiscoveredPeer peer,
+  }) async {
+    try {
+      final responseBytes = await reader.next(
+        maxBytes: limits.lanMaxMessageBytes,
+        timeout: limits.lanReadTimeout,
+      );
+      if (responseBytes == null || responseBytes.isEmpty) return 0;
+      final openRes = await codec.open(responseBytes, session.sessionKey);
+      if (!openRes.isOk) return 0;
+      final responseBatch = openRes.valueOrNull!;
+      if (responseBatch.householdId != household.id) return 0;
+
+      var applied = 0;
+      final applyRes = await batchApplier.apply(responseBatch);
+      final report = applyRes.valueOrNull;
+      if (applyRes.isOk && report != null) {
+        applied = report.appliedChangesCount + report.appliedTombstonesCount;
+      }
+      final peerName =
+          (session.remoteDeviceName != null &&
+              session.remoteDeviceName!.isNotEmpty)
+          ? session.remoteDeviceName!
+          : ((peer.name != null && peer.name!.isNotEmpty)
+                ? peer.name!
+                : 'Aparelho Conectado');
+      final effectiveSiteId =
+          (session.remoteSiteId != null && session.remoteSiteId!.isNotEmpty)
+          ? session.remoteSiteId!
+          : responseBatch.fromSiteId;
+      registerPeer(
+        DiscoveredPeer(
+          siteId: effectiveSiteId,
+          name: peerName,
+          address: peer.address,
+          port: peer.port,
+        ),
+      );
+      await householdRepository.upsertMember(
+        siteId: effectiveSiteId,
+        deviceName: peerName,
+        lastSeenAt: clock.nowUtc(),
+      );
+      return applied;
+    } catch (_) {
+      return 0;
     }
   }
 
