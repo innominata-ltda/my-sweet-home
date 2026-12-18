@@ -134,6 +134,9 @@ void main() {
     Widget buildSubject({
       CreateHouseholdUseCase? customCreateUseCase,
       SyncNowUseCase? customSyncNowUseCase,
+      FakeCloudStoragePort? customCloudStoragePort,
+      bool? hasPendingChanges,
+      TextScaler? textScaler,
     }) {
       return ProviderScope(
         overrides: [
@@ -153,12 +156,24 @@ void main() {
           pairingChannelProvider.overrideWithValue(fakePairingChannel),
           if (customSyncNowUseCase != null)
             syncNowUseCaseProvider.overrideWithValue(customSyncNowUseCase),
+          if (customCloudStoragePort != null)
+            cloudStoragePortProvider.overrideWithValue(customCloudStoragePort),
+          if (hasPendingChanges != null)
+            householdPendingChangesProvider.overrideWith(
+              (ref) async => hasPendingChanges,
+            ),
         ],
         child: MaterialApp(
           locale: const Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: lightTheme(),
+          builder: textScaler == null
+              ? null
+              : (context, child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                  child: child!,
+                ),
           home: const HouseholdScreen(),
         ),
       );
@@ -913,5 +928,175 @@ void main() {
         expect(await fakeSettingsRepo.getRemoteSyncFolderId(), 'abc123_XYZ');
       },
     );
+
+    group('responsive Drive sync card layout', () {
+      const driveFolderId33Chars = '1a2B3c4D5e6F7g8H9i0J1k2L3m4N5o6P7';
+
+      Future<void> pumpAtViewport(
+        WidgetTester tester, {
+        required Size viewportSize,
+        required String? folderId,
+        FakeCloudStoragePort? cloudPort,
+        bool hasPendingChanges = false,
+      }) async {
+        tester.view.physicalSize = viewportSize;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final now = DateTime.utc(2026, 3, 15, 10, 0);
+        fakeSettingsRepo.householdSyncRemoteAllowed = true;
+        fakeSettingsRepo.remoteSyncFolderId = folderId;
+        fakeRepo.setHousehold(
+          Household(
+            id: 'h-drive-responsive',
+            name: 'Casa Responsiva',
+            localSiteId: 's-1',
+            sharedAreas: {SyncArea.home},
+            createdAt: now,
+            joinedAt: now,
+            active: true,
+          ),
+        );
+        fakeRepo.setMembers([
+          Member(
+            id: 'm-1',
+            householdId: 'h-drive-responsive',
+            siteId: 's-1',
+            name: 'Celular 1',
+            joinedAt: now,
+            active: true,
+          ),
+          Member(
+            id: 'm-2',
+            householdId: 'h-drive-responsive',
+            siteId: 's-2',
+            name: 'Celular Secundário',
+            joinedAt: now,
+            lastSeenAt: now,
+            active: true,
+          ),
+        ]);
+
+        await tester.pumpWidget(
+          buildSubject(
+            customCloudStoragePort: cloudPort ?? FakeCloudStoragePort(),
+            hasPendingChanges: hasPendingChanges,
+            textScaler: const TextScaler.linear(1.3),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<(Finder, Finder)> assertDriveCardVisible(
+        WidgetTester tester,
+      ) async {
+        final driveTile = find.byKey(const Key('household_drive_folder_tile'));
+        await tester.ensureVisible(driveTile);
+        await tester.pumpAndSettle();
+        expect(driveTile, findsOneWidget);
+        expect(
+          find.text('Pasta compartilhada no Google Drive'),
+          findsOneWidget,
+        );
+
+        final shareBtn = find.byKey(const Key('household_drive_share_button'));
+        final linkBtn = find.byKey(const Key('household_drive_link_button'));
+        expect(shareBtn, findsOneWidget);
+        expect(linkBtn, findsOneWidget);
+        expect(tester.getSize(shareBtn).height, greaterThanOrEqualTo(48.0));
+        expect(tester.getSize(linkBtn).height, greaterThanOrEqualTo(48.0));
+        expect(
+          tester.getRect(shareBtn).overlaps(tester.getRect(linkBtn)),
+          isFalse,
+        );
+        return (shareBtn, linkBtn);
+      }
+
+      for (final viewport in [const Size(320, 640), const Size(360, 780)]) {
+        testWidgets(
+          'renders linked 33-char Drive ID without overflow at ${viewport.width.toInt()}x${viewport.height.toInt()} and 1.3x text scale',
+          (tester) async {
+            final fakeCloud = FakeCloudStoragePort()
+              ..defaultSyncFolderId = driveFolderId33Chars;
+            await pumpAtViewport(
+              tester,
+              viewportSize: viewport,
+              folderId: driveFolderId33Chars,
+              cloudPort: fakeCloud,
+              hasPendingChanges: true,
+            );
+
+            expect(find.text('Mudanças só neste aparelho'), findsOneWidget);
+            final (shareBtn, linkBtn) = await assertDriveCardVisible(tester);
+            final subtitleFinder = find.text(
+              'Pasta vinculada: $driveFolderId33Chars',
+            );
+            expect(subtitleFinder, findsOneWidget);
+            final subtitleText = tester.widget<Text>(subtitleFinder);
+            expect(subtitleText.maxLines, 2);
+            expect(subtitleText.overflow, TextOverflow.ellipsis);
+
+            await tester.ensureVisible(shareBtn);
+            await tester.tap(shareBtn);
+            await tester.pumpAndSettle();
+            await tester.enterText(
+              find.byKey(const Key('household_drive_email_field')),
+              'partner@example.com',
+            );
+            await tester.tap(
+              find.byKey(const Key('household_drive_share_confirm')),
+            );
+            await tester.pumpAndSettle();
+            expect(fakeCloud.sharedWith[driveFolderId33Chars], [
+              'partner@example.com',
+            ]);
+
+            await tester.ensureVisible(linkBtn);
+            await tester.tap(linkBtn);
+            await tester.pumpAndSettle();
+            const newFolderId = '9z8Y7x6W5v4U3t2S1r0Q9p8O7n6M5l4K3';
+            await tester.enterText(
+              find.byKey(const Key('household_drive_folder_id_field')),
+              newFolderId,
+            );
+            await tester.tap(
+              find.byKey(const Key('household_drive_link_confirm')),
+            );
+            await tester.pumpAndSettle();
+            expect(await fakeSettingsRepo.getRemoteSyncFolderId(), newFolderId);
+
+            await tester.scrollUntilVisible(
+              find.byKey(const Key('member_card_m-2')),
+              200,
+            );
+            await tester.scrollUntilVisible(
+              find.byKey(const Key('leave_household_button')),
+              200,
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+          },
+        );
+
+        testWidgets(
+          'renders unlinked Drive state without overflow at ${viewport.width.toInt()}x${viewport.height.toInt()} and 1.3x text scale',
+          (tester) async {
+            await pumpAtViewport(
+              tester,
+              viewportSize: viewport,
+              folderId: null,
+            );
+
+            await assertDriveCardVisible(tester);
+            expect(
+              find.text('Compartilhe por e-mail ou vincule o ID da pasta'),
+              findsOneWidget,
+            );
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    });
   });
 }
