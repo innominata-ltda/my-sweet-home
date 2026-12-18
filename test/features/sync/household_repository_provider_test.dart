@@ -4,9 +4,11 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
+import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/features/sync/data/bundle_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/drift_household_repository.dart';
 import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
+import 'package:my_sweet_home/features/sync/data/household_sync_coordinator.dart';
 import 'package:my_sweet_home/features/sync/data/remote_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/secure_household_key_store.dart';
 import 'package:my_sweet_home/features/sync/data/sync_batch_codec_impl.dart';
@@ -68,6 +70,12 @@ void main() {
         isA<LeaveHouseholdUseCase>(),
       );
       expect(container.read(setAreasUseCaseProvider), isA<SetAreasUseCase>());
+      expect(container.read(syncBatchFactoryProvider), isA<SyncBatchFactory>());
+      expect(container.read(lanSyncTransportProvider).batchFactory, isNotNull);
+      expect(
+        container.read(householdSyncCoordinatorProvider),
+        isA<HouseholdSyncCoordinator>(),
+      );
     });
   });
 }
