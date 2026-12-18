@@ -3660,6 +3660,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'No other devices found on the local network right now.';
 
   @override
+  String get householdSyncPhaseConnecting => 'Connecting...';
+
+  @override
+  String get householdSyncPhaseSending => 'Sending changes...';
+
+  @override
+  String get householdSyncPhaseReceiving => 'Receiving changes...';
+
+  @override
+  String householdSyncLastSyncedAt(String time) {
+    return 'Last synced at $time';
+  }
+
+  @override
+  String householdSyncSummarySent(String items) {
+    return 'Sent: $items';
+  }
+
+  @override
+  String householdSyncSummaryReceived(String items) {
+    return 'Received: $items';
+  }
+
+  @override
+  String get householdSyncSummaryNoChanges => 'No changes sent or received.';
+
+  @override
+  String get householdSyncRetryButton => 'Retry';
+
+  @override
   String householdLoadError(String error) {
     return 'Error loading household data: $error';
   }

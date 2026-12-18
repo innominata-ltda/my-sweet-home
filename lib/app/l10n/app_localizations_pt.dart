@@ -3693,6 +3693,37 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum outro aparelho encontrado na rede local no momento.';
 
   @override
+  String get householdSyncPhaseConnecting => 'Conectando...';
+
+  @override
+  String get householdSyncPhaseSending => 'Enviando alterações...';
+
+  @override
+  String get householdSyncPhaseReceiving => 'Recebendo alterações...';
+
+  @override
+  String householdSyncLastSyncedAt(String time) {
+    return 'Última sincronização às $time';
+  }
+
+  @override
+  String householdSyncSummarySent(String items) {
+    return 'Enviado: $items';
+  }
+
+  @override
+  String householdSyncSummaryReceived(String items) {
+    return 'Recebido: $items';
+  }
+
+  @override
+  String get householdSyncSummaryNoChanges =>
+      'Nenhuma alteração enviada ou recebida.';
+
+  @override
+  String get householdSyncRetryButton => 'Tentar novamente';
+
+  @override
   String householdLoadError(String error) {
     return 'Erro ao carregar dados da casa: $error';
   }
