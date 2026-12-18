@@ -643,41 +643,10 @@ class LanSyncTransport implements SyncTransportPort {
               : peer.siteId;
 
           // 1. Generate batch with delta changes for this peer
-          final SyncBatch batch;
-          if (batchFactory != null) {
-            final peerVector = memberAcks?[authSiteId];
-            final factoryRes = await batchFactory!.forRecipient(peerVector);
-            batch =
-                factoryRes.valueOrNull ??
-                SyncBatch(
-                  householdId: household.id,
-                  fromSiteId: household.localSiteId,
-                  senderVector: await changeSource.localVector(),
-                  changes:
-                      (await changeSource.changesNotCoveredBy(
-                        const VersionVector({}),
-                        household.sharedAreas,
-                      )).valueOrNull ??
-                      [],
-                  purged: await tombstoneStore.getAllTombstones(),
-                );
-          } else {
-            final changesRes = await changeSource.changesNotCoveredBy(
-              const VersionVector({}),
-              household.sharedAreas,
-            );
-            final changes = changesRes.valueOrNull ?? [];
-            final tombstones = await tombstoneStore.getAllTombstones();
-            final localVector = await changeSource.localVector();
-
-            batch = SyncBatch(
-              householdId: household.id,
-              fromSiteId: household.localSiteId,
-              senderVector: localVector,
-              changes: changes,
-              purged: tombstones,
-            );
-          }
+          final batch = await _buildOutboundBatch(
+            household: household,
+            peerVector: memberAcks?[authSiteId],
+          );
 
           final sealRes = await codec.seal(batch, session.sessionKey);
           if (sealRes.isOk) {
@@ -782,6 +751,29 @@ class LanSyncTransport implements SyncTransportPort {
     } catch (_) {
       return 0;
     }
+  }
+
+  Future<SyncBatch> _buildOutboundBatch({
+    required Household household,
+    required VersionVector? peerVector,
+  }) async {
+    if (batchFactory != null) {
+      final factoryRes = await batchFactory!.forRecipient(peerVector);
+      if (factoryRes.isOk && factoryRes.valueOrNull != null) {
+        return factoryRes.valueOrNull!;
+      }
+    }
+    final changesRes = await changeSource.changesNotCoveredBy(
+      const VersionVector({}),
+      household.sharedAreas,
+    );
+    return SyncBatch(
+      householdId: household.id,
+      fromSiteId: household.localSiteId,
+      senderVector: await changeSource.localVector(),
+      changes: changesRes.valueOrNull ?? [],
+      purged: await tombstoneStore.getAllTombstones(),
+    );
   }
 
   void dispose() {
