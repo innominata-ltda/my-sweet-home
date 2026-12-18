@@ -237,8 +237,8 @@ void main() {
         'household_id': 'hh-1',
         'from_site_id': 'device-a',
         'sender_vector': VersionVector({'device-a': hlc}).toJson(),
-        'changes': const [],
-        'purged': const [],
+        'changes': const <Map<String, dynamic>>[],
+        'purged': const <Map<String, dynamic>>[],
       });
       expect(legacy.fromDeviceName, isNull);
       expect(legacy, equals(batch));
