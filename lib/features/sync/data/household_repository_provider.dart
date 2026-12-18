@@ -6,6 +6,8 @@ import 'package:my_sweet_home/core/sync/domain/sync_applied_event.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_capture.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
+import 'package:my_sweet_home/data/sync/member_ack_store.dart';
+import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
@@ -14,6 +16,7 @@ import 'package:my_sweet_home/features/sync/data/bundle_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/calendar_owner_guard.dart';
 import 'package:my_sweet_home/features/sync/data/composite_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/drift_household_repository.dart';
+import 'package:my_sweet_home/features/sync/data/household_sync_coordinator.dart';
 import 'package:my_sweet_home/features/sync/data/lan_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/remote_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/secure_household_key_store.dart';
@@ -156,6 +159,20 @@ final lanServerGuardProvider = Provider<LanServerGuard>((ref) {
   return LanServerGuard(limits: limits, clock: clock);
 });
 
+final syncBatchFactoryProvider = Provider<SyncBatchFactory>((ref) {
+  final db = ref.watch(databaseProvider);
+  final clock = ref.watch(clockProvider);
+  final repo = ref.watch(householdRepositoryProvider);
+  final registry = SyncTableRegistryImpl();
+
+  return SyncBatchFactory(
+    db: db,
+    registry: registry,
+    householdRepository: repo,
+    clock: clock,
+  );
+});
+
 final lanSyncTransportProvider = Provider<LanSyncTransport>((ref) {
   final db = ref.watch(databaseProvider);
   final clock = ref.watch(clockProvider);
@@ -165,6 +182,7 @@ final lanSyncTransportProvider = Provider<LanSyncTransport>((ref) {
   final discovery = ref.watch(lanPeerDiscoveryProvider);
   final limits = ref.watch(securityLimitsProvider);
   final serverGuard = ref.watch(lanServerGuardProvider);
+  final batchFactory = ref.watch(syncBatchFactoryProvider);
   final registry = SyncTableRegistryImpl();
 
   final transport = LanSyncTransport(
@@ -174,6 +192,8 @@ final lanSyncTransportProvider = Provider<LanSyncTransport>((ref) {
     tombstoneStore: TombstoneStore(db: db, clock: clock),
     codec: codec,
     batchApplier: ref.watch(batchApplierProvider),
+    batchFactory: batchFactory,
+    memberAckStore: MemberAckStore(db: db, clock: clock),
     peerDiscovery: discovery,
     preferredPort: LanSyncTransport.defaultPort,
     clock: clock,
@@ -183,6 +203,30 @@ final lanSyncTransportProvider = Provider<LanSyncTransport>((ref) {
   );
   ref.onDispose(transport.stop);
   return transport;
+});
+
+final householdSyncCoordinatorProvider = Provider<HouseholdSyncCoordinator>((
+  ref,
+) {
+  final db = ref.watch(databaseProvider);
+  final clock = ref.watch(clockProvider);
+  final repo = ref.watch(householdRepositoryProvider);
+  final lanTransport = ref.watch(lanSyncTransportProvider);
+  final compositeTransport = ref.watch(compositeSyncTransportProvider);
+  final batchApplier = ref.watch(batchApplierProvider);
+  final registry = SyncTableRegistryImpl();
+
+  final coordinator = HouseholdSyncCoordinator.fromDatabase(
+    householdStream: repo.watchHousehold(),
+    lanTransport: lanTransport,
+    syncRunner: compositeTransport.syncNow,
+    database: db,
+    onBatchApplied: batchApplier.onBatchApplied,
+    tableRegistry: registry,
+    clock: clock,
+  );
+  ref.onDispose(coordinator.dispose);
+  return coordinator;
 });
 
 final compositeSyncTransportProvider = Provider<CompositeSyncTransport>((ref) {
