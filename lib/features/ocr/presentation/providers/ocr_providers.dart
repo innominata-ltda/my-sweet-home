@@ -11,6 +11,11 @@ import 'package:my_sweet_home/features/ocr/domain/receipt_item_matcher.dart';
 import 'package:my_sweet_home/features/ocr/domain/receipt_parser.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 
+export 'package:my_sweet_home/features/ocr/data/ocr_data_providers.dart'
+    show
+        imagePickerPortProvider,
+        imageQualityCheckerProvider,
+        textRecognizerProvider;
 export 'package:my_sweet_home/features/ocr/domain/receipt_format_registry.dart'
     show scoreReceiptDraft;
 

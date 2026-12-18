@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
-import 'package:my_sweet_home/features/ocr/data/adapters/image_picker_adapter.dart';
-import 'package:my_sweet_home/features/ocr/data/adapters/image_quality_checker.dart';
 import 'package:my_sweet_home/features/ocr/domain/ports/image_picker_port.dart';
 import 'package:my_sweet_home/features/ocr/domain/ports/image_quality_port.dart';
+import 'package:my_sweet_home/features/ocr/presentation/providers/ocr_providers.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/framing_guide_overlay.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/quality_warning_dialog.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/live_camera_preview.dart';
@@ -16,7 +16,7 @@ import 'package:my_sweet_home/features/ocr/presentation/ocr_benchmark_page.dart'
 
 /// Receipt capture screen with framing guide, gallery option
 /// and manual entry as accessibility alternative (RF-040, RN-204, A11Y-10).
-class OcrCaptureScreen extends StatefulWidget {
+class OcrCaptureScreen extends ConsumerStatefulWidget {
   final ImagePickerPort? imagePickerPort;
   final ImageQualityPort? imageQualityPort;
   final Widget? cameraPreview;
@@ -33,10 +33,10 @@ class OcrCaptureScreen extends StatefulWidget {
   });
 
   @override
-  State<OcrCaptureScreen> createState() => _OcrCaptureScreenState();
+  ConsumerState<OcrCaptureScreen> createState() => _OcrCaptureScreenState();
 }
 
-class _OcrCaptureScreenState extends State<OcrCaptureScreen> {
+class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
   late final ImagePickerPort _imagePicker;
   late final ImageQualityPort _qualityChecker;
 
@@ -46,8 +46,9 @@ class _OcrCaptureScreenState extends State<OcrCaptureScreen> {
   @override
   void initState() {
     super.initState();
-    _imagePicker = widget.imagePickerPort ?? ImagePickerAdapter();
-    _qualityChecker = widget.imageQualityPort ?? const ImageQualityChecker();
+    _imagePicker = widget.imagePickerPort ?? ref.read(imagePickerPortProvider);
+    _qualityChecker =
+        widget.imageQualityPort ?? ref.read(imageQualityCheckerProvider);
   }
 
   void _toggleFlash() {
