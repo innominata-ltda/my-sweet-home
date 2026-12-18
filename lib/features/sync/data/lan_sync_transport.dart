@@ -595,7 +595,18 @@ class LanSyncTransport implements SyncTransportPort {
       }
 
       var sentCount = 0;
+      var appliedCount = 0;
       var contacted = 0;
+      final localDeviceName = await _resolveLocalDeviceName(household);
+      Map<String, VersionVector>? memberAcks;
+      final ackStore =
+          memberAckStore ??
+          (db != null ? MemberAckStore(db: db!, clock: clock) : null);
+      if (batchFactory != null && ackStore != null) {
+        try {
+          memberAcks = await ackStore.activeMemberAcks(household.id);
+        } catch (_) {}
+      }
 
       for (final peer in List<DiscoveredPeer>.from(_peers)) {
         Socket? clientSocket;
@@ -606,11 +617,9 @@ class LanSyncTransport implements SyncTransportPort {
             peer.port,
             timeout: limits.lanPreAuthTimeout,
           );
-          contacted++;
           reader = FrameReader(clientSocket);
 
           // Mutual authentication via challenge-response (RN-403, RN-404, CA-2.1)
-          final localDeviceName = await _resolveLocalDeviceName(household);
           final handshake = LanAuthHandshake(
             key: key,
             randomBytes: _getRandomBytes,
@@ -625,13 +634,19 @@ class LanSyncTransport implements SyncTransportPort {
           if (authResult.isErr) {
             continue;
           }
+          contacted++;
 
           final session = authResult.valueOrNull!;
+          final authSiteId =
+              (session.remoteSiteId != null && session.remoteSiteId!.isNotEmpty)
+              ? session.remoteSiteId!
+              : peer.siteId;
 
-          // 1. Generate batch with changes we have
+          // 1. Generate batch with delta changes for this peer
           final SyncBatch batch;
           if (batchFactory != null) {
-            final factoryRes = await batchFactory!.forRecipient(null);
+            final peerVector = memberAcks?[authSiteId];
+            final factoryRes = await batchFactory!.forRecipient(peerVector);
             batch =
                 factoryRes.valueOrNull ??
                 SyncBatch(
@@ -684,7 +699,15 @@ class LanSyncTransport implements SyncTransportPort {
                 if (openRes.isOk) {
                   final responseBatch = openRes.valueOrNull!;
                   if (responseBatch.householdId == household.id) {
-                    await batchApplier.apply(responseBatch);
+                    final applyRes = await batchApplier.apply(responseBatch);
+                    if (applyRes.isOk) {
+                      final report = applyRes.valueOrNull;
+                      if (report != null) {
+                        appliedCount +=
+                            report.appliedChangesCount +
+                            report.appliedTombstonesCount;
+                      }
+                    }
                     final peerName =
                         (session.remoteDeviceName != null &&
                             session.remoteDeviceName!.isNotEmpty)
@@ -744,7 +767,11 @@ class LanSyncTransport implements SyncTransportPort {
       }
 
       return Ok(
-        SyncReport(sentChangesCount: sentCount, peersContactedCount: contacted),
+        SyncReport(
+          sentChangesCount: sentCount,
+          appliedChangesCount: appliedCount,
+          peersContactedCount: contacted,
+        ),
       );
     } catch (e) {
       return const Err(NetworkFailure(isOffline: false));
