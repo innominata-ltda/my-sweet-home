@@ -14,6 +14,7 @@ import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
+import 'package:my_sweet_home/features/sync/data/household_sync_coordinator.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/pairing_channel.dart';
@@ -49,22 +50,11 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startLanTransportIfActive();
       final invite = widget.initialInviteUri;
       if (mounted && invite != null && invite.isNotEmpty) {
         _showJoinHouseholdDialog(context, null, initialInvite: invite);
       }
     });
-  }
-
-  void _startLanTransportIfActive() {
-    try {
-      ref.listenManual(householdStreamProvider, (prev, next) {
-        if (next.value != null) {
-          ref.read(lanSyncTransportProvider).start();
-        }
-      }, fireImmediately: true);
-    } catch (_) {}
   }
 
   @override
@@ -125,16 +115,20 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
   Future<void> _syncNow() async {
     setState(() => _syncing = true);
     try {
-      try {
-        final transport = ref.read(lanSyncTransportProvider);
-        await transport.start();
-      } catch (_) {
-        // Ignore absence of lanTransport in environments without socket/Drift
-      }
-
       final l10n = AppLocalizations.of(context);
-      final useCase = ref.read(syncNowUseCaseProvider);
-      final report = await useCase.execute();
+      final Result<SyncReport, Failure> report;
+      HouseholdSyncCoordinator? coordinator;
+      try {
+        coordinator = ref.read(householdSyncCoordinatorProvider);
+      } catch (_) {
+        // Ignore absence of coordinator in isolated widget tests without DB overrides.
+      }
+      if (coordinator != null) {
+        report = await coordinator.syncNow();
+      } else {
+        final useCase = ref.read(syncNowUseCaseProvider);
+        report = await useCase.execute();
+      }
       if (mounted) {
         if (report.isErr) {
           final err = report.failureOrNull;
@@ -808,8 +802,12 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                     onJoined: () {
                       ref.invalidate(householdStreamProvider);
                       try {
-                        ref.read(syncNowUseCaseProvider).execute();
-                      } catch (_) {}
+                        ref.read(householdSyncCoordinatorProvider).syncNow();
+                      } catch (_) {
+                        try {
+                          ref.read(syncNowUseCaseProvider).execute();
+                        } catch (_) {}
+                      }
                       _maybeShowFirstTimeTutorial();
                     },
                   ),
