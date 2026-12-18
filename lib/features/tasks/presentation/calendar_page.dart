@@ -158,6 +158,15 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     final billsAsync = ref.watch(calendarBillsProvider(billsMonth));
     final bills = billsAsync.value ?? <CalendarBill>[];
 
+    ref.listen(calendarSyncStatusProvider, (prev, next) {
+      final prevSynced = prev?.value?.lastSyncedAt;
+      final nextSynced = next.value?.lastSyncedAt;
+      if (nextSynced != null && nextSynced != prevSynced) {
+        ref.invalidate(calendarTasksProvider);
+      }
+    });
+    final syncStatus = ref.watch(calendarSyncStatusProvider).value;
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -254,7 +263,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
             onPressed: () => context.push('/checklist'),
           ),
           IconButton(
-            icon: const Icon(AppIcons.google),
+            icon: Badge(
+              key: const Key('calendar_sync_error_badge'),
+              isLabelVisible: syncStatus?.hasError ?? false,
+              smallSize: 8,
+              child: const Icon(AppIcons.google),
+            ),
             tooltip: AppLocalizations.of(context).calendarSyncGoogle,
             onPressed: () async {
               final l10n = AppLocalizations.of(context);
@@ -272,8 +286,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                 start: now.subtract(const Duration(days: 30)),
                 end: now.add(const Duration(days: 90)),
               );
+              final lastSyncAt = await settings.getCalendarLastSyncAt();
 
-              final res = await syncService.sync(window: window);
+              final res = await syncService.sync(
+                window: window,
+                lastSyncAt: lastSyncAt,
+              );
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
 

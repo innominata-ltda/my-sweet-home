@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
@@ -8,6 +10,7 @@ import 'package:my_sweet_home/features/tasks/domain/repositories.dart';
 import 'package:my_sweet_home/features/tasks/domain/task_reminder_planner.dart';
 import 'package:my_sweet_home/features/tasks/domain/task_sync_service.dart';
 import 'package:my_sweet_home/features/tasks/domain/calendar_gateway_port.dart';
+import 'package:my_sweet_home/features/tasks/domain/calendar_sync_coordinator.dart';
 import 'package:my_sweet_home/features/tasks/domain/sync_executor.dart';
 import 'package:my_sweet_home/features/tasks/data/adapters/google_calendar_adapter.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
@@ -48,4 +51,28 @@ final taskSyncServiceProvider = Provider<TaskSyncService>((ref) {
     settingsRepository: ref.watch(settingsRepositoryProvider),
     clock: ref.watch(clockProvider),
   );
+});
+
+final calendarSyncCoordinatorProvider = Provider<CalendarSyncCoordinator>((
+  ref,
+) {
+  final db = ref.watch(databaseProvider);
+  final coordinator = CalendarSyncCoordinator(
+    syncService: ref.watch(taskSyncServiceProvider),
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+    clock: ref.watch(clockProvider),
+    taskMutations: db
+        .tableUpdates()
+        .where((updates) => updates.any((u) => u.table == 'tasks'))
+        .map((_) {}),
+  );
+  ref.onDispose(() {
+    unawaited(coordinator.dispose());
+  });
+  return coordinator;
+});
+
+final calendarSyncStatusProvider = StreamProvider<CalendarSyncStatus>((ref) {
+  final coordinator = ref.watch(calendarSyncCoordinatorProvider);
+  return coordinator.statusStream;
 });
