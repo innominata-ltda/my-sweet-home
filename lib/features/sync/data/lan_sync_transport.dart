@@ -12,6 +12,7 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
+import 'package:my_sweet_home/data/sync/member_ack_store.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/lan/discovery_tag.dart';
@@ -37,6 +38,7 @@ class LanSyncTransport implements SyncTransportPort {
   final SyncBatchCodec codec;
   final BatchApplier batchApplier;
   final SyncBatchFactory? batchFactory;
+  final MemberAckStore? memberAckStore;
   final LanPeerDiscoveryPort? peerDiscovery;
   final int preferredPort;
   final Clock clock;
@@ -47,6 +49,9 @@ class LanSyncTransport implements SyncTransportPort {
 
   ServerSocket? _serverSocket;
   StreamSubscription<List<LanCandidate>>? _discoverySub;
+  String? _activeHouseholdId;
+  String? _activeTag;
+  Future<Result<void, Failure>>? _inFlightStart;
   final Map<String, LanCandidate> _candidates = {};
   final List<DiscoveredPeer> _peers = [];
   final _peersController = StreamController<List<DiscoveredPeer>>.broadcast();
@@ -59,6 +64,7 @@ class LanSyncTransport implements SyncTransportPort {
     required this.codec,
     required this.batchApplier,
     this.batchFactory,
+    this.memberAckStore,
     this.peerDiscovery,
     this.preferredPort = 0,
     this.clock = const SystemClock(),
@@ -113,7 +119,17 @@ class LanSyncTransport implements SyncTransportPort {
   int? get listeningPort => _serverSocket?.port;
 
   @override
-  Future<Result<void, Failure>> start() async {
+  Future<Result<void, Failure>> start() {
+    final inFlight = _inFlightStart;
+    if (inFlight != null) return inFlight;
+    final future = _doStart().whenComplete(() {
+      _inFlightStart = null;
+    });
+    _inFlightStart = future;
+    return future;
+  }
+
+  Future<Result<void, Failure>> _doStart() async {
     try {
       if (_serverSocket == null) {
         final portToBind = preferredPort > 0 ? preferredPort : defaultPort;
@@ -128,7 +144,7 @@ class LanSyncTransport implements SyncTransportPort {
         _serverSocket!.listen(
           _handleIncomingConnection,
           onError: (e) {
-            // Falhas de rede registradas silenciosamente sem derrubar o app (CA-6.2)
+            // Network errors logged silently without crashing the app (CA-6.2)
           },
         );
       }
@@ -139,10 +155,16 @@ class LanSyncTransport implements SyncTransportPort {
         final keyRes = await keyStore.read();
         final key = keyRes.valueOrNull;
         if (household != null && key != null && _serverSocket != null) {
-          await _discoverySub?.cancel();
           final discoveryTag = DiscoveryTag(key);
           final todayTag = await discoveryTag.tagFor(clock.nowUtc());
 
+          if (_activeHouseholdId == household.id &&
+              _activeTag == todayTag &&
+              _discoverySub != null) {
+            return const Ok(null);
+          }
+
+          await _discoverySub?.cancel();
           _discoverySub = peerDiscovery!.watchCandidates().listen((candidates) {
             unawaited(_onCandidatesDiscovered(candidates, household, key));
           });
@@ -151,6 +173,8 @@ class LanSyncTransport implements SyncTransportPort {
             port: _serverSocket!.port,
             advertisedTag: todayTag,
           );
+          _activeHouseholdId = household.id;
+          _activeTag = todayTag;
         }
       }
 
@@ -165,6 +189,8 @@ class LanSyncTransport implements SyncTransportPort {
   @override
   Future<Result<void, Failure>> stop() async {
     try {
+      _activeHouseholdId = null;
+      _activeTag = null;
       await _discoverySub?.cancel();
       _discoverySub = null;
       _candidates.clear();
@@ -513,21 +539,33 @@ class LanSyncTransport implements SyncTransportPort {
         try {
           final cachedIps = await db!
               .customSelect(
-                "SELECT value FROM settings WHERE key LIKE 'sync_peer_%_ip';",
+                "SELECT key, value FROM settings WHERE key LIKE 'sync_peer_%_ip';",
               )
               .get();
           for (final row in cachedIps) {
+            final keyStr = row.read<String>('key');
             final val = row.read<String>('value');
             final parts = val.split(':');
-            if (parts.isNotEmpty) {
+            if (parts.isNotEmpty && parts[0].isNotEmpty) {
+              const prefix = 'sync_peer_';
+              const suffix = '_ip';
+              final siteId =
+                  (keyStr.startsWith(prefix) &&
+                      keyStr.endsWith(suffix) &&
+                      keyStr.length > prefix.length + suffix.length)
+                  ? keyStr.substring(
+                      prefix.length,
+                      keyStr.length - suffix.length,
+                    )
+                  : 'cached_peer';
               final addr = parts[0];
               final port = parts.length > 1
                   ? int.tryParse(parts[1]) ??
-                        (preferredPort > 0 ? preferredPort : 42424)
-                  : (preferredPort > 0 ? preferredPort : 42424);
+                        (preferredPort > 0 ? preferredPort : defaultPort)
+                  : (preferredPort > 0 ? preferredPort : defaultPort);
               registerPeer(
                 DiscoveredPeer(
-                  siteId: 'cached_peer',
+                  siteId: siteId,
                   name: 'Aparelho Conhecido',
                   address: addr,
                   port: port,
