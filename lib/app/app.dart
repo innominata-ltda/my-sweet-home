@@ -19,6 +19,7 @@ import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/sync/data/household_sync_coordinator.dart';
 import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
+import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
 
 class MySweetHomeApp extends ConsumerStatefulWidget {
   const MySweetHomeApp({super.key, this.router});
@@ -52,6 +53,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
       unawaited(_initHomeWidgets());
       _initReactiveWidgetSync();
       _initHouseholdSync();
+      _initCalendarSync();
       unawaited(_syncHomeWidgets());
     });
   }
@@ -79,6 +81,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     unawaited(_scheduleRetention());
     unawaited(_syncHomeWidgets());
     _householdSyncCoordinator?.onAppResumed();
+    unawaited(_syncCalendarOnResume());
   }
 
   void _onAppPaused() {
@@ -91,6 +94,22 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
       final coordinator = ref.read(householdSyncCoordinatorProvider);
       coordinator.start();
       _householdSyncCoordinator = coordinator;
+    } catch (_) {
+      // Ignored in isolated widget tests without database overrides.
+    }
+  }
+
+  void _initCalendarSync() {
+    try {
+      ref.read(calendarSyncCoordinatorProvider);
+    } catch (_) {
+      // Ignored in isolated widget tests without database overrides.
+    }
+  }
+
+  Future<void> _syncCalendarOnResume() async {
+    try {
+      await ref.read(calendarSyncCoordinatorProvider).onAppResumed();
     } catch (_) {
       // Ignored in isolated widget tests without database overrides.
     }

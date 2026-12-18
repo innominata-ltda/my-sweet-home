@@ -16,6 +16,7 @@ class FakeSettingsRepository implements SettingsRepository {
   String receiptFormat;
   bool retentionNotificationsEnabled;
   DateTime? lastAppOpenTimestamp;
+  DateTime? calendarLastSyncAt;
 
   FakeSettingsRepository({
     this.cloudOcrAllowed = false,
@@ -31,6 +32,7 @@ class FakeSettingsRepository implements SettingsRepository {
     this.receiptFormat = ReceiptFormatCatalog.autoFormatId,
     this.retentionNotificationsEnabled = true,
     this.lastAppOpenTimestamp,
+    this.calendarLastSyncAt,
   });
 
   @override
@@ -140,5 +142,13 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setLastAppOpenTimestamp(DateTime timestamp) async {
     lastAppOpenTimestamp = timestamp;
+  }
+
+  @override
+  Future<DateTime?> getCalendarLastSyncAt() async => calendarLastSyncAt;
+
+  @override
+  Future<void> setCalendarLastSyncAt(DateTime? timestamp) async {
+    calendarLastSyncAt = timestamp?.toUtc();
   }
 }

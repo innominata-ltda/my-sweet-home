@@ -9,7 +9,10 @@ import 'repositories.dart';
 import 'conflict_resolution_port.dart';
 
 abstract interface class SyncExecutor {
-  Future<Result<SyncReport, Failure>> apply(SyncPlan plan);
+  Future<Result<SyncReport, Failure>> apply(
+    SyncPlan plan, {
+    bool interactive = true,
+  });
 }
 
 class DefaultSyncExecutor implements SyncExecutor {
@@ -28,7 +31,10 @@ class DefaultSyncExecutor implements SyncExecutor {
   });
 
   @override
-  Future<Result<SyncReport, Failure>> apply(SyncPlan plan) async {
+  Future<Result<SyncReport, Failure>> apply(
+    SyncPlan plan, {
+    bool interactive = true,
+  }) async {
     int pushed = 0;
     int pulled = 0;
     int deleted = 0;
@@ -42,7 +48,10 @@ class DefaultSyncExecutor implements SyncExecutor {
           final choice = choiceRes.valueOrNull!;
           if (choice == ConflictChoice.keepLocal) {
             final taskEvent = TaskEvent.fromTask(conflict.local);
-            final pushRes = await gateway.push(taskEvent);
+            final pushRes = await gateway.push(
+              taskEvent,
+              interactive: interactive,
+            );
             if (pushRes.isOk) {
               final remoteEvent = pushRes.valueOrNull!;
               await repository.saveSyncedTask(
@@ -92,6 +101,7 @@ class DefaultSyncExecutor implements SyncExecutor {
           final delRes = await gateway.deleteRemote(
             task.remoteEventId!,
             task.remoteEtag ?? '',
+            interactive: interactive,
           );
           if (delRes.isErr) return Err(delRes.failureOrNull!);
         }
@@ -100,7 +110,7 @@ class DefaultSyncExecutor implements SyncExecutor {
         deleted++;
       } else {
         final taskEvent = TaskEvent.fromTask(task);
-        final pushRes = await gateway.push(taskEvent);
+        final pushRes = await gateway.push(taskEvent, interactive: interactive);
         if (pushRes.isErr) return Err(pushRes.failureOrNull!);
 
         final remoteEvent = pushRes.valueOrNull!;

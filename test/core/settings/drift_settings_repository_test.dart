@@ -168,5 +168,19 @@ void main() {
         expect(await repository.getLastAppOpenTimestamp(), ts);
       },
     );
+
+    test(
+      'calendar_last_sync_at_utc defaults to null, persists UTC, and clears',
+      () async {
+        expect(await repository.getCalendarLastSyncAt(), isNull);
+
+        final ts = DateTime.utc(2026, 12, 18, 12, 30, 0);
+        await repository.setCalendarLastSyncAt(ts);
+        expect(await repository.getCalendarLastSyncAt(), ts);
+
+        await repository.setCalendarLastSyncAt(null);
+        expect(await repository.getCalendarLastSyncAt(), isNull);
+      },
+    );
   });
 }

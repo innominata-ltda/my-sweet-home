@@ -25,6 +25,7 @@ class InMemoryCalendarGateway implements CalendarGatewayPort {
   Future<Result<RemoteSnapshot, CalendarFailure>> pull(
     DateTimeRange window, {
     DateTime? updatedMin,
+    bool interactive = true,
   }) async {
     if (_shouldFail()) {
       return const Err(
@@ -51,7 +52,10 @@ class InMemoryCalendarGateway implements CalendarGatewayPort {
   }
 
   @override
-  Future<Result<RemoteEvent, CalendarFailure>> push(TaskEvent e) async {
+  Future<Result<RemoteEvent, CalendarFailure>> push(
+    TaskEvent e, {
+    bool interactive = true,
+  }) async {
     if (_shouldFail()) {
       return const Err(
         CalendarFailure('Simulated network failure', isNetworkError: true),
@@ -80,8 +84,9 @@ class InMemoryCalendarGateway implements CalendarGatewayPort {
   @override
   Future<Result<void, CalendarFailure>> deleteRemote(
     String eventId,
-    String etag,
-  ) async {
+    String etag, {
+    bool interactive = true,
+  }) async {
     if (_shouldFail()) {
       return const Err(
         CalendarFailure('Simulated network failure', isNetworkError: true),
