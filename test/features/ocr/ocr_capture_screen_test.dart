@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/quality_report.dart';
@@ -50,10 +51,12 @@ void main() {
       'exibe elementos da UI: barra superior, guia, botões de galeria, foto e manual',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+              ),
             ),
           ),
         );
@@ -74,10 +77,12 @@ void main() {
       'alterna o ícone e estado do flash ao clicar no botão de flash',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+              ),
             ),
           ),
         );
@@ -107,11 +112,13 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              onImageCaptured: (path) => capturedPath = path,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                onImageCaptured: (path) => capturedPath = path,
+              ),
             ),
           ),
         );
@@ -135,12 +142,14 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              cameraPreview: const SizedBox(),
-              onImageCaptured: (path) => capturedPath = path,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                cameraPreview: const SizedBox(),
+                onImageCaptured: (path) => capturedPath = path,
+              ),
             ),
           ),
         );
@@ -172,12 +181,14 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              cameraPreview: const SizedBox(),
-              onImageCaptured: (path) => capturedPath = path,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                cameraPreview: const SizedBox(),
+                onImageCaptured: (path) => capturedPath = path,
+              ),
             ),
           ),
         );
@@ -201,11 +212,13 @@ void main() {
         bool manualCalled = false;
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              onManualEntry: () => manualCalled = true,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                onManualEntry: () => manualCalled = true,
+              ),
             ),
           ),
         );
@@ -222,10 +235,12 @@ void main() {
       (tester) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+              ),
             ),
           ),
         );
