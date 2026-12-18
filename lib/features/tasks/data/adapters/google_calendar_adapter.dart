@@ -8,30 +8,10 @@ import 'package:http/http.dart' as http;
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
+import 'package:my_sweet_home/data/auth/google_auth_session_manager.dart';
 import 'package:my_sweet_home/features/tasks/domain/calendar_gateway_port.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
 import 'package:my_sweet_home/features/tasks/domain/repositories.dart';
-
-/// Custom HTTP client to attach OAuth headers (Access Token).
-class GoogleAuthClient extends http.BaseClient {
-  final Map<String, String> _headers;
-  final http.Client _client;
-
-  GoogleAuthClient(this._headers, [http.Client? client])
-    : _client = client ?? http.Client();
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
-    request.headers.addAll(_headers);
-    return _client.send(request);
-  }
-
-  @override
-  void close() {
-    _client.close();
-    super.close();
-  }
-}
 
 /// Adapter real que implementa [CalendarGatewayPort] utilizando `googleapis` (Google Calendar API v3)
 /// e `google_sign_in`, armazenando tokens de forma segura no `flutter_secure_storage` (RN-160).
@@ -154,7 +134,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
       final expiry = await getStoredTokenExpiry();
       final isExpired = expiry != null && !expiry.isAfter(clock.nowUtc());
       if (storedToken != null && storedToken.isNotEmpty && !isExpired) {
-        final authClient = GoogleAuthClient({
+        final authClient = GoogleBearerAuthClient({
           'Authorization': 'Bearer $storedToken',
         }, _httpClientFactory?.call());
         _cachedCalendarApi = calendar.CalendarApi(authClient);
@@ -210,7 +190,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
       await storeTokens(accessToken: token, expiry: expiry);
     }
 
-    final authClient = GoogleAuthClient(
+    final authClient = GoogleBearerAuthClient(
       authHeaders,
       _httpClientFactory?.call(),
     );
