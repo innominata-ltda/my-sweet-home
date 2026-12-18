@@ -26,10 +26,12 @@ import 'package:my_sweet_home/features/sync/presentation/providers/household_pro
 import 'package:my_sweet_home/features/sync/presentation/qr_scanner_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_drive_dialogs.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_header_card.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_invite_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_join_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_members_card.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_pairing_dialogs.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_sync_card.dart';
 
 /// Shared household management screen (P2P sync) (RF-120..127, CA-4.1..4.4).
 class HouseholdScreen extends ConsumerStatefulWidget {
@@ -320,72 +322,10 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
       padding: const EdgeInsets.all(Spacing.md),
       children: [
         // 1. Header with name and synchronization state (CA-6.1)
-        AppCard(
-          padding: const EdgeInsets.all(Spacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(AppIcons.household, size: 28),
-                  const SizedBox(width: Spacing.sm),
-                  Expanded(
-                    child: Text(
-                      household.name,
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Spacing.md),
-              Container(
-                key: const Key('sync_status_badge'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.md,
-                  vertical: Spacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: hasPending
-                      ? Theme.of(context).colorScheme.tertiaryContainer
-                      : Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(Radius.full),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      hasPending ? AppIcons.syncConflict : AppIcons.check,
-                      size: 16,
-                      color: hasPending
-                          ? Theme.of(context).colorScheme.onTertiaryContainer
-                          : Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-                    const SizedBox(width: Spacing.xs),
-                    Flexible(
-                      child: Text(
-                        hasPending
-                            ? (l10n?.householdOnlyThisDevice ??
-                                  'Mudanças só neste aparelho')
-                            : (l10n?.householdAllSynced ?? 'Tudo sincronizado'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: hasPending
-                              ? Theme.of(context)
-                                    .colorScheme
-                                    .onTertiaryContainer
-                              : Theme.of(context)
-                                    .colorScheme
-                                    .onPrimaryContainer,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        HouseholdHeaderCard(
+          household: household,
+          hasPending: hasPending,
+          l10n: l10n,
         ),
         const SizedBox(height: Spacing.md),
 
@@ -394,111 +334,15 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         const SizedBox(height: Spacing.md),
 
         // Remote sync and Calendar Owner
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              SwitchListTile(
-                key: const Key('household_sync_remote_switch'),
-                secondary: const Icon(AppIcons.sync),
-                title: Text(l10n!.householdCloudSyncTitle),
-                subtitle: Text(l10n.householdCloudSyncSubtitle),
-                value: _householdSyncRemote,
-                onChanged: _toggleRemoteSync,
-              ),
-              if (_householdSyncRemote) ...[
-                const Divider(height: 1),
-                Padding(
-                  key: const Key('household_drive_folder_tile'),
-                  padding: const EdgeInsets.all(Spacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            AppIcons.cloudBackup,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                          ),
-                          const SizedBox(width: Spacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.householdDriveFolderTitle,
-                                  style: Theme.of(context).textTheme.bodyLarge,
-                                ),
-                                const SizedBox(height: Spacing.xs),
-                                Text(
-                                  _remoteSyncFolderId != null
-                                      ? l10n.householdDriveFolderLinked(
-                                          _remoteSyncFolderId!,
-                                        )
-                                      : l10n.householdDriveFolderUnlinked,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Spacing.sm),
-                      Wrap(
-                        spacing: Spacing.sm,
-                        runSpacing: Spacing.xs,
-                        children: [
-                          OutlinedButton(
-                            key: const Key('household_drive_share_button'),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(
-                                Spacing.touchTarget,
-                                Spacing.touchTarget,
-                              ),
-                            ),
-                            onPressed: () =>
-                                _showShareDriveFolderDialog(context),
-                            child: Text(l10n.householdDriveShareButton),
-                          ),
-                          TextButton(
-                            key: const Key('household_drive_link_button'),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(
-                                Spacing.touchTarget,
-                                Spacing.touchTarget,
-                              ),
-                            ),
-                            onPressed: () =>
-                                _showLinkDriveFolderDialog(context),
-                            child: Text(l10n.householdDriveLinkButton),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const Divider(height: 1),
-              SwitchListTile(
-                key: const Key('calendar_owner_switch'),
-                secondary: const Icon(AppIcons.calendar),
-                title: Text(l10n.householdCalendarLocalTitle),
-                subtitle: Text(l10n.householdCalendarLocalSubtitle),
-                value: _calendarOwner,
-                onChanged: _toggleCalendarOwner,
-              ),
-            ],
-          ),
+        HouseholdSyncCard(
+          l10n: l10n!,
+          remoteSyncEnabled: _householdSyncRemote,
+          remoteSyncFolderId: _remoteSyncFolderId,
+          calendarOwner: _calendarOwner,
+          onToggleRemoteSync: _toggleRemoteSync,
+          onShareDriveFolder: () => _showShareDriveFolderDialog(context),
+          onLinkDriveFolder: () => _showLinkDriveFolderDialog(context),
+          onToggleCalendarOwner: _toggleCalendarOwner,
         ),
         const SizedBox(height: Spacing.lg),
 
