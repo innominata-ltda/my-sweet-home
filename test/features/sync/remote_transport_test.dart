@@ -1,13 +1,16 @@
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_capture.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
+import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
+import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
 import 'package:my_sweet_home/features/sync/data/drift_household_repository.dart';
 import 'package:my_sweet_home/features/sync/data/remote_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/sync_batch_codec_impl.dart';
@@ -17,6 +20,19 @@ import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_cloud_storage_port.dart';
 import '../../fakes/fake_household_key_store.dart';
 import '../../fakes/fake_settings_repository.dart';
+
+class _InMemoryDiagnosticLog implements DiagnosticLogPort {
+  final List<DiagnosticEntry> recorded = [];
+
+  @override
+  Future<void> record(DiagnosticEntry entry) async => recorded.add(entry);
+
+  @override
+  Future<List<DiagnosticEntry>> entries() async => List.unmodifiable(recorded);
+
+  @override
+  Future<void> wipe() async => recorded.clear();
+}
 
 void main() {
   group('T-17 / RF-127 — Asynchronous Remote Transport (ADR-0011, CA-8.1, CA-8.2)', () {
@@ -309,6 +325,164 @@ void main() {
       final report = await transportA.syncNow();
       expect(report.isOk, isTrue);
       expect(report.valueOrNull!.peersContactedCount, 0);
+    });
+
+    test('skips redundant downloads via AppliedBundleLedger and prunes superseded own batches', () async {
+      const sharedFolder = 'shared-drive-folder-1';
+      await settingsRepoA.setRemoteSyncFolderId(sharedFolder);
+      await settingsRepoB.setRemoteSyncFolderId(sharedFolder);
+
+      final diagB = _InMemoryDiagnosticLog();
+      final ledgerB = AppliedBundleLedger(dbB);
+      final ledgerA = AppliedBundleLedger(dbA);
+
+      final wiredA = RemoteSyncTransport(
+        householdRepository: repoA,
+        keyStore: keyStoreA,
+        changeSource: DriftChangeSource(db: dbA, registry: registry),
+        tombstoneStore: TombstoneStore(db: dbA, clock: clock),
+        codec: codec,
+        batchApplier: DriftBatchApplier(
+          db: dbA,
+          registry: registry,
+          changeCapture: ChangeCapture(db: dbA, clock: clock),
+          clock: clock,
+        ),
+        batchFactory: SyncBatchFactory(
+          db: dbA,
+          householdRepository: repoA,
+          clock: clock,
+        ),
+        appliedBundleLedger: ledgerA,
+        settingsRepository: settingsRepoA,
+        cloudStoragePort: cloudMailbox,
+        clock: clock,
+      );
+
+      final wiredB = RemoteSyncTransport(
+        householdRepository: repoB,
+        keyStore: keyStoreB,
+        changeSource: DriftChangeSource(db: dbB, registry: registry),
+        tombstoneStore: TombstoneStore(db: dbB, clock: clock),
+        codec: codec,
+        batchApplier: DriftBatchApplier(
+          db: dbB,
+          registry: registry,
+          changeCapture: ChangeCapture(db: dbB, clock: clock),
+          clock: clock,
+        ),
+        batchFactory: SyncBatchFactory(
+          db: dbB,
+          householdRepository: repoB,
+          clock: clock,
+        ),
+        appliedBundleLedger: ledgerB,
+        diagnosticLog: diagB,
+        settingsRepository: settingsRepoB,
+        cloudStoragePort: cloudMailbox,
+        clock: clock,
+      );
+
+      // A creates task 1 and syncs -> uploads batch 1 into sharedFolder
+      await dbA
+          .into(dbA.tasks)
+          .insert(
+            TasksCompanion.insert(
+              id: 'shared-task-1',
+              title: 'Task 1',
+              createdAt: Value(clock.nowUtc().toIso8601String()),
+              updatedAt: Value(clock.nowUtc().toIso8601String()),
+            ),
+          );
+
+      final resA1 = await wiredA.syncNow();
+      expect(resA1.isOk, isTrue);
+      expect(cloudMailbox.folderFiles[sharedFolder]?.length, 1);
+
+      // B syncs twice: 1st downloads once, 2nd skips download (0 redundant downloads)
+      final resB1 = await wiredB.syncNow();
+      expect(resB1.isOk, isTrue);
+      expect(resB1.valueOrNull!.appliedChangesCount, greaterThanOrEqualTo(1));
+      expect(cloudMailbox.downloadCallCount, 1);
+
+      final resB2 = await wiredB.syncNow();
+      expect(resB2.isOk, isTrue);
+      expect(cloudMailbox.downloadCallCount, 1);
+
+      // A creates task 2 later and syncs -> uploads batch 2 and prunes batch 1
+      clock.advance(const Duration(minutes: 5));
+      await dbA
+          .into(dbA.tasks)
+          .insert(
+            TasksCompanion.insert(
+              id: 'shared-task-2',
+              title: 'Task 2',
+              createdAt: Value(clock.nowUtc().toIso8601String()),
+              updatedAt: Value(clock.nowUtc().toIso8601String()),
+            ),
+          );
+
+      final resA2 = await wiredA.syncNow();
+      expect(resA2.isOk, isTrue);
+      expect(cloudMailbox.deleteCallCount, 1);
+      final houseA = (await repoA.getHousehold()).valueOrNull!;
+      final ownFilesA = cloudMailbox.folderFiles[sharedFolder]!.keys
+          .where((k) => k.contains(houseA.localSiteId))
+          .toList();
+      expect(ownFilesA.length, 1);
+    });
+
+    test('fault injection: corrupted remote batch and partial delete failure log diagnostics without crashing', () async {
+      final diagA = _InMemoryDiagnosticLog();
+      final houseA = (await repoA.getHousehold()).valueOrNull!;
+      final wiredA = RemoteSyncTransport(
+        householdRepository: repoA,
+        keyStore: keyStoreA,
+        changeSource: DriftChangeSource(db: dbA, registry: registry),
+        tombstoneStore: TombstoneStore(db: dbA, clock: clock),
+        codec: codec,
+        batchApplier: DriftBatchApplier(
+          db: dbA,
+          registry: registry,
+          changeCapture: ChangeCapture(db: dbA, clock: clock),
+          clock: clock,
+        ),
+        appliedBundleLedger: AppliedBundleLedger(dbA),
+        diagnosticLog: diagA,
+        settingsRepository: settingsRepoA,
+        cloudStoragePort: cloudMailbox,
+        clock: clock,
+      );
+
+      // Seed an old own batch + a corrupted remote batch
+      cloudMailbox
+              .remoteFiles['sync_${houseA.id}_${houseA.localSiteId}_100.syncbatch'] =
+          'old-own';
+      cloudMailbox.remoteFiles['sync_${houseA.id}_other-site_200.syncbatch'] =
+          'not-valid-base64!!!';
+      cloudMailbox.shouldFailDelete = true;
+
+      await dbA
+          .into(dbA.tasks)
+          .insert(
+            TasksCompanion.insert(
+              id: 'task-fault-1',
+              title: 'Fault test',
+              createdAt: Value(clock.nowUtc().toIso8601String()),
+              updatedAt: Value(clock.nowUtc().toIso8601String()),
+            ),
+          );
+
+      final res = await wiredA.syncNow();
+      expect(res.isOk, isTrue);
+      expect(
+        diagA.recorded.map((e) => e.origin),
+        contains('sync.remote.prune'),
+      );
+      expect(
+        diagA.recorded.map((e) => e.origin),
+        contains('sync.remote.apply'),
+      );
     });
   });
 }
