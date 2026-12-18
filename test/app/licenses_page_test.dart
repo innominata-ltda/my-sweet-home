@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/settings/presentation/about_page.dart';
 import 'package:my_sweet_home/features/settings/presentation/settings_page.dart';
@@ -91,11 +93,18 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(theme: lightTheme(), home: const AboutPage()),
+        ProviderScope(
+          overrides: [
+            appVersionProvider.overrideWith((ref) async => '0.4.2+7'),
+          ],
+          child: MaterialApp(theme: lightTheme(), home: const AboutPage()),
+        ),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('My Sweet Home'), findsOneWidget);
-      expect(find.text('0.1.0'), findsOneWidget);
+      expect(find.text('0.4.2+7'), findsOneWidget);
+      expect(find.text('0.1.0'), findsNothing);
       expect(find.text('Feito por Innominata Ltda'), findsOneWidget);
     });
 

@@ -5789,6 +5789,72 @@ abstract class AppLocalizations {
   /// **'Sincronizar fora do Wi-Fi doméstico com criptografia de ponta a ponta'**
   String get householdCloudSyncSubtitle;
 
+  /// No description provided for @householdDriveFolderTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta compartilhada no Google Drive'**
+  String get householdDriveFolderTitle;
+
+  /// No description provided for @householdDriveFolderLinked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta vinculada: {folderId}'**
+  String householdDriveFolderLinked(String folderId);
+
+  /// No description provided for @householdDriveFolderUnlinked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhe por e-mail ou vincule o ID da pasta'**
+  String get householdDriveFolderUnlinked;
+
+  /// No description provided for @householdDriveShareButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar'**
+  String get householdDriveShareButton;
+
+  /// No description provided for @householdDriveLinkButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vincular ID'**
+  String get householdDriveLinkButton;
+
+  /// No description provided for @householdDriveShareTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar pasta de sincronização'**
+  String get householdDriveShareTitle;
+
+  /// No description provided for @householdDriveEmailLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail Google do membro'**
+  String get householdDriveEmailLabel;
+
+  /// No description provided for @householdDriveLinkTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vincular pasta compartilhada'**
+  String get householdDriveLinkTitle;
+
+  /// No description provided for @householdDriveFolderIdLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'ID ou URL da pasta do Drive'**
+  String get householdDriveFolderIdLabel;
+
+  /// No description provided for @householdDriveSharedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta compartilhada com {email}.'**
+  String householdDriveSharedSuccess(String email);
+
+  /// No description provided for @householdDriveLinkedSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta compartilhada vinculada.'**
+  String get householdDriveLinkedSuccess;
+
   /// No description provided for @householdCalendarLocalTitle.
   ///
   /// In pt, this message translates to:

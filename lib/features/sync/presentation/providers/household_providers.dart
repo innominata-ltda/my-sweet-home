@@ -17,7 +17,9 @@ export 'package:my_sweet_home/features/sync/data/household_repository_provider.d
         lanSyncTransportProvider,
         remoteSyncTransportProvider,
         compositeSyncTransportProvider,
-        bundleSyncTransportProvider;
+        bundleSyncTransportProvider,
+        syncBatchFactoryProvider,
+        householdSyncCoordinatorProvider;
 
 final householdStreamProvider = StreamProvider<Household?>((ref) {
   final repo = ref.watch(householdRepositoryProvider);

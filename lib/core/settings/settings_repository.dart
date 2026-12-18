@@ -109,4 +109,16 @@ abstract interface class SettingsRepository {
 
   /// Persists the timestamp when the app was opened or resumed.
   Future<void> setLastAppOpenTimestamp(DateTime timestamp);
+
+  /// Returns the last successful Google Calendar sync timestamp in UTC.
+  Future<DateTime?> getCalendarLastSyncAt();
+
+  /// Persists or clears the last successful Google Calendar sync timestamp in UTC.
+  Future<void> setCalendarLastSyncAt(DateTime? timestamp);
+
+  /// Returns the shared cloud folder ID used for remote household sync, if set.
+  Future<String?> getRemoteSyncFolderId();
+
+  /// Persists or clears the shared cloud folder ID for remote household sync.
+  Future<void> setRemoteSyncFolderId(String? folderId);
 }

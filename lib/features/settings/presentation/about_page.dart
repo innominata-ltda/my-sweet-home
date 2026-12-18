@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/update/app_update_providers.dart';
 import 'package:my_sweet_home/core/update/update_dialog.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
@@ -15,7 +16,6 @@ class AboutPage extends ConsumerWidget {
   const AboutPage({super.key, this.onLicensesTap, this.onAttributionsTap});
 
   static const appName = 'My Sweet Home';
-  static const appVersion = '0.1.0';
   static const legalese = 'Feito por Innominata Ltda';
   static const githubRepoUrl =
       'https://github.com/innominata-ltda/my-sweet-home';
@@ -98,6 +98,12 @@ class AboutPage extends ConsumerWidget {
     } catch (_) {
       // Isolated widget tests without ProviderScope default to enabled
     }
+    var appVersion = '';
+    try {
+      appVersion = ref.watch(appVersionProvider).asData?.value ?? '';
+    } catch (_) {
+      // Isolated widget tests without ProviderScope fall back to empty version
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aboutTitle)),
@@ -126,7 +132,7 @@ class AboutPage extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      appVersion,
+                      appVersion.isNotEmpty ? appVersion : '—',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -155,7 +161,9 @@ class AboutPage extends ConsumerWidget {
                   showLicensePage(
                     context: context,
                     applicationName: appName,
-                    applicationVersion: appVersion,
+                    applicationVersion: appVersion.isNotEmpty
+                        ? appVersion
+                        : null,
                     applicationLegalese: legalese,
                   );
                 },

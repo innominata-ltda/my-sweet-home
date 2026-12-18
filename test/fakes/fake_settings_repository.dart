@@ -16,6 +16,8 @@ class FakeSettingsRepository implements SettingsRepository {
   String receiptFormat;
   bool retentionNotificationsEnabled;
   DateTime? lastAppOpenTimestamp;
+  DateTime? calendarLastSyncAt;
+  String? remoteSyncFolderId;
 
   FakeSettingsRepository({
     this.cloudOcrAllowed = false,
@@ -31,6 +33,8 @@ class FakeSettingsRepository implements SettingsRepository {
     this.receiptFormat = ReceiptFormatCatalog.autoFormatId,
     this.retentionNotificationsEnabled = true,
     this.lastAppOpenTimestamp,
+    this.calendarLastSyncAt,
+    this.remoteSyncFolderId,
   });
 
   @override
@@ -140,5 +144,25 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setLastAppOpenTimestamp(DateTime timestamp) async {
     lastAppOpenTimestamp = timestamp;
+  }
+
+  @override
+  Future<DateTime?> getCalendarLastSyncAt() async => calendarLastSyncAt;
+
+  @override
+  Future<void> setCalendarLastSyncAt(DateTime? timestamp) async {
+    calendarLastSyncAt = timestamp?.toUtc();
+  }
+
+  @override
+  Future<String?> getRemoteSyncFolderId() async =>
+      (remoteSyncFolderId == null || remoteSyncFolderId!.isEmpty)
+      ? null
+      : remoteSyncFolderId;
+
+  @override
+  Future<void> setRemoteSyncFolderId(String? folderId) async {
+    final trimmed = folderId?.trim() ?? '';
+    remoteSyncFolderId = trimmed.isEmpty ? null : trimmed;
   }
 }

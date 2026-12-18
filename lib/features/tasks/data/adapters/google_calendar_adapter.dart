@@ -40,8 +40,11 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
   final FlutterSecureStorage _secureStorage;
   final Clock clock;
   final calendar.CalendarApi? _injectedCalendarApi;
+  final http.Client Function()? _httpClientFactory;
   final String? _clientId;
   Future<void>? _initFuture;
+  calendar.CalendarApi? _cachedCalendarApi;
+  DateTime? _cachedTokenExpiry;
 
   static const String keyAccessToken = 'google_calendar_access_token';
   static const String keyRefreshToken = 'google_calendar_refresh_token';
@@ -53,8 +56,10 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
     FlutterSecureStorage? secureStorage,
     this.clock = const SystemClock(),
     calendar.CalendarApi? calendarApi,
+    http.Client Function()? httpClientFactory,
     String? clientId,
   }) : _injectedCalendarApi = calendarApi,
+       _httpClientFactory = httpClientFactory,
        _clientId = clientId ?? _resolveClientId(),
        _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
        _secureStorage = secureStorage ?? const FlutterSecureStorage();
@@ -77,22 +82,25 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
   /// Retorna o Client ID OAuth configurado.
   String? get clientId => _clientId;
 
+  /// Returns the cached [calendar.CalendarApi] instance, if authenticated.
+  calendar.CalendarApi? get cachedCalendarApi => _cachedCalendarApi;
+
   /// Armazena tokens em `FlutterSecureStorage` sem plain text (RN-160).
   Future<void> storeTokens({
     required String accessToken,
     String? refreshToken,
     DateTime? expiry,
   }) async {
+    final effectiveExpiry =
+        expiry ?? clock.nowUtc().add(const Duration(minutes: 55));
     await _secureStorage.write(key: keyAccessToken, value: accessToken);
     if (refreshToken != null) {
       await _secureStorage.write(key: keyRefreshToken, value: refreshToken);
     }
-    if (expiry != null) {
-      await _secureStorage.write(
-        key: keyTokenExpiry,
-        value: expiry.toUtc().toIso8601String(),
-      );
-    }
+    await _secureStorage.write(
+      key: keyTokenExpiry,
+      value: effectiveExpiry.toUtc().toIso8601String(),
+    );
   }
 
   /// Reads securely stored access token.
@@ -112,17 +120,47 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
     return DateTime.tryParse(raw)?.toUtc();
   }
 
-  /// Limpa todos os tokens do armazenamento seguro (RN-158).
+  /// Clears all tokens from secure storage and in-memory caches (RN-158).
   Future<void> clearTokens() async {
+    _cachedCalendarApi = null;
+    _cachedTokenExpiry = null;
     await _secureStorage.delete(key: keyAccessToken);
     await _secureStorage.delete(key: keyRefreshToken);
     await _secureStorage.delete(key: keyTokenExpiry);
   }
 
   /// Returns a functional instance of Google Calendar API.
-  Future<calendar.CalendarApi> _getCalendarApi() async {
+  Future<calendar.CalendarApi> _getCalendarApi({
+    bool forceRefresh = false,
+    bool interactive = true,
+  }) async {
     if (_injectedCalendarApi != null) {
       return _injectedCalendarApi;
+    }
+
+    if (!forceRefresh && _cachedCalendarApi != null) {
+      final isMemoryExpired =
+          _cachedTokenExpiry != null &&
+          !_cachedTokenExpiry!.isAfter(clock.nowUtc());
+      if (!isMemoryExpired) {
+        return _cachedCalendarApi!;
+      }
+      _cachedCalendarApi = null;
+      _cachedTokenExpiry = null;
+    }
+
+    if (!forceRefresh) {
+      final storedToken = await getStoredAccessToken();
+      final expiry = await getStoredTokenExpiry();
+      final isExpired = expiry != null && !expiry.isAfter(clock.nowUtc());
+      if (storedToken != null && storedToken.isNotEmpty && !isExpired) {
+        final authClient = GoogleAuthClient({
+          'Authorization': 'Bearer $storedToken',
+        }, _httpClientFactory?.call());
+        _cachedCalendarApi = calendar.CalendarApi(authClient);
+        _cachedTokenExpiry = expiry;
+        return _cachedCalendarApi!;
+      }
     }
 
     await _ensureInitialized();
@@ -131,13 +169,23 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
     try {
       final lightweight = _googleSignIn.attemptLightweightAuthentication();
       final existing = lightweight != null ? await lightweight : null;
-      final account =
-          existing ?? await _googleSignIn.authenticate(scopeHint: scopes);
+      final GoogleSignInAccount account;
+      if (existing != null) {
+        account = existing;
+      } else if (interactive) {
+        account = await _googleSignIn.authenticate(scopeHint: scopes);
+      } else {
+        throw const FormatException(
+          'Silent Google authentication unavailable; reconnect required',
+        );
+      }
       authHeaders = await account.authorizationClient.authorizationHeaders(
         scopes,
-        promptIfNecessary: true,
+        promptIfNecessary: interactive,
       );
     } on GoogleSignInException catch (e) {
+      _cachedCalendarApi = null;
+      _cachedTokenExpiry = null;
       if (e.code == GoogleSignInExceptionCode.clientConfigurationError) {
         throw FormatException(
           'Google Sign-In client configuration error: '
@@ -150,36 +198,68 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
     }
 
     if (authHeaders == null) {
+      _cachedCalendarApi = null;
+      _cachedTokenExpiry = null;
       throw const FormatException(
         'Autenticação com Google cancelada ou indisponível',
       );
     }
     final token = authHeaders['Authorization']?.replaceAll('Bearer ', '');
+    final expiry = clock.nowUtc().add(const Duration(minutes: 55));
     if (token != null && token.isNotEmpty) {
-      await storeTokens(accessToken: token);
+      await storeTokens(accessToken: token, expiry: expiry);
     }
 
-    final authClient = GoogleAuthClient(authHeaders);
-    return calendar.CalendarApi(authClient);
+    final authClient = GoogleAuthClient(
+      authHeaders,
+      _httpClientFactory?.call(),
+    );
+    _cachedCalendarApi = calendar.CalendarApi(authClient);
+    _cachedTokenExpiry = expiry;
+    return _cachedCalendarApi!;
+  }
+
+  CalendarFailure _mapDetailedError(calendar.DetailedApiRequestError e) {
+    final isAuth = e.status == 401 || e.status == 403;
+    return CalendarFailure(
+      isAuth
+          ? 'Erro de autenticação no Google Calendar (${e.status}): ${e.message}'
+          : 'Erro na API do Google Calendar (${e.status}): ${e.message}',
+    );
   }
 
   /// Executes an API action handling authentication, expiration and network errors.
   Future<Result<T, CalendarFailure>> _execute<T>(
-    Future<T> Function(calendar.CalendarApi api) action,
-  ) async {
+    Future<T> Function(calendar.CalendarApi api) action, {
+    bool interactive = true,
+  }) async {
     try {
-      final api = await _getCalendarApi();
+      final api = await _getCalendarApi(interactive: interactive);
       final result = await action(api);
       return Ok(result);
     } on calendar.DetailedApiRequestError catch (e) {
       final isAuth = e.status == 401 || e.status == 403;
-      return Err(
-        CalendarFailure(
-          isAuth
-              ? 'Erro de autenticação no Google Calendar (${e.status}): ${e.message}'
-              : 'Erro na API do Google Calendar (${e.status}): ${e.message}',
-        ),
-      );
+      if (isAuth) {
+        await clearTokens();
+        if (_injectedCalendarApi == null) {
+          try {
+            final refreshedApi = await _getCalendarApi(
+              forceRefresh: true,
+              interactive: interactive,
+            );
+            final result = await action(refreshedApi);
+            return Ok(result);
+          } on calendar.DetailedApiRequestError catch (retryError) {
+            if (retryError.status == 401 || retryError.status == 403) {
+              await clearTokens();
+            }
+            return Err(_mapDetailedError(retryError));
+          } catch (retryError) {
+            return Err(_mapGenericError(retryError));
+          }
+        }
+      }
+      return Err(_mapDetailedError(e));
     } on SocketException catch (e) {
       return Err(
         CalendarFailure(
@@ -202,25 +282,28 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
         ),
       );
     } catch (e) {
-      final msg = e.toString();
-      final isNetwork =
-          msg.contains('SocketException') ||
-          msg.contains('ClientException') ||
-          msg.contains('Network') ||
-          msg.contains('Failed host lookup');
-      return Err(
-        CalendarFailure(
-          'Falha no Google Calendar: $e',
-          isNetworkError: isNetwork,
-        ),
-      );
+      return Err(_mapGenericError(e));
     }
+  }
+
+  CalendarFailure _mapGenericError(Object e) {
+    final msg = e.toString();
+    final isNetwork =
+        msg.contains('SocketException') ||
+        msg.contains('ClientException') ||
+        msg.contains('Network') ||
+        msg.contains('Failed host lookup');
+    return CalendarFailure(
+      'Falha no Google Calendar: $e',
+      isNetworkError: isNetwork,
+    );
   }
 
   @override
   Future<Result<RemoteSnapshot, CalendarFailure>> pull(
     DateTimeRange window, {
     DateTime? updatedMin,
+    bool interactive = true,
   }) async {
     return _execute((api) async {
       final response = await api.events.list(
@@ -263,11 +346,14 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
       }).toList();
 
       return RemoteSnapshot(events: remoteEvents, snapshotAt: clock.nowUtc());
-    });
+    }, interactive: interactive);
   }
 
   @override
-  Future<Result<RemoteEvent, CalendarFailure>> push(TaskEvent e) async {
+  Future<Result<RemoteEvent, CalendarFailure>> push(
+    TaskEvent e, {
+    bool interactive = true,
+  }) async {
     return _execute((api) async {
       final googleEvent = calendar.Event(
         summary: e.title,
@@ -326,17 +412,18 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
         allDay: isAllDay,
         status: resultEvent.status ?? 'confirmed',
       );
-    });
+    }, interactive: interactive);
   }
 
   @override
   Future<Result<void, CalendarFailure>> deleteRemote(
     String eventId,
-    String etag,
-  ) async {
+    String etag, {
+    bool interactive = true,
+  }) async {
     return _execute((api) async {
       await api.events.delete('primary', eventId);
-    });
+    }, interactive: interactive);
   }
 
   /// Desconecta a conta do Google, revogando acesso, removendo tokens salvos do
@@ -395,6 +482,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
       // 4. Revokes consent in settings if provided
       if (settingsRepository != null) {
         await settingsRepository.setCloudBackupAllowed(false);
+        await settingsRepository.setCalendarLastSyncAt(null);
       }
 
       return const Ok(null);

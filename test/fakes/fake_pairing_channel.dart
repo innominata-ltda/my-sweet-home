@@ -26,6 +26,7 @@ class FakePairingChannel implements PairingChannel {
     Duration ttl = const Duration(minutes: 10),
     String? lanHost,
     int? lanPort,
+    String? remoteSyncFolderId,
   }) async {
     if (memberCount >= 8) {
       return const Err(MaxMembersFailure());
@@ -34,6 +35,7 @@ class FakePairingChannel implements PairingChannel {
     final invite = Invite(
       householdId: currentHouseholdId,
       householdName: currentHouseholdName,
+      remoteSyncFolderId: remoteSyncFolderId,
       publicKey: List.generate(32, (i) => i),
       expiresAt: clock.nowUtc().add(ttl),
       lanHost: '192.168.1.100',

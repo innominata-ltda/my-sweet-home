@@ -3269,6 +3269,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sync outside home Wi-Fi with end-to-end encryption';
 
   @override
+  String get householdDriveFolderTitle => 'Shared Google Drive folder';
+
+  @override
+  String householdDriveFolderLinked(String folderId) {
+    return 'Linked folder: $folderId';
+  }
+
+  @override
+  String get householdDriveFolderUnlinked =>
+      'Share with a member email or link a folder ID';
+
+  @override
+  String get householdDriveShareButton => 'Share';
+
+  @override
+  String get householdDriveLinkButton => 'Link ID';
+
+  @override
+  String get householdDriveShareTitle => 'Share sync folder';
+
+  @override
+  String get householdDriveEmailLabel => 'Member Google email';
+
+  @override
+  String get householdDriveLinkTitle => 'Link shared Drive folder';
+
+  @override
+  String get householdDriveFolderIdLabel => 'Drive folder ID or URL';
+
+  @override
+  String householdDriveSharedSuccess(String email) {
+    return 'Sync folder shared with $email.';
+  }
+
+  @override
+  String get householdDriveLinkedSuccess => 'Shared Drive folder linked.';
+
+  @override
   String get householdCalendarLocalTitle => 'Sync calendar on this device';
 
   @override

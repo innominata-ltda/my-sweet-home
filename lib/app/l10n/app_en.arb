@@ -2027,6 +2027,31 @@
   "householdImportBundleButton": "Import bundle",
   "householdCloudSyncTitle": "Allow remote household sync (cloud)",
   "householdCloudSyncSubtitle": "Sync outside home Wi-Fi with end-to-end encryption",
+  "householdDriveFolderTitle": "Shared Google Drive folder",
+  "householdDriveFolderLinked": "Linked folder: {folderId}",
+  "@householdDriveFolderLinked": {
+    "placeholders": {
+      "folderId": {
+        "type": "String"
+      }
+    }
+  },
+  "householdDriveFolderUnlinked": "Share with a member email or link a folder ID",
+  "householdDriveShareButton": "Share",
+  "householdDriveLinkButton": "Link ID",
+  "householdDriveShareTitle": "Share sync folder",
+  "householdDriveEmailLabel": "Member Google email",
+  "householdDriveLinkTitle": "Link shared Drive folder",
+  "householdDriveFolderIdLabel": "Drive folder ID or URL",
+  "householdDriveSharedSuccess": "Sync folder shared with {email}.",
+  "@householdDriveSharedSuccess": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "householdDriveLinkedSuccess": "Shared Drive folder linked.",
   "householdCalendarLocalTitle": "Sync calendar on this device",
   "householdCalendarLocalSubtitle": "Avoids duplicates by syncing Google Calendar tasks only here",
   "householdMembersLoadError": "Error loading members: {error}",
