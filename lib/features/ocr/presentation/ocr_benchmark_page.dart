@@ -86,21 +86,23 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
       if (widget.fixtureDirectories != null)
         for (final path in widget.fixtureDirectories!) Directory(path),
     ];
-    try {
-      final extDir = await getExternalStorageDirectory();
-      if (extDir != null) {
-        candidateDirs.add(Directory('${extDir.path}/ocr_fixtures/images'));
-      }
-    } catch (_) {}
+    if (widget.fixtureDirectories == null) {
+      try {
+        final extDir = await getExternalStorageDirectory();
+        if (extDir != null) {
+          candidateDirs.add(Directory('${extDir.path}/ocr_fixtures/images'));
+        }
+      } catch (_) {}
 
-    if (kDebugMode) {
-      candidateDirs.addAll([
-        Directory('/sdcard/Download/ocr_fixtures/images'),
-        Directory('/sdcard/Download/ocr_fixtures'),
-        Directory(
-          '/sdcard/Android/data/br.com.innominata.mysweethome/files/ocr_fixtures/images',
-        ),
-      ]);
+      if (kDebugMode) {
+        candidateDirs.addAll([
+          Directory('/sdcard/Download/ocr_fixtures/images'),
+          Directory('/sdcard/Download/ocr_fixtures'),
+          Directory(
+            '/sdcard/Android/data/br.com.innominata.mysweethome/files/ocr_fixtures/images',
+          ),
+        ]);
+      }
     }
 
     List<File> imageFiles = [];

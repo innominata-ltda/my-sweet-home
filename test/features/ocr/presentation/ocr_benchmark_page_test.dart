@@ -14,7 +14,7 @@ void main() {
   testWidgets('OcrBenchmarkPage uses textRecognizerProvider and custom paths', (
     tester,
   ) async {
-    final tempDir = await Directory.systemTemp.createTemp('ocr_bench_test_');
+    final tempDir = Directory.systemTemp.createTempSync('ocr_bench_test_');
     addTearDown(() => tempDir.deleteSync(recursive: true));
 
     final imageFile = File('${tempDir.path}/sample.jpg')
