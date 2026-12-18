@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
@@ -22,6 +23,7 @@ import 'package:my_sweet_home/features/sync/presentation/household_screen.dart';
 import 'package:my_sweet_home/features/sync/presentation/join_preview.dart';
 import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
 
+import '../../../../test/fakes/fake_cloud_storage_port.dart';
 import '../../../../test/fakes/fake_household_key_store.dart';
 import '../../../../test/fakes/fake_household_repository.dart';
 import '../../../../test/fakes/fake_settings_repository.dart';
@@ -36,6 +38,7 @@ class FakePairingChannel implements PairingChannel {
     Duration ttl = const Duration(minutes: 10),
     String? lanHost,
     int? lanPort,
+    String? remoteSyncFolderId,
   }) async {
     if (openInviteFailure != null) {
       return Err(openInviteFailure!);
@@ -48,6 +51,7 @@ class FakePairingChannel implements PairingChannel {
         expiresAt: DateTime.now().toUtc().add(ttl),
         lanHost: lanHost,
         lanPort: lanPort,
+        remoteSyncFolderId: remoteSyncFolderId,
       ),
     );
   }
@@ -833,6 +837,80 @@ void main() {
           ),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'allows sharing Drive sync folder by email and linking an existing folder ID',
+      (tester) async {
+        final now = DateTime.utc(2026, 3, 15, 10, 0);
+        fakeSettingsRepo.householdSyncRemoteAllowed = true;
+        fakeRepo.setHousehold(
+          Household(
+            id: 'h-drive',
+            name: 'Casa Drive',
+            localSiteId: 's-1',
+            sharedAreas: {SyncArea.home},
+            createdAt: now,
+            joinedAt: now,
+            active: true,
+          ),
+        );
+        final fakeCloud = FakeCloudStoragePort()
+          ..defaultSyncFolderId = 'ensured-drive-folder-1';
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              householdRepositoryProvider.overrideWithValue(fakeRepo),
+              householdKeyStoreProvider.overrideWithValue(fakeKeyStore),
+              settingsRepositoryProvider.overrideWithValue(fakeSettingsRepo),
+              cloudStoragePortProvider.overrideWithValue(fakeCloud),
+              pairingChannelProvider.overrideWithValue(fakePairingChannel),
+            ],
+            child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: lightTheme(),
+              home: const HouseholdScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Share folder with member email
+        await tester.tap(find.byKey(const Key('household_drive_share_button')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('household_drive_email_field')),
+          'member@example.com',
+        );
+        await tester.tap(
+          find.byKey(const Key('household_drive_share_confirm')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(fakeCloud.ensureFolderCallCount, 1);
+        expect(fakeCloud.sharedWith['ensured-drive-folder-1'], [
+          'member@example.com',
+        ]);
+        expect(
+          await fakeSettingsRepo.getRemoteSyncFolderId(),
+          'ensured-drive-folder-1',
+        );
+
+        // Link folder via Drive URL
+        await tester.tap(find.byKey(const Key('household_drive_link_button')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('household_drive_folder_id_field')),
+          'https://drive.google.com/drive/folders/abc123_XYZ',
+        );
+        await tester.tap(find.byKey(const Key('household_drive_link_confirm')));
+        await tester.pumpAndSettle();
+
+        expect(await fakeSettingsRepo.getRemoteSyncFolderId(), 'abc123_XYZ');
       },
     );
   });

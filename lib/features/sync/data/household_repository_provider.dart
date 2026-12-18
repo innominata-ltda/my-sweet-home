@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/config/security_limits.dart';
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_applied_event.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
@@ -106,6 +107,8 @@ final bundleSyncTransportProvider = Provider<BundleSyncTransport>((ref) {
   );
 });
 
+final syncDiagnosticLogProvider = Provider<DiagnosticLogPort?>((ref) => null);
+
 final remoteSyncTransportProvider = Provider<RemoteSyncTransport>((ref) {
   final db = ref.watch(databaseProvider);
   final clock = ref.watch(clockProvider);
@@ -115,14 +118,25 @@ final remoteSyncTransportProvider = Provider<RemoteSyncTransport>((ref) {
   final settingsRepo = ref.watch(settingsRepositoryProvider);
   final cloudStorage = ref.watch(cloudStoragePortProvider);
   final registry = SyncTableRegistryImpl();
+  final changeSource = DriftChangeSource(db: db, registry: registry);
+  final tombstoneStore = TombstoneStore(db: db, clock: clock);
 
   return RemoteSyncTransport(
     householdRepository: repo,
     keyStore: keyStore,
-    changeSource: DriftChangeSource(db: db, registry: registry),
-    tombstoneStore: TombstoneStore(db: db, clock: clock),
+    changeSource: changeSource,
+    tombstoneStore: tombstoneStore,
     codec: codec,
     batchApplier: ref.watch(batchApplierProvider),
+    batchFactory: SyncBatchFactory(
+      db: db,
+      changeSource: changeSource,
+      tombstoneStore: tombstoneStore,
+      householdRepository: repo,
+      clock: clock,
+    ),
+    appliedBundleLedger: ref.watch(appliedBundleLedgerProvider),
+    diagnosticLog: ref.watch(syncDiagnosticLogProvider),
     settingsRepository: settingsRepo,
     cloudStoragePort: cloudStorage,
     clock: clock,

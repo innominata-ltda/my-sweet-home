@@ -151,5 +151,19 @@ void main() {
         expect(result.failureOrNull, isA<MaxMembersFailure>());
       },
     );
+
+    test(
+      'openInvite includes remoteSyncFolderId in QR payload round-trip',
+      () async {
+        final inviteRes = await channelHost.openInvite(
+          remoteSyncFolderId: 'drive-folder-xyz',
+        );
+        expect(inviteRes.isOk, isTrue);
+        final decoded = Invite.fromQrString(
+          inviteRes.valueOrNull!.toQrString(),
+        );
+        expect(decoded.remoteSyncFolderId, 'drive-folder-xyz');
+      },
+    );
   });
 }

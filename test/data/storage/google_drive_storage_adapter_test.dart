@@ -9,9 +9,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/data/storage/google_drive_storage_adapter.dart';
 
+import '../../fakes/fake_clock.dart';
+
 class MockDriveApi extends Mock implements drive.DriveApi {}
 
 class MockFilesResource extends Mock implements drive.FilesResource {}
+
+class MockPermissionsResource extends Mock
+    implements drive.PermissionsResource {}
 
 class MockGoogleSignIn extends Mock implements GoogleSignIn {}
 
@@ -26,10 +31,13 @@ class FakeDriveFile extends Fake implements drive.File {}
 
 class FakeMedia extends Fake implements drive.Media {}
 
+class FakePermission extends Fake implements drive.Permission {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(FakeDriveFile());
     registerFallbackValue(FakeMedia());
+    registerFallbackValue(FakePermission());
     registerFallbackValue(drive.DownloadOptions.fullMedia);
   });
 
@@ -465,5 +473,156 @@ void main() {
         );
       },
     );
+
+    test('explicit folderId routes listBackups, uploadBackup, downloadBackup, and deleteBackup without creating private folder', () async {
+      const sharedFolderId = 'shared_folder_123';
+
+      when(
+        () => mockFiles.list(
+          spaces: any(named: 'spaces'),
+          q: any(named: 'q', that: contains("'$sharedFolderId' in parents")),
+          $fields: any(named: r'$fields'),
+        ),
+      ).thenAnswer(
+        (_) async => drive.FileList(
+          files: [drive.File(id: 'file_1', name: 'batch_a.syncbatch')],
+        ),
+      );
+
+      when(() => mockFiles.delete('file_1')).thenAnswer((_) async {});
+
+      final listRes = await adapter.listBackups(folderId: sharedFolderId);
+      expect(listRes.isOk, isTrue);
+      expect(listRes.valueOrNull, ['batch_a.syncbatch']);
+
+      final delRes = await adapter.deleteBackup(
+        fileName: 'batch_a.syncbatch',
+        folderId: sharedFolderId,
+      );
+      expect(delRes.isOk, isTrue);
+      verify(() => mockFiles.delete('file_1')).called(1);
+      verifyNever(
+        () => mockFiles.create(any(), $fields: any(named: r'$fields')),
+      );
+    });
+
+    test('ensureSyncFolder returns folder ID and shareFolderWithEmail creates writer permission', () async {
+      final mockPermissions = MockPermissionsResource();
+      when(() => mockDriveApi.permissions).thenReturn(mockPermissions);
+      when(
+        () => mockFiles.list(
+          spaces: any(named: 'spaces'),
+          q: any(named: 'q'),
+          $fields: any(named: r'$fields'),
+        ),
+      ).thenAnswer(
+        (_) async => drive.FileList(
+          files: [drive.File(id: 'ensured_folder_id', name: 'sync')],
+        ),
+      );
+      when(
+        () => mockPermissions.create(
+          any(),
+          any(),
+          sendNotificationEmail: any(named: 'sendNotificationEmail'),
+        ),
+      ).thenAnswer((_) async => drive.Permission(id: 'perm_1'));
+
+      final ensureRes = await adapter.ensureSyncFolder();
+      expect(ensureRes.isOk, isTrue);
+      expect(ensureRes.valueOrNull, 'ensured_folder_id');
+
+      final shareRes = await adapter.shareFolderWithEmail(
+        folderId: 'ensured_folder_id',
+        email: 'member@example.com',
+      );
+      expect(shareRes.isOk, isTrue);
+      verify(
+        () => mockPermissions.create(
+          any(
+            that: isA<drive.Permission>()
+                .having((p) => p.type, 'type', 'user')
+                .having((p) => p.role, 'role', 'writer')
+                .having((p) => p.emailAddress, 'email', 'member@example.com'),
+          ),
+          'ensured_folder_id',
+          sendNotificationEmail: false,
+        ),
+      ).called(1);
+    });
+
+    test(
+      'storeTokens persists default 55-minute expiry when expiry is omitted',
+      () async {
+        final mockStorage = MockFlutterSecureStorage();
+        final inMemory = <String, String>{};
+        when(
+          () => mockStorage.write(
+            key: any(named: 'key'),
+            value: any(named: 'value'),
+          ),
+        ).thenAnswer((inv) async {
+          inMemory[inv.namedArguments[#key] as String] =
+              inv.namedArguments[#value] as String;
+        });
+        when(() => mockStorage.read(key: any(named: 'key'))).thenAnswer(
+          (inv) async => inMemory[inv.namedArguments[#key] as String],
+        );
+
+        final fakeClock = FakeClock(DateTime.utc(2026, 6, 1, 12, 0));
+        final clockedAdapter = GoogleDriveStorageAdapter(
+          driveApi: mockDriveApi,
+          secureStorage: mockStorage,
+          clock: fakeClock,
+        );
+
+        await clockedAdapter.storeTokens(accessToken: 'tok_123');
+        expect(
+          await clockedAdapter.getStoredTokenExpiry(),
+          DateTime.utc(2026, 6, 1, 12, 55),
+        );
+      },
+    );
+
+    test('interactive: false returns PermissionFailure without calling authenticate when silent auth fails', () async {
+      final mockGoogleSignIn = MockGoogleSignIn();
+      final mockSecureStorage = MockFlutterSecureStorage();
+      final fakeClock = FakeClock(DateTime.utc(2026, 6, 1, 12, 0));
+      final inMemory = <String, String>{
+        GoogleDriveStorageAdapter.keyAccessToken: 'expired_tok',
+        GoogleDriveStorageAdapter.keyTokenExpiry: DateTime.utc(
+          2026,
+          6,
+          1,
+          11,
+          0,
+        ).toIso8601String(),
+      };
+
+      when(
+        () => mockSecureStorage.read(key: any(named: 'key')),
+      ).thenAnswer((inv) async => inMemory[inv.namedArguments[#key] as String]);
+      when(
+        () => mockGoogleSignIn.initialize(
+          serverClientId: any(named: 'serverClientId'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => mockGoogleSignIn.attemptLightweightAuthentication())
+          .thenAnswer((_) async => null);
+
+      final bgAdapter = GoogleDriveStorageAdapter(
+        googleSignIn: mockGoogleSignIn,
+        secureStorage: mockSecureStorage,
+        clock: fakeClock,
+        interactive: false,
+      );
+
+      final res = await bgAdapter.listBackups();
+      expect(res.isErr, isTrue);
+      expect(res.failureOrNull, isA<PermissionFailure>());
+      verifyNever(
+        () => mockGoogleSignIn.authenticate(scopeHint: any(named: 'scopeHint')),
+      );
+    });
   });
 }

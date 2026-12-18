@@ -319,4 +319,28 @@ class DriftSettingsRepository implements SettingsRepository {
           ),
         );
   }
+
+  @override
+  Future<String?> getRemoteSyncFolderId() async {
+    final setting =
+        await (_db.select(_db.settings)..where(
+              (tbl) => tbl.key.equals('household_remote_sync_folder_id'),
+            ))
+            .getSingleOrNull();
+    if (setting == null || setting.value.isEmpty) return null;
+    return setting.value;
+  }
+
+  @override
+  Future<void> setRemoteSyncFolderId(String? folderId) async {
+    final trimmed = folderId?.trim() ?? '';
+    await _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion(
+            key: const Value('household_remote_sync_folder_id'),
+            value: Value(trimmed),
+          ),
+        );
+  }
 }

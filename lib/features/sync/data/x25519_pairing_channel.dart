@@ -37,6 +37,7 @@ class X25519PairingChannel implements PairingChannel {
     Duration ttl = const Duration(minutes: 10),
     String? lanHost,
     int? lanPort,
+    String? remoteSyncFolderId,
   }) async {
     try {
       final household = (await householdRepository.getHousehold()).valueOrNull;
@@ -83,6 +84,7 @@ class X25519PairingChannel implements PairingChannel {
         hostDeviceName: selfMember?.name ?? household.name,
         lanHost: lanHost,
         lanPort: lanPort,
+        remoteSyncFolderId: remoteSyncFolderId,
       );
 
       return Ok(invite);

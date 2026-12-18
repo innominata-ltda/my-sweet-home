@@ -44,6 +44,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
   bool _householdSyncRemote = false;
   bool _calendarOwner = true;
   bool _preferencesLoaded = false;
+  String? _remoteSyncFolderId;
 
   @override
   void initState() {
@@ -73,6 +74,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     try {
       final settings = ref.read(settingsRepositoryProvider);
       final remote = await settings.isHouseholdSyncRemoteAllowed();
+      final remoteFolderId = await settings.getRemoteSyncFolderId();
       bool isOwner = true;
       try {
         final guard = ref.read(calendarOwnerGuardProvider);
@@ -82,6 +84,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
       if (mounted) {
         setState(() {
           _householdSyncRemote = remote;
+          _remoteSyncFolderId = remoteFolderId;
           _calendarOwner = isOwner;
           _preferencesLoaded = true;
         });
@@ -449,6 +452,34 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                 value: _householdSyncRemote,
                 onChanged: _toggleRemoteSync,
               ),
+              if (_householdSyncRemote) ...[
+                const Divider(height: 1),
+                ListTile(
+                  key: const Key('household_drive_folder_tile'),
+                  leading: const Icon(AppIcons.cloudBackup),
+                  title: Text(l10n.householdDriveFolderTitle),
+                  subtitle: Text(
+                    _remoteSyncFolderId != null
+                        ? l10n.householdDriveFolderLinked(_remoteSyncFolderId!)
+                        : l10n.householdDriveFolderUnlinked,
+                  ),
+                  trailing: Wrap(
+                    spacing: Spacing.xs,
+                    children: [
+                      TextButton(
+                        key: const Key('household_drive_share_button'),
+                        onPressed: () => _showShareDriveFolderDialog(context),
+                        child: Text(l10n.householdDriveShareButton),
+                      ),
+                      TextButton(
+                        key: const Key('household_drive_link_button'),
+                        onPressed: () => _showLinkDriveFolderDialog(context),
+                        child: Text(l10n.householdDriveLinkButton),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const Divider(height: 1),
               SwitchListTile(
                 key: const Key('calendar_owner_switch'),
@@ -794,6 +825,15 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                         ),
                     ],
                     onJoined: () {
+                      final folderId = invite.remoteSyncFolderId;
+                      if (folderId != null && folderId.isNotEmpty) {
+                        ref
+                            .read(settingsRepositoryProvider)
+                            .setRemoteSyncFolderId(folderId);
+                        if (mounted) {
+                          setState(() => _remoteSyncFolderId = folderId);
+                        }
+                      }
                       ref.invalidate(householdStreamProvider);
                       try {
                         ref.read(householdSyncCoordinatorProvider).syncNow();
@@ -848,7 +888,14 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
     Invite? invite;
     try {
       final channel = ref.read(pairingChannelProvider);
-      final res = await channel.openInvite(lanHost: ip, lanPort: port);
+      final folderId = await ref
+          .read(settingsRepositoryProvider)
+          .getRemoteSyncFolderId();
+      final res = await channel.openInvite(
+        lanHost: ip,
+        lanPort: port,
+        remoteSyncFolderId: folderId,
+      );
       if (res.isErr) {
         if (context.mounted) {
           ScaffoldMessenger.of(context)
@@ -1019,6 +1066,114 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         );
       },
     );
+  }
+
+  Future<void> _showShareDriveFolderDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController();
+    final email = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.householdDriveShareTitle),
+        content: TextField(
+          key: const Key('household_drive_email_field'),
+          controller: controller,
+          keyboardType: TextInputType.emailAddress,
+          decoration: InputDecoration(labelText: l10n.householdDriveEmailLabel),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            key: const Key('household_drive_share_confirm'),
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: Text(l10n.householdDriveShareButton),
+          ),
+        ],
+      ),
+    );
+    if (email == null || email.isEmpty || !mounted) return;
+
+    final cloudPort = ref.read(cloudStoragePortProvider);
+    final settings = ref.read(settingsRepositoryProvider);
+    var folderId = _remoteSyncFolderId;
+    if (folderId == null || folderId.isEmpty) {
+      final folderRes = await cloudPort.ensureSyncFolder();
+      if (folderRes.isErr) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(_formatFailure(folderRes.failureOrNull, l10n)),
+            ),
+          );
+        }
+        return;
+      }
+      folderId = folderRes.valueOrNull!;
+      await settings.setRemoteSyncFolderId(folderId);
+      if (mounted) setState(() => _remoteSyncFolderId = folderId);
+    }
+
+    final shareRes = await cloudPort.shareFolderWithEmail(
+      folderId: folderId,
+      email: email,
+    );
+    if (!context.mounted) return;
+    if (shareRes.isErr) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_formatFailure(shareRes.failureOrNull, l10n))),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.householdDriveSharedSuccess(email))),
+    );
+  }
+
+  Future<void> _showLinkDriveFolderDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(text: _remoteSyncFolderId ?? '');
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.householdDriveLinkTitle),
+        content: TextField(
+          key: const Key('household_drive_folder_id_field'),
+          controller: controller,
+          decoration: InputDecoration(
+            labelText: l10n.householdDriveFolderIdLabel,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            key: const Key('household_drive_link_confirm'),
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: Text(l10n.commonConfirm),
+          ),
+        ],
+      ),
+    );
+    if (raw == null || raw.isEmpty || !mounted) return;
+
+    final folderId = _extractDriveFolderId(raw);
+    await ref.read(settingsRepositoryProvider).setRemoteSyncFolderId(folderId);
+    if (mounted) setState(() => _remoteSyncFolderId = folderId);
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.householdDriveLinkedSuccess)));
+    }
+  }
+
+  static String _extractDriveFolderId(String raw) {
+    final match = RegExp(r'/folders/([a-zA-Z0-9_-]+)').firstMatch(raw);
+    return match != null ? match.group(1)! : raw.trim();
   }
 }
 
