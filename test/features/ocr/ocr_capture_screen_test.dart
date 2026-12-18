@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/quality_report.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_capture_screen.dart';
+import 'package:my_sweet_home/features/ocr/presentation/providers/ocr_providers.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/framing_guide_overlay.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/quality_warning_dialog.dart';
 
@@ -254,6 +255,39 @@ void main() {
         expect(find.byTooltip('Ativar flash'), findsOneWidget);
 
         handle.dispose();
+      },
+    );
+
+    testWidgets(
+      'resolves imagePickerPortProvider and imageQualityCheckerProvider by default',
+      (tester) async {
+        String? capturedPath;
+        fakePicker.galleryResultPath = '/tmp/provider_receipt.jpg';
+        fakeQualityChecker.reportToReturn = const QualityReport(
+          isAcceptable: true,
+          issues: [],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              imagePickerPortProvider.overrideWithValue(fakePicker),
+              imageQualityCheckerProvider.overrideWithValue(fakeQualityChecker),
+            ],
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                onImageCaptured: (path) => capturedPath = path,
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byIcon(AppIcons.gallery));
+        await tester.pumpAndSettle();
+
+        expect(fakePicker.galleryCallCount, equals(1));
+        expect(fakeQualityChecker.assessCallCount, equals(1));
+        expect(capturedPath, equals('/tmp/provider_receipt.jpg'));
       },
     );
   });
