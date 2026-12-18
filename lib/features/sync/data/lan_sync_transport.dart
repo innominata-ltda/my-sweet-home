@@ -20,6 +20,7 @@ import 'package:my_sweet_home/features/sync/data/lan/frame_reader.dart';
 import 'package:my_sweet_home/features/sync/data/lan/lan_auth_handshake.dart';
 import 'package:my_sweet_home/features/sync/domain/lan_server_guard.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household_sync_status.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_key_store.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/lan_peer_discovery_port.dart';
@@ -527,7 +528,9 @@ class LanSyncTransport implements SyncTransportPort {
   }
 
   @override
-  Future<Result<SyncReport, Failure>> syncNow() async {
+  Future<Result<SyncReport, Failure>> syncNow({
+    SyncPhaseCallback? onPhaseChanged,
+  }) async {
     try {
       final householdRes = await householdRepository.getHousehold();
       final household = householdRes.valueOrNull;
@@ -540,6 +543,9 @@ class LanSyncTransport implements SyncTransportPort {
       if (key == null) {
         return const Err(HouseholdFailure('Chave da casa ausente.'));
       }
+
+      final emitPhase = monotonicPhaseCallback(onPhaseChanged);
+      emitPhase?.call(HouseholdSyncPhase.connecting);
 
       // Attempt to recover saved known IPs if in-memory list is empty
       if (_peers.isEmpty && db != null) {
@@ -622,6 +628,7 @@ class LanSyncTransport implements SyncTransportPort {
             localDeviceName: localDeviceName,
             localMemberName: localMemberName,
             memberAcks: memberAcks,
+            onPhaseChanged: emitPhase,
           ),
         ),
       );
@@ -629,10 +636,17 @@ class LanSyncTransport implements SyncTransportPort {
       var sentCount = 0;
       var appliedCount = 0;
       var contacted = 0;
+      var sentByTable = const <String, int>{};
+      var appliedByTable = const <String, int>{};
       for (final outcome in outcomes) {
         sentCount += outcome.sent;
         appliedCount += outcome.applied;
         contacted += outcome.contacted;
+        sentByTable = mergeTableCounts(sentByTable, outcome.sentByTable);
+        appliedByTable = mergeTableCounts(
+          appliedByTable,
+          outcome.appliedByTable,
+        );
       }
 
       return Ok(
@@ -640,6 +654,8 @@ class LanSyncTransport implements SyncTransportPort {
           sentChangesCount: sentCount,
           appliedChangesCount: appliedCount,
           peersContactedCount: contacted,
+          sentByTable: sentByTable,
+          appliedByTable: appliedByTable,
         ),
       );
     } catch (e) {
@@ -654,9 +670,12 @@ class LanSyncTransport implements SyncTransportPort {
     required String localDeviceName,
     required String? localMemberName,
     required Map<String, VersionVector>? memberAcks,
+    SyncPhaseCallback? onPhaseChanged,
   }) async {
     var sentCount = 0;
     var appliedCount = 0;
+    var sentByTable = const <String, int>{};
+    var appliedByTable = const <String, int>{};
     Socket? clientSocket;
     FrameReader? reader;
     try {
@@ -694,14 +713,19 @@ class LanSyncTransport implements SyncTransportPort {
       );
       final sealRes = await codec.seal(batch, session.sessionKey);
       if (sealRes.isOk) {
+        onPhaseChanged?.call(HouseholdSyncPhase.sending);
         await _writeMessage(clientSocket, sealRes.valueOrNull!);
         sentCount = batch.changes.length + batch.purged.length;
-        appliedCount = await _readAndApplyResponse(
+        sentByTable = countBatchByTable(batch);
+        onPhaseChanged?.call(HouseholdSyncPhase.receiving);
+        final received = await _readAndApplyResponse(
           reader: reader,
           session: session,
           household: household,
           peer: peer,
         );
+        appliedCount = received.applied;
+        appliedByTable = received.appliedByTable;
       }
 
       final effectivePeerName =
@@ -720,6 +744,8 @@ class LanSyncTransport implements SyncTransportPort {
         sent: sentCount,
         applied: appliedCount,
         contacted: 1,
+        sentByTable: sentByTable,
+        appliedByTable: appliedByTable,
       );
     } catch (_) {
       return const _PeerSyncOutcome();
@@ -729,28 +755,34 @@ class LanSyncTransport implements SyncTransportPort {
     }
   }
 
-  Future<int> _readAndApplyResponse({
+  Future<({int applied, Map<String, int> appliedByTable})>
+  _readAndApplyResponse({
     required FrameReader reader,
     required LanSession session,
     required Household household,
     required DiscoveredPeer peer,
   }) async {
+    const empty = (applied: 0, appliedByTable: <String, int>{});
     try {
       final responseBytes = await reader.next(
         maxBytes: limits.lanMaxMessageBytes,
         timeout: limits.lanReadTimeout,
       );
-      if (responseBytes == null || responseBytes.isEmpty) return 0;
+      if (responseBytes == null || responseBytes.isEmpty) return empty;
       final openRes = await codec.open(responseBytes, session.sessionKey);
-      if (!openRes.isOk) return 0;
+      if (!openRes.isOk) return empty;
       final responseBatch = openRes.valueOrNull!;
-      if (responseBatch.householdId != household.id) return 0;
+      if (responseBatch.householdId != household.id) return empty;
 
       var applied = 0;
+      var appliedByTable = const <String, int>{};
       final applyRes = await batchApplier.apply(responseBatch);
       final report = applyRes.valueOrNull;
       if (applyRes.isOk && report != null) {
         applied = report.appliedChangesCount + report.appliedTombstonesCount;
+        if (applied > 0) {
+          appliedByTable = countBatchByTable(responseBatch);
+        }
       }
       final peerName =
           (session.remoteDeviceName != null &&
@@ -776,9 +808,9 @@ class LanSyncTransport implements SyncTransportPort {
         deviceName: peerName,
         lastSeenAt: clock.nowUtc(),
       );
-      return applied;
+      return (applied: applied, appliedByTable: appliedByTable);
     } catch (_) {
-      return 0;
+      return empty;
     }
   }
 
@@ -817,6 +849,14 @@ final class _PeerSyncOutcome {
   final int sent;
   final int applied;
   final int contacted;
+  final Map<String, int> sentByTable;
+  final Map<String, int> appliedByTable;
 
-  const _PeerSyncOutcome({this.sent = 0, this.applied = 0, this.contacted = 0});
+  const _PeerSyncOutcome({
+    this.sent = 0,
+    this.applied = 0,
+    this.contacted = 0,
+    this.sentByTable = const {},
+    this.appliedByTable = const {},
+  });
 }
