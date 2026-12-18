@@ -233,7 +233,8 @@ final householdSyncCoordinatorProvider = Provider<HouseholdSyncCoordinator>((
   final coordinator = HouseholdSyncCoordinator.fromDatabase(
     householdStream: repo.watchHousehold(),
     lanTransport: lanTransport,
-    syncRunner: compositeTransport.syncNow,
+    phasedSyncRunner: (onPhase) =>
+        compositeTransport.syncNow(onPhaseChanged: onPhase),
     database: db,
     onBatchApplied: batchApplier.onBatchApplied,
     tableRegistry: registry,

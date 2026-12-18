@@ -28,7 +28,11 @@ class HouseholdSyncCoordinator {
 
   final Stream<Household?> _householdStream;
   final SyncTransportPort _lanTransport;
-  final Future<Result<SyncReport, Failure>> Function() _syncRunner;
+  final Future<Result<SyncReport, Failure>> Function()? _syncRunner;
+  final Future<Result<SyncReport, Failure>> Function(
+    SyncPhaseCallback onPhaseChanged,
+  )?
+  _phasedSyncRunner;
   final Stream<Set<String>> _tableUpdates;
   final Stream<SyncAppliedEvent> _onBatchApplied;
   final SyncTableRegistry _tableRegistry;
@@ -66,7 +70,11 @@ class HouseholdSyncCoordinator {
   HouseholdSyncCoordinator({
     required Stream<Household?> householdStream,
     required SyncTransportPort lanTransport,
-    required Future<Result<SyncReport, Failure>> Function() syncRunner,
+    Future<Result<SyncReport, Failure>> Function()? syncRunner,
+    Future<Result<SyncReport, Failure>> Function(
+      SyncPhaseCallback onPhaseChanged,
+    )?
+    phasedSyncRunner,
     required Stream<Set<String>> tableUpdates,
     required Stream<SyncAppliedEvent> onBatchApplied,
     SyncTableRegistry? tableRegistry,
@@ -76,9 +84,11 @@ class HouseholdSyncCoordinator {
     Duration initialBackoff = defaultInitialBackoff,
     Duration maxBackoff = defaultMaxBackoff,
     bool skipInitialTableUpdates = false,
-  }) : _householdStream = householdStream,
+  }) : assert(syncRunner != null || phasedSyncRunner != null),
+       _householdStream = householdStream,
        _lanTransport = lanTransport,
        _syncRunner = syncRunner,
+       _phasedSyncRunner = phasedSyncRunner,
        _tableUpdates = tableUpdates,
        _onBatchApplied = onBatchApplied,
        _tableRegistry = tableRegistry ?? SyncTableRegistryImpl(),
@@ -92,7 +102,11 @@ class HouseholdSyncCoordinator {
   factory HouseholdSyncCoordinator.fromDatabase({
     required Stream<Household?> householdStream,
     required SyncTransportPort lanTransport,
-    required Future<Result<SyncReport, Failure>> Function() syncRunner,
+    Future<Result<SyncReport, Failure>> Function()? syncRunner,
+    Future<Result<SyncReport, Failure>> Function(
+      SyncPhaseCallback onPhaseChanged,
+    )?
+    phasedSyncRunner,
     required AppDatabase database,
     required Stream<SyncAppliedEvent> onBatchApplied,
     SyncTableRegistry? tableRegistry,
@@ -102,6 +116,7 @@ class HouseholdSyncCoordinator {
     householdStream: householdStream,
     lanTransport: lanTransport,
     syncRunner: syncRunner,
+    phasedSyncRunner: phasedSyncRunner,
     tableUpdates: database.tableUpdates().map(
       (updates) => updates.map((u) => u.table).toSet(),
     ),
@@ -248,12 +263,35 @@ class HouseholdSyncCoordinator {
       _resyncRequested = false;
       if (_disposed || !_hasActiveHousehold) return const Ok(SyncReport());
       _updateStatus(
-        _statusNotifier.value.copyWith(state: HouseholdSyncState.syncing),
+        _statusNotifier.value.copyWith(
+          state: HouseholdSyncState.syncing,
+          phase: HouseholdSyncPhase.connecting,
+        ),
       );
+      var running = true;
+      void onPhase(HouseholdSyncPhase phase) {
+        if (!running || _disposed) return;
+        if (phase == HouseholdSyncPhase.idle ||
+            phase == HouseholdSyncPhase.synced ||
+            phase == HouseholdSyncPhase.error) {
+          return;
+        }
+        _updateStatus(
+          _statusNotifier.value.copyWith(
+            state: HouseholdSyncState.syncing,
+            phase: phase,
+          ),
+        );
+      }
+
       try {
-        lastResult = await _syncRunner();
+        lastResult = _phasedSyncRunner != null
+            ? await _phasedSyncRunner(onPhase)
+            : await _syncRunner!();
       } catch (_) {
         lastResult = const Err(NetworkFailure(isOffline: false));
+      } finally {
+        running = false;
       }
       if (_disposed) return lastResult;
       if (lastResult.isOk) {
@@ -261,6 +299,7 @@ class HouseholdSyncCoordinator {
         _updateStatus(
           HouseholdSyncStatus(
             state: HouseholdSyncState.idle,
+            phase: HouseholdSyncPhase.synced,
             lastSyncedAt: _clock.nowUtc(),
             lastReport: lastResult.valueOrNull,
           ),
@@ -270,6 +309,7 @@ class HouseholdSyncCoordinator {
         _updateStatus(
           _statusNotifier.value.copyWith(
             state: HouseholdSyncState.error,
+            phase: HouseholdSyncPhase.error,
             lastError: lastResult.failureOrNull,
             consecutiveFailures: _consecutiveFailures,
           ),
