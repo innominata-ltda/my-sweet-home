@@ -121,4 +121,13 @@ abstract interface class SettingsRepository {
 
   /// Persists or clears the shared cloud folder ID for remote household sync.
   Future<void> setRemoteSyncFolderId(String? folderId);
+
+  /// Returns `true` if the local device has already announced its presence
+  /// to other household members via a remote sync batch.
+  ///
+  /// Default: `false` (reset when creating or joining a household).
+  Future<bool> isMemberAnnounced();
+
+  /// Persists whether the local device has announced its presence via remote sync.
+  Future<void> setMemberAnnounced(bool value);
 }

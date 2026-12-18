@@ -182,5 +182,18 @@ void main() {
         expect(await repository.getCalendarLastSyncAt(), isNull);
       },
     );
+
+    test(
+      'household_member_announced defaults to false and persists changes',
+      () async {
+        expect(await repository.isMemberAnnounced(), isFalse);
+
+        await repository.setMemberAnnounced(true);
+        expect(await repository.isMemberAnnounced(), isTrue);
+
+        await repository.setMemberAnnounced(false);
+        expect(await repository.isMemberAnnounced(), isFalse);
+      },
+    );
   });
 }

@@ -343,4 +343,26 @@ class DriftSettingsRepository implements SettingsRepository {
           ),
         );
   }
+
+  @override
+  Future<bool> isMemberAnnounced() async {
+    final setting =
+        await (_db.select(_db.settings)
+              ..where((tbl) => tbl.key.equals('household_member_announced')))
+            .getSingleOrNull();
+    if (setting == null) return false;
+    return setting.value.toLowerCase() == 'true';
+  }
+
+  @override
+  Future<void> setMemberAnnounced(bool value) async {
+    await _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion(
+            key: const Value('household_member_announced'),
+            value: Value(value.toString()),
+          ),
+        );
+  }
 }
