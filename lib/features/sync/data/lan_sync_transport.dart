@@ -720,7 +720,7 @@ class LanSyncTransport implements SyncTransportPort {
 
   Future<int> _readAndApplyResponse({
     required FrameReader reader,
-    required LanAuthSession session,
+    required LanSession session,
     required Household household,
     required DiscoveredPeer peer,
   }) async {

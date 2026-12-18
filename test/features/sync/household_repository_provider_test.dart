@@ -9,7 +9,6 @@ import 'package:my_sweet_home/features/sync/data/bundle_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/drift_household_repository.dart';
 import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 import 'package:my_sweet_home/features/sync/data/household_sync_coordinator.dart';
-import 'package:my_sweet_home/features/sync/data/lan_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/remote_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/secure_household_key_store.dart';
 import 'package:my_sweet_home/features/sync/data/sync_batch_codec_impl.dart';

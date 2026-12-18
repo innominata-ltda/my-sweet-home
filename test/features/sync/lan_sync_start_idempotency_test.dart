@@ -11,7 +11,6 @@ import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/drift_household_repository.dart';
 import 'package:my_sweet_home/features/sync/data/lan_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/sync_batch_codec_impl.dart';
-import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dart';
 
 import '../../fakes/fake_clock.dart';
