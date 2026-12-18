@@ -2,15 +2,17 @@ library;
 
 import 'dart:convert';
 
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
+import 'package:my_sweet_home/core/storage/cloud_storage_port.dart';
 import 'package:my_sweet_home/core/sync/domain/version_vector.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
-import 'package:my_sweet_home/core/storage/cloud_storage_port.dart';
+import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_key_store.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_batch_codec.dart';
@@ -32,6 +34,8 @@ class RemoteSyncTransport implements SyncTransportPort {
   final SyncBatchCodec codec;
   final BatchApplier batchApplier;
   final SyncBatchFactory? batchFactory;
+  final AppliedBundleLedger? appliedBundleLedger;
+  final DiagnosticLogPort? diagnosticLog;
   final SettingsRepository settingsRepository;
   final CloudStoragePort cloudStoragePort;
   final Clock clock;
@@ -44,10 +48,59 @@ class RemoteSyncTransport implements SyncTransportPort {
     required this.codec,
     required this.batchApplier,
     this.batchFactory,
+    this.appliedBundleLedger,
+    this.diagnosticLog,
     required this.settingsRepository,
     required this.cloudStoragePort,
     required this.clock,
   });
+
+  static String _ledgerKey(String fileName) => 'remote:$fileName';
+
+  Future<void> _recordDiagnostic(
+    String origin,
+    Object error,
+    StackTrace stack, {
+    DiagnosticLevel level = DiagnosticLevel.warning,
+  }) async {
+    try {
+      await diagnosticLog?.record(
+        DiagnosticEntry.fromError(
+          atUtc: clock.nowUtc(),
+          level: level,
+          origin: origin,
+          error: error,
+          stack: stack,
+        ),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _pruneSupersededBatches({
+    required List<String> files,
+    required String ownPrefix,
+    required String uploadedFileName,
+    required String? folderId,
+  }) async {
+    for (final fileName in files) {
+      if (!fileName.startsWith(ownPrefix) ||
+          !fileName.endsWith('.syncbatch') ||
+          fileName == uploadedFileName) {
+        continue;
+      }
+      final delRes = await cloudStoragePort.deleteBackup(
+        fileName: fileName,
+        folderId: folderId,
+      );
+      if (delRes.isErr) {
+        await _recordDiagnostic(
+          'sync.remote.prune',
+          delRes.failureOrNull!,
+          StackTrace.current,
+        );
+      }
+    }
+  }
 
   @override
   Future<Result<void, Failure>> start() async {
@@ -87,12 +140,21 @@ class RemoteSyncTransport implements SyncTransportPort {
 
     var sentCount = 0;
     var appliedCount = 0;
+    String? uploadedFileName;
+    final folderId = await settingsRepository.getRemoteSyncFolderId();
 
     // 4. Send local changes to remote mailbox
     try {
       final SyncBatch localBatch;
       if (batchFactory != null) {
         final factoryRes = await batchFactory!.forRecipient(null);
+        if (factoryRes.isErr) {
+          await _recordDiagnostic(
+            'sync.remote.batchFactory',
+            factoryRes.failureOrNull!,
+            StackTrace.current,
+          );
+        }
         localBatch =
             factoryRes.valueOrNull ??
             SyncBatch(
@@ -138,14 +200,22 @@ class RemoteSyncTransport implements SyncTransportPort {
         final uploadRes = await cloudStoragePort.uploadBackup(
           fileName: fileName,
           encryptedContent: base64Payload,
+          folderId: folderId,
         );
 
         if (uploadRes.isErr) {
           return Err(uploadRes.failureOrNull!);
         }
+        uploadedFileName = fileName;
         sentCount = localBatch.changes.length + localBatch.purged.length;
       }
-    } catch (e) {
+    } catch (e, stack) {
+      await _recordDiagnostic(
+        'sync.remote.upload',
+        e,
+        stack,
+        level: DiagnosticLevel.error,
+      );
       return Err(
         StorageFailure(
           detail: 'Falha durante envio para armazenamento em nuvem: $e',
@@ -157,7 +227,7 @@ class RemoteSyncTransport implements SyncTransportPort {
     // 5. Download and apply changes from other household devices (CA-8.2)
     final contactedPeers = <String>{};
     try {
-      final listRes = await cloudStoragePort.listBackups();
+      final listRes = await cloudStoragePort.listBackups(folderId: folderId);
       if (listRes.isErr) {
         return Err(listRes.failureOrNull!);
       }
@@ -165,6 +235,16 @@ class RemoteSyncTransport implements SyncTransportPort {
       final files = listRes.valueOrNull ?? [];
       final prefix = 'sync_${household.id}_';
       final ownInfix = '_${household.localSiteId}_';
+      final ownPrefix = '$prefix${household.localSiteId}_';
+
+      if (uploadedFileName != null) {
+        await _pruneSupersededBatches(
+          files: files,
+          ownPrefix: ownPrefix,
+          uploadedFileName: uploadedFileName,
+          folderId: folderId,
+        );
+      }
 
       for (final fileName in files) {
         if (!fileName.startsWith(prefix) || !fileName.endsWith('.syncbatch')) {
@@ -174,30 +254,66 @@ class RemoteSyncTransport implements SyncTransportPort {
           // Ignore own batch
           continue;
         }
+        if (appliedBundleLedger != null &&
+            await appliedBundleLedger!.contains(_ledgerKey(fileName))) {
+          continue;
+        }
 
         final downloadRes = await cloudStoragePort.downloadBackup(
           fileName: fileName,
+          folderId: folderId,
         );
-        if (downloadRes.isOk) {
-          final base64Content = downloadRes.valueOrNull!;
-          try {
-            final encryptedBytes = base64Decode(base64Content);
-            final openRes = await codec.open(encryptedBytes, key);
-            if (openRes.isOk) {
-              final remoteBatch = openRes.valueOrNull!;
-              if (remoteBatch.householdId == household.id) {
-                contactedPeers.add(remoteBatch.fromSiteId);
-                final applyRes = await batchApplier.apply(remoteBatch);
-                if (applyRes.isOk) {
-                  appliedCount +=
-                      remoteBatch.changes.length + remoteBatch.purged.length;
-                }
-              }
+        if (downloadRes.isErr) {
+          await _recordDiagnostic(
+            'sync.remote.download',
+            downloadRes.failureOrNull!,
+            StackTrace.current,
+          );
+          continue;
+        }
+
+        final base64Content = downloadRes.valueOrNull!;
+        try {
+          final encryptedBytes = base64Decode(base64Content);
+          final openRes = await codec.open(encryptedBytes, key);
+          if (openRes.isErr) {
+            await _recordDiagnostic(
+              'sync.remote.open',
+              openRes.failureOrNull!,
+              StackTrace.current,
+            );
+            continue;
+          }
+          final remoteBatch = openRes.valueOrNull!;
+          if (remoteBatch.householdId == household.id) {
+            contactedPeers.add(remoteBatch.fromSiteId);
+            final applyRes = await batchApplier.apply(remoteBatch);
+            if (applyRes.isOk) {
+              appliedCount +=
+                  remoteBatch.changes.length + remoteBatch.purged.length;
+              await appliedBundleLedger?.record(
+                _ledgerKey(fileName),
+                clock.nowUtc(),
+              );
+            } else {
+              await _recordDiagnostic(
+                'sync.remote.apply',
+                applyRes.failureOrNull!,
+                StackTrace.current,
+              );
             }
-          } catch (_) {}
+          }
+        } catch (e, stack) {
+          await _recordDiagnostic('sync.remote.apply', e, stack);
         }
       }
-    } catch (e) {
+    } catch (e, stack) {
+      await _recordDiagnostic(
+        'sync.remote.sync',
+        e,
+        stack,
+        level: DiagnosticLevel.error,
+      );
       return Err(
         StorageFailure(
           detail: 'Falha durante sincronização remota: $e',

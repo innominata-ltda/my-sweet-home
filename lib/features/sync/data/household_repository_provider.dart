@@ -10,6 +10,7 @@ import 'package:my_sweet_home/data/sync/member_ack_store.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
+import 'package:my_sweet_home/features/backup/data/wipe_all_data_provider.dart';
 import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
 import 'package:my_sweet_home/features/sync/data/bonsoir_lan_peer_discovery.dart';
 import 'package:my_sweet_home/features/sync/data/bundle_sync_transport.dart';
@@ -115,14 +116,25 @@ final remoteSyncTransportProvider = Provider<RemoteSyncTransport>((ref) {
   final settingsRepo = ref.watch(settingsRepositoryProvider);
   final cloudStorage = ref.watch(cloudStoragePortProvider);
   final registry = SyncTableRegistryImpl();
+  final changeSource = DriftChangeSource(db: db, registry: registry);
+  final tombstoneStore = TombstoneStore(db: db, clock: clock);
 
   return RemoteSyncTransport(
     householdRepository: repo,
     keyStore: keyStore,
-    changeSource: DriftChangeSource(db: db, registry: registry),
-    tombstoneStore: TombstoneStore(db: db, clock: clock),
+    changeSource: changeSource,
+    tombstoneStore: tombstoneStore,
     codec: codec,
     batchApplier: ref.watch(batchApplierProvider),
+    batchFactory: SyncBatchFactory(
+      db: db,
+      changeSource: changeSource,
+      tombstoneStore: tombstoneStore,
+      householdRepository: repo,
+      clock: clock,
+    ),
+    appliedBundleLedger: ref.watch(appliedBundleLedgerProvider),
+    diagnosticLog: ref.watch(diagnosticLogProvider),
     settingsRepository: settingsRepo,
     cloudStoragePort: cloudStorage,
     clock: clock,
