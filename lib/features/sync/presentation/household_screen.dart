@@ -31,6 +31,7 @@ import 'package:my_sweet_home/features/sync/presentation/widgets/household_invit
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_join_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_members_card.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_pairing_dialogs.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_quick_actions.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_sync_card.dart';
 
 /// Shared household management screen (P2P sync) (RF-120..127, CA-4.1..4.4).
@@ -330,7 +331,23 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         const SizedBox(height: Spacing.md),
 
         // 2. Quick actions (Sync, Invite device, Bundles)
-        _buildQuickActions(context, household, l10n),
+        HouseholdQuickActions(
+          l10n: l10n,
+          syncing: _syncing,
+          onSyncNow: _syncNow,
+          onInviteDevice: () => _showInviteDeviceDialog(context, household),
+          onGenerateBundle: () => showDialog<void>(
+            context: context,
+            builder: (ctx) => BundleShareDialog(
+              onGenerateBundle: () async {
+                final transport = ref.read(bundleSyncTransportProvider);
+                final res = await transport.generateBundle();
+                return res.valueOrNull;
+              },
+            ),
+          ),
+          onImportBundle: () => _showImportBundleDialog(context),
+        ),
         const SizedBox(height: Spacing.md),
 
         // Remote sync and Calendar Owner
@@ -351,52 +368,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         const SizedBox(height: Spacing.lg),
 
         // 4. Section: Shared areas
-        Text(
-          l10n.householdAreasTitle,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: Spacing.xs),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              SwitchListTile(
-                key: const Key('area_toggle_home'),
-                title: Text(l10n.householdAreaHome),
-                value: household.sharedAreas.contains(SyncArea.home),
-                onChanged: (val) {
-                  final newAreas = Set<SyncArea>.from(household.sharedAreas);
-                  if (val) {
-                    newAreas.add(SyncArea.home);
-                  } else {
-                    newAreas.remove(SyncArea.home);
-                  }
-                  ref
-                      .read(householdRepositoryProvider)
-                      .updateSharedAreas(newAreas);
-                },
-              ),
-              const Divider(height: 1),
-              SwitchListTile(
-                key: const Key('area_toggle_finance'),
-                title: Text(l10n.householdAreaFinance),
-                value: household.sharedAreas.contains(SyncArea.finance),
-                onChanged: (val) {
-                  final newAreas = Set<SyncArea>.from(household.sharedAreas);
-                  if (val) {
-                    newAreas.add(SyncArea.finance);
-                  } else {
-                    newAreas.remove(SyncArea.finance);
-                  }
-                  ref
-                      .read(householdRepositoryProvider)
-                      .updateSharedAreas(newAreas);
-                },
-              ),
-            ],
-          ),
-        ),
+        HouseholdAreasCard(household: household, l10n: l10n),
         const SizedBox(height: Spacing.xl),
 
         // 5. Leave household button (T-15, RF-126)
@@ -418,93 +390,6 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
           },
         ),
       ],
-    );
-  }
-
-  Widget _buildQuickActions(
-    BuildContext context,
-    Household household,
-    AppLocalizations? l10n,
-  ) {
-    final buttons = [
-      AppButton.primary(
-        key: const Key('sync_now_button'),
-        label: _syncing
-            ? (l10n?.householdSyncing ?? 'Sincronizando...')
-            : (l10n?.householdSyncNowButton ?? 'Sincronizar agora'),
-        icon: const Icon(AppIcons.sync),
-        onPressed: _syncNow,
-      ),
-      AppButton.secondary(
-        key: const Key('invite_device_button'),
-        label: l10n?.householdInviteButton ?? 'Convidar aparelho',
-        icon: const Icon(AppIcons.qrCode),
-        onPressed: () => _showInviteDeviceDialog(context, household),
-      ),
-      AppButton.secondary(
-        key: const Key('generate_bundle_button'),
-        label: l10n?.householdGenerateBundleButton ?? 'Gerar pacote',
-        icon: const Icon(AppIcons.fileExport),
-        onPressed: () {
-          showDialog<void>(
-            context: context,
-            builder: (ctx) => BundleShareDialog(
-              onGenerateBundle: () async {
-                final transport = ref.read(bundleSyncTransportProvider);
-                final res = await transport.generateBundle();
-                return res.valueOrNull;
-              },
-            ),
-          );
-        },
-      ),
-      AppButton.secondary(
-        key: const Key('import_bundle_button'),
-        label: l10n!.householdImportBundleButton,
-        icon: const Icon(AppIcons.fileImport),
-        onPressed: () => _showImportBundleDialog(context),
-      ),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < _compactActionsBreakpoint) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < buttons.length; i++) ...[
-                if (i > 0) const SizedBox(height: Spacing.sm),
-                buttons[i],
-              ],
-            ],
-          );
-        }
-        return Column(
-          children: [
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: buttons[0]),
-                  const SizedBox(width: Spacing.sm),
-                  Expanded(child: buttons[1]),
-                ],
-              ),
-            ),
-            const SizedBox(height: Spacing.sm),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: buttons[2]),
-                  const SizedBox(width: Spacing.sm),
-                  Expanded(child: buttons[3]),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 
