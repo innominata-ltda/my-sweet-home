@@ -2,7 +2,7 @@
 """Run Flutter tests in balanced batches to minimize isolate startup overhead.
 
 Usage:
-    python3 scripts/run_tests_batched.py [--jobs N] [--batches B] [--no-coverage]
+    python3 scripts/run_tests_batched.py [--jobs N] [--batches B] [--no-coverage] [--include-performance]
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ ISOLATED_TESTS: set[str] = set()
 def should_isolate(test_file: Path, test_root: Path = TEST_DIR) -> bool:
     """Return True when a test file must run directly instead of inside a root batch."""
     rel = test_file.relative_to(test_root).as_posix()
-    if rel in ISOLATED_TESTS or rel.startswith("goldens/"):
+    if rel in ISOLATED_TESTS or rel.startswith(("goldens/", "performance/")):
         return True
     try:
         content = test_file.read_text(encoding="utf-8")
@@ -32,13 +32,19 @@ def should_isolate(test_file: Path, test_root: Path = TEST_DIR) -> bool:
     return "matchesGoldenFile(" in content
 
 
-def discover_tests(test_root: Path = TEST_DIR) -> tuple[list[Path], list[Path]]:
+def discover_tests(
+    test_root: Path = TEST_DIR,
+    *,
+    include_performance: bool = False,
+) -> tuple[list[Path], list[Path]]:
     """Return (batchable_tests, isolated_tests) sorted deterministically."""
     batchable: list[Path] = []
     isolated: list[Path] = []
     for path in sorted(test_root.rglob("*_test.dart")):
         rel_parts = path.relative_to(test_root).parts
         if any(part.startswith(".") for part in rel_parts):
+            continue
+        if not include_performance and len(rel_parts) > 1 and rel_parts[0] == "performance":
             continue
         if should_isolate(path, test_root):
             isolated.append(path)
@@ -92,10 +98,14 @@ def run_batched(
     coverage: bool,
     flutter_bin: str,
     extra_args: list[str],
+    include_performance: bool = False,
     test_root: Path = TEST_DIR,
 ) -> int:
     """Create temporary batch files, execute flutter test, and always clean up."""
-    batchable, isolated = discover_tests(test_root)
+    batchable, isolated = discover_tests(
+        test_root,
+        include_performance=include_performance,
+    )
     buckets = partition_round_robin(batchable, batches)
     cleanup_batches(test_root)
 
@@ -106,6 +116,9 @@ def run_batched(
             batch_path.write_text(render_batch_file(bucket, test_root), encoding="utf-8")
             targets.append(batch_path.relative_to(ROOT).as_posix())
         targets.extend(p.relative_to(ROOT).as_posix() for p in isolated)
+
+        if not targets:
+            return 0
 
         cmd = [
             flutter_bin,
@@ -118,6 +131,8 @@ def run_batched(
         ]
         if coverage:
             cmd.append("--coverage")
+        if not include_performance:
+            cmd.extend(["--exclude-tags", "performance"])
         cmd.extend(extra_args)
         cmd.extend(targets)
 
@@ -139,6 +154,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="Number of batch entrypoints to generate.",
     )
     parser.add_argument("--no-coverage", action="store_true", help="Skip --coverage collection.")
+    parser.add_argument(
+        "--include-performance",
+        action="store_true",
+        help="Include test/performance suites and performance-tagged tests.",
+    )
     parser.add_argument("--flutter", default=os.environ.get("FLUTTER", "flutter"), help="Flutter executable.")
     parser.add_argument("extra", nargs="*", help="Additional arguments forwarded to flutter test.")
     return parser.parse_args(argv)
@@ -152,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         coverage=not args.no_coverage,
         flutter_bin=args.flutter,
         extra_args=args.extra,
+        include_performance=args.include_performance,
     )
 
 

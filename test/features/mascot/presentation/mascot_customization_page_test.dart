@@ -142,38 +142,68 @@ void main() {
       },
     );
 
+    Future<MascotCustomizationController> pumpWithDogAndLavender(
+      WidgetTester tester,
+    ) async {
+      setScreenSize(tester);
+      final controller = MascotCustomizationController(
+        repository: fakeRepo,
+        initialConfig: MascotConfig.defaultMomo,
+      );
+
+      await tester.pumpWidget(
+        buildHarness(
+          child: MascotCustomizationPage(
+            controller: controller,
+            resolver: const _FakeResolver(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Select dog animal
+      final dogChip = find.byKey(const Key('mascot_animal_dog'));
+      await tester.ensureVisible(dogChip);
+      await tester.tap(dogChip);
+      await tester.pump();
+
+      // 2. Select Lavender palette
+      final lavenderChip = find.byKey(const Key('mascot_palette_lavender'));
+      await tester.ensureVisible(lavenderChip);
+      await tester.tap(lavenderChip);
+      await tester.pump();
+
+      return controller;
+    }
+
     testWidgets(
       'CA-110.2: Seleção de cachorro + Lavender + lacinho atualiza o preview em tempo real',
       (tester) async {
-        setScreenSize(tester);
-        final controller = MascotCustomizationController(
-          repository: fakeRepo,
-          initialConfig: MascotConfig.defaultMomo,
-        );
+        final controller = await pumpWithDogAndLavender(tester);
 
-        await tester.pumpWidget(
-          buildHarness(
-            child: MascotCustomizationPage(
-              controller: controller,
-              resolver: const _FakeResolver(),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        // 1. Seleciona animal cachorro
-        final dogChip = find.byKey(const Key('mascot_animal_dog'));
-        await tester.ensureVisible(dogChip);
-        await tester.tap(dogChip);
+        // 3. Select bow accessory
+        final bowChip = find.byKey(const Key('mascot_accessory_bow'));
+        await tester.ensureVisible(bowChip);
+        await tester.tap(bowChip);
         await tester.pump();
 
-        // 2. Seleciona paleta Lavender
-        final lavenderChip = find.byKey(const Key('mascot_palette_lavender'));
-        await tester.ensureVisible(lavenderChip);
-        await tester.tap(lavenderChip);
-        await tester.pump();
+        // Verify preview reflects Dog, Lavender, and Bow
+        expect(find.text('Cachorro · Lavender · Lacinho'), findsOneWidget);
+        expect(controller.state.animal, equals(MascotAnimal.dog));
+        expect(controller.state.palette, equals(MascotPalette.lavender));
+        expect(controller.state.accessory, equals(MascotAccessory.bow));
 
-        // 3. Select bow accessory and measure update time (< 200ms)
+        controller.dispose();
+      },
+    );
+
+    testWidgets(
+      'CA-110.2: real-time preview update completes in < 200ms',
+      tags: 'performance',
+      (tester) async {
+        final controller = await pumpWithDogAndLavender(tester);
+
+        // Measure bow accessory selection and preview rebuild latency (< 200ms)
         final stopwatch = Stopwatch()..start();
         final bowChip = find.byKey(const Key('mascot_accessory_bow'));
         await tester.ensureVisible(bowChip);
@@ -181,14 +211,7 @@ void main() {
         await tester.pump();
         stopwatch.stop();
 
-        // CA-110.2: Real-time preview update (< 200ms)
         expect(stopwatch.elapsedMilliseconds, lessThan(200));
-
-        // Verifica que o preview reflete Cachorro · Lavender · Lacinho
-        expect(find.text('Cachorro · Lavender · Lacinho'), findsOneWidget);
-        expect(controller.state.animal, equals(MascotAnimal.dog));
-        expect(controller.state.palette, equals(MascotPalette.lavender));
-        expect(controller.state.accessory, equals(MascotAccessory.bow));
 
         controller.dispose();
       },
