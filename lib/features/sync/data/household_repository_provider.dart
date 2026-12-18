@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/config/security_limits.dart';
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_applied_event.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
@@ -10,7 +11,6 @@ import 'package:my_sweet_home/data/sync/member_ack_store.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
-import 'package:my_sweet_home/features/backup/data/wipe_all_data_provider.dart';
 import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
 import 'package:my_sweet_home/features/sync/data/bonsoir_lan_peer_discovery.dart';
 import 'package:my_sweet_home/features/sync/data/bundle_sync_transport.dart';
@@ -107,6 +107,8 @@ final bundleSyncTransportProvider = Provider<BundleSyncTransport>((ref) {
   );
 });
 
+final syncDiagnosticLogProvider = Provider<DiagnosticLogPort?>((ref) => null);
+
 final remoteSyncTransportProvider = Provider<RemoteSyncTransport>((ref) {
   final db = ref.watch(databaseProvider);
   final clock = ref.watch(clockProvider);
@@ -134,7 +136,7 @@ final remoteSyncTransportProvider = Provider<RemoteSyncTransport>((ref) {
       clock: clock,
     ),
     appliedBundleLedger: ref.watch(appliedBundleLedgerProvider),
-    diagnosticLog: ref.watch(diagnosticLogProvider),
+    diagnosticLog: ref.watch(syncDiagnosticLogProvider),
     settingsRepository: settingsRepo,
     cloudStoragePort: cloudStorage,
     clock: clock,
