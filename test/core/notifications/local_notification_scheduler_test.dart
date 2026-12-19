@@ -12,6 +12,21 @@ import '../../fakes/fake_exact_alarm_permission.dart';
 class MockFlutterLocalNotificationsPlugin extends Mock
     implements FlutterLocalNotificationsPlugin {}
 
+class MockIOSFlutterLocalNotificationsPlugin extends Mock
+    implements IOSFlutterLocalNotificationsPlugin {}
+
+NotificationsEnabledOptions _iosOptions({required bool isEnabled}) {
+  return NotificationsEnabledOptions(
+    isEnabled: isEnabled,
+    isSoundEnabled: isEnabled,
+    isAlertEnabled: isEnabled,
+    isBadgeEnabled: isEnabled,
+    isProvisionalEnabled: false,
+    isCriticalEnabled: false,
+    isProvidesAppNotificationSettingsEnabled: false,
+  );
+}
+
 void main() {
   late MockFlutterLocalNotificationsPlugin plugin;
 
@@ -175,6 +190,91 @@ void main() {
     ).thenReturn(null);
 
     expect(await scheduler.permission(), PermissionState.denied);
+  });
+
+  group('iOS permission()', () {
+    late MockIOSFlutterLocalNotificationsPlugin iosPlugin;
+    late LocalNotificationScheduler scheduler;
+
+    setUp(() {
+      iosPlugin = MockIOSFlutterLocalNotificationsPlugin();
+      scheduler = LocalNotificationScheduler(plugin);
+
+      when(
+        () => plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >(),
+      ).thenReturn(null);
+      when(
+        () => plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >(),
+      ).thenReturn(iosPlugin);
+    });
+
+    test(
+      'returns granted when checkPermissions is enabled without requesting',
+      () async {
+        when(() => iosPlugin.checkPermissions())
+            .thenAnswer((_) async => _iosOptions(isEnabled: true));
+
+        final result = await scheduler.permission();
+
+        expect(result, PermissionState.granted);
+        verify(() => iosPlugin.checkPermissions()).called(1);
+        verifyNever(
+          () => iosPlugin.requestPermissions(
+            alert: any(named: 'alert'),
+            badge: any(named: 'badge'),
+            sound: any(named: 'sound'),
+            provisional: any(named: 'provisional'),
+            critical: any(named: 'critical'),
+            providesAppNotificationSettings: any(
+              named: 'providesAppNotificationSettings',
+            ),
+          ),
+        );
+      },
+    );
+
+    test('returns denied when checkPermissions is disabled', () async {
+      when(() => iosPlugin.checkPermissions())
+          .thenAnswer((_) async => _iosOptions(isEnabled: false));
+
+      final result = await scheduler.permission();
+
+      expect(result, PermissionState.denied);
+      verify(() => iosPlugin.checkPermissions()).called(1);
+      verifyNever(
+        () => iosPlugin.requestPermissions(
+          alert: any(named: 'alert'),
+          badge: any(named: 'badge'),
+          sound: any(named: 'sound'),
+          provisional: any(named: 'provisional'),
+          critical: any(named: 'critical'),
+          providesAppNotificationSettings: any(
+            named: 'providesAppNotificationSettings',
+          ),
+        ),
+      );
+    });
+
+    test('returns denied when checkPermissions returns null', () async {
+      when(() => iosPlugin.checkPermissions()).thenAnswer((_) async => null);
+
+      expect(await scheduler.permission(), PermissionState.denied);
+      verify(() => iosPlugin.checkPermissions()).called(1);
+    });
+
+    test('returns denied when checkPermissions throws', () async {
+      when(() => iosPlugin.checkPermissions())
+          .thenThrow(Exception('Permission check failed'));
+
+      expect(await scheduler.permission(), PermissionState.denied);
+      verify(() => iosPlugin.checkPermissions()).called(1);
+    });
   });
 
   test('ScheduledNotification equality and hashCode', () {
