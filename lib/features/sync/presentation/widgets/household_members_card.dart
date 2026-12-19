@@ -7,6 +7,7 @@ import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
 
 /// Displays household members and allows removing secondary devices.
 class HouseholdMembersCard extends ConsumerWidget {
@@ -98,6 +99,7 @@ void confirmRemoveMemberDialog(
   Member member,
 ) {
   final loc = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
   showDialog<void>(
     context: context,
     builder: (ctx) {
@@ -117,9 +119,27 @@ void confirmRemoveMemberDialog(
               Navigator.of(ctx).pop();
               try {
                 final useCase = ref.read(removeMemberUseCaseProvider);
-                await useCase.execute(memberId: member.id);
+                final result = await useCase.execute(memberId: member.id);
+                if (result.isErr) {
+                  if (!context.mounted) return;
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        formatHouseholdFailure(result.failureOrNull, loc),
+                      ),
+                    ),
+                  );
+                  return;
+                }
                 ref.invalidate(householdMembersStreamProvider);
-              } catch (_) {}
+              } catch (e) {
+                if (!context.mounted) return;
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(loc.householdUnexpectedErrorWithDetail('$e')),
+                  ),
+                );
+              }
             },
             child: Text(loc.householdRemoveMemberConfirm),
           ),
