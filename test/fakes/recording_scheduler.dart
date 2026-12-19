@@ -4,10 +4,13 @@ import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
 
 class RecordingScheduler implements NotificationSchedulerPort {
   final List<ScheduledNotification> _scheduled = [];
+  final List<ScheduledNotification> _shown = [];
   PermissionState _permission = PermissionState.granted;
   int requestPermissionCalls = 0;
+  Result<void, Failure> showResult = const Ok(null);
 
   List<ScheduledNotification> get scheduled => List.unmodifiable(_scheduled);
+  List<ScheduledNotification> get shown => List.unmodifiable(_shown);
 
   void setPermission(PermissionState permission) {
     _permission = permission;
@@ -17,6 +20,15 @@ class RecordingScheduler implements NotificationSchedulerPort {
   Future<Result<void, Failure>> schedule(ScheduledNotification n) async {
     _scheduled.removeWhere((e) => e.id == n.id);
     _scheduled.add(n);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, Failure>> show(ScheduledNotification n) async {
+    if (showResult.isErr) {
+      return showResult;
+    }
+    _shown.add(n);
     return const Ok(null);
   }
 

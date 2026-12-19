@@ -3750,4 +3750,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String billReminderDueTodayBody(String title) {
     return '$title is due today.';
   }
+
+  @override
+  String get settingsSyncNotificationsTitle => 'Household sync notifications';
+
+  @override
+  String get settingsSyncNotificationsSubtitle =>
+      'Alert when updates arrive, sync fails repeatedly, or a member joins';
+
+  @override
+  String get syncNotificationUpdatedTitle => 'Household updated';
+
+  @override
+  String syncNotificationUpdatedBody(int count) {
+    return '$count changes received from your household.';
+  }
+
+  @override
+  String get syncNotificationFailedTitle => 'Household sync failed';
+
+  @override
+  String get syncNotificationFailedBody =>
+      'Could not sync your household after multiple attempts.';
+
+  @override
+  String get syncNotificationMemberJoinedTitle => 'New household member';
+
+  @override
+  String syncNotificationMemberJoinedBody(String name) {
+    return '$name joined your household.';
+  }
 }

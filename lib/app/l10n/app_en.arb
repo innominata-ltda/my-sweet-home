@@ -2308,5 +2308,27 @@
         "type": "String"
       }
     }
+  },
+  "settingsSyncNotificationsTitle": "Household sync notifications",
+  "settingsSyncNotificationsSubtitle": "Alert when updates arrive, sync fails repeatedly, or a member joins",
+  "syncNotificationUpdatedTitle": "Household updated",
+  "syncNotificationUpdatedBody": "{count} changes received from your household.",
+  "@syncNotificationUpdatedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNotificationFailedTitle": "Household sync failed",
+  "syncNotificationFailedBody": "Could not sync your household after multiple attempts.",
+  "syncNotificationMemberJoinedTitle": "New household member",
+  "syncNotificationMemberJoinedBody": "{name} joined your household.",
+  "@syncNotificationMemberJoinedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

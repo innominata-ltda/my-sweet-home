@@ -389,6 +389,28 @@ void main() {
         );
       },
     );
+
+    testWidgets('Sync notifications switch toggles preference in repository', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(buildSubject());
+      await tester.pumpAndSettle();
+
+      final syncSwitch = find.byKey(
+        const Key('settings_sync_notifications_switch'),
+      );
+      expect(syncSwitch, findsOneWidget);
+      expect(await fakeSettingsRepo.isSyncNotificationsEnabled(), isTrue);
+
+      await tester.tap(syncSwitch);
+      await tester.pumpAndSettle();
+      expect(await fakeSettingsRepo.isSyncNotificationsEnabled(), isFalse);
+    });
   });
 
   group('Settings persistence error rollback', () {
@@ -533,6 +555,20 @@ void main() {
       expect(tester.widget<SwitchListTile>(effects).value, isTrue);
       expect(find.text(ptSaveError), findsOneWidget);
     });
+
+    testWidgets('sync notifications switch rolls back and shows snackbar', (
+      tester,
+    ) async {
+      await pumpErrorPage(tester, repo: _FailingSettingsRepository());
+      final syncSwitch = find.byKey(
+        const Key('settings_sync_notifications_switch'),
+      );
+      expect(tester.widget<SwitchListTile>(syncSwitch).value, isTrue);
+      await tester.tap(syncSwitch);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(syncSwitch).value, isTrue);
+      expect(find.text(ptSaveError), findsOneWidget);
+    });
   });
 }
 
@@ -549,6 +585,11 @@ class _FailingSettingsRepository extends FakeSettingsRepository {
 
   @override
   Future<void> setRetentionNotificationsEnabled(bool value) async {
+    throw Exception('disk full');
+  }
+
+  @override
+  Future<void> setSyncNotificationsEnabled(bool value) async {
     throw Exception('disk full');
   }
 }

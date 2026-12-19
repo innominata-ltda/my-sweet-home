@@ -15,6 +15,7 @@ class FakeSettingsRepository implements SettingsRepository {
   String appLocale;
   String receiptFormat;
   bool retentionNotificationsEnabled;
+  bool syncNotificationsEnabled;
   DateTime? lastAppOpenTimestamp;
   DateTime? calendarLastSyncAt;
   String? remoteSyncFolderId;
@@ -33,6 +34,7 @@ class FakeSettingsRepository implements SettingsRepository {
     this.appLocale = AppLocaleRegistry.systemLocaleId,
     this.receiptFormat = ReceiptFormatCatalog.autoFormatId,
     this.retentionNotificationsEnabled = true,
+    this.syncNotificationsEnabled = true,
     this.lastAppOpenTimestamp,
     this.calendarLastSyncAt,
     this.remoteSyncFolderId,
@@ -138,6 +140,14 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setRetentionNotificationsEnabled(bool value) async {
     retentionNotificationsEnabled = value;
+  }
+
+  @override
+  Future<bool> isSyncNotificationsEnabled() async => syncNotificationsEnabled;
+
+  @override
+  Future<void> setSyncNotificationsEnabled(bool value) async {
+    syncNotificationsEnabled = value;
   }
 
   @override

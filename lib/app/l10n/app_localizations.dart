@@ -6610,6 +6610,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{title} vence hoje.'**
   String billReminderDueTodayBody(String title);
+
+  /// No description provided for @settingsSyncNotificationsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificações de sincronização da casa'**
+  String get settingsSyncNotificationsTitle;
+
+  /// No description provided for @settingsSyncNotificationsSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisar quando chegarem atualizações, falhas repetidas ou um novo membro entrar'**
+  String get settingsSyncNotificationsSubtitle;
+
+  /// No description provided for @syncNotificationUpdatedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Casa atualizada'**
+  String get syncNotificationUpdatedTitle;
+
+  /// No description provided for @syncNotificationUpdatedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} alterações recebidas da sua casa.'**
+  String syncNotificationUpdatedBody(int count);
+
+  /// No description provided for @syncNotificationFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha na sincronização da casa'**
+  String get syncNotificationFailedTitle;
+
+  /// No description provided for @syncNotificationFailedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível sincronizar sua casa após várias tentativas.'**
+  String get syncNotificationFailedBody;
+
+  /// No description provided for @syncNotificationMemberJoinedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo membro na casa'**
+  String get syncNotificationMemberJoinedTitle;
+
+  /// No description provided for @syncNotificationMemberJoinedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} entrou na sua casa.'**
+  String syncNotificationMemberJoinedBody(String name);
 }
 
 class _AppLocalizationsDelegate

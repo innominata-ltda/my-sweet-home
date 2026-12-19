@@ -271,6 +271,28 @@ class DriftSettingsRepository implements SettingsRepository {
   }
 
   @override
+  Future<bool> isSyncNotificationsEnabled() async {
+    final setting =
+        await (_db.select(_db.settings)
+              ..where((tbl) => tbl.key.equals('sync_notifications_enabled')))
+            .getSingleOrNull();
+    if (setting == null) return true;
+    return setting.value.toLowerCase() == 'true';
+  }
+
+  @override
+  Future<void> setSyncNotificationsEnabled(bool value) async {
+    await _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion(
+            key: const Value('sync_notifications_enabled'),
+            value: Value(value.toString()),
+          ),
+        );
+  }
+
+  @override
   Future<DateTime?> getLastAppOpenTimestamp() async {
     final setting =
         await (_db.select(_db.settings)

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/notifications/adapters/exact_alarm_permission_adapter.dart';
+import 'package:my_sweet_home/core/notifications/household_sync_notification_coordinator.dart';
 import 'package:my_sweet_home/core/notifications/local_notification_scheduler.dart';
 import 'package:my_sweet_home/core/notifications/notification_scheduler_port.dart';
 import 'package:my_sweet_home/core/notifications/retention_notification_coordinator.dart';
@@ -15,6 +16,8 @@ import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_boot_rescheduler.dart';
 import 'package:my_sweet_home/features/bills/domain/reminder_planner.dart';
+import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household_sync_status.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
 import 'package:my_sweet_home/features/tasks/domain/task_boot_rescheduler.dart';
 import 'package:my_sweet_home/features/tasks/domain/task_reminder_planner.dart';
@@ -65,6 +68,18 @@ DefaultReminderPlanner billReminderPlannerFor(AppLocalizations l10n) {
     advanceBodyBuilder: l10n.billReminderAdvanceBody,
     dueTodayTitle: l10n.billReminderDueTodayTitle,
     dueTodayBodyBuilder: l10n.billReminderDueTodayBody,
+  );
+}
+
+/// Builds [SyncNotificationMessages] backed by [l10n].
+SyncNotificationMessages syncNotificationMessagesFor(AppLocalizations l10n) {
+  return SyncNotificationMessages(
+    updatedTitle: l10n.syncNotificationUpdatedTitle,
+    updatedBody: l10n.syncNotificationUpdatedBody,
+    failedTitle: l10n.syncNotificationFailedTitle,
+    failedBody: l10n.syncNotificationFailedBody,
+    memberJoinedTitle: l10n.syncNotificationMemberJoinedTitle,
+    memberJoinedBody: l10n.syncNotificationMemberJoinedBody,
   );
 }
 
@@ -130,4 +145,33 @@ final retentionNotificationCoordinatorProvider =
         settings: ref.watch(settingsRepositoryProvider),
         messageBuilder: retentionMessageBuilderFor(l10n),
       );
+    });
+
+final householdSyncNotificationCoordinatorProvider =
+    Provider<HouseholdSyncNotificationCoordinator>((ref) {
+      final syncCoordinator = ref.watch(householdSyncCoordinatorProvider);
+      final householdRepo = ref.watch(householdRepositoryProvider);
+      final coordinator = HouseholdSyncNotificationCoordinator(
+        scheduler: ref.watch(notificationSchedulerProvider),
+        statusStream: syncCoordinator.statusStream.map(
+          (status) => SyncNotificationStatusEvent(
+            isSynced: status.phase == HouseholdSyncPhase.synced,
+            appliedChangesCount: status.lastReport?.appliedChangesCount ?? 0,
+            consecutiveFailures: status.consecutiveFailures,
+          ),
+        ),
+        membersStream: householdRepo.watchMembers().map(
+          (members) => members
+              .map((m) => SyncNotificationMember(id: m.id, name: m.name))
+              .toList(growable: false),
+        ),
+        isEnabled: () =>
+            ref.read(settingsRepositoryProvider).isSyncNotificationsEnabled(),
+        messages: () => syncNotificationMessagesFor(
+          ref.read(notificationLocalizationsProvider),
+        ),
+        clock: ref.watch(clockProvider),
+      );
+      ref.onDispose(coordinator.stop);
+      return coordinator;
     });

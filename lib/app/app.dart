@@ -90,7 +90,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
         AppLifecycleParticipant(
           onInit: _initHouseholdSync,
           onResume: () => _householdSyncCoordinator?.onAppResumed(),
-          onDispose: () => _householdSyncCoordinator = null,
+          onDispose: _disposeHouseholdSync,
         ),
         AppLifecycleParticipant(
           onInit: () => ref.read(calendarSyncCoordinatorProvider),
@@ -112,6 +112,11 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     final coordinator = ref.read(householdSyncCoordinatorProvider);
     coordinator.start();
     _householdSyncCoordinator = coordinator;
+    ref.read(householdSyncNotificationCoordinatorProvider).start();
+  }
+
+  void _disposeHouseholdSync() {
+    _householdSyncCoordinator = null;
   }
 
   void _initReactiveWidgetSync() {

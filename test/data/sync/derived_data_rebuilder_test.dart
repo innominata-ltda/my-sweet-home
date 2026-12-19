@@ -14,11 +14,18 @@ import 'package:my_sweet_home/features/tasks/data/sync/tasks_derived_data_rebuil
 
 class _MockNotificationScheduler implements NotificationSchedulerPort {
   final List<ScheduledNotification> scheduled = [];
+  final List<ScheduledNotification> shown = [];
   final List<String> cancelled = [];
 
   @override
   Future<Result<void, Failure>> schedule(ScheduledNotification n) async {
     scheduled.add(n);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, Failure>> show(ScheduledNotification n) async {
+    shown.add(n);
     return const Ok(null);
   }
 
