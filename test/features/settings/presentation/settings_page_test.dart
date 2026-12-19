@@ -521,10 +521,27 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text(ptSaveError), findsNothing);
     });
+
+    testWidgets('real notifiers propagate repository failures to snackbar', (
+      tester,
+    ) async {
+      await pumpErrorPage(tester, repo: _FailingSettingsRepository());
+      final effects = find.byKey(const Key('settings_visual_effects_switch'));
+      expect(tester.widget<SwitchListTile>(effects).value, isTrue);
+      await tester.tap(effects);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(effects).value, isTrue);
+      expect(find.text(ptSaveError), findsOneWidget);
+    });
   });
 }
 
 class _FailingSettingsRepository extends FakeSettingsRepository {
+  @override
+  Future<void> setVisualEffectsEnabled(bool value) async {
+    throw Exception('disk full');
+  }
+
   @override
   Future<void> setDeleteReceiptPhotoEnabled(bool value) async {
     throw Exception('disk full');
