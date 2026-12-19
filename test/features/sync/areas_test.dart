@@ -34,6 +34,20 @@ void main() {
       expect(result.isErr, isTrue);
     });
 
+    test('rejects catalog-only set of areas', () async {
+      final result = await useCase.execute({SyncArea.catalog});
+      expect(result.isErr, isTrue);
+    });
+
+    test('updates active areas to a single granular domain', () async {
+      final result = await useCase.execute({SyncArea.shopping});
+      expect(result.isOk, isTrue);
+
+      final h = repo.household!;
+      expect(h.sharedAreas, contains(SyncArea.shopping));
+      expect(h.sharedAreas, isNot(contains(SyncArea.bills)));
+    });
+
     test('updates active areas to Home only', () async {
       final result = await useCase.execute({SyncArea.home});
       expect(result.isOk, isTrue);

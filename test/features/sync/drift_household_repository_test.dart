@@ -198,7 +198,7 @@ void main() {
       expect(household.name, 'Nossa Casa');
       expect(
         household.sharedAreas,
-        containsAll([SyncArea.home, SyncArea.catalog]),
+        containsAll([...SyncArea.homeDomains, SyncArea.catalog]),
       );
       expect(settingsRepository.householdSyncAllowed, isTrue);
 
@@ -286,9 +286,10 @@ void main() {
       final updated = (await repository.getHousehold()).valueOrNull!;
       expect(
         updated.sharedAreas,
-        containsAll([SyncArea.finance, SyncArea.catalog]),
+        containsAll([...SyncArea.financeDomains, SyncArea.catalog]),
       );
       expect(updated.sharedAreas.contains(SyncArea.home), isFalse);
+      expect(updated.sharedAreas.contains(SyncArea.shopping), isFalse);
     });
 
     test('retorna Err se banco falhar', () async {

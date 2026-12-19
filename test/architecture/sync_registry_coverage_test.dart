@@ -223,11 +223,11 @@ void main() {
       }
     });
 
-    test('recurring_rules has dynamic area by kind: task -> home; expense/bill -> finance; invalid -> ArgumentError', () {
+    test('recurring_rules has dynamic area by kind: task -> tasks; bill -> bills; expense -> expenses; invalid -> ArgumentError', () {
       final spec = registry.findTable('recurring_rules')!;
-      expect(spec.areaOf({'kind': 'task'}), equals(SyncArea.home));
-      expect(spec.areaOf({'kind': 'expense'}), equals(SyncArea.finance));
-      expect(spec.areaOf({'kind': 'bill'}), equals(SyncArea.finance));
+      expect(spec.areaOf({'kind': 'task'}), equals(SyncArea.tasks));
+      expect(spec.areaOf({'kind': 'expense'}), equals(SyncArea.expenses));
+      expect(spec.areaOf({'kind': 'bill'}), equals(SyncArea.bills));
 
       // Edge case: invalid or null kind throws ArgumentError and does not silently fallback
       expect(
@@ -256,15 +256,15 @@ void main() {
       );
       expect(
         SyncTableRegistryImpl.effectiveAreas({SyncArea.home}),
-        equals({SyncArea.home, SyncArea.catalog}),
+        equals({...SyncArea.homeDomains, SyncArea.catalog}),
       );
       expect(
         SyncTableRegistryImpl.effectiveAreas({SyncArea.finance}),
-        equals({SyncArea.finance, SyncArea.catalog}),
+        equals({...SyncArea.financeDomains, SyncArea.catalog}),
       );
       expect(
         SyncTableRegistryImpl.effectiveAreas({SyncArea.home, SyncArea.finance}),
-        equals({SyncArea.home, SyncArea.finance, SyncArea.catalog}),
+        equals({...SyncArea.functionalAreas, SyncArea.catalog}),
       );
     });
 

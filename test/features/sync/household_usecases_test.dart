@@ -73,7 +73,7 @@ void main() {
         expect(household.active, isTrue);
         expect(
           household.sharedAreas,
-          containsAll([SyncArea.catalog, SyncArea.home, SyncArea.finance]),
+          containsAll([SyncArea.catalog, ...SyncArea.functionalAreas]),
         );
 
         // 1. Consentimento gravado em SettingsRepository
@@ -111,9 +111,11 @@ void main() {
       expect(updateResult.isOk, isTrue);
 
       final updatedHousehold = (await repository.getHousehold()).valueOrNull!;
-      expect(updatedHousehold.sharedAreas, contains(SyncArea.finance));
-      expect(updatedHousehold.sharedAreas, contains(SyncArea.catalog));
-      expect(updatedHousehold.sharedAreas, isNot(contains(SyncArea.home)));
+      expect(
+        updatedHousehold.sharedAreas,
+        containsAll([SyncArea.catalog, ...SyncArea.financeDomains]),
+      );
+      expect(updatedHousehold.sharedAreas, isNot(contains(SyncArea.shopping)));
     });
 
     test('recupera-se graciosamente se houver mais de uma casa ativa residual no banco', () async {
