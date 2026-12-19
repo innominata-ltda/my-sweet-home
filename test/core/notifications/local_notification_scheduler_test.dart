@@ -303,6 +303,73 @@ void main() {
     expect((await scheduler.cancel('err_id')).isErr, isTrue);
   });
 
+  test('schedule forwards payload to zonedSchedule', () async {
+    final scheduler = LocalNotificationScheduler(plugin);
+    final notification = ScheduledNotification(
+      id: 'payload_id',
+      title: 'Task',
+      body: 'Due now',
+      scheduledAt: DateTime(2026, 1, 1, 10, 0),
+      payload: '/tarefas',
+    );
+
+    when(
+      () => plugin.zonedSchedule(
+        id: any(named: 'id'),
+        title: any(named: 'title'),
+        body: any(named: 'body'),
+        scheduledDate: any(named: 'scheduledDate'),
+        notificationDetails: any(named: 'notificationDetails'),
+        androidScheduleMode: any(named: 'androidScheduleMode'),
+        payload: any(named: 'payload'),
+      ),
+    ).thenAnswer((_) async {});
+
+    final result = await scheduler.schedule(notification);
+
+    expect(result.isOk, isTrue);
+    verify(
+      () => plugin.zonedSchedule(
+        id: stableNotificationId(notification.id),
+        title: 'Task',
+        body: 'Due now',
+        scheduledDate: any(named: 'scheduledDate', that: isA<tz.TZDateTime>()),
+        notificationDetails: any(named: 'notificationDetails'),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: '/tarefas',
+      ),
+    ).called(1);
+  });
+
+  test('ScheduledNotification equality and hashCode include payload', () {
+    final dt = DateTime(2026, 1, 1, 10, 0);
+    final a = ScheduledNotification(
+      id: '1',
+      title: 'T',
+      body: 'B',
+      scheduledAt: dt,
+      payload: '/tarefas',
+    );
+    final b = ScheduledNotification(
+      id: '1',
+      title: 'T',
+      body: 'B',
+      scheduledAt: dt,
+      payload: '/tarefas',
+    );
+    final c = ScheduledNotification(
+      id: '1',
+      title: 'T',
+      body: 'B',
+      scheduledAt: dt,
+      payload: '/contas',
+    );
+
+    expect(a, equals(b));
+    expect(a.hashCode, equals(b.hashCode));
+    expect(a, isNot(equals(c)));
+  });
+
   test('pending returns mapped requests and empty list on error', () async {
     final scheduler = LocalNotificationScheduler(plugin);
     when(() => plugin.pendingNotificationRequests()).thenAnswer(
@@ -317,6 +384,7 @@ void main() {
     expect(result.first.id, '123');
     expect(result.first.title, 'Title');
     expect(result.first.body, 'Body');
+    expect(result.first.payload, 'payload');
 
     when(() => plugin.pendingNotificationRequests())
         .thenThrow(Exception('Pending fail'));

@@ -77,6 +77,7 @@ class DefaultReminderPlanner implements ReminderPlanner {
           title: 'Conta a vencer',
           body: '$billTitle vence em $daysBefore dias.',
           scheduledAt: quiet.adjust(advanceTime),
+          payload: '/contas',
         ),
       );
     }
@@ -91,6 +92,7 @@ class DefaultReminderPlanner implements ReminderPlanner {
           title: 'Conta vence hoje',
           body: '$billTitle vence hoje.',
           scheduledAt: quiet.adjust(dueTime),
+          payload: '/contas',
         ),
       );
     }

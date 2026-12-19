@@ -76,6 +76,7 @@ class DefaultTaskReminderPlanner implements TaskReminderPlanner {
           title: 'Lembrete de Tarefa',
           body: task.title,
           scheduledAt: scheduledTime,
+          payload: '/tarefas',
         ),
       );
     }
