@@ -1053,6 +1053,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get householdAreaFinance => 'Finances (Expenses, Bills, Prices)';
 
   @override
+  String get householdAreaShopping => 'Shopping';
+
+  @override
+  String get householdAreaChecklist => 'Checklist';
+
+  @override
+  String get householdAreaTasks => 'Tasks';
+
+  @override
+  String get householdAreaRecipes => 'Recipes';
+
+  @override
+  String get householdAreaStock => 'Stock';
+
+  @override
+  String get householdAreaBills => 'Bills';
+
+  @override
+  String get householdAreaExpenses => 'Expenses & Budgets';
+
+  @override
+  String get householdAreasCatalogNote =>
+      'Catalog metadata (products, aliases, stores, categories) syncs automatically while any domain is enabled.';
+
+  @override
   String get householdPairingTitle => 'Connect device';
 
   @override

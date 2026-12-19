@@ -9,7 +9,8 @@ class SetAreasUseCase {
   const SetAreasUseCase(this._repository);
 
   Future<Result<void, Failure>> execute(Set<SyncArea> areas) async {
-    if (areas.isEmpty) {
+    final expanded = SyncArea.expandLegacyAreas(areas);
+    if (!expanded.any(SyncArea.functionalAreas.contains)) {
       return const Err(
         HouseholdFailure(
           'Ao menos uma área compartilhada deve permanecer ativa.',

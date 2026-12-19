@@ -175,17 +175,18 @@ Future<void> _runPostJoinSync({
   }
 }
 
-/// Converts raw area names from an invite payload into [SyncArea] values.
+/// Converts raw area names from an invite payload into granular [SyncArea] values.
 Set<SyncArea> parseInviteSharedAreas(List<String>? raw) {
-  final areas = <SyncArea>{SyncArea.catalog, SyncArea.home, SyncArea.finance};
-  if (raw == null || raw.isEmpty) return areas;
-  areas
-    ..clear()
-    ..add(SyncArea.catalog);
+  final defaults = <SyncArea>{SyncArea.catalog, ...SyncArea.functionalAreas};
+  if (raw == null || raw.isEmpty) return defaults;
+  final parsed = <SyncArea>{};
   for (final name in raw) {
+    final trimmed = name.trim();
     for (final area in SyncArea.values) {
-      if (area.name == name) areas.add(area);
+      if (area.name == trimmed) parsed.add(area);
     }
   }
-  return areas;
+  final expanded = SyncArea.expandLegacyAreas(parsed);
+  if (!expanded.any(SyncArea.functionalAreas.contains)) return defaults;
+  return {...expanded, SyncArea.catalog};
 }

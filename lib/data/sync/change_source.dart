@@ -37,6 +37,7 @@ class DriftChangeSource implements ChangeSource {
     Set<SyncArea> areas,
   ) async {
     try {
+      final expandedAreas = SyncArea.expandLegacyAreas(areas);
       final conditions = <String>[];
       final variables = <Variable>[];
 
@@ -153,7 +154,7 @@ class DriftChangeSource implements ChangeSource {
               continue;
             }
             final rowData = rows.first.data;
-            if (!areas.contains(spec.areaOf(rowData))) continue;
+            if (!expandedAreas.contains(spec.areaOf(rowData))) continue;
 
             for (final col in byRowId[rowId]!) {
               results.add(
@@ -200,7 +201,7 @@ class DriftChangeSource implements ChangeSource {
               final id = rowData['id'] as String?;
               if (id == null) continue;
 
-              if (!areas.contains(spec.areaOf(rowData))) {
+              if (!expandedAreas.contains(spec.areaOf(rowData))) {
                 continue;
               }
 

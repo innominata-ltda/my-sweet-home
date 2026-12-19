@@ -225,7 +225,10 @@ class DriftHouseholdRepository implements HouseholdRepository {
             if (rowId == null) continue;
 
             final area = spec.areaOf(row.data);
-            if (!household.sharedAreas.contains(area)) continue;
+            final expandedAreas = SyncTableRegistryImpl.expandLegacyAreas(
+              household.sharedAreas,
+            );
+            if (!expandedAreas.contains(area)) continue;
 
             for (final col in columns) {
               if (spec.excludedColumns.contains(col)) continue;
@@ -412,14 +415,18 @@ class DriftHouseholdRepository implements HouseholdRepository {
         final area = spec.areaOf(const {});
         switch (area) {
           case SyncArea.home:
+          case SyncArea.shopping:
+          case SyncArea.checklist:
+          case SyncArea.tasks:
+          case SyncArea.recipes:
+          case SyncArea.stock:
             homeCount += count;
-            break;
           case SyncArea.finance:
+          case SyncArea.bills:
+          case SyncArea.expenses:
             financeCount += count;
-            break;
           case SyncArea.catalog:
             catalogCount += count;
-            break;
         }
       }
 
@@ -598,17 +605,17 @@ class DriftHouseholdRepository implements HouseholdRepository {
   }
 
   Household _mapHousehold(SyncHousehold row) {
-    final areas = row.sharedAreas
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .map(
-          (s) => SyncArea.values.firstWhere(
-            (a) => a.name == s,
-            orElse: () => SyncArea.home,
-          ),
-        )
-        .toSet();
+    final rawAreas = <SyncArea>{};
+    for (final part in row.sharedAreas.split(',')) {
+      final trimmed = part.trim();
+      if (trimmed.isEmpty) continue;
+      for (final area in SyncArea.values) {
+        if (area.name == trimmed) {
+          rawAreas.add(area);
+        }
+      }
+    }
+    final areas = SyncTableRegistryImpl.expandLegacyAreas(rawAreas);
 
     return Household(
       id: row.id,

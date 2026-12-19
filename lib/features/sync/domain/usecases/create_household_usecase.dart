@@ -27,7 +27,7 @@ class CreateHouseholdUseCase {
   Future<Result<Household, Failure>> execute({
     required String householdName,
     required String deviceName,
-    Set<SyncArea> sharedAreas = const {SyncArea.home, SyncArea.finance},
+    Set<SyncArea> sharedAreas = SyncArea.functionalAreas,
   }) async {
     final cleanHouseName = householdName.trim();
     if (cleanHouseName.isEmpty) {

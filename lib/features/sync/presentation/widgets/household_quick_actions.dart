@@ -8,6 +8,7 @@ import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
 
 /// Responsive grid/stack of quick household sync actions.
 class HouseholdQuickActions extends StatelessWidget {
@@ -115,45 +116,77 @@ class HouseholdAreasCard extends ConsumerWidget {
   final Household household;
   final AppLocalizations l10n;
 
-  void _updateArea(WidgetRef ref, SyncArea area, bool enabled) {
-    final next = Set<SyncArea>.from(household.sharedAreas);
+  Future<void> _updateArea(
+    BuildContext context,
+    WidgetRef ref,
+    SyncArea area,
+    bool enabled,
+  ) async {
+    final next = Set<SyncArea>.from(
+      SyncArea.expandLegacyAreas(household.sharedAreas),
+    );
     if (enabled) {
       next.add(area);
     } else {
       next.remove(area);
     }
-    ref.read(householdRepositoryProvider).updateSharedAreas(next);
+    final result = await ref.read(setAreasUseCaseProvider).execute(next);
+    if (result.isErr && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(formatHouseholdFailure(result.failureOrNull, l10n)),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final activeAreas = SyncArea.expandLegacyAreas(household.sharedAreas);
+    final entries = <(SyncArea, String)>[
+      (SyncArea.shopping, l10n.householdAreaShopping),
+      (SyncArea.checklist, l10n.householdAreaChecklist),
+      (SyncArea.tasks, l10n.householdAreaTasks),
+      (SyncArea.recipes, l10n.householdAreaRecipes),
+      (SyncArea.stock, l10n.householdAreaStock),
+      (SyncArea.bills, l10n.householdAreaBills),
+      (SyncArea.expenses, l10n.householdAreaExpenses),
+    ];
+    final theme = Theme.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.householdAreasTitle,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: Spacing.xs),
         AppCard(
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              SwitchListTile(
-                key: const Key('area_toggle_home'),
-                title: Text(l10n.householdAreaHome),
-                value: household.sharedAreas.contains(SyncArea.home),
-                onChanged: (val) => _updateArea(ref, SyncArea.home, val),
-              ),
-              const Divider(height: 1),
-              SwitchListTile(
-                key: const Key('area_toggle_finance'),
-                title: Text(l10n.householdAreaFinance),
-                value: household.sharedAreas.contains(SyncArea.finance),
-                onChanged: (val) => _updateArea(ref, SyncArea.finance, val),
-              ),
+              for (var i = 0; i < entries.length; i++) ...[
+                if (i > 0) const Divider(height: 1),
+                SwitchListTile(
+                  key: Key('area_toggle_${entries[i].$1.name}'),
+                  title: Text(entries[i].$2),
+                  value: activeAreas.contains(entries[i].$1),
+                  onChanged: (val) =>
+                      _updateArea(context, ref, entries[i].$1, val),
+                ),
+              ],
             ],
+          ),
+        ),
+        const SizedBox(height: Spacing.xs),
+        Text(
+          l10n.householdAreasCatalogNote,
+          key: const Key('area_catalog_note'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
