@@ -168,12 +168,10 @@ void main() {
     }
     final transport = buildTransport(cloud);
 
-    final sw = Stopwatch()..start();
     final res = await transport.syncNow();
-    sw.stop();
 
     expect(res.isOk, isTrue);
-    expect(sw.elapsedMilliseconds, lessThan(200));
+    expect(cloud.maxInFlight, equals(3));
     expect(res.valueOrNull!.appliedByTable, {'tasks': 4});
     expect(res.valueOrNull!.peersContactedCount, 2);
   });
