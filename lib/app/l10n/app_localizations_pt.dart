@@ -1510,6 +1510,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAboutSubtitle => 'Informações sobre o aplicativo';
 
   @override
+  String get settingsSaveError =>
+      'Não foi possível salvar a configuração. Tente novamente.';
+
+  @override
   String get backupMenuExportTitle => 'Exportar Backup';
 
   @override
