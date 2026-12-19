@@ -2,6 +2,38 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.7.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.6.0...v0.7.0) - 2026-12-19
+
+### Added
+- **app:** apply dynamic theme across all Android widget providers [#226] (13c2035)
+- **app:** wire household sync notifications into app lifecycle [#224] (8fb3450)
+- **core:** localize notification copy and channel metadata [#214] (d433a0b)
+- **app:** wire notification tap payloads to router and planners [#213] (76de3a6)
+- **sync:** render seven granular domain toggles in areas card [#195] (07698f8)
+- **l10n:** add settingsSaveError localization string [#199] (b92ecff)
+
+### Fixed
+- **app:** deduplicate widget theme sync and align contract tests [#226] (37c836e)
+- **app:** stop sync notification coordinator in provider dispose [#224] (cd15391)
+- **core:** use deterministic FNV-1a hash for notification IDs [#210] (415c60d)
+- **core:** handle UTC and local time in task reminders [#209] (d28ec13)
+- **core:** reschedule task and bill reminders on boot [#212] (c4f45a0)
+- **core:** replace debugPrint with FlutterError.reportError [#211] (ca34e54)
+- **tasks:** sync task reminders and check permission state [#215] (f1f18b8)
+- **core:** check iOS notification permission without prompting [#208] (b716cb0)
+- **core:** propagate errors and guard races in settings notifiers [#206] (386cf97)
+- **sync:** revert and alert when household switches fail [#198] (2821491)
+- **sync:** surface leave household errors in snackbar [#194] (2a5893f)
+- **app:** revert and alert on settings save failure [#199] (d6ca56f)
+- **sync:** fail closed on pairing and post-join sync errors [#197] (25d2a4f)
+- **sync:** surface errors when removing a household member [#196] (48a674c)
+
+### Changed
+- **app:** remove unused sync notification coordinator field [#224] (c3ea3a8)
+
+### Documentation
+- **repo:** point README workflow badges to main and update test count [#230] (eaa2068)
+
 ## [0.6.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.5.0...v0.6.0) - 2026-12-18
 
 ### Added
