@@ -16,29 +16,35 @@ int stableNotificationId(String id) {
 }
 
 class LocalNotificationScheduler implements NotificationSchedulerPort {
+  static const String remindersChannelId = 'my_sweet_home_reminders';
+
   final FlutterLocalNotificationsPlugin _plugin;
   final ExactAlarmPermissionPort? exactAlarmPermission;
   final Iterable<Future<Result<void, Failure>> Function()> reschedulers;
+  final String channelName;
+  final String channelDescription;
 
   LocalNotificationScheduler(
     this._plugin, {
     this.exactAlarmPermission,
     this.reschedulers = const [],
+    this.channelName = 'Reminders',
+    this.channelDescription = 'Due date reminders and notifications',
   });
 
   @override
   Future<Result<void, Failure>> schedule(ScheduledNotification n) async {
     try {
-      const androidDetails = AndroidNotificationDetails(
-        'my_sweet_home_reminders',
-        'Reminders',
-        channelDescription: 'Due date reminders and notifications',
+      final androidDetails = AndroidNotificationDetails(
+        remindersChannelId,
+        channelName,
+        channelDescription: channelDescription,
         importance: Importance.high,
         priority: Priority.high,
       );
       const iosDetails = DarwinNotificationDetails();
 
-      const details = NotificationDetails(
+      final details = NotificationDetails(
         android: androidDetails,
         iOS: iosDetails,
       );

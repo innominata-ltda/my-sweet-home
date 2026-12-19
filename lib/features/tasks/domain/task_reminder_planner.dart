@@ -41,7 +41,9 @@ abstract interface class TaskReminderPlanner {
 }
 
 class DefaultTaskReminderPlanner implements TaskReminderPlanner {
-  const DefaultTaskReminderPlanner();
+  final String reminderTitle;
+
+  const DefaultTaskReminderPlanner({this.reminderTitle = 'Task reminder'});
 
   @override
   List<ScheduledNotification> plan({
@@ -73,7 +75,7 @@ class DefaultTaskReminderPlanner implements TaskReminderPlanner {
       notifications.add(
         ScheduledNotification(
           id: 'task_${task.id}',
-          title: 'Lembrete de Tarefa',
+          title: reminderTitle,
           body: task.title,
           scheduledAt: scheduledTime,
           payload: '/tarefas',

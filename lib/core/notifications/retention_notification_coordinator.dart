@@ -31,9 +31,9 @@ class RetentionNotificationCoordinator {
 
   static RetentionMessage _defaultMessage(int daysSinceOpen) {
     return RetentionMessage(
-      title: 'Momo sentiu sua falta!',
+      title: 'Momo missed you!',
       body:
-          'Faz $daysSinceOpen dias que não organizamos a casa juntos. Que tal conferir suas tarefas e contas?',
+          "It's been $daysSinceOpen days since we organized the house together. How about checking your tasks and bills?",
     );
   }
 
