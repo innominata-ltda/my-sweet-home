@@ -68,7 +68,7 @@ void main() {
     expect(result.isOk, true);
     verify(
       () => plugin.zonedSchedule(
-        id: notification.id.hashCode,
+        id: stableNotificationId(notification.id),
         title: 'Title',
         body: 'Body',
         scheduledDate: any(named: 'scheduledDate', that: isA<tz.TZDateTime>()),
@@ -185,7 +185,7 @@ void main() {
     expect(result.isOk, true);
     verify(
       () => plugin.zonedSchedule(
-        id: notification.id.hashCode,
+        id: stableNotificationId(notification.id),
         title: 'Inexact Title',
         body: 'Inexact Body',
         scheduledDate: any(named: 'scheduledDate', that: isA<tz.TZDateTime>()),
@@ -195,14 +195,86 @@ void main() {
     ).called(1);
   });
 
-  test('cancel calls plugin.cancel with hash code', () async {
+  test('cancel calls plugin.cancel with stable notification ID', () async {
     final scheduler = LocalNotificationScheduler(plugin);
     when(() => plugin.cancel(id: any(named: 'id'))).thenAnswer((_) async {});
 
     final result = await scheduler.cancel('test_id');
 
     expect(result.isOk, true);
-    verify(() => plugin.cancel(id: 'test_id'.hashCode)).called(1);
+    verify(() => plugin.cancel(id: stableNotificationId('test_id'))).called(1);
+  });
+
+  group('stableNotificationId', () {
+    test('returns deterministic non-negative 31-bit values', () {
+      const inputs = [
+        '',
+        'retention_fib_3',
+        'task_1',
+        'bill_1_advance',
+        'unicode_🔔_lembrete',
+        'a_very_long_notification_identifier_string_1234567890_abcdef',
+      ];
+
+      for (final input in inputs) {
+        final first = stableNotificationId(input);
+        final second = stableNotificationId(input);
+
+        expect(first, equals(second));
+        expect(first, greaterThanOrEqualTo(0));
+        expect(first, lessThanOrEqualTo(0x7fffffff));
+      }
+
+      expect(stableNotificationId(''), equals(0x811c9dc5 & 0x7fffffff));
+    });
+
+    test('produces distinct IDs for common notification IDs', () {
+      final ids = [
+        'retention_fib_3',
+        'task_1',
+        'bill_1_advance',
+      ].map(stableNotificationId).toSet();
+
+      expect(ids.length, equals(3));
+    });
+
+    test('schedule and cancel pass the same deterministic ID', () async {
+      final scheduler = LocalNotificationScheduler(plugin);
+      final notification = ScheduledNotification(
+        id: 'bill_1_advance',
+        title: 'Bill due',
+        body: 'Due soon',
+        scheduledAt: DateTime(2026, 5, 1, 9, 0),
+      );
+
+      int? scheduledId;
+      int? cancelledId;
+
+      when(
+        () => plugin.zonedSchedule(
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
+          androidScheduleMode: any(named: 'androidScheduleMode'),
+        ),
+      ).thenAnswer((invocation) async {
+        scheduledId = invocation.namedArguments[#id] as int;
+      });
+      when(() => plugin.cancel(id: any(named: 'id')))
+          .thenAnswer((invocation) async {
+            cancelledId = invocation.namedArguments[#id] as int;
+          });
+
+      final scheduleResult = await scheduler.schedule(notification);
+      final cancelResult = await scheduler.cancel(notification.id);
+
+      expect(scheduleResult.isOk, isTrue);
+      expect(cancelResult.isOk, isTrue);
+      expect(scheduledId, equals(stableNotificationId(notification.id)));
+      expect(cancelledId, equals(scheduledId));
+    });
   });
 
   test('schedule and cancel return Err on plugin exception', () async {
