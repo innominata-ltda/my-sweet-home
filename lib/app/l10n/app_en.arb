@@ -2284,5 +2284,29 @@
         "type": "String"
       }
     }
+  },
+  "notificationChannelRemindersName": "Reminders",
+  "notificationChannelRemindersDescription": "Due date reminders and notifications",
+  "taskReminderNotificationTitle": "Task reminder",
+  "billReminderAdvanceTitle": "Bill due soon",
+  "billReminderAdvanceBody": "{title} is due in {days} days.",
+  "@billReminderAdvanceBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billReminderDueTodayTitle": "Bill due today",
+  "billReminderDueTodayBody": "{title} is due today.",
+  "@billReminderDueTodayBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

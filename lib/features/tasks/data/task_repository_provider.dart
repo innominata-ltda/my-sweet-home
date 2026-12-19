@@ -7,7 +7,6 @@ import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/features/tasks/data/task_dao.dart';
 import 'package:my_sweet_home/features/tasks/domain/notifying_task_repository.dart';
 import 'package:my_sweet_home/features/tasks/domain/repositories.dart';
-import 'package:my_sweet_home/features/tasks/domain/task_reminder_planner.dart';
 import 'package:my_sweet_home/features/tasks/domain/task_sync_service.dart';
 import 'package:my_sweet_home/features/tasks/domain/calendar_gateway_port.dart';
 import 'package:my_sweet_home/features/tasks/domain/calendar_sync_coordinator.dart';
@@ -29,7 +28,9 @@ final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   return NotifyingTaskRepository(
     inner: dao,
     scheduler: ref.watch(notificationSchedulerProvider),
-    planner: const DefaultTaskReminderPlanner(),
+    planner: taskReminderPlannerFor(
+      ref.watch(notificationLocalizationsProvider),
+    ),
     clock: clock,
   );
 });

@@ -3759,4 +3759,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String householdLoadError(String error) {
     return 'Erro ao carregar dados da casa: $error';
   }
+
+  @override
+  String get notificationChannelRemindersName => 'Lembretes';
+
+  @override
+  String get notificationChannelRemindersDescription =>
+      'Lembretes de vencimento e notificações';
+
+  @override
+  String get taskReminderNotificationTitle => 'Lembrete de tarefa';
+
+  @override
+  String get billReminderAdvanceTitle => 'Conta a vencer';
+
+  @override
+  String billReminderAdvanceBody(String title, int days) {
+    return '$title vence em $days dias.';
+  }
+
+  @override
+  String get billReminderDueTodayTitle => 'Conta vence hoje';
+
+  @override
+  String billReminderDueTodayBody(String title) {
+    return '$title vence hoje.';
+  }
 }
