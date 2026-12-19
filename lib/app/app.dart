@@ -121,11 +121,9 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     _householdSyncNotificationCoordinator = notificationCoordinator;
   }
 
-  Future<void>? _disposeHouseholdSync() {
+  void _disposeHouseholdSync() {
     _householdSyncCoordinator = null;
-    final notificationCoordinator = _householdSyncNotificationCoordinator;
     _householdSyncNotificationCoordinator = null;
-    return notificationCoordinator?.stop();
   }
 
   void _initReactiveWidgetSync() {

@@ -151,7 +151,7 @@ final householdSyncNotificationCoordinatorProvider =
     Provider<HouseholdSyncNotificationCoordinator>((ref) {
       final syncCoordinator = ref.watch(householdSyncCoordinatorProvider);
       final householdRepo = ref.watch(householdRepositoryProvider);
-      return HouseholdSyncNotificationCoordinator(
+      final coordinator = HouseholdSyncNotificationCoordinator(
         scheduler: ref.watch(notificationSchedulerProvider),
         statusStream: syncCoordinator.statusStream.map(
           (status) => SyncNotificationStatusEvent(
@@ -172,4 +172,6 @@ final householdSyncNotificationCoordinatorProvider =
         ),
         clock: ref.watch(clockProvider),
       );
+      ref.onDispose(coordinator.stop);
+      return coordinator;
     });
