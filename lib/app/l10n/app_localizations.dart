@@ -1925,6 +1925,54 @@ abstract class AppLocalizations {
   /// **'Finanças (Despesas, Contas, Preços)'**
   String get householdAreaFinance;
 
+  /// No description provided for @householdAreaShopping.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compras'**
+  String get householdAreaShopping;
+
+  /// No description provided for @householdAreaChecklist.
+  ///
+  /// In pt, this message translates to:
+  /// **'Checklist'**
+  String get householdAreaChecklist;
+
+  /// No description provided for @householdAreaTasks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarefas'**
+  String get householdAreaTasks;
+
+  /// No description provided for @householdAreaRecipes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receitas'**
+  String get householdAreaRecipes;
+
+  /// No description provided for @householdAreaStock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estoque'**
+  String get householdAreaStock;
+
+  /// No description provided for @householdAreaBills.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas'**
+  String get householdAreaBills;
+
+  /// No description provided for @householdAreaExpenses.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas e Orçamentos'**
+  String get householdAreaExpenses;
+
+  /// No description provided for @householdAreasCatalogNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O catálogo (produtos, sinônimos, lojas e categorias) é sincronizado automaticamente enquanto qualquer domínio estiver ativo.'**
+  String get householdAreasCatalogNote;
+
   /// No description provided for @householdPairingTitle.
   ///
   /// In pt, this message translates to:

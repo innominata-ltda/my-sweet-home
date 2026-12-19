@@ -1059,6 +1059,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get householdAreaFinance => 'Finanças (Despesas, Contas, Preços)';
 
   @override
+  String get householdAreaShopping => 'Compras';
+
+  @override
+  String get householdAreaChecklist => 'Checklist';
+
+  @override
+  String get householdAreaTasks => 'Tarefas';
+
+  @override
+  String get householdAreaRecipes => 'Receitas';
+
+  @override
+  String get householdAreaStock => 'Estoque';
+
+  @override
+  String get householdAreaBills => 'Contas';
+
+  @override
+  String get householdAreaExpenses => 'Despesas e Orçamentos';
+
+  @override
+  String get householdAreasCatalogNote =>
+      'O catálogo (produtos, sinônimos, lojas e categorias) é sincronizado automaticamente enquanto qualquer domínio estiver ativo.';
+
+  @override
   String get householdPairingTitle => 'Conectar aparelho';
 
   @override
