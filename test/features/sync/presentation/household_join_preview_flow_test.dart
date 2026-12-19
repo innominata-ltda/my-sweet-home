@@ -36,12 +36,14 @@ class _StubPairingChannel implements PairingChannel {
   Future<Result<PairingSession, Failure>> join(Invite invite) async {
     if (joinError != null) throw joinError!;
     return joinResult ??
-        Ok(PairingSession(
-          sessionId: 'sess-1',
-          invite: invite,
-          guestPublicKey: List.generate(32, (i) => (i + 2) & 0xff),
-          sasCode: invite.sasCode,
-        ));
+        Ok(
+          PairingSession(
+            sessionId: 'sess-1',
+            invite: invite,
+            guestPublicKey: List.generate(32, (i) => (i + 2) & 0xff),
+            sasCode: invite.sasCode,
+          ),
+        );
   }
 
   @override
@@ -87,7 +89,9 @@ void main() {
   setUp(() {
     fakeRepo = FakeHouseholdRepository();
     fakeSettings = FakeSettingsRepository();
-    fakeKeyStore = FakeHouseholdKeyStore(HouseholdKey(List.generate(32, (i) => i)));
+    fakeKeyStore = FakeHouseholdKeyStore(
+      HouseholdKey(List.generate(32, (i) => i)),
+    );
     pairing = _StubPairingChannel();
     transport = _StubSyncTransport();
   });
@@ -95,49 +99,61 @@ void main() {
   tearDown(() => fakeRepo.dispose());
 
   Future<AppLocalizations> triggerJoin(WidgetTester tester, String code) async {
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        householdRepositoryProvider.overrideWithValue(fakeRepo),
-        householdKeyStoreProvider.overrideWithValue(fakeKeyStore),
-        settingsRepositoryProvider.overrideWithValue(fakeSettings),
-        joinHouseholdUseCaseProvider.overrideWithValue(JoinHouseholdUseCase(repository: fakeRepo)),
-        pairingChannelProvider.overrideWithValue(pairing),
-        syncNowUseCaseProvider.overrideWithValue(SyncNowUseCase(transport)),
-      ],
-      child: MaterialApp(
-        locale: const Locale('pt'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Consumer(builder: (context, ref, _) => ElevatedButton(
-            key: const Key('trigger_join'),
-            onPressed: () => openHouseholdJoinPreview(
-              context: context,
-              ref: ref,
-              loc: AppLocalizations.of(context),
-              code: code,
-              deviceName: 'Device',
-              onRemoteFolderUpdated: (_) {},
-              onJoined: () {},
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          householdRepositoryProvider.overrideWithValue(fakeRepo),
+          householdKeyStoreProvider.overrideWithValue(fakeKeyStore),
+          settingsRepositoryProvider.overrideWithValue(fakeSettings),
+          joinHouseholdUseCaseProvider.overrideWithValue(
+            JoinHouseholdUseCase(repository: fakeRepo),
+          ),
+          pairingChannelProvider.overrideWithValue(pairing),
+          syncNowUseCaseProvider.overrideWithValue(SyncNowUseCase(transport)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => ElevatedButton(
+                key: const Key('trigger_join'),
+                onPressed: () => openHouseholdJoinPreview(
+                  context: context,
+                  ref: ref,
+                  loc: AppLocalizations.of(context),
+                  code: code,
+                  deviceName: 'Device',
+                  onRemoteFolderUpdated: (_) {},
+                  onJoined: () {},
+                ),
+                child: const Text('Join'),
+              ),
             ),
-            child: const Text('Join'),
-          )),
+          ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.byKey(const Key('trigger_join')));
     await tester.pumpAndSettle();
-    return AppLocalizations.of(tester.element(find.byKey(const Key('trigger_join'))));
+    return AppLocalizations.of(
+      tester.element(find.byKey(const Key('trigger_join'))),
+    );
   }
 
-  testWidgets('aborts with SnackBar when channel.join returns Err', (tester) async {
+  testWidgets('aborts with SnackBar when channel.join returns Err', (
+    tester,
+  ) async {
     pairing.joinResult = const Err(NetworkFailure(isOffline: true));
     await triggerJoin(tester, _invite().toQrString());
     expect(find.byType(JoinPreviewDialog), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
-  testWidgets('aborts with expired SnackBar on InviteExpiredFailure', (tester) async {
+  testWidgets('aborts with expired SnackBar on InviteExpiredFailure', (
+    tester,
+  ) async {
     pairing.joinResult = const Err(InviteExpiredFailure());
     final l10n = await triggerJoin(tester, _invite().toQrString());
     expect(find.byType(JoinPreviewDialog), findsNothing);
@@ -153,32 +169,48 @@ void main() {
 
   testWidgets('aborts with SnackBar when confirm returns Err', (tester) async {
     pairing.confirmResult = const Err(NetworkFailure(isOffline: false));
-    await triggerJoin(tester, _invite(sealedKey: List.generate(32, (i) => i + 5)).toQrString());
+    await triggerJoin(
+      tester,
+      _invite(sealedKey: List.generate(32, (i) => i + 5)).toQrString(),
+    );
     expect(find.byType(JoinPreviewDialog), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
   testWidgets('aborts with SnackBar when confirm throws', (tester) async {
     pairing.confirmError = Exception('confirm failed');
-    await triggerJoin(tester, _invite(sealedKey: List.generate(32, (i) => i + 5)).toQrString());
+    await triggerJoin(
+      tester,
+      _invite(sealedKey: List.generate(32, (i) => i + 5)).toQrString(),
+    );
     expect(find.byType(JoinPreviewDialog), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
-  testWidgets('aborts with SnackBar on non-32-byte legacy publicKey', (tester) async {
-    final l10n = await triggerJoin(tester, _invite(publicKey: [1, 2, 3]).toQrString());
+  testWidgets('aborts with SnackBar on non-32-byte legacy publicKey', (
+    tester,
+  ) async {
+    final l10n = await triggerJoin(
+      tester,
+      _invite(publicKey: [1, 2, 3]).toQrString(),
+    );
     expect(find.byType(JoinPreviewDialog), findsNothing);
     expect(find.text(l10n.householdInvalidInviteError), findsOneWidget);
   });
 
-  testWidgets('shows SnackBar when post-join syncNow returns Err', (tester) async {
+  testWidgets('shows SnackBar when post-join syncNow returns Err', (
+    tester,
+  ) async {
     transport.syncResult = const Err(NetworkFailure(isOffline: true));
     final l10n = await triggerJoin(tester, _invite().toQrString());
     final btn = find.text('Entrar na casa');
     await tester.ensureVisible(btn);
     await tester.tap(btn);
     await tester.pumpAndSettle();
-    expect(find.text(l10n.householdSyncFailure(l10n.householdErrorNoInternet)), findsOneWidget);
+    expect(
+      find.text(l10n.householdSyncFailure(l10n.householdErrorNoInternet)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows SnackBar when post-join syncNow throws', (tester) async {

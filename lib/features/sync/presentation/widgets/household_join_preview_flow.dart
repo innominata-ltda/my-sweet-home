@@ -132,9 +132,7 @@ Future<void> openHouseholdJoinPreview({
           onRemoteFolderUpdated(folderId);
         }
         ref.invalidate(householdStreamProvider);
-        unawaited(
-          _runPostJoinSync(ref: ref, loc: loc, messenger: messenger),
-        );
+        unawaited(_runPostJoinSync(ref: ref, loc: loc, messenger: messenger));
         onJoined();
       },
     ),
