@@ -55,7 +55,14 @@ void _reportError(
   if (onError != null) {
     onError(error, stackTrace);
   } else if (kDebugMode) {
-    debugPrint('Notification initialization failed: $error');
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'notifications',
+        context: ErrorDescription('during notification initialization'),
+      ),
+    );
   }
 }
 
