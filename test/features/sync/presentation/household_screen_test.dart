@@ -115,7 +115,11 @@ class FailingCreateHouseholdUseCase extends CreateHouseholdUseCase {
 class FailingLeaveHouseholdUseCase extends LeaveHouseholdUseCase {
   final Failure? failure;
   final Object? exception;
-  FailingLeaveHouseholdUseCase(super.repository, {this.failure, this.exception});
+  FailingLeaveHouseholdUseCase(
+    super.repository, {
+    this.failure,
+    this.exception,
+  });
 
   @override
   Future<Result<void, Failure>> execute({required bool keepCopy}) async {
@@ -1148,9 +1152,7 @@ void main() {
           failure: const HouseholdFailure('Falha ao sair da casa'),
         );
 
-        await tester.pumpWidget(
-          buildSubject(customLeaveUseCase: failingLeave),
-        );
+        await tester.pumpWidget(buildSubject(customLeaveUseCase: failingLeave));
         await tester.pumpAndSettle();
 
         final leaveBtn = find.byKey(const Key('leave_household_button'));
