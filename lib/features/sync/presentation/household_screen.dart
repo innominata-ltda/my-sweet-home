@@ -24,6 +24,7 @@ import 'package:my_sweet_home/features/sync/presentation/widgets/household_membe
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_pairing_dialogs.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_quick_actions.dart';
 import 'package:my_sweet_home/features/sync/presentation/widgets/household_sync_card.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_sync_status_card.dart';
 
 /// Shared household management screen (P2P sync) (RF-120..127, CA-4.1..4.4).
 class HouseholdScreen extends ConsumerStatefulWidget {
@@ -316,6 +317,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
           hasPending: hasPending,
           l10n: l10n,
         ),
+        HouseholdSyncStatusCard(onRetry: _syncNow),
         const SizedBox(height: Spacing.md),
 
         // 2. Quick actions (Sync, Invite device, Bundles)

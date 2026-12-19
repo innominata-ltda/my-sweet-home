@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household_sync_status.dart';
 
 export 'package:my_sweet_home/features/sync/data/household_repository_provider.dart'
     show
@@ -34,4 +35,16 @@ final householdMembersStreamProvider = StreamProvider<List<Member>>((ref) {
 final householdPendingChangesProvider = FutureProvider<bool>((ref) {
   final repo = ref.watch(householdRepositoryProvider);
   return repo.hasPendingLocalChanges().then((r) => r.valueOrNull ?? false);
+});
+
+final householdSyncStatusProvider = StreamProvider<HouseholdSyncStatus>((
+  ref,
+) async* {
+  try {
+    final coordinator = ref.watch(householdSyncCoordinatorProvider);
+    yield coordinator.currentStatus;
+    yield* coordinator.statusStream;
+  } catch (_) {
+    yield const HouseholdSyncStatus();
+  }
 });

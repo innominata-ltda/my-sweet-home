@@ -2238,6 +2238,36 @@
     }
   },
   "householdSyncNoPeersFound": "No other devices found on the local network right now.",
+  "householdSyncPhaseConnecting": "Connecting...",
+  "householdSyncPhaseSending": "Sending changes...",
+  "householdSyncPhaseReceiving": "Receiving changes...",
+  "householdSyncLastSyncedAt": "Last synced at {time}",
+  "@householdSyncLastSyncedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "householdSyncSummarySent": "Sent: {items}",
+  "@householdSyncSummarySent": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "householdSyncSummaryReceived": "Received: {items}",
+  "@householdSyncSummaryReceived": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "householdSyncSummaryNoChanges": "No changes sent or received.",
+  "householdSyncRetryButton": "Retry",
+  "householdSyncAreaOther": "Other",
   "householdLoadError": "Error loading household data: {error}",
   "@householdLoadError": {
     "placeholders": {
