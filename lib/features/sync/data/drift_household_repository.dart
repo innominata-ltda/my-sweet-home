@@ -298,36 +298,75 @@ class DriftHouseholdRepository implements HouseholdRepository {
     }
   }
 
+  /// Foreign-key-safe deletion order for wiping shared and derived household
+  /// data while keeping base catalog rows (`products`, `product_aliases`).
+  static const List<String> _wipeOrder = [
+    'price_points',
+    'bill_payments',
+    'expenses',
+    'purchase_items',
+    'purchases',
+    'budgets',
+    'bills',
+    'shopping_items',
+    'shopping_lists',
+    'recipe_ingredients',
+    'recipe_tags',
+    'recipes',
+    'stock_items',
+    'checklist_items',
+    'tasks',
+    'recurring_rules',
+    'stores',
+    'categories',
+  ];
+
   @override
   Future<Result<void, Failure>> leaveHousehold({required bool keepCopy}) async {
     try {
       final household = (await getHousehold()).valueOrNull;
       if (household == null) return const Ok(null);
 
+      final updatedTables = <TableUpdate>{
+        const TableUpdate('sync_household', kind: UpdateKind.update),
+        const TableUpdate('sync_members', kind: UpdateKind.delete),
+        const TableUpdate('sync_column_versions', kind: UpdateKind.delete),
+        const TableUpdate('sync_peer_vectors', kind: UpdateKind.delete),
+      };
+
       await _db.transaction(() async {
         if (!keepCopy) {
-          // Apagar dados compartilhados (CA-7.3)
-          for (final spec in _registry.tables) {
-            if (spec.derived) continue;
-            // Do not delete base products catalog
-            if (spec.table != 'products' && spec.table != 'product_aliases') {
-              await _db.customStatement('DELETE FROM ${spec.table}');
-            }
+          // Break links from preserved catalog and cyclic purchase/expense FKs
+          await _db.customStatement(
+            'UPDATE products SET category_id = NULL WHERE category_id IS NOT NULL',
+          );
+          await _db.customStatement(
+            'UPDATE purchases SET expense_id = NULL WHERE expense_id IS NOT NULL',
+          );
+          updatedTables.add(
+            const TableUpdate('products', kind: UpdateKind.update),
+          );
+
+          for (final table in _wipeOrder) {
+            await _db.customStatement('DELETE FROM $table');
+            updatedTables.add(TableUpdate(table, kind: UpdateKind.delete));
           }
         }
 
-        // Desativar a casa
+        // Deactivate the household
         await (_db.update(_db.syncHouseholds)
               ..where((tbl) => tbl.id.equals(household.id)))
             .write(const SyncHouseholdsCompanion(active: Value(false)));
 
-        // Limpar membros e metadados de sync
+        // Clear members and sync metadata
         await _db.delete(_db.syncMembers).go();
         await _db.customStatement('DELETE FROM sync_column_versions');
         await _db.customStatement('DELETE FROM sync_peer_vectors');
       });
 
-      // Apagar chave segura e revogar consentimento
+      _db.notifyUpdates(updatedTables);
+
+      // Wipe secure key and revoke sync consent
       await _keyStore.wipe();
       await _settingsRepository.setHouseholdSyncAllowed(false);
       await _settingsRepository.setMemberAnnounced(false);
