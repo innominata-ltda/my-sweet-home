@@ -41,10 +41,12 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   ProviderSubscription<bool>? _visualEffectsSub;
   ProviderSubscription<bool>? _hideWidgetValuesSub;
+  ProviderSubscription<bool>? _syncNotificationsSub;
   bool _visualEffects = true;
   bool _hideWidgetValues = false;
   bool _deleteReceiptPhoto = true;
   bool _retentionNotifications = true;
+  bool _syncNotifications = true;
   String _appLocale = AppLocaleRegistry.systemLocaleId;
   String _receiptFormat = ReceiptFormatCatalog.autoFormatId;
   bool _loaded = false;
@@ -61,6 +63,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void dispose() {
     _visualEffectsSub?.close();
     _hideWidgetValuesSub?.close();
+    _syncNotificationsSub?.close();
     super.dispose();
   }
 
@@ -87,6 +90,16 @@ class _SettingsPageState extends State<SettingsPage> {
         }
       });
       _hideWidgetValues = container.read(hideValuesEnabledProvider);
+
+      _syncNotificationsSub = container.listen<bool>(
+        syncNotificationsEnabledProvider,
+        (prev, next) {
+          if (mounted) {
+            setState(() => _syncNotifications = next);
+          }
+        },
+      );
+      _syncNotifications = container.read(syncNotificationsEnabledProvider);
 
       final repo = container.read(settingsRepositoryProvider);
       repo.isDeleteReceiptPhotoEnabled().then((v) {
@@ -174,6 +187,17 @@ class _SettingsPageState extends State<SettingsPage> {
       persist: (container) => container
           .read(retentionNotificationCoordinatorProvider)
           .onSettingChanged(value),
+    );
+  }
+
+  Future<void> _toggleSyncNotifications(bool value) async {
+    final previous = _syncNotifications;
+    await _runSettingChange(
+      apply: () => _syncNotifications = value,
+      rollback: () => _syncNotifications = previous,
+      persist: (container) => container
+          .read(syncNotificationsEnabledProvider.notifier)
+          .setEnabled(value),
     );
   }
 
@@ -358,6 +382,14 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: Text(l10n.settingsRetentionNotificationsSubtitle),
             value: _retentionNotifications,
             onChanged: _toggleRetentionNotifications,
+          ),
+          SwitchListTile(
+            key: const Key('settings_sync_notifications_switch'),
+            secondary: const Icon(AppIcons.household),
+            title: Text(l10n.settingsSyncNotificationsTitle),
+            subtitle: Text(l10n.settingsSyncNotificationsSubtitle),
+            value: _syncNotifications,
+            onChanged: _toggleSyncNotifications,
           ),
           ListTile(
             key: const Key('settings_tutorial_tile'),

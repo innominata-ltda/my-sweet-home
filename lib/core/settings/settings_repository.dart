@@ -104,6 +104,14 @@ abstract interface class SettingsRepository {
   /// Persists whether Fibonacci retention reminders are enabled.
   Future<void> setRetentionNotificationsEnabled(bool value);
 
+  /// Returns `true` if local notifications for household sync events are enabled.
+  ///
+  /// Default: `true`.
+  Future<bool> isSyncNotificationsEnabled();
+
+  /// Persists whether local notifications for household sync events are enabled.
+  Future<void> setSyncNotificationsEnabled(bool value);
+
   /// Returns the last recorded timestamp when the app was opened or resumed.
   Future<DateTime?> getLastAppOpenTimestamp();
 

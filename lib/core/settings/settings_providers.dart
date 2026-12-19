@@ -167,3 +167,24 @@ class HideValuesNotifier extends Notifier<bool>
 final hideValuesEnabledProvider = NotifierProvider<HideValuesNotifier, bool>(
   HideValuesNotifier.new,
 );
+
+/// Notifier for household sync local notifications preference.
+class SyncNotificationsNotifier extends Notifier<bool>
+    with _PersistedSettingNotifier<bool> {
+  @override
+  bool build() {
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.isSyncNotificationsEnabled());
+    return true;
+  }
+
+  /// Updates [state] and persists the preference via [SettingsRepository].
+  Future<void> setEnabled(bool enabled) =>
+      persistSetting(enabled, (repo, v) => repo.setSyncNotificationsEnabled(v));
+}
+
+/// Provider exposing whether household sync local notifications are enabled.
+final syncNotificationsEnabledProvider =
+    NotifierProvider<SyncNotificationsNotifier, bool>(
+      SyncNotificationsNotifier.new,
+    );

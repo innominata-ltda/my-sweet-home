@@ -158,6 +158,16 @@ void main() {
       },
     );
 
+    test('sync_notifications_enabled defaults to true and persists', () async {
+      expect(await repository.isSyncNotificationsEnabled(), isTrue);
+
+      await repository.setSyncNotificationsEnabled(false);
+      expect(await repository.isSyncNotificationsEnabled(), isFalse);
+
+      await repository.setSyncNotificationsEnabled(true);
+      expect(await repository.isSyncNotificationsEnabled(), isTrue);
+    });
+
     test(
       'last_app_open_timestamp defaults to null and roundtrips ISO 8601',
       () async {
