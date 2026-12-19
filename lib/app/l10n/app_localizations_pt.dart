@@ -3785,4 +3785,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String billReminderDueTodayBody(String title) {
     return '$title vence hoje.';
   }
+
+  @override
+  String get settingsSyncNotificationsTitle =>
+      'Notificações de sincronização da casa';
+
+  @override
+  String get settingsSyncNotificationsSubtitle =>
+      'Avisar quando chegarem atualizações, falhas repetidas ou um novo membro entrar';
+
+  @override
+  String get syncNotificationUpdatedTitle => 'Casa atualizada';
+
+  @override
+  String syncNotificationUpdatedBody(int count) {
+    return '$count alterações recebidas da sua casa.';
+  }
+
+  @override
+  String get syncNotificationFailedTitle => 'Falha na sincronização da casa';
+
+  @override
+  String get syncNotificationFailedBody =>
+      'Não foi possível sincronizar sua casa após várias tentativas.';
+
+  @override
+  String get syncNotificationMemberJoinedTitle => 'Novo membro na casa';
+
+  @override
+  String syncNotificationMemberJoinedBody(String name) {
+    return '$name entrou na sua casa.';
+  }
 }

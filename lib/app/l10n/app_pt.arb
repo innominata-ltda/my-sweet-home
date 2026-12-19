@@ -2308,5 +2308,27 @@
         "type": "String"
       }
     }
+  },
+  "settingsSyncNotificationsTitle": "Notificações de sincronização da casa",
+  "settingsSyncNotificationsSubtitle": "Avisar quando chegarem atualizações, falhas repetidas ou um novo membro entrar",
+  "syncNotificationUpdatedTitle": "Casa atualizada",
+  "syncNotificationUpdatedBody": "{count} alterações recebidas da sua casa.",
+  "@syncNotificationUpdatedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNotificationFailedTitle": "Falha na sincronização da casa",
+  "syncNotificationFailedBody": "Não foi possível sincronizar sua casa após várias tentativas.",
+  "syncNotificationMemberJoinedTitle": "Novo membro na casa",
+  "syncNotificationMemberJoinedBody": "{name} entrou na sua casa.",
+  "@syncNotificationMemberJoinedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }
