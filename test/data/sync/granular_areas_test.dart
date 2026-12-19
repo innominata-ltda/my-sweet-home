@@ -46,14 +46,58 @@ void main() {
     });
 
     test('isTableInAreas filters granular tables and derived tables', () {
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'shopping_lists', {SyncArea.shopping}), isTrue);
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'shopping_lists', {SyncArea.tasks}), isFalse);
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'bill_payments', {SyncArea.bills}), isTrue);
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'expenses', {SyncArea.bills}), isFalse);
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'recurring_rules', {SyncArea.shopping}), isFalse);
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'recurring_rules', {SyncArea.tasks}), isTrue);
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'price_points', SyncArea.functionalAreas), isFalse);
-      expect(SyncTableRegistryImpl.isTableInAreas(registry, 'unknown_table', SyncArea.functionalAreas), isFalse);
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(registry, 'shopping_lists', {
+          SyncArea.shopping,
+        }),
+        isTrue,
+      );
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(registry, 'shopping_lists', {
+          SyncArea.tasks,
+        }),
+        isFalse,
+      );
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(registry, 'bill_payments', {
+          SyncArea.bills,
+        }),
+        isTrue,
+      );
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(registry, 'expenses', {
+          SyncArea.bills,
+        }),
+        isFalse,
+      );
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(registry, 'recurring_rules', {
+          SyncArea.shopping,
+        }),
+        isFalse,
+      );
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(registry, 'recurring_rules', {
+          SyncArea.tasks,
+        }),
+        isTrue,
+      );
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(
+          registry,
+          'price_points',
+          SyncArea.functionalAreas,
+        ),
+        isFalse,
+      );
+      expect(
+        SyncTableRegistryImpl.isTableInAreas(
+          registry,
+          'unknown_table',
+          SyncArea.functionalAreas,
+        ),
+        isFalse,
+      );
     });
 
     test('parseInviteSharedAreas expands legacy and granular payloads', () {
