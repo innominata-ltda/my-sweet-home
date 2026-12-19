@@ -328,8 +328,13 @@ class ChangeCapture {
     required String localSiteId,
     List<SyncArea> sharedAreas = const [
       SyncArea.catalog,
-      SyncArea.home,
-      SyncArea.finance,
+      SyncArea.shopping,
+      SyncArea.checklist,
+      SyncArea.tasks,
+      SyncArea.recipes,
+      SyncArea.stock,
+      SyncArea.bills,
+      SyncArea.expenses,
     ],
   }) async {
     final nowIso = clock.nowUtc().toIso8601String();

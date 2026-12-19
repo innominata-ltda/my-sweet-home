@@ -1059,6 +1059,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get householdAreaFinance => 'Finanças (Despesas, Contas, Preços)';
 
   @override
+  String get householdAreaShopping => 'Compras';
+
+  @override
+  String get householdAreaChecklist => 'Checklist';
+
+  @override
+  String get householdAreaTasks => 'Tarefas';
+
+  @override
+  String get householdAreaRecipes => 'Receitas';
+
+  @override
+  String get householdAreaStock => 'Estoque';
+
+  @override
+  String get householdAreaBills => 'Contas';
+
+  @override
+  String get householdAreaExpenses => 'Despesas e Orçamentos';
+
+  @override
+  String get householdAreasCatalogNote =>
+      'O catálogo (produtos, sinônimos, lojas e categorias) é sincronizado automaticamente enquanto qualquer domínio estiver ativo.';
+
+  @override
   String get householdPairingTitle => 'Conectar aparelho';
 
   @override
@@ -1508,6 +1533,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAboutSubtitle => 'Informações sobre o aplicativo';
+
+  @override
+  String get settingsSaveError =>
+      'Não foi possível salvar a configuração. Tente novamente.';
 
   @override
   String get backupMenuExportTitle => 'Exportar Backup';
@@ -3729,5 +3758,62 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String householdLoadError(String error) {
     return 'Erro ao carregar dados da casa: $error';
+  }
+
+  @override
+  String get notificationChannelRemindersName => 'Lembretes';
+
+  @override
+  String get notificationChannelRemindersDescription =>
+      'Lembretes de vencimento e notificações';
+
+  @override
+  String get taskReminderNotificationTitle => 'Lembrete de tarefa';
+
+  @override
+  String get billReminderAdvanceTitle => 'Conta a vencer';
+
+  @override
+  String billReminderAdvanceBody(String title, int days) {
+    return '$title vence em $days dias.';
+  }
+
+  @override
+  String get billReminderDueTodayTitle => 'Conta vence hoje';
+
+  @override
+  String billReminderDueTodayBody(String title) {
+    return '$title vence hoje.';
+  }
+
+  @override
+  String get settingsSyncNotificationsTitle =>
+      'Notificações de sincronização da casa';
+
+  @override
+  String get settingsSyncNotificationsSubtitle =>
+      'Avisar quando chegarem atualizações, falhas repetidas ou um novo membro entrar';
+
+  @override
+  String get syncNotificationUpdatedTitle => 'Casa atualizada';
+
+  @override
+  String syncNotificationUpdatedBody(int count) {
+    return '$count alterações recebidas da sua casa.';
+  }
+
+  @override
+  String get syncNotificationFailedTitle => 'Falha na sincronização da casa';
+
+  @override
+  String get syncNotificationFailedBody =>
+      'Não foi possível sincronizar sua casa após várias tentativas.';
+
+  @override
+  String get syncNotificationMemberJoinedTitle => 'Novo membro na casa';
+
+  @override
+  String syncNotificationMemberJoinedBody(String name) {
+    return '$name entrou na sua casa.';
   }
 }

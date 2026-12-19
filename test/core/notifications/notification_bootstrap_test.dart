@@ -8,6 +8,7 @@ import 'package:my_sweet_home/core/notifications/local_notification_scheduler.da
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
+import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class _MockPlugin extends Mock implements FlutterLocalNotificationsPlugin {}
@@ -17,6 +18,14 @@ class _MockAndroidPlugin extends Mock
 
 class _MockIosPlugin extends Mock
     implements IOSFlutterLocalNotificationsPlugin {}
+
+final class _ThrowingClock extends Clock {
+  @override
+  DateTime nowLocal() => throw StateError('clock unavailable');
+
+  @override
+  DateTime nowUtc() => throw StateError('clock unavailable');
+}
 
 void main() {
   setUpAll(() {
@@ -93,6 +102,72 @@ void main() {
         completes,
       );
     });
+
+    test(
+      'reports plugin initialization error via onError without throwing',
+      () async {
+        final plugin = _MockPlugin();
+        final error = Exception('Plugin init failed');
+        when(
+          () => plugin.initialize(
+            settings: any(named: 'settings'),
+            onDidReceiveNotificationResponse: any(
+              named: 'onDidReceiveNotificationResponse',
+            ),
+          ),
+        ).thenThrow(error);
+
+        Object? reportedError;
+        StackTrace? reportedStack;
+        await expectLater(
+          initializeLocalNotifications(
+            plugin,
+            timezoneLoader: () async => 'UTC',
+            onError: (e, st) {
+              reportedError = e;
+              reportedStack = st;
+            },
+          ),
+          completes,
+        );
+
+        expect(reportedError, same(error));
+        expect(reportedStack, isNotNull);
+      },
+    );
+
+    test(
+      'reports timezone initialization error via onError without throwing',
+      () async {
+        final plugin = _MockPlugin();
+        when(
+          () => plugin.initialize(
+            settings: any(named: 'settings'),
+            onDidReceiveNotificationResponse: any(
+              named: 'onDidReceiveNotificationResponse',
+            ),
+          ),
+        ).thenAnswer((_) async => true);
+
+        Object? reportedError;
+        StackTrace? reportedStack;
+        await expectLater(
+          initializeLocalNotifications(
+            plugin,
+            timezoneLoader: () async => null,
+            clock: _ThrowingClock(),
+            onError: (e, st) {
+              reportedError = e;
+              reportedStack = st;
+            },
+          ),
+          completes,
+        );
+
+        expect(reportedError, isA<StateError>());
+        expect(reportedStack, isNotNull);
+      },
+    );
   });
 
   group('LocalNotificationScheduler.requestPermission', () {
@@ -253,6 +328,44 @@ void main() {
       );
       expect(await adapter.canScheduleExact(), isFalse);
       await expectLater(adapter.openSettings(), completes);
+    });
+  });
+
+  group('resolveNotificationRoute', () {
+    test('returns allowlisted routes verbatim and trims whitespace', () {
+      for (final route in kAllowedNotificationRoutes) {
+        expect(resolveNotificationRoute(route), route);
+      }
+      expect(resolveNotificationRoute('  /tarefas  '), '/tarefas');
+      expect(resolveNotificationRoute('/contas'), '/contas');
+      expect(resolveNotificationRoute('/settings/casa'), '/settings/casa');
+    });
+
+    test('returns null for null, blank, or non-allowlisted payloads', () {
+      expect(resolveNotificationRoute(null), isNull);
+      expect(resolveNotificationRoute(''), isNull);
+      expect(resolveNotificationRoute('   '), isNull);
+      expect(resolveNotificationRoute('/unknown'), isNull);
+      expect(resolveNotificationRoute('/settings/backup/apagar-tudo'), isNull);
+      expect(resolveNotificationRoute('https://example.com'), isNull);
+      expect(resolveNotificationRoute('mshwidget://bills'), isNull);
+    });
+  });
+
+  group('notification tap handler dispatch', () {
+    test('dispatches payload to registered handler and clears cleanly', () {
+      final previous = notificationTapHandler;
+      addTearDown(() => setNotificationTapHandler(previous));
+
+      String? received;
+      setNotificationTapHandler((payload) => received = payload);
+      dispatchNotificationTap('/tarefas');
+      expect(received, '/tarefas');
+
+      setNotificationTapHandler(null);
+      received = null;
+      expect(() => dispatchNotificationTap('/contas'), returnsNormally);
+      expect(received, isNull);
     });
   });
 }

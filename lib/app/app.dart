@@ -12,6 +12,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
@@ -37,8 +38,10 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   late final AppLifecycleCoordinator _lifecycleCoordinator;
   StreamSubscription<Uri?>? _widgetClickSub;
   HomeWidgetBackgroundHandler? _previousBackgroundHandler;
+  NotificationTapHandler? _previousNotificationTapHandler;
   HomeWidgetReactiveSync? _reactiveWidgetSync;
   HouseholdSyncCoordinator? _householdSyncCoordinator;
+  String? _lastSyncedPaletteId;
 
   @override
   void initState() {
@@ -78,13 +81,17 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
           onDispose: _disposeHomeWidgets,
         ),
         AppLifecycleParticipant(
+          onInit: _initNotificationTapListener,
+          onDispose: _disposeNotificationTapListener,
+        ),
+        AppLifecycleParticipant(
           onInit: _initReactiveWidgetSync,
           onDispose: _disposeReactiveWidgetSync,
         ),
         AppLifecycleParticipant(
           onInit: _initHouseholdSync,
           onResume: () => _householdSyncCoordinator?.onAppResumed(),
-          onDispose: () => _householdSyncCoordinator = null,
+          onDispose: _disposeHouseholdSync,
         ),
         AppLifecycleParticipant(
           onInit: () => ref.read(calendarSyncCoordinatorProvider),
@@ -106,6 +113,11 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     final coordinator = ref.read(householdSyncCoordinatorProvider);
     coordinator.start();
     _householdSyncCoordinator = coordinator;
+    ref.read(householdSyncNotificationCoordinatorProvider).start();
+  }
+
+  void _disposeHouseholdSync() {
+    _householdSyncCoordinator = null;
   }
 
   void _initReactiveWidgetSync() {
@@ -169,8 +181,52 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     }
   }
 
-  Future<void> _syncHomeWidgets() =>
-      ref.read(homeWidgetSyncCoordinatorProvider).syncAll();
+  void _initNotificationTapListener() {
+    _previousNotificationTapHandler ??= notificationTapHandler;
+    setNotificationTapHandler(_routeFromNotificationPayload);
+  }
+
+  void _disposeNotificationTapListener() {
+    setNotificationTapHandler(_previousNotificationTapHandler);
+    _previousNotificationTapHandler = null;
+  }
+
+  void _routeFromNotificationPayload(String? payload) {
+    if (!mounted) return;
+    final route = resolveNotificationRoute(payload);
+    if (route == null) return;
+    try {
+      final router = widget.router ?? ref.read<GoRouter>(appRouterProvider);
+      router.go(route);
+    } catch (_) {
+      // Ignored in isolated widget tests without router/database overrides.
+    }
+  }
+
+  Future<void> _syncHomeWidgets() async {
+    final coordinator = ref.read(homeWidgetSyncCoordinatorProvider);
+    final palette = _resolveActivePalette();
+    if (_lastSyncedPaletteId != palette.id) {
+      _lastSyncedPaletteId = palette.id;
+      await coordinator.syncTheme(palette);
+    }
+    await coordinator.syncAll();
+  }
+
+  AppPalette _resolveActivePalette() {
+    try {
+      final mascotConfigAsync = ref.read(mascotConfigStreamProvider);
+      return mascotConfigAsync.maybeWhen(
+        data: (config) => AppPalette.fromId(config.palette.name),
+        orElse: () => AppPalette.rose,
+      );
+    } catch (_) {
+      return AppPalette.rose;
+    }
+  }
+
+  Future<void> _syncWidgetTheme(AppPalette palette) =>
+      ref.read(homeWidgetSyncCoordinatorProvider).syncTheme(palette);
 
   Future<void> _scheduleRetention() =>
       ref.read(retentionNotificationCoordinatorProvider).onAppOpenedOrResumed();
@@ -186,6 +242,14 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
         data: (config) => AppPalette.fromId(config.palette.name),
         orElse: () => AppPalette.rose,
       );
+      if (mascotConfigAsync.hasValue && _lastSyncedPaletteId != palette.id) {
+        final nextPalette = palette;
+        _lastSyncedPaletteId = nextPalette.id;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(_syncWidgetTheme(nextPalette));
+        });
+      }
     } catch (_) {
       palette = AppPalette.rose;
     }

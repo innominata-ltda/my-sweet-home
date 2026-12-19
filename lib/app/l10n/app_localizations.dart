@@ -1925,6 +1925,54 @@ abstract class AppLocalizations {
   /// **'Finanças (Despesas, Contas, Preços)'**
   String get householdAreaFinance;
 
+  /// No description provided for @householdAreaShopping.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compras'**
+  String get householdAreaShopping;
+
+  /// No description provided for @householdAreaChecklist.
+  ///
+  /// In pt, this message translates to:
+  /// **'Checklist'**
+  String get householdAreaChecklist;
+
+  /// No description provided for @householdAreaTasks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarefas'**
+  String get householdAreaTasks;
+
+  /// No description provided for @householdAreaRecipes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Receitas'**
+  String get householdAreaRecipes;
+
+  /// No description provided for @householdAreaStock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estoque'**
+  String get householdAreaStock;
+
+  /// No description provided for @householdAreaBills.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas'**
+  String get householdAreaBills;
+
+  /// No description provided for @householdAreaExpenses.
+  ///
+  /// In pt, this message translates to:
+  /// **'Despesas e Orçamentos'**
+  String get householdAreaExpenses;
+
+  /// No description provided for @householdAreasCatalogNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O catálogo (produtos, sinônimos, lojas e categorias) é sincronizado automaticamente enquanto qualquer domínio estiver ativo.'**
+  String get householdAreasCatalogNote;
+
   /// No description provided for @householdPairingTitle.
   ///
   /// In pt, this message translates to:
@@ -2728,6 +2776,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Informações sobre o aplicativo'**
   String get settingsAboutSubtitle;
+
+  /// No description provided for @settingsSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar a configuração. Tente novamente.'**
+  String get settingsSaveError;
 
   /// No description provided for @backupMenuExportTitle.
   ///
@@ -6514,6 +6568,96 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Erro ao carregar dados da casa: {error}'**
   String householdLoadError(String error);
+
+  /// No description provided for @notificationChannelRemindersName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes'**
+  String get notificationChannelRemindersName;
+
+  /// No description provided for @notificationChannelRemindersDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de vencimento e notificações'**
+  String get notificationChannelRemindersDescription;
+
+  /// No description provided for @taskReminderNotificationTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete de tarefa'**
+  String get taskReminderNotificationTitle;
+
+  /// No description provided for @billReminderAdvanceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta a vencer'**
+  String get billReminderAdvanceTitle;
+
+  /// No description provided for @billReminderAdvanceBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{title} vence em {days} dias.'**
+  String billReminderAdvanceBody(String title, int days);
+
+  /// No description provided for @billReminderDueTodayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta vence hoje'**
+  String get billReminderDueTodayTitle;
+
+  /// No description provided for @billReminderDueTodayBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{title} vence hoje.'**
+  String billReminderDueTodayBody(String title);
+
+  /// No description provided for @settingsSyncNotificationsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notificações de sincronização da casa'**
+  String get settingsSyncNotificationsTitle;
+
+  /// No description provided for @settingsSyncNotificationsSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisar quando chegarem atualizações, falhas repetidas ou um novo membro entrar'**
+  String get settingsSyncNotificationsSubtitle;
+
+  /// No description provided for @syncNotificationUpdatedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Casa atualizada'**
+  String get syncNotificationUpdatedTitle;
+
+  /// No description provided for @syncNotificationUpdatedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} alterações recebidas da sua casa.'**
+  String syncNotificationUpdatedBody(int count);
+
+  /// No description provided for @syncNotificationFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha na sincronização da casa'**
+  String get syncNotificationFailedTitle;
+
+  /// No description provided for @syncNotificationFailedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível sincronizar sua casa após várias tentativas.'**
+  String get syncNotificationFailedBody;
+
+  /// No description provided for @syncNotificationMemberJoinedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo membro na casa'**
+  String get syncNotificationMemberJoinedTitle;
+
+  /// No description provided for @syncNotificationMemberJoinedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} entrou na sua casa.'**
+  String syncNotificationMemberJoinedBody(String name);
 }
 
 class _AppLocalizationsDelegate

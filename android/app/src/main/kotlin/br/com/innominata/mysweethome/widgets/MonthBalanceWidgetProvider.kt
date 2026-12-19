@@ -34,9 +34,10 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         for (appWidgetId in appWidgetIds) {
             val size = readWidgetSize(appWidgetManager, appWidgetId)
-            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size))
+            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size, theme))
         }
     }
 
@@ -44,8 +45,19 @@ class MonthBalanceWidgetProvider : BaseHomeWidgetProvider() {
         context: Context,
         snapshot: WidgetSnapshot?,
         size: WidgetSize = WidgetSize(0, 0),
+        theme: WidgetThemeColors = WidgetTheme.fromResources(context),
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_month_balance)
+        theme.applyCardBackground(views, R.id.widget_month_balance_root)
+        theme.applyBadge(views, R.id.widget_month_balance_budget_badge)
+        views.setTextColor(R.id.widget_month_balance_month, theme.textSecondary)
+        views.setTextColor(R.id.widget_month_balance_add, theme.primary)
+        views.setTextColor(R.id.widget_month_balance_spent_label, theme.textSecondary)
+        views.setTextColor(R.id.widget_month_balance_spent_value, theme.textPrimary)
+        views.setTextColor(R.id.widget_month_balance_budget_limit, theme.textSecondary)
+        theme.applyProgressTint(views, R.id.widget_month_balance_progress_ok)
+        theme.applyProgressTint(views, R.id.widget_month_balance_progress_warning)
+        theme.applyProgressTint(views, R.id.widget_month_balance_progress_exceeded)
         val expensesIntent = createLaunchPendingIntent(context, URI_EXPENSES)
         val budgetIntent = createLaunchPendingIntent(context, URI_BUDGET)
 

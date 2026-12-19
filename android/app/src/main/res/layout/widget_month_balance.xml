@@ -43,11 +43,11 @@
                 android:layout_marginStart="4dp"
                 android:contentDescription="@string/widget_quick_add_cd"
                 android:gravity="center"
-                android:minHeight="36dp"
-                android:minWidth="36dp"
+                android:minHeight="44dp"
+                android:minWidth="44dp"
                 android:text="+"
                 android:textColor="@color/widget_primary"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>
 

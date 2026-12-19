@@ -587,6 +587,14 @@
   "householdAreasTitle": "Shared areas",
   "householdAreaHome": "Home (Tasks, Stock, Recipes)",
   "householdAreaFinance": "Finances (Expenses, Bills, Prices)",
+  "householdAreaShopping": "Shopping",
+  "householdAreaChecklist": "Checklist",
+  "householdAreaTasks": "Tasks",
+  "householdAreaRecipes": "Recipes",
+  "householdAreaStock": "Stock",
+  "householdAreaBills": "Bills",
+  "householdAreaExpenses": "Expenses & Budgets",
+  "householdAreasCatalogNote": "Catalog metadata (products, aliases, stores, categories) syncs automatically while any domain is enabled.",
   "householdPairingTitle": "Connect device",
   "householdPairingScanPrompt": "Point the camera at the QR code on the other device",
   "householdPairingShowPrompt": "Show this QR code on the device you want to connect",
@@ -789,6 +797,7 @@
   "settingsSectionHelp": "Help & About",
   "settingsAboutTitle": "About",
   "settingsAboutSubtitle": "Information about the app",
+  "settingsSaveError": "Could not save setting. Please try again.",
   "backupMenuExportTitle": "Export Backup",
   "backupMenuExportSubtitle": "Generate an encrypted file with your data",
   "backupMenuImportTitle": "Import Backup",
@@ -2272,6 +2281,52 @@
   "@householdLoadError": {
     "placeholders": {
       "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationChannelRemindersName": "Reminders",
+  "notificationChannelRemindersDescription": "Due date reminders and notifications",
+  "taskReminderNotificationTitle": "Task reminder",
+  "billReminderAdvanceTitle": "Bill due soon",
+  "billReminderAdvanceBody": "{title} is due in {days} days.",
+  "@billReminderAdvanceBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billReminderDueTodayTitle": "Bill due today",
+  "billReminderDueTodayBody": "{title} is due today.",
+  "@billReminderDueTodayBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSyncNotificationsTitle": "Household sync notifications",
+  "settingsSyncNotificationsSubtitle": "Alert when updates arrive, sync fails repeatedly, or a member joins",
+  "syncNotificationUpdatedTitle": "Household updated",
+  "syncNotificationUpdatedBody": "{count} changes received from your household.",
+  "@syncNotificationUpdatedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNotificationFailedTitle": "Household sync failed",
+  "syncNotificationFailedBody": "Could not sync your household after multiple attempts.",
+  "syncNotificationMemberJoinedTitle": "New household member",
+  "syncNotificationMemberJoinedBody": "{name} joined your household.",
+  "@syncNotificationMemberJoinedBody": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

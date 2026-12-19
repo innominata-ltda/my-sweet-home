@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
 import 'package:my_sweet_home/core/settings/drift_settings_repository.dart';
@@ -11,61 +12,95 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return DriftSettingsRepository(db, clock: clock);
 });
 
-/// Notifier for visual effects and particles state (RF-014, RNF-001, RNF-002).
-class VisualEffectsNotifier extends Notifier<bool> {
-  @override
-  bool build() {
-    _loadInitial();
-    return true; // Optimistic initial value
+bool _isUnconfiguredDatabaseError(Object error) {
+  if (error is UnimplementedError) return true;
+  if (error is ProviderException) {
+    return _isUnconfiguredDatabaseError(error.exception);
+  }
+  return false;
+}
+
+/// Shared persistence lifecycle for settings notifiers.
+///
+/// Guards against stale initial loads overwriting explicit updates, skips
+/// post-dispose state writes, and rolls back + rethrows real persistence
+/// failures while tolerating an unconfigured `databaseProvider` in isolated
+/// test containers.
+mixin _PersistedSettingNotifier<T> on Notifier<T> {
+  bool _hasExplicitUpdate = false;
+
+  void resetExplicitUpdate() {
+    _hasExplicitUpdate = false;
   }
 
-  Future<void> _loadInitial() async {
+  Future<void> loadInitialSetting(
+    Future<T> Function(SettingsRepository repo) load,
+  ) async {
     try {
       final repo = ref.read(settingsRepositoryProvider);
-      final value = await repo.isVisualEffectsEnabled();
+      final value = await load(repo);
+      if (!ref.mounted || _hasExplicitUpdate) return;
       state = value;
     } catch (_) {
       // Ignored in test environments where databaseProvider is unconfigured.
     }
   }
 
-  Future<void> setEnabled(bool enabled) async {
-    state = enabled;
+  Future<void> persistSetting(
+    T next,
+    Future<void> Function(SettingsRepository repo, T value) save,
+  ) async {
+    final previous = state;
+    _hasExplicitUpdate = true;
+    state = next;
+
+    final SettingsRepository repo;
     try {
-      final repo = ref.read(settingsRepositoryProvider);
-      await repo.setVisualEffectsEnabled(enabled);
-    } catch (_) {}
+      repo = ref.read(settingsRepositoryProvider);
+    } catch (e) {
+      if (_isUnconfiguredDatabaseError(e)) return;
+      if (ref.mounted) state = previous;
+      rethrow;
+    }
+
+    try {
+      await save(repo, next);
+    } catch (_) {
+      if (ref.mounted) state = previous;
+      rethrow;
+    }
   }
+}
+
+/// Notifier for visual effects and particles state (RF-014, RNF-001, RNF-002).
+class VisualEffectsNotifier extends Notifier<bool>
+    with _PersistedSettingNotifier<bool> {
+  @override
+  bool build() {
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.isVisualEffectsEnabled());
+    return true; // Optimistic initial value
+  }
+
+  Future<void> setEnabled(bool enabled) =>
+      persistSetting(enabled, (repo, v) => repo.setVisualEffectsEnabled(v));
 }
 
 final visualEffectsEnabledProvider =
     NotifierProvider<VisualEffectsNotifier, bool>(VisualEffectsNotifier.new);
 
 /// Notifier for onboarding completion state (RF-009).
-class OnboardingCompletedNotifier extends Notifier<bool> {
+class OnboardingCompletedNotifier extends Notifier<bool>
+    with _PersistedSettingNotifier<bool> {
   @override
   bool build() {
-    _loadInitial();
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.isOnboardingCompleted());
     return false;
   }
 
-  Future<void> _loadInitial() async {
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      final value = await repo.isOnboardingCompleted();
-      state = value;
-    } catch (_) {
-      // Ignored in test environments where databaseProvider is unconfigured.
-    }
-  }
-
-  Future<void> setCompleted(bool completed) async {
-    state = completed;
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      await repo.setOnboardingCompleted(completed);
-    } catch (_) {}
-  }
+  Future<void> setCompleted(bool completed) =>
+      persistSetting(completed, (repo, v) => repo.setOnboardingCompleted(v));
 }
 
 final onboardingCompletedProvider =
@@ -74,29 +109,18 @@ final onboardingCompletedProvider =
     );
 
 /// Notifier for the persisted application UI locale ID.
-class AppLocaleNotifier extends Notifier<String> {
+class AppLocaleNotifier extends Notifier<String>
+    with _PersistedSettingNotifier<String> {
   @override
   String build() {
-    _loadInitial();
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.getAppLocale());
     return AppLocaleRegistry.systemLocaleId;
   }
 
-  Future<void> _loadInitial() async {
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      state = await repo.getAppLocale();
-    } catch (_) {
-      // Ignored in test environments where databaseProvider is unconfigured.
-    }
-  }
-
-  Future<void> setLocale(String localeId) async {
+  Future<void> setLocale(String localeId) {
     final normalized = AppLocaleRegistry.normalizeLocaleId(localeId);
-    state = normalized;
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      await repo.setAppLocale(normalized);
-    } catch (_) {}
+    return persistSetting(normalized, (repo, v) => repo.setAppLocale(v));
   }
 }
 
@@ -105,29 +129,18 @@ final appLocaleProvider = NotifierProvider<AppLocaleNotifier, String>(
 );
 
 /// Notifier for the persisted regional receipt OCR format ID.
-class ReceiptFormatNotifier extends Notifier<String> {
+class ReceiptFormatNotifier extends Notifier<String>
+    with _PersistedSettingNotifier<String> {
   @override
   String build() {
-    _loadInitial();
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.getReceiptFormat());
     return ReceiptFormatCatalog.autoFormatId;
   }
 
-  Future<void> _loadInitial() async {
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      state = await repo.getReceiptFormat();
-    } catch (_) {
-      // Ignored in test environments where databaseProvider is unconfigured.
-    }
-  }
-
-  Future<void> setFormat(String formatId) async {
+  Future<void> setFormat(String formatId) {
     final normalized = ReceiptFormatCatalog.normalizeFormatId(formatId);
-    state = normalized;
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      await repo.setReceiptFormat(normalized);
-    } catch (_) {}
+    return persistSetting(normalized, (repo, v) => repo.setReceiptFormat(v));
   }
 }
 
@@ -136,40 +149,42 @@ final receiptFormatProvider = NotifierProvider<ReceiptFormatNotifier, String>(
 );
 
 /// Notifier for hiding monetary values on home screen widgets (RN-253, CA-3.2).
-class HideValuesNotifier extends Notifier<bool> {
-  bool _hasExplicitUpdate = false;
-
+class HideValuesNotifier extends Notifier<bool>
+    with _PersistedSettingNotifier<bool> {
   @override
   bool build() {
-    _hasExplicitUpdate = false;
-    _loadInitial();
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.isHideValuesEnabled());
     return false;
   }
 
-  Future<void> _loadInitial() async {
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      final value = await repo.isHideValuesEnabled();
-      if (!_hasExplicitUpdate) {
-        state = value;
-      }
-    } catch (_) {
-      // Ignored in test environments where databaseProvider is unconfigured.
-    }
-  }
-
   /// Updates [state] and persists the privacy setting via [SettingsRepository].
-  Future<void> setEnabled(bool enabled) async {
-    _hasExplicitUpdate = true;
-    state = enabled;
-    try {
-      final repo = ref.read(settingsRepositoryProvider);
-      await repo.setHideValuesEnabled(enabled);
-    } catch (_) {}
-  }
+  Future<void> setEnabled(bool enabled) =>
+      persistSetting(enabled, (repo, v) => repo.setHideValuesEnabled(v));
 }
 
 /// Provider exposing whether monetary values are masked on home screen widgets.
 final hideValuesEnabledProvider = NotifierProvider<HideValuesNotifier, bool>(
   HideValuesNotifier.new,
 );
+
+/// Notifier for household sync local notifications preference.
+class SyncNotificationsNotifier extends Notifier<bool>
+    with _PersistedSettingNotifier<bool> {
+  @override
+  bool build() {
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.isSyncNotificationsEnabled());
+    return true;
+  }
+
+  /// Updates [state] and persists the preference via [SettingsRepository].
+  Future<void> setEnabled(bool enabled) =>
+      persistSetting(enabled, (repo, v) => repo.setSyncNotificationsEnabled(v));
+}
+
+/// Provider exposing whether household sync local notifications are enabled.
+final syncNotificationsEnabledProvider =
+    NotifierProvider<SyncNotificationsNotifier, bool>(
+      SyncNotificationsNotifier.new,
+    );

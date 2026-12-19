@@ -43,8 +43,27 @@ abstract interface class ReminderPlanner {
   });
 }
 
+typedef BillAdvanceBodyBuilder = String Function(String billTitle, int days);
+typedef BillDueTodayBodyBuilder = String Function(String billTitle);
+
 class DefaultReminderPlanner implements ReminderPlanner {
-  const DefaultReminderPlanner();
+  final String advanceTitle;
+  final BillAdvanceBodyBuilder? advanceBodyBuilder;
+  final String dueTodayTitle;
+  final BillDueTodayBodyBuilder? dueTodayBodyBuilder;
+
+  const DefaultReminderPlanner({
+    this.advanceTitle = 'Bill due soon',
+    this.advanceBodyBuilder,
+    this.dueTodayTitle = 'Bill due today',
+    this.dueTodayBodyBuilder,
+  });
+
+  static String _defaultAdvanceBody(String billTitle, int daysBefore) =>
+      '$billTitle is due in $daysBefore days.';
+
+  static String _defaultDueTodayBody(String billTitle) =>
+      '$billTitle is due today.';
 
   @override
   List<ScheduledNotification> plan({
@@ -60,7 +79,7 @@ class DefaultReminderPlanner implements ReminderPlanner {
 
     final notifications = <ScheduledNotification>[];
 
-    // dueDate vem como um dia exato, geralmente em UTC (00:00:00Z).
+    // dueDate comes as an exact calendar date, usually in UTC (00:00:00Z).
     // Plan notification in local timezone.
     final advanceDate = payment.dueOn.subtract(Duration(days: daysBefore));
     final advanceTime = DateTime(
@@ -74,9 +93,13 @@ class DefaultReminderPlanner implements ReminderPlanner {
       notifications.add(
         ScheduledNotification(
           id: '${payment.id}_advance',
-          title: 'Conta a vencer',
-          body: '$billTitle vence em $daysBefore dias.',
+          title: advanceTitle,
+          body: (advanceBodyBuilder ?? _defaultAdvanceBody)(
+            billTitle,
+            daysBefore,
+          ),
           scheduledAt: quiet.adjust(advanceTime),
+          payload: '/contas',
         ),
       );
     }
@@ -88,9 +111,10 @@ class DefaultReminderPlanner implements ReminderPlanner {
       notifications.add(
         ScheduledNotification(
           id: '${payment.id}_due',
-          title: 'Conta vence hoje',
-          body: '$billTitle vence hoje.',
+          title: dueTodayTitle,
+          body: (dueTodayBodyBuilder ?? _defaultDueTodayBody)(billTitle),
           scheduledAt: quiet.adjust(dueTime),
+          payload: '/contas',
         ),
       );
     }

@@ -137,7 +137,7 @@ void main() {
 
       // Sync only with 'home' area (plus implicit catalog via effectiveAreas)
       final activeAreas = SyncTableRegistryImpl.effectiveAreas({SyncArea.home});
-      expect(activeAreas, equals({SyncArea.home, SyncArea.catalog}));
+      expect(activeAreas, equals({...SyncArea.homeDomains, SyncArea.catalog}));
 
       final changesResult = await sourceA.changesNotCoveredBy(
         peerVectorB,
@@ -587,7 +587,10 @@ void main() {
 
         // User disables Finances area
         activeAreas = SyncTableRegistryImpl.effectiveAreas({SyncArea.home});
-        expect(activeAreas, equals({SyncArea.home, SyncArea.catalog}));
+        expect(
+          activeAreas,
+          equals({...SyncArea.homeDomains, SyncArea.catalog}),
+        );
 
         // Adds new private expense after area disabling
         await dbA

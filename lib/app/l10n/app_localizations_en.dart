@@ -1053,6 +1053,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get householdAreaFinance => 'Finances (Expenses, Bills, Prices)';
 
   @override
+  String get householdAreaShopping => 'Shopping';
+
+  @override
+  String get householdAreaChecklist => 'Checklist';
+
+  @override
+  String get householdAreaTasks => 'Tasks';
+
+  @override
+  String get householdAreaRecipes => 'Recipes';
+
+  @override
+  String get householdAreaStock => 'Stock';
+
+  @override
+  String get householdAreaBills => 'Bills';
+
+  @override
+  String get householdAreaExpenses => 'Expenses & Budgets';
+
+  @override
+  String get householdAreasCatalogNote =>
+      'Catalog metadata (products, aliases, stores, categories) syncs automatically while any domain is enabled.';
+
+  @override
   String get householdPairingTitle => 'Connect device';
 
   @override
@@ -1498,6 +1523,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutSubtitle => 'Information about the app';
+
+  @override
+  String get settingsSaveError => 'Could not save setting. Please try again.';
 
   @override
   String get backupMenuExportTitle => 'Export Backup';
@@ -3695,5 +3723,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String householdLoadError(String error) {
     return 'Error loading household data: $error';
+  }
+
+  @override
+  String get notificationChannelRemindersName => 'Reminders';
+
+  @override
+  String get notificationChannelRemindersDescription =>
+      'Due date reminders and notifications';
+
+  @override
+  String get taskReminderNotificationTitle => 'Task reminder';
+
+  @override
+  String get billReminderAdvanceTitle => 'Bill due soon';
+
+  @override
+  String billReminderAdvanceBody(String title, int days) {
+    return '$title is due in $days days.';
+  }
+
+  @override
+  String get billReminderDueTodayTitle => 'Bill due today';
+
+  @override
+  String billReminderDueTodayBody(String title) {
+    return '$title is due today.';
+  }
+
+  @override
+  String get settingsSyncNotificationsTitle => 'Household sync notifications';
+
+  @override
+  String get settingsSyncNotificationsSubtitle =>
+      'Alert when updates arrive, sync fails repeatedly, or a member joins';
+
+  @override
+  String get syncNotificationUpdatedTitle => 'Household updated';
+
+  @override
+  String syncNotificationUpdatedBody(int count) {
+    return '$count changes received from your household.';
+  }
+
+  @override
+  String get syncNotificationFailedTitle => 'Household sync failed';
+
+  @override
+  String get syncNotificationFailedBody =>
+      'Could not sync your household after multiple attempts.';
+
+  @override
+  String get syncNotificationMemberJoinedTitle => 'New household member';
+
+  @override
+  String syncNotificationMemberJoinedBody(String name) {
+    return '$name joined your household.';
   }
 }

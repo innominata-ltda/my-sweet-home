@@ -41,10 +41,12 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   ProviderSubscription<bool>? _visualEffectsSub;
   ProviderSubscription<bool>? _hideWidgetValuesSub;
+  ProviderSubscription<bool>? _syncNotificationsSub;
   bool _visualEffects = true;
   bool _hideWidgetValues = false;
   bool _deleteReceiptPhoto = true;
   bool _retentionNotifications = true;
+  bool _syncNotifications = true;
   String _appLocale = AppLocaleRegistry.systemLocaleId;
   String _receiptFormat = ReceiptFormatCatalog.autoFormatId;
   bool _loaded = false;
@@ -61,6 +63,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void dispose() {
     _visualEffectsSub?.close();
     _hideWidgetValuesSub?.close();
+    _syncNotificationsSub?.close();
     super.dispose();
   }
 
@@ -88,6 +91,16 @@ class _SettingsPageState extends State<SettingsPage> {
       });
       _hideWidgetValues = container.read(hideValuesEnabledProvider);
 
+      _syncNotificationsSub = container.listen<bool>(
+        syncNotificationsEnabledProvider,
+        (prev, next) {
+          if (mounted) {
+            setState(() => _syncNotifications = next);
+          }
+        },
+      );
+      _syncNotifications = container.read(syncNotificationsEnabledProvider);
+
       final repo = container.read(settingsRepositoryProvider);
       repo.isDeleteReceiptPhotoEnabled().then((v) {
         if (mounted) setState(() => _deleteReceiptPhoto = v);
@@ -106,45 +119,86 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  Future<void> _toggleVisualEffects(bool value) async {
-    setState(() => _visualEffects = value);
+  Future<void> _runSettingChange({
+    required VoidCallback apply,
+    required VoidCallback rollback,
+    required Future<void> Function(ProviderContainer container) persist,
+  }) async {
+    setState(apply);
+    final ProviderContainer container;
     try {
-      final container = ProviderScope.containerOf(context, listen: false);
-      await container
+      container = ProviderScope.containerOf(context, listen: false);
+    } on StateError {
+      // No ProviderScope found (isolated widget unit tests without Riverpod)
+      return;
+    }
+    try {
+      await persist(container);
+    } catch (_) {
+      if (!mounted) return;
+      setState(rollback);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_resolveL10n(context).settingsSaveError)),
+      );
+    }
+  }
+
+  Future<void> _toggleVisualEffects(bool value) async {
+    final previous = _visualEffects;
+    await _runSettingChange(
+      apply: () => _visualEffects = value,
+      rollback: () => _visualEffects = previous,
+      persist: (container) => container
           .read(visualEffectsEnabledProvider.notifier)
-          .setEnabled(value);
-    } catch (_) {}
+          .setEnabled(value),
+    );
   }
 
   Future<void> _toggleHideWidgetValues(bool value) async {
-    setState(() => _hideWidgetValues = value);
-    try {
-      final container = ProviderScope.containerOf(context, listen: false);
-      await container
-          .read(hideValuesEnabledProvider.notifier)
-          .setEnabled(value);
-      unawaited(container.read(homeWidgetSyncCoordinatorProvider).syncAll());
-    } catch (_) {}
+    final previous = _hideWidgetValues;
+    await _runSettingChange(
+      apply: () => _hideWidgetValues = value,
+      rollback: () => _hideWidgetValues = previous,
+      persist: (container) async {
+        await container
+            .read(hideValuesEnabledProvider.notifier)
+            .setEnabled(value);
+        unawaited(container.read(homeWidgetSyncCoordinatorProvider).syncAll());
+      },
+    );
   }
 
   Future<void> _toggleDeleteReceiptPhoto(bool value) async {
-    setState(() => _deleteReceiptPhoto = value);
-    try {
-      final container = ProviderScope.containerOf(context, listen: false);
-      await container
+    final previous = _deleteReceiptPhoto;
+    await _runSettingChange(
+      apply: () => _deleteReceiptPhoto = value,
+      rollback: () => _deleteReceiptPhoto = previous,
+      persist: (container) => container
           .read(settingsRepositoryProvider)
-          .setDeleteReceiptPhotoEnabled(value);
-    } catch (_) {}
+          .setDeleteReceiptPhotoEnabled(value),
+    );
   }
 
   Future<void> _toggleRetentionNotifications(bool value) async {
-    setState(() => _retentionNotifications = value);
-    try {
-      final container = ProviderScope.containerOf(context, listen: false);
-      await container
+    final previous = _retentionNotifications;
+    await _runSettingChange(
+      apply: () => _retentionNotifications = value,
+      rollback: () => _retentionNotifications = previous,
+      persist: (container) => container
           .read(retentionNotificationCoordinatorProvider)
-          .onSettingChanged(value);
-    } catch (_) {}
+          .onSettingChanged(value),
+    );
+  }
+
+  Future<void> _toggleSyncNotifications(bool value) async {
+    final previous = _syncNotifications;
+    await _runSettingChange(
+      apply: () => _syncNotifications = value,
+      rollback: () => _syncNotifications = previous,
+      persist: (container) => container
+          .read(syncNotificationsEnabledProvider.notifier)
+          .setEnabled(value),
+    );
   }
 
   AppLocalizations _resolveL10n(BuildContext context) {
@@ -228,13 +282,13 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
       ],
       onSelected: (selectedId) async {
-        setState(() => _appLocale = selectedId);
-        try {
-          final container = ProviderScope.containerOf(context, listen: false);
-          await container
-              .read(appLocaleProvider.notifier)
-              .setLocale(selectedId);
-        } catch (_) {}
+        final previous = _appLocale;
+        await _runSettingChange(
+          apply: () => _appLocale = selectedId,
+          rollback: () => _appLocale = previous,
+          persist: (container) =>
+              container.read(appLocaleProvider.notifier).setLocale(selectedId),
+        );
       },
     );
   }
@@ -260,13 +314,14 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
       ],
       onSelected: (selectedId) async {
-        setState(() => _receiptFormat = selectedId);
-        try {
-          final container = ProviderScope.containerOf(context, listen: false);
-          await container
+        final previous = _receiptFormat;
+        await _runSettingChange(
+          apply: () => _receiptFormat = selectedId,
+          rollback: () => _receiptFormat = previous,
+          persist: (container) => container
               .read(receiptFormatProvider.notifier)
-              .setFormat(selectedId);
-        } catch (_) {}
+              .setFormat(selectedId),
+        );
       },
     );
   }
@@ -327,6 +382,14 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: Text(l10n.settingsRetentionNotificationsSubtitle),
             value: _retentionNotifications,
             onChanged: _toggleRetentionNotifications,
+          ),
+          SwitchListTile(
+            key: const Key('settings_sync_notifications_switch'),
+            secondary: const Icon(AppIcons.household),
+            title: Text(l10n.settingsSyncNotificationsTitle),
+            subtitle: Text(l10n.settingsSyncNotificationsSubtitle),
+            value: _syncNotifications,
+            onChanged: _toggleSyncNotifications,
           ),
           ListTile(
             key: const Key('settings_tutorial_tile'),

@@ -26,7 +26,10 @@ import 'package:my_sweet_home/features/expenses/data/recurrence/expense_material
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeLocalNotifications(FlutterLocalNotificationsPlugin());
+  await initializeLocalNotifications(
+    FlutterLocalNotificationsPlugin(),
+    onNotificationTap: (response) => dispatchNotificationTap(response.payload),
+  );
 
   setupGlobalErrorHandling();
 

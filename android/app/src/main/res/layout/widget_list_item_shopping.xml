@@ -10,11 +10,11 @@
         android:layout_height="wrap_content"
         android:contentDescription="@string/widget_shopping_list_check_item_cd"
         android:gravity="center"
-        android:minHeight="40dp"
-        android:minWidth="40dp"
+        android:minHeight="44dp"
+        android:minWidth="44dp"
         android:text="☐"
         android:textColor="@color/widget_primary"
-        android:textSize="16sp" />
+        android:textSize="20sp" />
     <TextView
         android:id="@+id/widget_list_shopping_name"
         style="@style/WidgetBody"

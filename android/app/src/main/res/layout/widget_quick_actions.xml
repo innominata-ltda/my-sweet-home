@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_quick_actions_root"
     style="@style/WidgetContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,10 +20,12 @@
             android:contentDescription="@string/widget_quick_expense_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
             <ImageView
+                android:id="@+id/icon_quick_expense"
                 android:layout_width="22dp" android:layout_height="22dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_expense" android:tint="@color/widget_primary" />
             <TextView
+                android:id="@+id/label_quick_expense"
                 style="@style/WidgetCaption"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" android:gravity="center"
@@ -38,10 +41,12 @@
             android:contentDescription="@string/widget_quick_ocr_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
             <ImageView
+                android:id="@+id/icon_quick_ocr"
                 android:layout_width="22dp" android:layout_height="22dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_ocr" android:tint="@color/widget_primary" />
             <TextView
+                android:id="@+id/label_quick_ocr"
                 style="@style/WidgetCaption"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" android:gravity="center"
@@ -57,10 +62,12 @@
             android:contentDescription="@string/widget_quick_shopping_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
             <ImageView
+                android:id="@+id/icon_quick_shopping"
                 android:layout_width="22dp" android:layout_height="22dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_shopping" android:tint="@color/widget_primary" />
             <TextView
+                android:id="@+id/label_quick_shopping"
                 style="@style/WidgetCaption"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" android:gravity="center"
@@ -76,10 +83,12 @@
             android:contentDescription="@string/widget_quick_tasks_cd"
             android:gravity="center" android:orientation="vertical" android:paddingHorizontal="4dp">
             <ImageView
+                android:id="@+id/icon_quick_tasks"
                 android:layout_width="22dp" android:layout_height="22dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_tasks" android:tint="@color/widget_primary" />
             <TextView
+                android:id="@+id/label_quick_tasks"
                 style="@style/WidgetCaption"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" android:gravity="center"
@@ -106,10 +115,12 @@
                 android:contentDescription="@string/widget_quick_expense_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
                 <ImageView
+                    android:id="@+id/icon_quick_expense_grid"
                     android:layout_width="22dp" android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_expense" android:tint="@color/widget_primary" />
                 <TextView
+                    android:id="@+id/label_quick_expense_grid"
                     style="@style/WidgetCaption"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="2dp" android:gravity="center"
@@ -125,10 +136,12 @@
                 android:contentDescription="@string/widget_quick_ocr_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
                 <ImageView
+                    android:id="@+id/icon_quick_ocr_grid"
                     android:layout_width="22dp" android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_ocr" android:tint="@color/widget_primary" />
                 <TextView
+                    android:id="@+id/label_quick_ocr_grid"
                     style="@style/WidgetCaption"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="2dp" android:gravity="center"
@@ -149,10 +162,12 @@
                 android:contentDescription="@string/widget_quick_shopping_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
                 <ImageView
+                    android:id="@+id/icon_quick_shopping_grid"
                     android:layout_width="22dp" android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_shopping" android:tint="@color/widget_primary" />
                 <TextView
+                    android:id="@+id/label_quick_shopping_grid"
                     style="@style/WidgetCaption"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="2dp" android:gravity="center"
@@ -168,10 +183,12 @@
                 android:contentDescription="@string/widget_quick_tasks_cd"
                 android:gravity="center" android:orientation="vertical" android:padding="4dp">
                 <ImageView
+                    android:id="@+id/icon_quick_tasks_grid"
                     android:layout_width="22dp" android:layout_height="22dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_tasks" android:tint="@color/widget_primary" />
                 <TextView
+                    android:id="@+id/label_quick_tasks_grid"
                     style="@style/WidgetCaption"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="2dp" android:gravity="center"

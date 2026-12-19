@@ -32,9 +32,11 @@ void main() {
       expect(notifications.length, 2);
 
       expect(notifications[0].id, 'pay_1_advance');
+      expect(notifications[0].payload, '/contas');
       expect(notifications[0].scheduledAt, DateTime(2026, 3, 2, 9, 0));
 
       expect(notifications[1].id, 'pay_1_due');
+      expect(notifications[1].payload, '/contas');
       expect(notifications[1].scheduledAt, DateTime(2026, 3, 5, 9, 0));
     });
 

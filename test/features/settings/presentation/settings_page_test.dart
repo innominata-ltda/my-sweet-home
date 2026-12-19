@@ -389,5 +389,235 @@ void main() {
         );
       },
     );
+
+    testWidgets('Sync notifications switch toggles preference in repository', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(buildSubject());
+      await tester.pumpAndSettle();
+
+      final syncSwitch = find.byKey(
+        const Key('settings_sync_notifications_switch'),
+      );
+      expect(syncSwitch, findsOneWidget);
+      expect(await fakeSettingsRepo.isSyncNotificationsEnabled(), isTrue);
+
+      await tester.tap(syncSwitch);
+      await tester.pumpAndSettle();
+      expect(await fakeSettingsRepo.isSyncNotificationsEnabled(), isFalse);
+    });
   });
+
+  group('Settings persistence error rollback', () {
+    const ptSaveError =
+        'Não foi possível salvar a configuração. Tente novamente.';
+
+    Future<void> pumpErrorPage(
+      WidgetTester tester, {
+      FakeSettingsRepository? repo,
+      List<dynamic> extraOverrides = const [],
+      bool withScope = true,
+    }) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final app = MaterialApp(
+        theme: lightTheme(),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('pt', 'BR')],
+        home: const SettingsPage(),
+      );
+      await tester.pumpWidget(
+        withScope
+            ? ProviderScope(
+                overrides: [
+                  settingsRepositoryProvider.overrideWithValue(
+                    repo ?? FakeSettingsRepository(),
+                  ),
+                  ...extraOverrides.cast(),
+                ],
+                child: app,
+              )
+            : app,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('reverts delete photo and retention switches on repo error', (
+      tester,
+    ) async {
+      await pumpErrorPage(tester, repo: _FailingSettingsRepository());
+
+      final deleteFinder = find.byKey(
+        const Key('settings_delete_receipt_photo_switch'),
+      );
+      await tester.tap(deleteFinder);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(deleteFinder).value, isTrue);
+      expect(find.text(ptSaveError), findsOneWidget);
+
+      final retentionFinder = find.byKey(
+        const Key('settings_retention_notifications_switch'),
+      );
+      await tester.tap(retentionFinder);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(retentionFinder).value, isTrue);
+      expect(find.text(ptSaveError), findsOneWidget);
+    });
+
+    testWidgets('reverts visual effects and hide values on notifier error', (
+      tester,
+    ) async {
+      await pumpErrorPage(
+        tester,
+        extraOverrides: [
+          visualEffectsEnabledProvider.overrideWith(
+            _FailingVisualEffectsNotifier.new,
+          ),
+          hideValuesEnabledProvider.overrideWith(
+            _FailingHideValuesNotifier.new,
+          ),
+        ],
+      );
+
+      final fxFinder = find.byKey(const Key('settings_visual_effects_switch'));
+      await tester.tap(fxFinder);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(fxFinder).value, isTrue);
+      expect(find.text(ptSaveError), findsOneWidget);
+
+      final hideFinder = find.byKey(
+        const Key('settings_hide_widget_values_switch'),
+      );
+      await tester.tap(hideFinder);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(hideFinder).value, isFalse);
+      expect(find.text(ptSaveError), findsOneWidget);
+    });
+
+    testWidgets('reverts locale and OCR format pickers on notifier error', (
+      tester,
+    ) async {
+      await pumpErrorPage(
+        tester,
+        extraOverrides: [
+          appLocaleProvider.overrideWith(_FailingAppLocaleNotifier.new),
+          receiptFormatProvider.overrideWith(_FailingReceiptFormatNotifier.new),
+        ],
+      );
+
+      await tester.tap(find.byKey(const Key('settings_language_tile')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings_locale_option_pt_BR')));
+      await tester.pumpAndSettle();
+      expect(find.text('Português (Brasil)'), findsNothing);
+      expect(find.text(ptSaveError), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('settings_receipt_format_tile')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('settings_receipt_format_option_br_nfce')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Brasil (NFC-e / SAT / Cupom Fiscal)'), findsNothing);
+      expect(find.text(ptSaveError), findsOneWidget);
+    });
+
+    testWidgets('ignores missing ProviderScope in isolated widget tests', (
+      tester,
+    ) async {
+      await pumpErrorPage(tester, withScope: false);
+      await tester.tap(find.byKey(const Key('settings_visual_effects_switch')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(ptSaveError), findsNothing);
+    });
+
+    testWidgets('real notifiers propagate repository failures to snackbar', (
+      tester,
+    ) async {
+      await pumpErrorPage(tester, repo: _FailingSettingsRepository());
+      final effects = find.byKey(const Key('settings_visual_effects_switch'));
+      expect(tester.widget<SwitchListTile>(effects).value, isTrue);
+      await tester.tap(effects);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(effects).value, isTrue);
+      expect(find.text(ptSaveError), findsOneWidget);
+    });
+
+    testWidgets('sync notifications switch rolls back and shows snackbar', (
+      tester,
+    ) async {
+      await pumpErrorPage(tester, repo: _FailingSettingsRepository());
+      final syncSwitch = find.byKey(
+        const Key('settings_sync_notifications_switch'),
+      );
+      expect(tester.widget<SwitchListTile>(syncSwitch).value, isTrue);
+      await tester.tap(syncSwitch);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(syncSwitch).value, isTrue);
+      expect(find.text(ptSaveError), findsOneWidget);
+    });
+  });
+}
+
+class _FailingSettingsRepository extends FakeSettingsRepository {
+  @override
+  Future<void> setVisualEffectsEnabled(bool value) async {
+    throw Exception('disk full');
+  }
+
+  @override
+  Future<void> setDeleteReceiptPhotoEnabled(bool value) async {
+    throw Exception('disk full');
+  }
+
+  @override
+  Future<void> setRetentionNotificationsEnabled(bool value) async {
+    throw Exception('disk full');
+  }
+
+  @override
+  Future<void> setSyncNotificationsEnabled(bool value) async {
+    throw Exception('disk full');
+  }
+}
+
+class _FailingVisualEffectsNotifier extends VisualEffectsNotifier {
+  @override
+  Future<void> setEnabled(bool enabled) async {
+    throw Exception('persist failed');
+  }
+}
+
+class _FailingHideValuesNotifier extends HideValuesNotifier {
+  @override
+  Future<void> setEnabled(bool enabled) async {
+    throw Exception('persist failed');
+  }
+}
+
+class _FailingAppLocaleNotifier extends AppLocaleNotifier {
+  @override
+  Future<void> setLocale(String localeId) async {
+    throw Exception('persist failed');
+  }
+}
+
+class _FailingReceiptFormatNotifier extends ReceiptFormatNotifier {
+  @override
+  Future<void> setFormat(String formatId) async {
+    throw Exception('persist failed');
+  }
 }

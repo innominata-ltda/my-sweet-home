@@ -65,17 +65,17 @@ void main() {
       ),
       SyncTableSpec(
         table: 'shopping_items',
-        areaOf: (_) => SyncArea.home,
+        areaOf: (_) => SyncArea.shopping,
         excludedColumns: {'source'},
       ),
-      SyncTableSpec(table: 'expenses', areaOf: (_) => SyncArea.finance),
+      SyncTableSpec(table: 'expenses', areaOf: (_) => SyncArea.expenses),
       SyncTableSpec(
         table: 'price_points',
-        areaOf: (_) => SyncArea.finance,
+        areaOf: (_) => SyncArea.expenses,
         derived: true, // RN-327: nunca transmitida
       ),
-      SyncTableSpec(table: 'recipes', areaOf: (_) => SyncArea.home),
-      SyncTableSpec(table: 'recipe_tags', areaOf: (_) => SyncArea.home),
+      SyncTableSpec(table: 'recipes', areaOf: (_) => SyncArea.recipes),
+      SyncTableSpec(table: 'recipe_tags', areaOf: (_) => SyncArea.recipes),
     ]);
 
     changeSource = DriftChangeSource(db: db, registry: registry);

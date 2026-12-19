@@ -1,11 +1,11 @@
 # My Sweet Home (`my-sweet-home`)
 
-[![Flutter CI](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/flutter.yml/badge.svg?branch=develop)](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/flutter.yml)
-[![Validate](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/validate.yml/badge.svg?branch=develop)](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/validate.yml)
-[![GitHub Pages](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/pages.yml/badge.svg?branch=develop)](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/pages.yml)
+[![Flutter CI](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/flutter.yml/badge.svg?branch=main)](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/flutter.yml)
+[![Validate](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/validate.yml)
+[![GitHub Pages](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/innominata-ltda/my-sweet-home/actions/workflows/pages.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%3E%3D3.47.5-02569B?logo=flutter)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-%3E%3D3.13.4-0175C2?logo=dart)](https://dart.dev)
-[![Tests](https://img.shields.io/badge/Tests-2048%20passing-2ea44f)](#quality--test-coverage)
+[![Tests](https://img.shields.io/badge/Tests-2445%20passing-2ea44f)](#quality--test-coverage)
 [![License](https://img.shields.io/badge/License-MIT%20%2F%20CC%20BY%204.0-blue)](#license)
 
 Mobile application **open-source, ad-free, and subscription-free** designed for people living on their own: personal finances, grocery shopping, price comparison, chores, recurring bills, and recipes -- **offline-first** with all personal data stored directly on the device.

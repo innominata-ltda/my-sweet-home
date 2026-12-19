@@ -3,12 +3,14 @@ class ScheduledNotification {
   final String title;
   final String body;
   final DateTime scheduledAt;
+  final String? payload;
 
   const ScheduledNotification({
     required this.id,
     required this.title,
     required this.body,
     required this.scheduledAt,
+    this.payload,
   });
 
   @override
@@ -19,11 +21,11 @@ class ScheduledNotification {
           id == other.id &&
           title == other.title &&
           body == other.body &&
-          scheduledAt == other.scheduledAt;
+          scheduledAt == other.scheduledAt &&
+          payload == other.payload;
 
   @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ body.hashCode ^ scheduledAt.hashCode;
+  int get hashCode => Object.hash(id, title, body, scheduledAt, payload);
 }
 
 enum PermissionState { granted, denied, permanentlyDenied }

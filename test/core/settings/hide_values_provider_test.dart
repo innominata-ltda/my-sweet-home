@@ -105,25 +105,28 @@ void main() {
       expect(container.read(hideValuesEnabledProvider), isTrue);
     });
 
-    test('isolates throwing SettingsRepository on load and update', () async {
-      final container = ProviderContainer(
-        overrides: [
-          settingsRepositoryProvider.overrideWithValue(
-            _ThrowingSettingsRepository(),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'rolls back and rethrows when SettingsRepository fails on update',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            settingsRepositoryProvider.overrideWithValue(
+              _ThrowingSettingsRepository(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      expect(container.read(hideValuesEnabledProvider), isFalse);
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(hideValuesEnabledProvider), isFalse);
+        expect(container.read(hideValuesEnabledProvider), isFalse);
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(hideValuesEnabledProvider), isFalse);
 
-      await expectLater(
-        container.read(hideValuesEnabledProvider.notifier).setEnabled(true),
-        completes,
-      );
-      expect(container.read(hideValuesEnabledProvider), isTrue);
-    });
+        await expectLater(
+          container.read(hideValuesEnabledProvider.notifier).setEnabled(true),
+          throwsStateError,
+        );
+        expect(container.read(hideValuesEnabledProvider), isFalse);
+      },
+    );
   });
 }

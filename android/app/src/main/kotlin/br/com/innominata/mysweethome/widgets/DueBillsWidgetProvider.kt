@@ -25,11 +25,18 @@ class DueBillsWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         val launchIntent = createLaunchPendingIntent(context, DEEP_LINK_URI)
         val launchTemplate = createLaunchTemplatePendingIntent(context, requestCode = 104)
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_due_bills)
+            theme.applyCardBackground(views, R.id.widget_due_bills_root)
+            views.setTextColor(R.id.widget_due_bills_title, theme.textPrimary)
+            theme.applyBadge(views, R.id.widget_due_bills_total_badge)
+            views.setTextColor(R.id.widget_due_bills_add, theme.primary)
+            views.setTextColor(R.id.widget_due_bills_overflow, theme.primary)
+            views.setTextColor(R.id.widget_due_bills_empty, theme.textSecondary)
             views.setOnClickPendingIntent(R.id.widget_due_bills_header, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_due_bills_add, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_due_bills_empty, launchIntent)

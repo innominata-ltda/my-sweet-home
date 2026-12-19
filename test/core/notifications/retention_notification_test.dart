@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/notifications/retention_notification_coordinator.dart';
 import 'package:my_sweet_home/core/notifications/retention_notification_planner.dart';
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 
 import '../../fakes/fake_settings_repository.dart';
@@ -20,6 +21,29 @@ final class _FixedClock extends Clock {
 
   @override
   DateTime nowUtc() => _now.toUtc();
+}
+
+final class _FailingScheduler extends RecordingScheduler {
+  Failure? cancelFailure;
+  Failure? scheduleFailure;
+
+  @override
+  Future<Result<void, Failure>> cancel(String id) async {
+    final failure = cancelFailure;
+    if (failure != null) {
+      return Err(failure);
+    }
+    return super.cancel(id);
+  }
+
+  @override
+  Future<Result<void, Failure>> schedule(ScheduledNotification n) async {
+    final failure = scheduleFailure;
+    if (failure != null) {
+      return Err(failure);
+    }
+    return super.schedule(n);
+  }
 }
 
 void main() {
@@ -165,6 +189,67 @@ void main() {
         result = await coordinator.rescheduleRemainingAfterBoot();
         expect(result.isOk, isTrue);
         expect(scheduler.scheduled, isEmpty);
+      },
+    );
+
+    test(
+      'onAppOpenedOrResumed reports cancel and schedule failures via onError',
+      () async {
+        final failingScheduler = _FailingScheduler()
+          ..cancelFailure = const StorageFailure(detail: 'cancel failed')
+          ..scheduleFailure = const StorageFailure(detail: 'schedule failed');
+        final reportedErrors = <Object>[];
+        final errorCoordinator = RetentionNotificationCoordinator(
+          scheduler: failingScheduler,
+          settings: settings,
+          clock: clock,
+          onError: (error, _) => reportedErrors.add(error),
+        );
+
+        await errorCoordinator.onAppOpenedOrResumed();
+
+        final cancelErrors = reportedErrors.whereType<StorageFailure>().where(
+          (f) => f.detail == 'cancel failed',
+        );
+        final scheduleErrors = reportedErrors.whereType<StorageFailure>().where(
+          (f) => f.detail == 'schedule failed',
+        );
+        expect(
+          cancelErrors,
+          hasLength(RetentionNotificationPlanner.allNotificationIds.length),
+        );
+        expect(scheduleErrors, hasLength(7));
+      },
+    );
+
+    test(
+      'onSettingChanged reports cancel and schedule failures via onError',
+      () async {
+        final failingScheduler = _FailingScheduler()
+          ..cancelFailure = const StorageFailure(detail: 'cancel failed')
+          ..scheduleFailure = const StorageFailure(detail: 'schedule failed');
+        final reportedErrors = <Object>[];
+        final errorCoordinator = RetentionNotificationCoordinator(
+          scheduler: failingScheduler,
+          settings: settings,
+          clock: clock,
+          onError: (error, _) => reportedErrors.add(error),
+        );
+
+        await errorCoordinator.onSettingChanged(true);
+
+        expect(
+          reportedErrors.whereType<StorageFailure>().where(
+            (f) => f.detail == 'cancel failed',
+          ),
+          hasLength(RetentionNotificationPlanner.allNotificationIds.length),
+        );
+        expect(
+          reportedErrors.whereType<StorageFailure>().where(
+            (f) => f.detail == 'schedule failed',
+          ),
+          hasLength(7),
+        );
       },
     );
   });

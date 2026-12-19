@@ -198,7 +198,7 @@ void main() {
       expect(household.name, 'Nossa Casa');
       expect(
         household.sharedAreas,
-        containsAll([SyncArea.home, SyncArea.catalog]),
+        containsAll([...SyncArea.homeDomains, SyncArea.catalog]),
       );
       expect(settingsRepository.householdSyncAllowed, isTrue);
 
@@ -286,9 +286,10 @@ void main() {
       final updated = (await repository.getHousehold()).valueOrNull!;
       expect(
         updated.sharedAreas,
-        containsAll([SyncArea.finance, SyncArea.catalog]),
+        containsAll([...SyncArea.financeDomains, SyncArea.catalog]),
       );
       expect(updated.sharedAreas.contains(SyncArea.home), isFalse);
+      expect(updated.sharedAreas.contains(SyncArea.shopping), isFalse);
     });
 
     test('retorna Err se banco falhar', () async {
@@ -590,6 +591,126 @@ void main() {
       expect(res.isErr, isTrue);
       expect(res.failureOrNull, isA<HouseholdFailure>());
     });
+
+    test('wipes FK-linked shared and derived rows while keeping products and aliases', () async {
+      await repository.createHousehold(
+        name: 'Linked Household',
+        deviceName: 'Phone 1',
+        sharedAreas: {SyncArea.home, SyncArea.finance, SyncArea.catalog},
+        key: testKey,
+      );
+
+      final seeds = [
+        "INSERT INTO categories (id, name, kind, icon_key) VALUES ('cat-1', 'Groceries', 'expense', 'cart')",
+        "INSERT INTO stores (id, name) VALUES ('store-1', 'Corner Market')",
+        "INSERT INTO products (id, canonical_name, category_id, default_unit) VALUES ('prod-1', 'Milk', 'cat-1', 'l')",
+        "INSERT INTO product_aliases (id, product_id, alias, normalized_alias, source) VALUES ('alias-1', 'prod-1', 'Whole Milk', 'whole milk', 'user')",
+        "INSERT INTO recurring_rules (id, kind, rrule, starts_on, title) VALUES ('rule-1', 'expense', 'FREQ=MONTHLY', '2026-10-01', 'Rent')",
+        "INSERT INTO bills (id, title, is_amount_variable, due_day, category_id) VALUES ('bill-1', 'Power', 0, 10, 'cat-1')",
+        "INSERT INTO purchases (id, store_id, purchased_at, total_cents, source) VALUES ('pur-1', 'store-1', '2026-10-15T10:00:00.000Z', 1500, 'manual')",
+        "INSERT INTO purchase_items (id, purchase_id, product_id, raw_description, quantity_milli, unit, unit_price_cents, total_price_cents, position) VALUES ('pitem-1', 'pur-1', 'prod-1', 'Milk 1L', 1000, 'l', 500, 500, 0)",
+        "INSERT INTO expenses (id, category_id, amount_cents, occurred_on, recurring_rule_id, bill_id, purchase_id) VALUES ('exp-1', 'cat-1', 1500, '2026-10-15', 'rule-1', 'bill-1', 'pur-1')",
+        "UPDATE purchases SET expense_id = 'exp-1' WHERE id = 'pur-1'",
+        "INSERT INTO price_points (id, product_id, store_id, observed_at, unit_price_cents, normalized_price_cents, quantity_milli, unit, purchase_item_id, source) VALUES ('pp-1', 'prod-1', 'store-1', '2026-10-15T10:00:00.000Z', 500, 500, 1000, 'l', 'pitem-1', 'manual')",
+        "INSERT INTO bill_payments (id, bill_id, due_on, status, expense_id) VALUES ('bp-1', 'bill-1', '2026-10-10', 'paid', 'exp-1')",
+        "INSERT INTO budgets (id, year_month, category_id, limit_cents) VALUES ('bud-1', '2026-10', 'cat-1', 50000)",
+        "INSERT INTO shopping_lists (id, name, store_id) VALUES ('list-1', 'Weekly', 'store-1')",
+        "INSERT INTO shopping_items (id, list_id, product_id, source, position) VALUES ('sitem-1', 'list-1', 'prod-1', 'manual', 0)",
+        "INSERT INTO recipes (id, title) VALUES ('rec-1', 'Pancakes')",
+        "INSERT INTO recipe_ingredients (id, recipe_id, product_id, raw_text, position) VALUES ('ring-1', 'rec-1', 'prod-1', 'Milk', 0)",
+        "INSERT INTO recipe_tags (recipe_id, tag) VALUES ('rec-1', 'breakfast')",
+        "INSERT INTO stock_items (id, product_id) VALUES ('stk-1', 'prod-1')",
+        "INSERT INTO checklist_items (id, room_category, title) VALUES ('chk-1', 'Kitchen', 'Wipe counter')",
+        "INSERT INTO tasks (id, title, category_id, recurring_rule_id) VALUES ('task-1', 'Pay power bill', 'cat-1', 'rule-1')",
+      ];
+      for (final sql in seeds) {
+        await db.customStatement(sql);
+      }
+
+      final leaveRes = await repository.leaveHousehold(keepCopy: false);
+      expect(leaveRes.isOk, isTrue);
+
+      const wipedTables = [
+        'price_points',
+        'bill_payments',
+        'expenses',
+        'purchase_items',
+        'purchases',
+        'budgets',
+        'bills',
+        'shopping_items',
+        'shopping_lists',
+        'recipe_ingredients',
+        'recipe_tags',
+        'recipes',
+        'stock_items',
+        'checklist_items',
+        'tasks',
+        'recurring_rules',
+        'stores',
+        'categories',
+      ];
+      for (final table in wipedTables) {
+        final row = await db
+            .customSelect('SELECT COUNT(*) AS c FROM $table')
+            .getSingle();
+        expect(row.read<int>('c'), 0, reason: '$table should be empty');
+      }
+
+      final products = await db.select(db.products).get();
+      expect(products, hasLength(1));
+      expect(products.first.id, 'prod-1');
+      expect(products.first.categoryId, isNull);
+      expect(await db.select(db.productAliases).get(), hasLength(1));
+
+      expect((await repository.getHousehold()).valueOrNull, isNull);
+      expect(await db.select(db.syncMembers).get(), isEmpty);
+      expect(await db.select(db.syncColumnVersions).get(), isEmpty);
+      expect(await db.select(db.syncPeerVectors).get(), isEmpty);
+      expect((await keyStore.read()).valueOrNull, isNull);
+      expect(settingsRepository.householdSyncAllowed, isFalse);
+      expect(settingsRepository.memberAnnounced, isFalse);
+    });
+
+    test(
+      'notifies Drift watch streams on tasks and expenses after wipe',
+      () async {
+        await repository.createHousehold(
+          name: 'Stream Household',
+          deviceName: 'Phone 1',
+          sharedAreas: {SyncArea.home, SyncArea.finance},
+          key: testKey,
+        );
+        await db
+            .into(db.tasks)
+            .insert(TasksCompanion.insert(id: 'task-s1', title: 'Sweep floor'));
+        await db
+            .into(db.expenses)
+            .insert(
+              ExpensesCompanion.insert(
+                id: 'exp-s1',
+                amountCents: 2000,
+                occurredOn: '2026-10-15',
+              ),
+            );
+
+        final tasksExpectation = expectLater(
+          db.select(db.tasks).watch(),
+          emitsInOrder([hasLength(1), isEmpty]),
+        );
+        final expensesExpectation = expectLater(
+          db.select(db.expenses).watch(),
+          emitsInOrder([hasLength(1), isEmpty]),
+        );
+
+        await pumpEventQueue();
+        final res = await repository.leaveHousehold(keepCopy: false);
+        expect(res.isOk, isTrue);
+
+        await tasksExpectation;
+        await expensesExpectation;
+      },
+    );
   });
 
   group('DriftHouseholdRepository.getJoinPreviewData', () {

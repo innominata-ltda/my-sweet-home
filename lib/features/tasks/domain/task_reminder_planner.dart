@@ -13,20 +13,22 @@ class QuietHours {
   });
 
   /// Adjusts time if it falls in night quiet window (RN-152).
+  /// Expects and returns local wall-clock time.
   DateTime adjust(DateTime dt) {
-    if (dt.hour >= startHour || dt.hour < endHour) {
-      final targetDate = dt.hour >= startHour
-          ? dt.add(const Duration(days: 1))
-          : dt;
-      return DateTime.utc(
+    final local = dt.toLocal();
+    if (local.hour >= startHour || local.hour < endHour) {
+      final targetDate = local.hour >= startHour
+          ? local.add(const Duration(days: 1))
+          : local;
+      return DateTime(
         targetDate.year,
         targetDate.month,
         targetDate.day,
         pushToHour,
-        dt.minute,
+        local.minute,
       );
     }
-    return dt;
+    return local;
   }
 }
 
@@ -39,7 +41,9 @@ abstract interface class TaskReminderPlanner {
 }
 
 class DefaultTaskReminderPlanner implements TaskReminderPlanner {
-  const DefaultTaskReminderPlanner();
+  final String reminderTitle;
+
+  const DefaultTaskReminderPlanner({this.reminderTitle = 'Task reminder'});
 
   @override
   List<ScheduledNotification> plan({
@@ -55,14 +59,14 @@ class DefaultTaskReminderPlanner implements TaskReminderPlanner {
     DateTime targetTime;
 
     if (task.allDay) {
-      targetTime = DateTime.utc(
+      targetTime = DateTime(
         task.dueAt!.year,
         task.dueAt!.month,
         task.dueAt!.day,
-        9, // Default to 9:00 AM for all-day tasks
+        9, // Default to 9:00 AM local time for all-day tasks
       );
     } else {
-      targetTime = task.dueAt!;
+      targetTime = task.dueAt!.toLocal();
     }
 
     final scheduledTime = quiet.adjust(targetTime);
@@ -71,9 +75,10 @@ class DefaultTaskReminderPlanner implements TaskReminderPlanner {
       notifications.add(
         ScheduledNotification(
           id: 'task_${task.id}',
-          title: 'Lembrete de Tarefa',
+          title: reminderTitle,
           body: task.title,
           scheduledAt: scheduledTime,
+          payload: '/tarefas',
         ),
       );
     }

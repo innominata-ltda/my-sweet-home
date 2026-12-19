@@ -86,7 +86,7 @@ class _CreateHouseholdDialogState extends ConsumerState<CreateHouseholdDialog> {
       final result = await useCase.execute(
         householdName: houseName,
         deviceName: deviceName,
-        sharedAreas: {SyncArea.catalog, SyncArea.home, SyncArea.finance},
+        sharedAreas: {SyncArea.catalog, ...SyncArea.functionalAreas},
       );
       if (!mounted) return;
       if (result.isErr) {

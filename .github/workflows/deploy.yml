@@ -69,7 +69,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Ruby and Bundler
-        uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
@@ -90,7 +90,7 @@ jobs:
 
       - name: Cache Android NDK and CMake
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.action != 'promote_to_production' }}
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /usr/local/lib/android/sdk/ndk/28.2.13676358
@@ -99,7 +99,7 @@ jobs:
 
       - name: Set up Flutter via .fvmrc
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.action != 'promote_to_production' }}
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version-file: .fvmrc

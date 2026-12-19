@@ -10,6 +10,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
+import 'package:my_sweet_home/features/sync/data/calendar_owner_guard.dart';
 import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
@@ -18,6 +19,7 @@ import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dar
 import 'package:my_sweet_home/features/sync/domain/sync_batch.dart';
 import 'package:my_sweet_home/features/sync/domain/usecases/create_household_usecase.dart';
 import 'package:my_sweet_home/features/sync/domain/usecases/join_household_usecase.dart';
+import 'package:my_sweet_home/features/sync/domain/usecases/leave_household_usecase.dart';
 import 'package:my_sweet_home/features/sync/domain/usecases/sync_now_usecase.dart';
 import 'package:my_sweet_home/features/sync/presentation/household_screen.dart';
 import 'package:my_sweet_home/features/sync/presentation/join_preview.dart';
@@ -111,6 +113,40 @@ class FailingCreateHouseholdUseCase extends CreateHouseholdUseCase {
   }
 }
 
+class FailingLeaveHouseholdUseCase extends LeaveHouseholdUseCase {
+  final Failure? failure;
+  final Object? exception;
+  FailingLeaveHouseholdUseCase(
+    super.repository, {
+    this.failure,
+    this.exception,
+  });
+
+  @override
+  Future<Result<void, Failure>> execute({required bool keepCopy}) async {
+    if (exception != null) {
+      throw exception!;
+    }
+    return Err(failure!);
+  }
+}
+
+class MockCalendarOwnerGuard extends Mock implements CalendarOwnerGuard {}
+
+class ThrowingSettingsRepository extends FakeSettingsRepository {
+  ThrowingSettingsRepository({this.throwOnSetRemote = false});
+
+  bool throwOnSetRemote;
+
+  @override
+  Future<void> setHouseholdSyncRemoteAllowed(bool value) async {
+    if (throwOnSetRemote) {
+      throw StateError('remote sync persist failed');
+    }
+    await super.setHouseholdSyncRemoteAllowed(value);
+  }
+}
+
 void main() {
   group('HouseholdScreen (T-08, RF-120..127, CA-4.1..4.4, CA-6.1)', () {
     late FakeHouseholdRepository fakeRepo;
@@ -133,8 +169,11 @@ void main() {
 
     Widget buildSubject({
       CreateHouseholdUseCase? customCreateUseCase,
+      LeaveHouseholdUseCase? customLeaveUseCase,
       SyncNowUseCase? customSyncNowUseCase,
       FakeCloudStoragePort? customCloudStoragePort,
+      FakeSettingsRepository? customSettingsRepo,
+      CalendarOwnerGuard? customCalendarOwnerGuard,
       bool? hasPendingChanges,
       TextScaler? textScaler,
     }) {
@@ -142,7 +181,13 @@ void main() {
         overrides: [
           householdRepositoryProvider.overrideWithValue(fakeRepo),
           householdKeyStoreProvider.overrideWithValue(fakeKeyStore),
-          settingsRepositoryProvider.overrideWithValue(fakeSettingsRepo),
+          settingsRepositoryProvider.overrideWithValue(
+            customSettingsRepo ?? fakeSettingsRepo,
+          ),
+          if (customCalendarOwnerGuard != null)
+            calendarOwnerGuardProvider.overrideWithValue(
+              customCalendarOwnerGuard,
+            ),
           createHouseholdUseCaseProvider.overrideWithValue(
             customCreateUseCase ??
                 CreateHouseholdUseCase(
@@ -153,6 +198,8 @@ void main() {
           joinHouseholdUseCaseProvider.overrideWithValue(
             JoinHouseholdUseCase(repository: fakeRepo),
           ),
+          if (customLeaveUseCase != null)
+            leaveHouseholdUseCaseProvider.overrideWithValue(customLeaveUseCase),
           pairingChannelProvider.overrideWithValue(fakePairingChannel),
           if (customSyncNowUseCase != null)
             syncNowUseCaseProvider.overrideWithValue(customSyncNowUseCase),
@@ -1097,6 +1144,273 @@ void main() {
           },
         );
       }
+    });
+
+    testWidgets(
+      'shows error SnackBar when leaveHousehold returns Err on wipe confirm',
+      (tester) async {
+        final now = DateTime.utc(2026, 10, 15);
+        fakeRepo.setHousehold(
+          Household(
+            id: 'h-err',
+            name: 'Casa Erro',
+            localSiteId: 's-1',
+            sharedAreas: {SyncArea.catalog, SyncArea.home},
+            createdAt: now,
+            joinedAt: now,
+            active: true,
+          ),
+        );
+        fakeRepo.setMembers([
+          Member(
+            id: 'm-1',
+            householdId: 'h-err',
+            siteId: 's-1',
+            name: 'Phone',
+            joinedAt: now,
+            active: true,
+          ),
+        ]);
+
+        final failingLeave = FailingLeaveHouseholdUseCase(
+          fakeRepo,
+          failure: const HouseholdFailure('Falha ao sair da casa'),
+        );
+
+        await tester.pumpWidget(buildSubject(customLeaveUseCase: failingLeave));
+        await tester.pumpAndSettle();
+
+        final leaveBtn = find.byKey(const Key('leave_household_button'));
+        await tester.scrollUntilVisible(leaveBtn, 200);
+        await tester.pumpAndSettle();
+        await tester.tap(leaveBtn);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('leave_wipe_radio')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_leave_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_wipe_leave_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.text('Falha ao sair da casa'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'shows error SnackBar when leaveHousehold throws an exception',
+      (tester) async {
+        final now = DateTime.utc(2026, 10, 15);
+        fakeRepo.setHousehold(
+          Household(
+            id: 'h-exc',
+            name: 'Casa Exc',
+            localSiteId: 's-1',
+            sharedAreas: {SyncArea.catalog, SyncArea.home},
+            createdAt: now,
+            joinedAt: now,
+            active: true,
+          ),
+        );
+        fakeRepo.setMembers([
+          Member(
+            id: 'm-1',
+            householdId: 'h-exc',
+            siteId: 's-1',
+            name: 'Phone',
+            joinedAt: now,
+            active: true,
+          ),
+        ]);
+
+        final throwingLeave = FailingLeaveHouseholdUseCase(
+          fakeRepo,
+          exception: StateError('boom'),
+        );
+
+        await tester.pumpWidget(
+          buildSubject(customLeaveUseCase: throwingLeave),
+        );
+        await tester.pumpAndSettle();
+
+        final leaveBtn = find.byKey(const Key('leave_household_button'));
+        await tester.scrollUntilVisible(leaveBtn, 200);
+        await tester.pumpAndSettle();
+        await tester.tap(leaveBtn);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('leave_wipe_radio')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_leave_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_wipe_leave_button')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SnackBar), findsOneWidget);
+      },
+    );
+
+    group('sync switch persistence failures and success', () {
+      void seedHousehold() {
+        final now = DateTime.utc(2026, 12, 19);
+        fakeRepo.setHousehold(
+          Household(
+            id: 'h-switches',
+            name: 'Casa Switches',
+            localSiteId: 's-1',
+            sharedAreas: {SyncArea.home},
+            createdAt: now,
+            joinedAt: now,
+            active: true,
+          ),
+        );
+        fakeRepo.setMembers([
+          Member(
+            id: 'm-1',
+            householdId: 'h-switches',
+            siteId: 's-1',
+            name: 'Phone',
+            joinedAt: now,
+            active: true,
+          ),
+        ]);
+      }
+
+      testWidgets(
+        'reverts Cloud Sync switch and shows SnackBar when persistence throws',
+        (tester) async {
+          seedHousehold();
+          final failingSettings = ThrowingSettingsRepository(
+            throwOnSetRemote: true,
+          );
+
+          await tester.pumpWidget(
+            buildSubject(customSettingsRepo: failingSettings),
+          );
+          await tester.pumpAndSettle();
+
+          final remoteSwitch = find.byKey(
+            const Key('household_sync_remote_switch'),
+          );
+          await tester.ensureVisible(remoteSwitch);
+          await tester.pumpAndSettle();
+          expect(tester.widget<SwitchListTile>(remoteSwitch).value, isFalse);
+
+          await tester.tap(remoteSwitch);
+          await tester.pumpAndSettle();
+
+          expect(tester.widget<SwitchListTile>(remoteSwitch).value, isFalse);
+          expect(find.byType(SnackBar), findsOneWidget);
+          expect(
+            find.text('Erro inesperado: Bad state: remote sync persist failed'),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'reverts Calendar Owner switch and shows SnackBar when release throws',
+        (tester) async {
+          seedHousehold();
+          final guard = MockCalendarOwnerGuard();
+          when(guard.canLinkGoogleCalendar).thenAnswer((_) async => true);
+          when(guard.releaseCalendarOwnership)
+              .thenThrow(StateError('release failed'));
+
+          await tester.pumpWidget(
+            buildSubject(customCalendarOwnerGuard: guard),
+          );
+          await tester.pumpAndSettle();
+
+          final calendarSwitch = find.byKey(const Key('calendar_owner_switch'));
+          await tester.ensureVisible(calendarSwitch);
+          await tester.pumpAndSettle();
+          expect(tester.widget<SwitchListTile>(calendarSwitch).value, isTrue);
+
+          await tester.tap(calendarSwitch);
+          await tester.pumpAndSettle();
+
+          expect(tester.widget<SwitchListTile>(calendarSwitch).value, isTrue);
+          expect(find.byType(SnackBar), findsOneWidget);
+          expect(
+            find.text('Erro inesperado: Bad state: release failed'),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'reverts Calendar Owner switch and shows SnackBar when claim throws',
+        (tester) async {
+          seedHousehold();
+          final guard = MockCalendarOwnerGuard();
+          when(guard.canLinkGoogleCalendar).thenAnswer((_) async => false);
+          when(guard.claimCalendarOwnership)
+              .thenThrow(StateError('claim failed'));
+
+          await tester.pumpWidget(
+            buildSubject(customCalendarOwnerGuard: guard),
+          );
+          await tester.pumpAndSettle();
+
+          final calendarSwitch = find.byKey(const Key('calendar_owner_switch'));
+          await tester.ensureVisible(calendarSwitch);
+          await tester.pumpAndSettle();
+          expect(tester.widget<SwitchListTile>(calendarSwitch).value, isFalse);
+
+          await tester.tap(calendarSwitch);
+          await tester.pumpAndSettle();
+
+          expect(tester.widget<SwitchListTile>(calendarSwitch).value, isFalse);
+          expect(find.byType(SnackBar), findsOneWidget);
+          expect(
+            find.text('Erro inesperado: Bad state: claim failed'),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'keeps new switch values with no SnackBar when persistence succeeds',
+        (tester) async {
+          seedHousehold();
+          final guard = MockCalendarOwnerGuard();
+          when(guard.canLinkGoogleCalendar).thenAnswer((_) async => true);
+          when(guard.releaseCalendarOwnership).thenAnswer((_) async {});
+          when(guard.claimCalendarOwnership).thenAnswer((_) async => true);
+
+          await tester.pumpWidget(
+            buildSubject(customCalendarOwnerGuard: guard),
+          );
+          await tester.pumpAndSettle();
+
+          final remoteSwitch = find.byKey(
+            const Key('household_sync_remote_switch'),
+          );
+          await tester.ensureVisible(remoteSwitch);
+          await tester.tap(remoteSwitch);
+          await tester.pumpAndSettle();
+
+          expect(tester.widget<SwitchListTile>(remoteSwitch).value, isTrue);
+          expect(await fakeSettingsRepo.isHouseholdSyncRemoteAllowed(), isTrue);
+
+          final calendarSwitch = find.byKey(const Key('calendar_owner_switch'));
+          await tester.ensureVisible(calendarSwitch);
+          await tester.tap(calendarSwitch);
+          await tester.pumpAndSettle();
+
+          expect(tester.widget<SwitchListTile>(calendarSwitch).value, isFalse);
+          verify(guard.releaseCalendarOwnership).called(1);
+
+          await tester.tap(calendarSwitch);
+          await tester.pumpAndSettle();
+
+          expect(tester.widget<SwitchListTile>(calendarSwitch).value, isTrue);
+          verify(guard.claimCalendarOwnership).called(1);
+          expect(find.byType(SnackBar), findsNothing);
+        },
+      );
     });
   });
 }
