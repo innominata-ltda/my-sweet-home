@@ -178,16 +178,16 @@ void main() {
   });
 
   test(
-    'upsert requests notification permission when reminders are planned',
+    'upsert schedules without requesting permission when permission is granted',
     () async {
       final newTask = NewTask(
-        title: 'Pagar aluguel',
+        title: 'Pay rent',
         dueAt: clock.nowUtc().add(const Duration(days: 1)),
         allDay: false,
       );
       inner.upsertReturn = Task(
         id: 'task_perm_1',
-        title: 'Pagar aluguel',
+        title: 'Pay rent',
         allDay: false,
         isCompleted: false,
         dueAt: newTask.dueAt,
@@ -198,10 +198,106 @@ void main() {
 
       await repository.upsert(newTask);
 
-      expect(scheduler.requestPermissionCalls, 1);
+      expect(scheduler.requestPermissionCalls, 0);
       expect(scheduler.scheduled.length, 1);
     },
   );
+
+  test('upsert and uncomplete skip scheduling without prompting when permission is denied', () async {
+    scheduler.setPermission(PermissionState.denied);
+    final dueAt = clock.nowUtc().add(const Duration(days: 1));
+    final task = Task(
+      id: 'task_denied',
+      title: 'Denied task',
+      allDay: false,
+      isCompleted: false,
+      dueAt: dueAt,
+      syncState: SyncState.dirty,
+      createdAt: clock.nowUtc(),
+      updatedAt: clock.nowUtc(),
+    );
+    inner.upsertReturn = task;
+    inner.uncompleteReturn = task;
+
+    await repository.upsert(
+      NewTask(title: 'Denied task', dueAt: dueAt, allDay: false),
+    );
+    await repository.uncomplete(task.id);
+
+    expect(scheduler.requestPermissionCalls, 0);
+    expect(scheduler.scheduled, isEmpty);
+  });
+
+  test(
+    'saveSyncedTask schedules reminder for incomplete future task',
+    () async {
+      final syncedTask = Task(
+        id: 'sync_1',
+        title: 'Synced task',
+        allDay: false,
+        isCompleted: false,
+        dueAt: clock.nowUtc().add(const Duration(days: 1)),
+        syncState: SyncState.synced,
+        createdAt: clock.nowUtc(),
+        updatedAt: clock.nowUtc(),
+      );
+
+      final result = await repository.saveSyncedTask(syncedTask);
+
+      expect(result.isOk, isTrue);
+      expect(scheduler.requestPermissionCalls, 0);
+      expect(scheduler.scheduled.length, 1);
+      expect(scheduler.scheduled.first.id, 'task_sync_1');
+    },
+  );
+
+  test('saveSyncedTask cancels reminder when task is completed', () async {
+    await scheduler.schedule(mySweetHomeNotificationDummy(id: 'task_sync_2'));
+    final syncedTask = Task(
+      id: 'sync_2',
+      title: 'Completed synced task',
+      allDay: false,
+      isCompleted: true,
+      dueAt: clock.nowUtc().add(const Duration(days: 1)),
+      syncState: SyncState.synced,
+      createdAt: clock.nowUtc(),
+      updatedAt: clock.nowUtc(),
+    );
+
+    final result = await repository.saveSyncedTask(syncedTask);
+
+    expect(result.isOk, isTrue);
+    expect(scheduler.scheduled, isEmpty);
+  });
+
+  test('saveSyncedTask cancels reminder when task is deleted', () async {
+    await scheduler.schedule(mySweetHomeNotificationDummy(id: 'task_sync_3'));
+    final syncedTask = Task(
+      id: 'sync_3',
+      title: 'Deleted synced task',
+      allDay: false,
+      isCompleted: false,
+      dueAt: clock.nowUtc().add(const Duration(days: 1)),
+      syncState: SyncState.synced,
+      createdAt: clock.nowUtc(),
+      updatedAt: clock.nowUtc(),
+      deletedAt: clock.nowUtc(),
+    );
+
+    final result = await repository.saveSyncedTask(syncedTask);
+
+    expect(result.isOk, isTrue);
+    expect(scheduler.scheduled, isEmpty);
+  });
+
+  test('deleteLocalPermanently cancels reminder on success', () async {
+    await scheduler.schedule(mySweetHomeNotificationDummy(id: 'task_del_1'));
+
+    final result = await repository.deleteLocalPermanently('del_1');
+
+    expect(result.isOk, isTrue);
+    expect(scheduler.scheduled, isEmpty);
+  });
 
   test('upsert skips requestPermission when task has no reminders', () async {
     const newTask = NewTask(title: 'Tarefa sem prazo', allDay: false);

@@ -1,4 +1,5 @@
 import 'package:my_sweet_home/core/notifications/notification_scheduler_port.dart';
+import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
@@ -95,12 +96,22 @@ class NotifyingTaskRepository implements TaskRepository {
       inner.allTasksForSync();
 
   @override
-  Future<Result<Task, Failure>> saveSyncedTask(Task task) =>
-      inner.saveSyncedTask(task);
+  Future<Result<Task, Failure>> saveSyncedTask(Task task) async {
+    final result = await inner.saveSyncedTask(task);
+    if (result.isOk) {
+      await _scheduleFor(result.valueOrNull!);
+    }
+    return result;
+  }
 
   @override
-  Future<Result<void, Failure>> deleteLocalPermanently(TaskId id) =>
-      inner.deleteLocalPermanently(id);
+  Future<Result<void, Failure>> deleteLocalPermanently(TaskId id) async {
+    final result = await inner.deleteLocalPermanently(id);
+    if (result.isOk) {
+      await scheduler.cancel('task_$id');
+    }
+    return result;
+  }
 
   Future<void> _scheduleFor(Task task) async {
     await scheduler.cancel('task_${task.id}');
@@ -110,7 +121,7 @@ class NotifyingTaskRepository implements TaskRepository {
       quiet: quietHours,
     );
     if (notifications.isEmpty) return;
-    await scheduler.requestPermission();
+    if (await scheduler.permission() != PermissionState.granted) return;
     for (final n in notifications) {
       await scheduler.schedule(n);
     }
