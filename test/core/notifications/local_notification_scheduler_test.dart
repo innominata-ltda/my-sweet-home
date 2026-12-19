@@ -78,6 +78,84 @@ void main() {
     ).called(1);
   });
 
+  test('schedule converts UTC scheduledAt into tz.local instant', () async {
+    final scheduler = LocalNotificationScheduler(plugin);
+    final utcTime = DateTime.utc(2026, 6, 15, 15, 0);
+    final notification = ScheduledNotification(
+      id: 'utc_id',
+      title: 'UTC Title',
+      body: 'UTC Body',
+      scheduledAt: utcTime,
+    );
+
+    tz.TZDateTime? captured;
+    when(
+      () => plugin.zonedSchedule(
+        id: any(named: 'id'),
+        title: any(named: 'title'),
+        body: any(named: 'body'),
+        scheduledDate: any(named: 'scheduledDate'),
+        notificationDetails: any(named: 'notificationDetails'),
+        androidScheduleMode: any(named: 'androidScheduleMode'),
+      ),
+    ).thenAnswer((invocation) async {
+      captured = invocation.namedArguments[#scheduledDate] as tz.TZDateTime;
+    });
+
+    final result = await scheduler.schedule(notification);
+
+    expect(result.isOk, isTrue);
+    expect(captured, isNotNull);
+    expect(captured!.location, tz.local);
+    expect(captured!.toUtc(), utcTime);
+    // America/Sao_Paulo is UTC-3 in June
+    expect(captured!.year, 2026);
+    expect(captured!.month, 6);
+    expect(captured!.day, 15);
+    expect(captured!.hour, 12);
+    expect(captured!.minute, 0);
+  });
+
+  test(
+    'schedule preserves local wall-clock components for local DateTime',
+    () async {
+      final scheduler = LocalNotificationScheduler(plugin);
+      final localTime = DateTime(2026, 6, 15, 10, 30, 15);
+      final notification = ScheduledNotification(
+        id: 'local_id',
+        title: 'Local Title',
+        body: 'Local Body',
+        scheduledAt: localTime,
+      );
+
+      tz.TZDateTime? captured;
+      when(
+        () => plugin.zonedSchedule(
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
+          androidScheduleMode: any(named: 'androidScheduleMode'),
+        ),
+      ).thenAnswer((invocation) async {
+        captured = invocation.namedArguments[#scheduledDate] as tz.TZDateTime;
+      });
+
+      final result = await scheduler.schedule(notification);
+
+      expect(result.isOk, isTrue);
+      expect(captured, isNotNull);
+      expect(captured!.location, tz.local);
+      expect(captured!.year, 2026);
+      expect(captured!.month, 6);
+      expect(captured!.day, 15);
+      expect(captured!.hour, 10);
+      expect(captured!.minute, 30);
+      expect(captured!.second, 15);
+    },
+  );
+
   test('CA-4.5: schedule uses inexactAllowWhileIdle when exactAlarmPermission returns false', () async {
     final fakePermission = FakeExactAlarmPermission(false);
     final scheduler = LocalNotificationScheduler(
