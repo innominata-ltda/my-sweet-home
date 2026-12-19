@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
@@ -14,12 +15,15 @@ Future<void> initializeLocalNotifications(
   FlutterLocalNotificationsPlugin plugin, {
   Future<String?> Function()? timezoneLoader,
   void Function(NotificationResponse)? onNotificationTap,
+  void Function(Object error, StackTrace? stackTrace)? onError,
   Clock clock = const SystemClock(),
 }) async {
   try {
     tz_data.initializeTimeZones();
     await _configureLocalTimezone(timezoneLoader: timezoneLoader, clock: clock);
-  } catch (_) {}
+  } catch (error, stackTrace) {
+    _reportError(onError, error, stackTrace);
+  }
 
   try {
     const androidSettings = AndroidInitializationSettings(
@@ -38,7 +42,28 @@ Future<void> initializeLocalNotifications(
       settings: settings,
       onDidReceiveNotificationResponse: onNotificationTap,
     );
-  } catch (_) {}
+  } catch (error, stackTrace) {
+    _reportError(onError, error, stackTrace);
+  }
+}
+
+void _reportError(
+  void Function(Object error, StackTrace? stackTrace)? onError,
+  Object error,
+  StackTrace stackTrace,
+) {
+  if (onError != null) {
+    onError(error, stackTrace);
+  } else if (kDebugMode) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'notifications',
+        context: ErrorDescription('during notification initialization'),
+      ),
+    );
+  }
 }
 
 Future<void> _configureLocalTimezone({

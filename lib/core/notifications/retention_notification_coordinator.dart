@@ -13,6 +13,7 @@ class RetentionNotificationCoordinator {
   final Clock _clock;
   final RetentionNotificationPlanner _planner;
   final RetentionMessageBuilder _messageBuilder;
+  final void Function(Object error, StackTrace? stackTrace)? _onError;
 
   RetentionNotificationCoordinator({
     required NotificationSchedulerPort scheduler,
@@ -20,11 +21,13 @@ class RetentionNotificationCoordinator {
     Clock clock = const SystemClock(),
     RetentionNotificationPlanner planner = const RetentionNotificationPlanner(),
     RetentionMessageBuilder? messageBuilder,
+    void Function(Object error, StackTrace? stackTrace)? onError,
   }) : _scheduler = scheduler,
        _settings = settings,
        _clock = clock,
        _planner = planner,
-       _messageBuilder = messageBuilder ?? _defaultMessage;
+       _messageBuilder = messageBuilder ?? _defaultMessage,
+       _onError = onError;
 
   static RetentionMessage _defaultMessage(int daysSinceOpen) {
     return RetentionMessage(
@@ -107,7 +110,10 @@ class RetentionNotificationCoordinator {
 
   Future<void> _cancelAll() async {
     for (final id in RetentionNotificationPlanner.allNotificationIds) {
-      await _scheduler.cancel(id);
+      final result = await _scheduler.cancel(id);
+      if (result.isErr) {
+        _onError?.call(result.failureOrNull!, null);
+      }
     }
   }
 
@@ -121,7 +127,10 @@ class RetentionNotificationCoordinator {
       messageBuilder: _messageBuilder,
     );
     for (final notification in notifications) {
-      await _scheduler.schedule(notification);
+      final result = await _scheduler.schedule(notification);
+      if (result.isErr) {
+        _onError?.call(result.failureOrNull!, null);
+      }
     }
   }
 }
