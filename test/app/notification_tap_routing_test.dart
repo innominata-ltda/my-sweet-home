@@ -39,6 +39,10 @@ void main() {
               path: '/contas',
               builder: (_, _) => const Scaffold(body: Text('bills-page')),
             ),
+            GoRoute(
+              path: '/settings/casa',
+              builder: (_, _) => const Scaffold(body: Text('household-page')),
+            ),
           ],
         );
         addTearDown(router.dispose);
@@ -60,18 +64,23 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('bills-page'), findsOneWidget);
 
+        dispatchNotificationTap('/settings/casa');
+        await tester.pumpAndSettle();
+        expect(find.text('household-page'), findsOneWidget);
+
         // Null and unknown payloads must be ignored without crashing or navigating.
         dispatchNotificationTap(null);
         await tester.pumpAndSettle();
-        expect(find.text('bills-page'), findsOneWidget);
+        expect(find.text('household-page'), findsOneWidget);
 
         dispatchNotificationTap('/not-allowed');
         await tester.pumpAndSettle();
-        expect(find.text('bills-page'), findsOneWidget);
+        expect(find.text('household-page'), findsOneWidget);
 
         // Disposing clears the listener registered by MySweetHomeApp.
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
+        await tester.pump();
         expect(notificationTapHandler, isNull);
       },
     );

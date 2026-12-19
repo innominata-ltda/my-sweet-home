@@ -12,6 +12,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/core/notifications/household_sync_notification_coordinator.dart';
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
@@ -41,6 +42,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   NotificationTapHandler? _previousNotificationTapHandler;
   HomeWidgetReactiveSync? _reactiveWidgetSync;
   HouseholdSyncCoordinator? _householdSyncCoordinator;
+  HouseholdSyncNotificationCoordinator? _householdSyncNotificationCoordinator;
 
   @override
   void initState() {
@@ -90,7 +92,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
         AppLifecycleParticipant(
           onInit: _initHouseholdSync,
           onResume: () => _householdSyncCoordinator?.onAppResumed(),
-          onDispose: () => _householdSyncCoordinator = null,
+          onDispose: _disposeHouseholdSync,
         ),
         AppLifecycleParticipant(
           onInit: () => ref.read(calendarSyncCoordinatorProvider),
@@ -112,6 +114,18 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     final coordinator = ref.read(householdSyncCoordinatorProvider);
     coordinator.start();
     _householdSyncCoordinator = coordinator;
+    final notificationCoordinator = ref.read(
+      householdSyncNotificationCoordinatorProvider,
+    );
+    notificationCoordinator.start();
+    _householdSyncNotificationCoordinator = notificationCoordinator;
+  }
+
+  Future<void>? _disposeHouseholdSync() {
+    _householdSyncCoordinator = null;
+    final notificationCoordinator = _householdSyncNotificationCoordinator;
+    _householdSyncNotificationCoordinator = null;
+    return notificationCoordinator?.stop();
   }
 
   void _initReactiveWidgetSync() {
