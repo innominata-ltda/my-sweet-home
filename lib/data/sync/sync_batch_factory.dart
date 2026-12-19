@@ -194,7 +194,7 @@ final class SyncBatchFactory {
           id: h.id,
           localSiteId: h.localSiteId,
           localDeviceName: localDeviceName,
-          sharedAreas: h.sharedAreas,
+          sharedAreas: SyncTableRegistryImpl.effectiveAreas(h.sharedAreas),
         );
       }
     }
@@ -235,7 +235,7 @@ final class SyncBatchFactory {
       id: id,
       localSiteId: localSiteId,
       localDeviceName: localDeviceName,
-      sharedAreas: areas.isEmpty ? SyncArea.values.toSet() : areas,
+      sharedAreas: SyncTableRegistryImpl.effectiveAreas(areas),
     );
   }
 }
