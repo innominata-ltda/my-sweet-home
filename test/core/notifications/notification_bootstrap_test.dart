@@ -8,6 +8,7 @@ import 'package:my_sweet_home/core/notifications/local_notification_scheduler.da
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
+import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class _MockPlugin extends Mock implements FlutterLocalNotificationsPlugin {}
@@ -17,6 +18,14 @@ class _MockAndroidPlugin extends Mock
 
 class _MockIosPlugin extends Mock
     implements IOSFlutterLocalNotificationsPlugin {}
+
+final class _ThrowingClock extends Clock {
+  @override
+  DateTime nowLocal() => throw StateError('clock unavailable');
+
+  @override
+  DateTime nowUtc() => throw StateError('clock unavailable');
+}
 
 void main() {
   setUpAll(() {
@@ -93,6 +102,72 @@ void main() {
         completes,
       );
     });
+
+    test(
+      'reports plugin initialization error via onError without throwing',
+      () async {
+        final plugin = _MockPlugin();
+        final error = Exception('Plugin init failed');
+        when(
+          () => plugin.initialize(
+            settings: any(named: 'settings'),
+            onDidReceiveNotificationResponse: any(
+              named: 'onDidReceiveNotificationResponse',
+            ),
+          ),
+        ).thenThrow(error);
+
+        Object? reportedError;
+        StackTrace? reportedStack;
+        await expectLater(
+          initializeLocalNotifications(
+            plugin,
+            timezoneLoader: () async => 'UTC',
+            onError: (e, st) {
+              reportedError = e;
+              reportedStack = st;
+            },
+          ),
+          completes,
+        );
+
+        expect(reportedError, same(error));
+        expect(reportedStack, isNotNull);
+      },
+    );
+
+    test(
+      'reports timezone initialization error via onError without throwing',
+      () async {
+        final plugin = _MockPlugin();
+        when(
+          () => plugin.initialize(
+            settings: any(named: 'settings'),
+            onDidReceiveNotificationResponse: any(
+              named: 'onDidReceiveNotificationResponse',
+            ),
+          ),
+        ).thenAnswer((_) async => true);
+
+        Object? reportedError;
+        StackTrace? reportedStack;
+        await expectLater(
+          initializeLocalNotifications(
+            plugin,
+            timezoneLoader: () async => null,
+            clock: _ThrowingClock(),
+            onError: (e, st) {
+              reportedError = e;
+              reportedStack = st;
+            },
+          ),
+          completes,
+        );
+
+        expect(reportedError, isA<StateError>());
+        expect(reportedStack, isNotNull);
+      },
+    );
   });
 
   group('LocalNotificationScheduler.requestPermission', () {
