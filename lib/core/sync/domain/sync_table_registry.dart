@@ -3,14 +3,82 @@ library;
 /// Household sharing functional areas (RN-310, RN-311).
 enum SyncArea {
   /// Shared catalog (products, aliases, categories, stores).
-  /// Always shared whenever any area is enabled (RN-311).
+  /// Always shared whenever any functional area is enabled (RN-311).
   catalog,
 
-  /// Home area: shopping lists, recipes, tasks, pantry, checklist.
+  /// Legacy grouped home area (expanded on read to shopping, checklist,
+  /// tasks, recipes, and stock).
   home,
 
-  /// Finance area: purchases, prices, expenses, fixed bills, payments, budgets.
+  /// Legacy grouped finance area (expanded on read to bills and expenses).
   finance,
+
+  /// Shopping lists and items.
+  shopping,
+
+  /// Checklist items.
+  checklist,
+
+  /// Tasks and task recurring rules.
+  tasks,
+
+  /// Recipes, ingredients, and tags.
+  recipes,
+
+  /// Pantry stock items.
+  stock,
+
+  /// Bills, payments, and bill recurring rules.
+  bills,
+
+  /// Expenses, budgets, purchases, purchase items, and expense recurring rules.
+  expenses;
+
+  /// Granular home domains expanded from legacy [home].
+  static const Set<SyncArea> homeDomains = {
+    shopping,
+    checklist,
+    tasks,
+    recipes,
+    stock,
+  };
+
+  /// Granular finance domains expanded from legacy [finance].
+  static const Set<SyncArea> financeDomains = {bills, expenses};
+
+  /// All user-toggleable functional domains.
+  static const Set<SyncArea> functionalAreas = {
+    shopping,
+    checklist,
+    tasks,
+    recipes,
+    stock,
+    bills,
+    expenses,
+  };
+
+  /// Expands legacy [home] and [finance] entries into their granular domains.
+  static Set<SyncArea> expandLegacyAreas(Set<SyncArea> areas) {
+    final expanded = <SyncArea>{};
+    for (final area in areas) {
+      switch (area) {
+        case SyncArea.home:
+          expanded.addAll(homeDomains);
+        case SyncArea.finance:
+          expanded.addAll(financeDomains);
+        case SyncArea.catalog:
+        case SyncArea.shopping:
+        case SyncArea.checklist:
+        case SyncArea.tasks:
+        case SyncArea.recipes:
+        case SyncArea.stock:
+        case SyncArea.bills:
+        case SyncArea.expenses:
+          expanded.add(area);
+      }
+    }
+    return expanded;
+  }
 }
 
 /// Specification of a table participating in synchronization.
