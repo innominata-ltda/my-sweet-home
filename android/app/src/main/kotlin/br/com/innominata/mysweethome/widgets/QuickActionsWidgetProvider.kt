@@ -57,9 +57,10 @@ class QuickActionsWidgetProvider : BaseHomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
+        val theme = WidgetTheme.load(context, widgetData)
         for (appWidgetId in appWidgetIds) {
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, options))
+            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, options, theme))
         }
     }
 
@@ -70,11 +71,31 @@ class QuickActionsWidgetProvider : BaseHomeWidgetProvider() {
         newOptions: Bundle,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, newOptions))
+        val theme = WidgetTheme.load(context, es.antonborri.home_widget.HomeWidgetPlugin.getData(context))
+        appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, newOptions, theme))
     }
 
-    private fun buildRemoteViews(context: Context, options: Bundle?): RemoteViews {
+    private fun buildRemoteViews(
+        context: Context,
+        options: Bundle?,
+        theme: WidgetThemeColors = WidgetTheme.fromResources(context),
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_quick_actions)
+        theme.applyCardBackground(views, R.id.widget_quick_actions_root)
+        val iconIds = intArrayOf(
+            R.id.icon_quick_expense, R.id.icon_quick_ocr, R.id.icon_quick_shopping, R.id.icon_quick_tasks,
+            R.id.icon_quick_expense_grid, R.id.icon_quick_ocr_grid, R.id.icon_quick_shopping_grid, R.id.icon_quick_tasks_grid,
+        )
+        val labelIds = intArrayOf(
+            R.id.label_quick_expense, R.id.label_quick_ocr, R.id.label_quick_shopping, R.id.label_quick_tasks,
+            R.id.label_quick_expense_grid, R.id.label_quick_ocr_grid, R.id.label_quick_shopping_grid, R.id.label_quick_tasks_grid,
+        )
+        for (iconId in iconIds) {
+            theme.applyIconTint(views, iconId)
+        }
+        for (labelId in labelIds) {
+            views.setTextColor(labelId, theme.textPrimary)
+        }
         val useGrid = shouldUseGridLayout(options)
 
         views.setViewVisibility(
