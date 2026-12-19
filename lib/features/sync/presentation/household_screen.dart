@@ -9,6 +9,7 @@ import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
+import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dart';
 import 'package:my_sweet_home/features/sync/presentation/bundle/bundle_import_dialog.dart';
 import 'package:my_sweet_home/features/sync/presentation/bundle/bundle_share_dialog.dart';
@@ -385,12 +386,37 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
           icon: const Icon(AppIcons.deleteForever),
           fullWidth: true,
           onPressed: () {
+            final messenger = ScaffoldMessenger.of(context);
             showDialog<void>(
               context: context,
               builder: (ctx) => LeaveHouseholdDialog(
                 onConfirm: ({required bool keepCopy}) async {
                   final useCase = ref.read(leaveHouseholdUseCaseProvider);
-                  await useCase.execute(keepCopy: keepCopy);
+                  try {
+                    final result = await useCase.execute(keepCopy: keepCopy);
+                    if (result.isErr && mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            formatHouseholdFailure(result.failureOrNull, l10n),
+                          ),
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            formatHouseholdFailure(
+                              HouseholdFailure(l10n.householdLeaveButton, e),
+                              l10n,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  }
                 },
               ),
             );
