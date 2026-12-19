@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_theme.dart';
+import 'package:my_sweet_home/design_system/theme/app_palette.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_diagnostic_log.dart';
@@ -355,5 +357,61 @@ void main() {
     await coordinator.syncAll();
     expect(buildCount, 3);
     expect(port.updateCallCount, 3);
+  });
+
+  group('syncTheme', () {
+    test('persists theme JSON and refreshes all widget kinds', () async {
+      final port = FakeHomeWidgetPort();
+      final coordinator = makeCoordinator(port: port, builders: const []);
+
+      await coordinator.syncTheme(AppPalette.lavender);
+
+      final raw = port.data[HomeWidgetTheme.storageKey] as String?;
+      final parsed = HomeWidgetTheme.tryFromJsonString(raw);
+      expect(parsed, isNotNull);
+      expect(parsed!.paletteId, AppPalette.lavender.id);
+      expect(port.updateCallCount, HomeWidgetKind.values.length);
+      expect(
+        port.updatedAndroidNames.toSet(),
+        HomeWidgetKind.values.map((k) => k.androidProviderName).toSet(),
+      );
+    });
+
+    test(
+      'records diagnostic and skips updates when save returns false',
+      () async {
+        final port = FakeHomeWidgetPort()..saveResult = false;
+        final log = FakeDiagnosticLog();
+        final coordinator = makeCoordinator(
+          port: port,
+          diagnosticLog: log,
+          builders: const [],
+        );
+
+        await coordinator.syncTheme(AppPalette.mint);
+
+        expect(port.updateCallCount, 0);
+        final entries = await log.entries();
+        expect(entries, hasLength(1));
+        expect(entries.single.origin, 'home_widgets.sync.theme');
+      },
+    );
+
+    test('isolates saveWidgetData errors via diagnosticLog', () async {
+      final port = _ConditionalSavePort(HomeWidgetTheme.storageKey);
+      final log = FakeDiagnosticLog();
+      final coordinator = makeCoordinator(
+        port: port,
+        diagnosticLog: log,
+        builders: const [],
+      );
+
+      await coordinator.syncTheme(AppPalette.rose);
+
+      expect(port.updateCallCount, 0);
+      final entries = await log.entries();
+      expect(entries, hasLength(1));
+      expect(entries.single.origin, 'home_widgets.sync.theme');
+    });
   });
 }

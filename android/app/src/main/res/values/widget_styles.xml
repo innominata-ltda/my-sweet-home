@@ -36,7 +36,7 @@
     </style>
 
     <style name="WidgetBadge">
-        <item name="android:background">@color/widget_primary_container</item>
+        <item name="android:background">@drawable/widget_badge_background</item>
         <item name="android:textColor">@color/widget_on_primary_container</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>

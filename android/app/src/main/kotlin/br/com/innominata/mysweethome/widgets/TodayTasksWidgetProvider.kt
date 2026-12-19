@@ -25,11 +25,18 @@ class TodayTasksWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         val launchIntent = createLaunchPendingIntent(context, DEEP_LINK_TASKS)
         val backgroundTemplate = createBackgroundTemplatePendingIntent(context, requestCode = 103)
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_today_tasks)
+            theme.applyCardBackground(views, R.id.widget_today_tasks_root)
+            views.setTextColor(R.id.widget_today_tasks_title, theme.textPrimary)
+            theme.applyBadge(views, R.id.widget_today_tasks_count_badge)
+            views.setTextColor(R.id.widget_today_tasks_add, theme.primary)
+            views.setTextColor(R.id.widget_today_tasks_overflow, theme.primary)
+            views.setTextColor(R.id.widget_today_tasks_empty, theme.textSecondary)
             views.setOnClickPendingIntent(R.id.widget_today_tasks_header, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_today_tasks_add, createLaunchPendingIntent(context, "mshwidget://quick/tasks"))
             views.setOnClickPendingIntent(R.id.widget_today_tasks_empty, launchIntent)

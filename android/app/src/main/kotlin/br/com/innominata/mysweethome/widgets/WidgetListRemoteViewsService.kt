@@ -40,12 +40,14 @@ private class WidgetListRemoteViewsFactory(
     private val rows = ArrayList<JSONObject>()
     private var hideValues: Boolean = false
     private var listId: String = ShoppingListWidgetProvider.DEFAULT_LIST_ID
+    private var theme: WidgetThemeColors? = null
 
     override fun onCreate() {}
 
     override fun onDataSetChanged() {
         rows.clear()
         val prefs = HomeWidgetPlugin.getData(context)
+        theme = WidgetTheme.load(context, prefs)
         val storageKey = when (kind) {
             WidgetListRemoteViewsService.KIND_CHECKLIST -> FirstHomeChecklistWidgetProvider.STORAGE_KEY
             WidgetListRemoteViewsService.KIND_SHOPPING -> ShoppingListWidgetProvider.STORAGE_KEY
@@ -84,11 +86,16 @@ private class WidgetListRemoteViewsFactory(
         }
     }
 
+    private fun activeTheme(): WidgetThemeColors = theme ?: WidgetTheme.fromResources(context)
+
     private fun buildChecklistRow(item: JSONObject): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list_item_checklist)
+        val colors = activeTheme()
         val title = optStr(item, "title")
         val id = optStr(item, "id")
         views.setTextViewText(R.id.widget_list_checklist_title, title)
+        views.setTextColor(R.id.widget_list_checklist_check, colors.primary)
+        views.setTextColor(R.id.widget_list_checklist_title, colors.textPrimary)
         if (id.isNotEmpty()) {
             views.setContentDescription(R.id.widget_list_checklist_check, context.getString(R.string.widget_checklist_check_item_cd, title))
             val uri = Uri.parse("${FirstHomeChecklistWidgetProvider.ACTION_TOGGLE_PREFIX}${Uri.encode(id)}")
@@ -99,9 +106,13 @@ private class WidgetListRemoteViewsFactory(
 
     private fun buildShoppingRow(item: JSONObject): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list_item_shopping)
+        val colors = activeTheme()
         val id = optStr(item, "id")
         val quantity = optStr(item, "quantity")
         views.setTextViewText(R.id.widget_list_shopping_name, optStr(item, "name"))
+        views.setTextColor(R.id.widget_list_shopping_check, colors.primary)
+        views.setTextColor(R.id.widget_list_shopping_name, colors.textPrimary)
+        views.setTextColor(R.id.widget_list_shopping_qty, colors.textSecondary)
         views.setViewVisibility(R.id.widget_list_shopping_qty, if (quantity.isNotEmpty()) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.widget_list_shopping_qty, quantity)
         if (id.isNotEmpty()) {
@@ -114,11 +125,13 @@ private class WidgetListRemoteViewsFactory(
 
     private fun buildTaskRow(item: JSONObject): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list_item_task)
+        val colors = activeTheme()
         val id = optStr(item, "id")
         val title = optStr(item, "title")
         val overdue = item.optBoolean("overdue", false)
         views.setTextViewText(R.id.widget_list_task_title, title)
-        views.setTextColor(R.id.widget_list_task_title, context.getColor(if (overdue) R.color.widget_negative else R.color.widget_text_primary))
+        views.setTextColor(R.id.widget_list_task_check, colors.primary)
+        views.setTextColor(R.id.widget_list_task_title, if (overdue) context.getColor(R.color.widget_negative) else colors.textPrimary)
         views.setViewVisibility(R.id.widget_list_task_overdue, if (overdue) View.VISIBLE else View.GONE)
         if (id.isNotEmpty()) {
             views.setContentDescription(R.id.widget_list_task_check, context.getString(R.string.widget_today_tasks_complete_cd, title))
@@ -129,27 +142,34 @@ private class WidgetListRemoteViewsFactory(
 
     private fun buildBillRow(item: JSONObject): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list_item_bill)
+        val colors = activeTheme()
         val urgency = optStr(item, "urgency")
         val rawAmount = optStr(item, "amountText")
         views.setTextViewText(R.id.widget_list_bill_title, optStr(item, "title"))
         views.setTextViewText(R.id.widget_list_bill_due, optStr(item, "dueDay"))
         views.setTextViewText(R.id.widget_list_bill_amount, if (hideValues) BaseHomeWidgetProvider.MASKED_VALUE else rawAmount)
+        views.setTextColor(R.id.widget_list_bill_title, colors.textPrimary)
+        views.setTextColor(R.id.widget_list_bill_due, colors.textSecondary)
+        views.setTextColor(R.id.widget_list_bill_amount, colors.textPrimary)
         val (urgencyRes, urgencyColor) = when (urgency) {
-            "overdue" -> R.string.widget_due_bills_urgency_overdue to R.color.widget_negative
-            "today" -> R.string.widget_due_bills_urgency_today to R.color.widget_warning
-            else -> R.string.widget_due_bills_urgency_upcoming to R.color.widget_primary
+            "overdue" -> R.string.widget_due_bills_urgency_overdue to context.getColor(R.color.widget_negative)
+            "today" -> R.string.widget_due_bills_urgency_today to context.getColor(R.color.widget_warning)
+            else -> R.string.widget_due_bills_urgency_upcoming to colors.primary
         }
         views.setTextViewText(R.id.widget_list_bill_urgency, context.getString(urgencyRes))
-        views.setTextColor(R.id.widget_list_bill_urgency, context.getColor(urgencyColor))
+        views.setTextColor(R.id.widget_list_bill_urgency, urgencyColor)
         views.setOnClickFillInIntent(R.id.widget_list_bill_row, Intent().setData(Uri.parse(DueBillsWidgetProvider.DEEP_LINK_URI)))
         return views
     }
 
     private fun buildStockRow(item: JSONObject): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list_item_stock)
+        val colors = activeTheme()
         val isCritical = optStr(item, "severity") == "critical"
         views.setTextViewText(R.id.widget_list_stock_name, optStr(item, "productName"))
         views.setTextViewText(R.id.widget_list_stock_qty, optStr(item, "quantityText"))
+        views.setTextColor(R.id.widget_list_stock_name, colors.textPrimary)
+        views.setTextColor(R.id.widget_list_stock_qty, colors.textSecondary)
         views.setTextViewText(R.id.widget_list_stock_severity, context.getString(if (isCritical) R.string.widget_stock_alert_severity_critical else R.string.widget_stock_alert_severity_warning))
         views.setTextColor(R.id.widget_list_stock_severity, context.getColor(if (isCritical) R.color.widget_negative else R.color.widget_warning))
         views.setOnClickFillInIntent(R.id.widget_list_stock_row, Intent().setData(Uri.parse(StockAlertWidgetProvider.DEEP_LINK_URI)))

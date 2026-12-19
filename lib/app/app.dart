@@ -41,6 +41,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   NotificationTapHandler? _previousNotificationTapHandler;
   HomeWidgetReactiveSync? _reactiveWidgetSync;
   HouseholdSyncCoordinator? _householdSyncCoordinator;
+  String? _lastSyncedPaletteId;
 
   @override
   void initState() {
@@ -202,8 +203,30 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     }
   }
 
-  Future<void> _syncHomeWidgets() =>
-      ref.read(homeWidgetSyncCoordinatorProvider).syncAll();
+  Future<void> _syncHomeWidgets() async {
+    final coordinator = ref.read(homeWidgetSyncCoordinatorProvider);
+    final palette = _resolveActivePalette();
+    if (_lastSyncedPaletteId != palette.id) {
+      _lastSyncedPaletteId = palette.id;
+      await coordinator.syncTheme(palette);
+    }
+    await coordinator.syncAll();
+  }
+
+  AppPalette _resolveActivePalette() {
+    try {
+      final mascotConfigAsync = ref.read(mascotConfigStreamProvider);
+      return mascotConfigAsync.maybeWhen(
+        data: (config) => AppPalette.fromId(config.palette.name),
+        orElse: () => AppPalette.rose,
+      );
+    } catch (_) {
+      return AppPalette.rose;
+    }
+  }
+
+  Future<void> _syncWidgetTheme(AppPalette palette) =>
+      ref.read(homeWidgetSyncCoordinatorProvider).syncTheme(palette);
 
   Future<void> _scheduleRetention() =>
       ref.read(retentionNotificationCoordinatorProvider).onAppOpenedOrResumed();
@@ -219,6 +242,14 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
         data: (config) => AppPalette.fromId(config.palette.name),
         orElse: () => AppPalette.rose,
       );
+      if (mascotConfigAsync.hasValue && _lastSyncedPaletteId != palette.id) {
+        final nextPalette = palette;
+        _lastSyncedPaletteId = nextPalette.id;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(_syncWidgetTheme(nextPalette));
+        });
+      }
     } catch (_) {
       palette = AppPalette.rose;
     }

@@ -28,6 +28,7 @@ class ShoppingListWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         val payload = snapshot?.payload
         val listName = optNonNullString(payload, "listName")
             .ifEmpty { context.getString(R.string.widget_shopping_list_title) }
@@ -41,6 +42,13 @@ class ShoppingListWidgetProvider : BaseHomeWidgetProvider() {
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_shopping_list)
+            theme.applyCardBackground(views, R.id.widget_shopping_root)
+            views.setTextColor(R.id.widget_shopping_title, theme.textPrimary)
+            theme.applyBadge(views, R.id.widget_shopping_badge)
+            views.setTextColor(R.id.widget_shopping_add, theme.primary)
+            views.setTextColor(R.id.widget_shopping_overflow, theme.primary)
+            views.setTextColor(R.id.widget_shopping_empty_title, theme.textSecondary)
+            views.setTextColor(R.id.widget_shopping_empty_hint, theme.primary)
             views.setOnClickPendingIntent(R.id.widget_shopping_header, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_shopping_add, createLaunchPendingIntent(context, "mshwidget://quick/shopping"))
             views.setOnClickPendingIntent(R.id.widget_shopping_empty, launchIntent)

@@ -27,11 +27,19 @@ class FirstHomeChecklistWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         val launchIntent = createLaunchPendingIntent(context, DEEP_LINK_URI)
         val backgroundTemplate = createBackgroundTemplatePendingIntent(context, requestCode = 101)
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_first_home_checklist)
+            theme.applyCardBackground(views, R.id.widget_checklist_root)
+            views.setTextColor(R.id.widget_checklist_title, theme.textPrimary)
+            views.setTextColor(R.id.widget_checklist_progress_label, theme.textSecondary)
+            theme.applyBadge(views, R.id.widget_checklist_percent_badge)
+            theme.applyProgressTint(views, R.id.widget_checklist_progress_bar, theme.primary)
+            views.setTextColor(R.id.widget_checklist_overflow, theme.primary)
+            views.setTextColor(R.id.widget_checklist_empty, theme.textSecondary)
             views.setOnClickPendingIntent(R.id.widget_checklist_header, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_checklist_completed, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_checklist_empty, launchIntent)

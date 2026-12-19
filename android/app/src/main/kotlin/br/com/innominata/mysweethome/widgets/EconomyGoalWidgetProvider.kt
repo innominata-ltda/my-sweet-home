@@ -34,9 +34,10 @@ class EconomyGoalWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         for (appWidgetId in appWidgetIds) {
             val size = readWidgetSize(appWidgetManager, appWidgetId)
-            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size))
+            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size, theme))
         }
     }
 
@@ -44,8 +45,19 @@ class EconomyGoalWidgetProvider : BaseHomeWidgetProvider() {
         context: Context,
         snapshot: WidgetSnapshot?,
         size: WidgetSize = WidgetSize(0, 0),
+        theme: WidgetThemeColors = WidgetTheme.fromResources(context),
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_economy_goal)
+        theme.applyCardBackground(views, R.id.widget_economy_goal_root)
+        theme.applyBadge(views, R.id.widget_economy_goal_percent_badge)
+        views.setTextColor(R.id.widget_economy_goal_month, theme.textSecondary)
+        views.setTextColor(R.id.widget_economy_goal_saved_label, theme.textSecondary)
+        views.setTextColor(R.id.widget_economy_goal_empty_title, theme.textPrimary)
+        views.setTextColor(R.id.widget_economy_goal_empty_message, theme.textSecondary)
+        views.setTextColor(R.id.widget_economy_goal_empty_hint, theme.primary)
+        theme.applyProgressTint(views, R.id.widget_economy_goal_progress_active)
+        theme.applyProgressTint(views, R.id.widget_economy_goal_progress_completed)
+        theme.applyProgressTint(views, R.id.widget_economy_goal_progress_exceeded)
         views.setOnClickPendingIntent(R.id.widget_economy_goal_root, createLaunchPendingIntent(context, DEEP_LINK_URI))
 
         val payload = snapshot?.payload
@@ -80,14 +92,14 @@ class EconomyGoalWidgetProvider : BaseHomeWidgetProvider() {
         views.setViewVisibility(R.id.widget_economy_goal_progress_container, View.VISIBLE)
         applyStatusProgressBar(views, status, progressBar)
 
-        val (savedLabelRes, savedColorRes) = when (status) {
-            "completed" -> R.string.widget_economy_goal_completed_label to R.color.widget_positive
-            "exceeded" -> R.string.widget_economy_goal_exceeded_label to R.color.widget_negative
-            else -> R.string.widget_economy_goal_saved_label to R.color.widget_text_primary
+        val (savedLabelRes, savedColor) = when (status) {
+            "completed" -> R.string.widget_economy_goal_completed_label to context.getColor(R.color.widget_positive)
+            "exceeded" -> R.string.widget_economy_goal_exceeded_label to context.getColor(R.color.widget_negative)
+            else -> R.string.widget_economy_goal_saved_label to theme.textPrimary
         }
         views.setTextViewText(R.id.widget_economy_goal_saved_label, context.getString(savedLabelRes))
         views.setTextViewText(R.id.widget_economy_goal_saved_value, formatValueOrMask(rawSaved, hideValues, masked))
-        views.setTextColor(R.id.widget_economy_goal_saved_value, context.getColor(savedColorRes))
+        views.setTextColor(R.id.widget_economy_goal_saved_value, savedColor)
         val savedSp = when {
             size.isCompactHeight -> 16f
             size.isExpandedHeight -> 24f
@@ -96,7 +108,7 @@ class EconomyGoalWidgetProvider : BaseHomeWidgetProvider() {
         views.setTextViewTextSize(R.id.widget_economy_goal_saved_value, TypedValue.COMPLEX_UNIT_SP, savedSp)
         views.setViewVisibility(R.id.widget_economy_goal_target, if (size.isCompactHeight) View.GONE else View.VISIBLE)
         views.setTextViewText(R.id.widget_economy_goal_target, context.getString(R.string.widget_economy_goal_target_format, targetDisplay))
-        views.setTextColor(R.id.widget_economy_goal_target, context.getColor(R.color.widget_text_secondary))
+        views.setTextColor(R.id.widget_economy_goal_target, theme.textSecondary)
         return views
     }
 

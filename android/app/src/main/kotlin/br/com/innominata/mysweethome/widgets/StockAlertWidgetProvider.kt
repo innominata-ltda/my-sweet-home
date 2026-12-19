@@ -25,11 +25,17 @@ class StockAlertWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         val launchIntent = createLaunchPendingIntent(context, DEEP_LINK_URI)
         val launchTemplate = createLaunchTemplatePendingIntent(context, requestCode = 105)
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_stock_alert)
+            theme.applyCardBackground(views, R.id.widget_stock_alert_root)
+            views.setTextColor(R.id.widget_stock_alert_title, theme.textPrimary)
+            theme.applyBadge(views, R.id.widget_stock_alert_total_badge)
+            views.setTextColor(R.id.widget_stock_alert_overflow, theme.primary)
+            views.setTextColor(R.id.widget_stock_alert_empty, theme.textSecondary)
             views.setOnClickPendingIntent(R.id.widget_stock_alert_header, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_stock_alert_empty, launchIntent)
             views.setOnClickPendingIntent(R.id.widget_stock_alert_overflow, launchIntent)

@@ -45,11 +45,22 @@ class FavoriteRecipesWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         val listLaunchIntent = createLaunchPendingIntent(context, DEEP_LINK_RECIPES)
 
         for (appWidgetId in appWidgetIds) {
             val size = readWidgetSize(appWidgetManager, appWidgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_favorite_recipes)
+            theme.applyCardBackground(views, R.id.widget_favorite_recipes_root)
+            views.setTextColor(R.id.widget_favorite_recipes_title, theme.textPrimary)
+            theme.applyBadge(views, R.id.widget_favorite_recipes_badge)
+            views.setTextColor(R.id.widget_favorite_recipes_overflow, theme.primary)
+            views.setTextColor(R.id.widget_favorite_recipes_empty_text, theme.textSecondary)
+            views.setTextColor(R.id.widget_favorite_recipes_empty_hint, theme.primary)
+            for (slot in ROW_SLOTS) {
+                views.setTextColor(slot.titleId, theme.textPrimary)
+                views.setTextColor(slot.timeId, theme.primary)
+            }
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_root, listLaunchIntent)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_header, listLaunchIntent)
             views.setOnClickPendingIntent(R.id.widget_favorite_recipes_overflow, listLaunchIntent)

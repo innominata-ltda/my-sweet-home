@@ -31,9 +31,10 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = parseSnapshot(widgetData, STORAGE_KEY)
+        val theme = WidgetTheme.load(context, widgetData)
         for (appWidgetId in appWidgetIds) {
             val size = readWidgetSize(appWidgetManager, appWidgetId)
-            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size))
+            appWidgetManager.updateAppWidget(appWidgetId, buildRemoteViews(context, snapshot, size, theme))
         }
     }
 
@@ -41,8 +42,13 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
         context: Context,
         snapshot: WidgetSnapshot?,
         size: WidgetSize = WidgetSize(0, 0),
+        theme: WidgetThemeColors = WidgetTheme.fromResources(context),
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_mascot_momo)
+        theme.applyCardBackground(views, R.id.widget_mascot_momo_root)
+        theme.applyCardBackground(views, R.id.widget_mascot_momo_avatar)
+        views.setTextColor(R.id.widget_mascot_momo_name, theme.textPrimary)
+        views.setTextColor(R.id.widget_mascot_momo_message, theme.textPrimary)
         val mascotIntent = createLaunchPendingIntent(context, URI_MASCOT)
         val dashboardIntent = createLaunchPendingIntent(context, URI_DASHBOARD)
 
@@ -86,7 +92,11 @@ class MascotMomoWidgetProvider : BaseHomeWidgetProvider() {
         )
         views.setTextColor(
             R.id.widget_mascot_momo_mood_label,
-            context.getColor(moodColorRes(mood)),
+            when (mood) {
+                "relaxed" -> theme.primary
+                "happy", "default" -> theme.textSecondary
+                else -> context.getColor(moodColorRes(mood))
+            },
         )
         val msgSp = when {
             size.isCompactHeight || size.isCompactWidth -> 12f
