@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_theme.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
+import 'package:my_sweet_home/design_system/theme/app_palette.dart';
 
 /// Builds the widget-specific JSON payload for a [HomeWidgetKind].
 abstract interface class HomeWidgetSnapshotBuilder {
@@ -85,6 +87,43 @@ class HomeWidgetSyncCoordinator {
         .where((builder) => builder.kind == kind)
         .toList(growable: false);
     return _syncBuilders(matching);
+  }
+
+  /// Persists resolved light/dark theme tokens for [palette] and notifies all
+  /// registered home screen widget kinds to refresh.
+  Future<void> syncTheme(AppPalette palette) async {
+    const origin = 'home_widgets.sync.theme';
+    final nowUtc = clock.nowUtc().toUtc();
+    try {
+      final theme = HomeWidgetTheme.fromPalette(palette);
+      final saved = await widgetPort.saveWidgetData<String>(
+        HomeWidgetTheme.storageKey,
+        theme.toJsonString(),
+      );
+      if (!saved) {
+        await _recordDiagnostic(
+          atUtc: nowUtc,
+          origin: origin,
+          error: StateError('saveWidgetData returned false for widget theme'),
+        );
+        return;
+      }
+      await Future.wait(
+        HomeWidgetKind.values.map(
+          (kind) => widgetPort.updateWidget(
+            androidName: kind.androidProviderName,
+            iOSName: kind.iOSKindName,
+          ),
+        ),
+      );
+    } on Object catch (error, stack) {
+      await _recordDiagnostic(
+        atUtc: nowUtc,
+        origin: origin,
+        error: error,
+        stack: stack,
+      );
+    }
   }
 
   Future<void> _syncBuilders(List<HomeWidgetSnapshotBuilder> builders) async {
