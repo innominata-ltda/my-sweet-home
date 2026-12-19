@@ -330,4 +330,41 @@ void main() {
       await expectLater(adapter.openSettings(), completes);
     });
   });
+
+  group('resolveNotificationRoute', () {
+    test('returns allowlisted routes verbatim and trims whitespace', () {
+      for (final route in kAllowedNotificationRoutes) {
+        expect(resolveNotificationRoute(route), route);
+      }
+      expect(resolveNotificationRoute('  /tarefas  '), '/tarefas');
+      expect(resolveNotificationRoute('/contas'), '/contas');
+    });
+
+    test('returns null for null, blank, or non-allowlisted payloads', () {
+      expect(resolveNotificationRoute(null), isNull);
+      expect(resolveNotificationRoute(''), isNull);
+      expect(resolveNotificationRoute('   '), isNull);
+      expect(resolveNotificationRoute('/unknown'), isNull);
+      expect(resolveNotificationRoute('/settings/backup/apagar-tudo'), isNull);
+      expect(resolveNotificationRoute('https://example.com'), isNull);
+      expect(resolveNotificationRoute('mshwidget://bills'), isNull);
+    });
+  });
+
+  group('notification tap handler dispatch', () {
+    test('dispatches payload to registered handler and clears cleanly', () {
+      final previous = notificationTapHandler;
+      addTearDown(() => setNotificationTapHandler(previous));
+
+      String? received;
+      setNotificationTapHandler((payload) => received = payload);
+      dispatchNotificationTap('/tarefas');
+      expect(received, '/tarefas');
+
+      setNotificationTapHandler(null);
+      received = null;
+      expect(() => dispatchNotificationTap('/contas'), returnsNormally);
+      expect(received, isNull);
+    });
+  });
 }

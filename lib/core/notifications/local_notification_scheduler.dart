@@ -74,6 +74,7 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
         scheduledDate: tzDate,
         notificationDetails: details,
         androidScheduleMode: scheduleMode,
+        payload: n.payload,
       );
 
       return const Ok(null);
@@ -107,6 +108,7 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
               title: r.title ?? '',
               body: r.body ?? '',
               scheduledAt: DateTime.fromMillisecondsSinceEpoch(0),
+              payload: r.payload,
             ),
           )
           .toList();
