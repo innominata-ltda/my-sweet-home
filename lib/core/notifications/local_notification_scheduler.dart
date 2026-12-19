@@ -123,12 +123,8 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
             IOSFlutterLocalNotificationsPlugin
           >();
       if (iosPlatform != null) {
-        final result = await iosPlatform.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
-        return result == true
+        final result = await iosPlatform.checkPermissions();
+        return result?.isEnabled == true
             ? PermissionState.granted
             : PermissionState.denied;
       }
