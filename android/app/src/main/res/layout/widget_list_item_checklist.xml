@@ -10,18 +10,16 @@
         android:layout_height="wrap_content"
         android:contentDescription="@string/widget_checklist_label"
         android:gravity="center"
-        android:minHeight="40dp"
-        android:minWidth="40dp"
+        android:minHeight="44dp"
+        android:minWidth="44dp"
         android:text="☐"
         android:textColor="@color/widget_primary"
-        android:textSize="16sp" />
+        android:textSize="20sp" />
     <TextView
         android:id="@+id/widget_list_checklist_title"
+        style="@style/WidgetBody"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/widget_text_primary"
-        android:textSize="14sp" />
+        android:maxLines="1" />
 </LinearLayout>
