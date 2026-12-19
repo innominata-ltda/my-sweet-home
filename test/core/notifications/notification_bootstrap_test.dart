@@ -338,6 +338,7 @@ void main() {
       }
       expect(resolveNotificationRoute('  /tarefas  '), '/tarefas');
       expect(resolveNotificationRoute('/contas'), '/contas');
+      expect(resolveNotificationRoute('/settings/casa'), '/settings/casa');
     });
 
     test('returns null for null, blank, or non-allowlisted payloads', () {

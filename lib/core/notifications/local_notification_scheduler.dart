@@ -32,23 +32,22 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
     this.channelDescription = 'Due date reminders and notifications',
   });
 
+  NotificationDetails _buildNotificationDetails() {
+    final androidDetails = AndroidNotificationDetails(
+      remindersChannelId,
+      channelName,
+      channelDescription: channelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+    const iosDetails = DarwinNotificationDetails();
+    return NotificationDetails(android: androidDetails, iOS: iosDetails);
+  }
+
   @override
   Future<Result<void, Failure>> schedule(ScheduledNotification n) async {
     try {
-      final androidDetails = AndroidNotificationDetails(
-        remindersChannelId,
-        channelName,
-        channelDescription: channelDescription,
-        importance: Importance.high,
-        priority: Priority.high,
-      );
-      const iosDetails = DarwinNotificationDetails();
-
-      final details = NotificationDetails(
-        android: androidDetails,
-        iOS: iosDetails,
-      );
-
+      final details = _buildNotificationDetails();
       final int notificationId = stableNotificationId(n.id);
 
       // Convert UTC instants directly into tz.local; for local DateTimes,
@@ -87,6 +86,28 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
     } catch (e) {
       return Err(
         StorageFailure(detail: 'Failed to schedule notification', cause: e),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void, Failure>> show(ScheduledNotification n) async {
+    try {
+      final details = _buildNotificationDetails();
+      final int notificationId = stableNotificationId(n.id);
+
+      await _plugin.show(
+        id: notificationId,
+        title: n.title,
+        body: n.body,
+        notificationDetails: details,
+        payload: n.payload,
+      );
+
+      return const Ok(null);
+    } catch (e) {
+      return Err(
+        StorageFailure(detail: 'Failed to show notification', cause: e),
       );
     }
   }

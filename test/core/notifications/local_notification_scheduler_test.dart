@@ -563,4 +563,74 @@ void main() {
       expect(count3, 0); // Stops early
     },
   );
+
+  test(
+    'show calls plugin.show with stableNotificationId, details, and payload',
+    () async {
+      final scheduler = LocalNotificationScheduler(plugin);
+      final notification = ScheduledNotification(
+        id: 'sync_household_updated',
+        title: 'Household synced',
+        body: '3 changes received',
+        scheduledAt: DateTime.utc(2026, 12, 19, 12, 0),
+        payload: '/settings/casa',
+      );
+
+      when(
+        () => plugin.show(
+          id: any(named: 'id'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          notificationDetails: any(named: 'notificationDetails'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final result = await scheduler.show(notification);
+
+      expect(result.isOk, isTrue);
+      verify(
+        () => plugin.show(
+          id: stableNotificationId(notification.id),
+          title: 'Household synced',
+          body: '3 changes received',
+          notificationDetails: any(
+            named: 'notificationDetails',
+            that: isA<NotificationDetails>().having(
+              (d) => d.android?.channelId,
+              'channelId',
+              LocalNotificationScheduler.remindersChannelId,
+            ),
+          ),
+          payload: '/settings/casa',
+        ),
+      ).called(1);
+    },
+  );
+
+  test('show returns StorageFailure when plugin.show throws', () async {
+    final scheduler = LocalNotificationScheduler(plugin);
+    final notification = ScheduledNotification(
+      id: 'sync_household_failed',
+      title: 'Sync failed',
+      body: 'Could not sync',
+      scheduledAt: DateTime.utc(2026, 12, 19, 12, 0),
+      payload: '/settings/casa',
+    );
+
+    when(
+      () => plugin.show(
+        id: any(named: 'id'),
+        title: any(named: 'title'),
+        body: any(named: 'body'),
+        notificationDetails: any(named: 'notificationDetails'),
+        payload: any(named: 'payload'),
+      ),
+    ).thenThrow(Exception('Show failed'));
+
+    final result = await scheduler.show(notification);
+
+    expect(result.isErr, isTrue);
+    expect(result.failureOrNull, isA<StorageFailure>());
+  });
 }

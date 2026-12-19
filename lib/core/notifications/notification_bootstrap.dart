@@ -29,6 +29,7 @@ const Set<String> kAllowedNotificationRoutes = {
   '/economia',
   '/busca',
   '/settings',
+  '/settings/casa',
   '/mascot/customize',
 };
 
