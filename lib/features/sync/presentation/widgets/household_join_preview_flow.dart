@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
@@ -10,6 +13,7 @@ import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dar
 import 'package:my_sweet_home/features/sync/domain/sync_batch.dart';
 import 'package:my_sweet_home/features/sync/presentation/join_preview.dart';
 import 'package:my_sweet_home/features/sync/presentation/providers/household_providers.dart';
+import 'package:my_sweet_home/features/sync/presentation/widgets/household_failure_formatter.dart';
 
 /// Parses an invite QR string, negotiates pairing, and shows [JoinPreviewDialog].
 Future<void> openHouseholdJoinPreview({
@@ -21,42 +25,68 @@ Future<void> openHouseholdJoinPreview({
   required ValueChanged<String> onRemoteFolderUpdated,
   required VoidCallback onJoined,
 }) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
   Invite invite;
   try {
     invite = Invite.fromQrString(code);
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(loc.householdInvalidInviteError)));
+      _showSnackBar(messenger, loc.householdInvalidInviteError);
     }
     return;
   }
 
-  var sasCode = invite.sasCode;
-  var householdKey = HouseholdKey(
-    invite.publicKey.length == 32
-        ? invite.publicKey
-        : List.generate(32, (i) => (i + 7) & 0xff),
-  );
+  String? sasCode;
+  HouseholdKey householdKey;
   try {
     final channel = ref.read(pairingChannelProvider);
     final joinRes = await channel.join(invite);
     if (joinRes.isErr) {
-      if (joinRes.failureOrNull is InviteExpiredFailure && context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('${joinRes.failureOrNull}')));
+      if (context.mounted) {
+        _showSnackBar(
+          messenger,
+          _formatJoinFailure(joinRes.failureOrNull, loc),
+        );
+      }
+      return;
+    }
+    final session = joinRes.valueOrNull;
+    if (session == null) {
+      if (context.mounted) {
+        _showSnackBar(messenger, formatHouseholdFailure(null, loc));
+      }
+      return;
+    }
+    sasCode = session.sasCode;
+    if (invite.sealedKey != null) {
+      final confirmRes = await channel.confirm(session, accepted: true);
+      if (confirmRes.isErr || confirmRes.valueOrNull == null) {
+        if (context.mounted) {
+          _showSnackBar(
+            messenger,
+            _formatJoinFailure(confirmRes.failureOrNull, loc),
+          );
+        }
         return;
       }
+      householdKey = confirmRes.valueOrNull!;
+    } else if (invite.publicKey.length == 32) {
+      householdKey = HouseholdKey(invite.publicKey);
     } else {
-      final session = joinRes.valueOrNull!;
-      sasCode = session.sasCode;
-      if (invite.sealedKey != null) {
-        final confirmRes = await channel.confirm(session, accepted: true);
-        if (confirmRes.isOk) householdKey = confirmRes.valueOrNull!;
+      final failure = ValidationFailure(
+        fields: {'publicKey': loc.householdInvalidInviteError},
+      );
+      if (context.mounted) {
+        _showSnackBar(messenger, formatHouseholdFailure(failure, loc));
       }
+      return;
     }
-  } catch (_) {}
+  } catch (_) {
+    if (context.mounted) {
+      _showSnackBar(messenger, loc.householdErrorGeneric);
+    }
+    return;
+  }
 
   final sharedAreas = parseInviteSharedAreas(invite.sharedAreas);
   if (invite.lanHost != null && invite.lanPort != null) {
@@ -102,17 +132,47 @@ Future<void> openHouseholdJoinPreview({
           onRemoteFolderUpdated(folderId);
         }
         ref.invalidate(householdStreamProvider);
-        try {
-          ref.read(householdSyncCoordinatorProvider).syncNow();
-        } catch (_) {
-          try {
-            ref.read(syncNowUseCaseProvider).execute();
-          } catch (_) {}
-        }
+        unawaited(_runPostJoinSync(ref: ref, loc: loc, messenger: messenger));
         onJoined();
       },
     ),
   );
+}
+
+void _showSnackBar(ScaffoldMessengerState? messenger, String message) {
+  if (messenger == null || !messenger.mounted) return;
+  messenger.showSnackBar(SnackBar(content: Text(message)));
+}
+
+String _formatJoinFailure(Failure? failure, AppLocalizations loc) {
+  if (failure is InviteExpiredFailure) return loc.householdErrorInviteExpired;
+  return formatHouseholdFailure(failure, loc);
+}
+
+Future<void> _runPostJoinSync({
+  required WidgetRef ref,
+  required AppLocalizations loc,
+  required ScaffoldMessengerState? messenger,
+}) async {
+  try {
+    Future<Result<SyncReport, Failure>> syncFuture;
+    try {
+      syncFuture = ref.read(householdSyncCoordinatorProvider).syncNow();
+    } catch (_) {
+      syncFuture = ref.read(syncNowUseCaseProvider).execute();
+    }
+    final result = await syncFuture;
+    if (result.isErr) {
+      _showSnackBar(
+        messenger,
+        loc.householdSyncFailure(
+          formatHouseholdFailure(result.failureOrNull, loc),
+        ),
+      );
+    }
+  } catch (e) {
+    _showSnackBar(messenger, loc.householdSyncUnexpectedError('$e'));
+  }
 }
 
 /// Converts raw area names from an invite payload into [SyncArea] values.
