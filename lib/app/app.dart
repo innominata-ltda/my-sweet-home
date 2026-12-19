@@ -12,7 +12,6 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
-import 'package:my_sweet_home/core/notifications/household_sync_notification_coordinator.dart';
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
@@ -42,7 +41,6 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   NotificationTapHandler? _previousNotificationTapHandler;
   HomeWidgetReactiveSync? _reactiveWidgetSync;
   HouseholdSyncCoordinator? _householdSyncCoordinator;
-  HouseholdSyncNotificationCoordinator? _householdSyncNotificationCoordinator;
 
   @override
   void initState() {
@@ -114,16 +112,11 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
     final coordinator = ref.read(householdSyncCoordinatorProvider);
     coordinator.start();
     _householdSyncCoordinator = coordinator;
-    final notificationCoordinator = ref.read(
-      householdSyncNotificationCoordinatorProvider,
-    );
-    notificationCoordinator.start();
-    _householdSyncNotificationCoordinator = notificationCoordinator;
+    ref.read(householdSyncNotificationCoordinatorProvider).start();
   }
 
   void _disposeHouseholdSync() {
     _householdSyncCoordinator = null;
-    _householdSyncNotificationCoordinator = null;
   }
 
   void _initReactiveWidgetSync() {
