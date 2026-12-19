@@ -2284,5 +2284,29 @@
         "type": "String"
       }
     }
+  },
+  "notificationChannelRemindersName": "Lembretes",
+  "notificationChannelRemindersDescription": "Lembretes de vencimento e notificações",
+  "taskReminderNotificationTitle": "Lembrete de tarefa",
+  "billReminderAdvanceTitle": "Conta a vencer",
+  "billReminderAdvanceBody": "{title} vence em {days} dias.",
+  "@billReminderAdvanceBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billReminderDueTodayTitle": "Conta vence hoje",
+  "billReminderDueTodayBody": "{title} vence hoje.",
+  "@billReminderDueTodayBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

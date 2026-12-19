@@ -3724,4 +3724,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String householdLoadError(String error) {
     return 'Error loading household data: $error';
   }
+
+  @override
+  String get notificationChannelRemindersName => 'Reminders';
+
+  @override
+  String get notificationChannelRemindersDescription =>
+      'Due date reminders and notifications';
+
+  @override
+  String get taskReminderNotificationTitle => 'Task reminder';
+
+  @override
+  String get billReminderAdvanceTitle => 'Bill due soon';
+
+  @override
+  String billReminderAdvanceBody(String title, int days) {
+    return '$title is due in $days days.';
+  }
+
+  @override
+  String get billReminderDueTodayTitle => 'Bill due today';
+
+  @override
+  String billReminderDueTodayBody(String title) {
+    return '$title is due today.';
+  }
 }

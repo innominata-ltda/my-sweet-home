@@ -6568,6 +6568,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Erro ao carregar dados da casa: {error}'**
   String householdLoadError(String error);
+
+  /// No description provided for @notificationChannelRemindersName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes'**
+  String get notificationChannelRemindersName;
+
+  /// No description provided for @notificationChannelRemindersDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de vencimento e notificações'**
+  String get notificationChannelRemindersDescription;
+
+  /// No description provided for @taskReminderNotificationTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete de tarefa'**
+  String get taskReminderNotificationTitle;
+
+  /// No description provided for @billReminderAdvanceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta a vencer'**
+  String get billReminderAdvanceTitle;
+
+  /// No description provided for @billReminderAdvanceBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{title} vence em {days} dias.'**
+  String billReminderAdvanceBody(String title, int days);
+
+  /// No description provided for @billReminderDueTodayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta vence hoje'**
+  String get billReminderDueTodayTitle;
+
+  /// No description provided for @billReminderDueTodayBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'{title} vence hoje.'**
+  String billReminderDueTodayBody(String title);
 }
 
 class _AppLocalizationsDelegate
