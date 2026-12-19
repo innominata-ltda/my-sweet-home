@@ -71,6 +71,83 @@ class RunTestsBatchedTest(unittest.TestCase):
             self.assertEqual(1, code)
             self.assertEqual([], list(t_root.glob(".optimized_test_batch_*.dart")))
 
+    def test_discover_tests_skips_performance_by_default_and_isolates_when_included(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "performance").mkdir()
+            (root / "unit").mkdir()
+            perf = root / "performance" / "bench_test.dart"
+            unit = root / "unit" / "unit_test.dart"
+            perf.write_text("void main() {}", encoding="utf-8")
+            unit.write_text("void main() {}", encoding="utf-8")
+
+            batchable, isolated = run_tests_batched.discover_tests(root)
+            self.assertEqual([unit], batchable)
+            self.assertEqual([], isolated)
+
+            batchable_inc, isolated_inc = run_tests_batched.discover_tests(
+                root,
+                include_performance=True,
+            )
+            self.assertEqual([unit], batchable_inc)
+            self.assertEqual([perf], isolated_inc)
+
+    def test_run_batched_excludes_performance_tag_unless_included(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            t_root = root / "test"
+            (t_root / "performance").mkdir(parents=True)
+            (t_root / "sample_test.dart").write_text("void main() {}", encoding="utf-8")
+            (t_root / "performance" / "bench_test.dart").write_text(
+                "void main() {}",
+                encoding="utf-8",
+            )
+
+            with mock.patch.object(run_tests_batched, "ROOT", root), mock.patch.object(
+                run_tests_batched.subprocess,
+                "run",
+                return_value=mock.Mock(returncode=0),
+            ) as run_mock:
+                code = run_tests_batched.run_batched(
+                    jobs=2,
+                    batches=2,
+                    coverage=False,
+                    flutter_bin="flutter",
+                    extra_args=[],
+                    test_root=t_root,
+                )
+            self.assertEqual(0, code)
+            cmd_default = run_mock.call_args.args[0]
+            self.assertIn("--exclude-tags", cmd_default)
+            idx = cmd_default.index("--exclude-tags")
+            self.assertEqual("performance", cmd_default[idx + 1])
+            self.assertNotIn("test/performance/bench_test.dart", cmd_default)
+
+            with mock.patch.object(run_tests_batched, "ROOT", root), mock.patch.object(
+                run_tests_batched.subprocess,
+                "run",
+                return_value=mock.Mock(returncode=0),
+            ) as run_mock:
+                code_inc = run_tests_batched.run_batched(
+                    jobs=2,
+                    batches=2,
+                    coverage=False,
+                    flutter_bin="flutter",
+                    extra_args=[],
+                    include_performance=True,
+                    test_root=t_root,
+                )
+            self.assertEqual(0, code_inc)
+            cmd_inc = run_mock.call_args.args[0]
+            self.assertNotIn("--exclude-tags", cmd_inc)
+            self.assertIn("test/performance/bench_test.dart", cmd_inc)
+
+    def test_parse_args_include_performance_flag(self) -> None:
+        self.assertFalse(run_tests_batched.parse_args([]).include_performance)
+        self.assertTrue(
+            run_tests_batched.parse_args(["--include-performance"]).include_performance,
+        )
+
 
 class RunChangedTestsTest(unittest.TestCase):
     def test_resolve_test_targets_maps_features_and_falls_back_to_arch(self) -> None:

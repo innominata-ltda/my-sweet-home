@@ -127,6 +127,37 @@ void main() {
         final size = tester.getSize(find.byType(AppButton));
         expect(size.height, greaterThanOrEqualTo(Spacing.touchTarget));
       });
+
+      testWidgets(
+        'wraps long label with icon without overflow on narrow width and 1.3x scale',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: lightTheme(),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.3)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 120,
+                    child: AppButton.primary(
+                      label: 'Sincronizar agora',
+                      icon: const Icon(AppIcons.sync),
+                      onPressed: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          expect(find.text('Sincronizar agora'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
     });
 
     // ── AppTextField ─────────────────────────────────────────────────────────

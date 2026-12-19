@@ -12,7 +12,8 @@ final class SecureHouseholdKeyStore implements HouseholdKeyStore {
 
   final FlutterSecureStorage storage;
 
-  SecureHouseholdKeyStore({this.storage = const FlutterSecureStorage()});
+  /// Creates a key store backed by [storage].
+  SecureHouseholdKeyStore({required this.storage});
 
   @override
   Future<Result<HouseholdKey?, Failure>> read() async {

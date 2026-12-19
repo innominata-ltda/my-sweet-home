@@ -2,21 +2,32 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/core/text/similarity.dart';
-import 'package:my_sweet_home/features/ocr/data/adapters/ml_kit_text_recognizer_adapter.dart';
 import 'package:my_sweet_home/features/ocr/domain/receipt_parser.dart';
+import 'package:my_sweet_home/features/ocr/presentation/providers/ocr_providers.dart';
 import 'package:path_provider/path_provider.dart';
 
-class OcrBenchmarkPage extends StatefulWidget {
-  const OcrBenchmarkPage({super.key});
+class OcrBenchmarkPage extends ConsumerStatefulWidget {
+  final List<String>? fixtureDirectories;
+  final String? groundTruthPath;
+  final String? dumpOutputPath;
+
+  const OcrBenchmarkPage({
+    super.key,
+    this.fixtureDirectories,
+    this.groundTruthPath,
+    this.dumpOutputPath,
+  });
 
   @override
-  State<OcrBenchmarkPage> createState() => _OcrBenchmarkPageState();
+  ConsumerState<OcrBenchmarkPage> createState() => _OcrBenchmarkPageState();
 }
 
-class _OcrBenchmarkPageState extends State<OcrBenchmarkPage> {
+class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
   bool _isRunning = false;
   double _progress = 0.0;
   String _currentStatus = '';
@@ -32,11 +43,14 @@ class _OcrBenchmarkPageState extends State<OcrBenchmarkPage> {
 
   Map<String, Map<String, dynamic>> _loadGroundTruth() {
     final map = <String, Map<String, dynamic>>{};
-    final candidateFiles = [
-      File('/sdcard/Download/ocr_fixtures/images_ground_truth.json'),
-      File(
-        '/sdcard/Android/data/br.com.innominata.mysweethome/files/ocr_fixtures/images_ground_truth.json',
-      ),
+    final candidateFiles = <File>[
+      if (widget.groundTruthPath != null) File(widget.groundTruthPath!),
+      if (kDebugMode) ...[
+        File('/sdcard/Download/ocr_fixtures/images_ground_truth.json'),
+        File(
+          '/sdcard/Android/data/br.com.innominata.mysweethome/files/ocr_fixtures/images_ground_truth.json',
+        ),
+      ],
     ];
 
     String? jsonContent;
@@ -68,21 +82,28 @@ class _OcrBenchmarkPageState extends State<OcrBenchmarkPage> {
       _results = null;
     });
 
-    final candidateDirs = <Directory>[];
-    try {
-      final extDir = await getExternalStorageDirectory();
-      if (extDir != null) {
-        candidateDirs.add(Directory('${extDir.path}/ocr_fixtures/images'));
-      }
-    } catch (_) {}
+    final candidateDirs = <Directory>[
+      if (widget.fixtureDirectories != null)
+        for (final path in widget.fixtureDirectories!) Directory(path),
+    ];
+    if (widget.fixtureDirectories == null) {
+      try {
+        final extDir = await getExternalStorageDirectory();
+        if (extDir != null) {
+          candidateDirs.add(Directory('${extDir.path}/ocr_fixtures/images'));
+        }
+      } catch (_) {}
 
-    candidateDirs.addAll([
-      Directory('/sdcard/Download/ocr_fixtures/images'),
-      Directory('/sdcard/Download/ocr_fixtures'),
-      Directory(
-        '/sdcard/Android/data/br.com.innominata.mysweethome/files/ocr_fixtures/images',
-      ),
-    ]);
+      if (kDebugMode) {
+        candidateDirs.addAll([
+          Directory('/sdcard/Download/ocr_fixtures/images'),
+          Directory('/sdcard/Download/ocr_fixtures'),
+          Directory(
+            '/sdcard/Android/data/br.com.innominata.mysweethome/files/ocr_fixtures/images',
+          ),
+        ]);
+      }
+    }
 
     List<File> imageFiles = [];
     for (final dir in candidateDirs) {
@@ -117,7 +138,7 @@ class _OcrBenchmarkPageState extends State<OcrBenchmarkPage> {
 
     imageFiles.sort((a, b) => a.path.compareTo(b.path));
 
-    final adapter = MlKitTextRecognizerAdapter();
+    final recognizer = ref.read(textRecognizerProvider);
     const parser = DefaultReceiptParser();
     final allExtractedDocs = <String, dynamic>{};
 
@@ -152,7 +173,7 @@ class _OcrBenchmarkPageState extends State<OcrBenchmarkPage> {
         _currentStatus = 'Processando ${i + 1}/${imageFiles.length}: $filename';
       });
 
-      final docResult = await adapter.recognizeFile(file.path);
+      final docResult = await recognizer.recognizeFile(file.path);
       if (docResult.isErr) continue;
 
       final doc = docResult.valueOrNull!;
@@ -301,12 +322,16 @@ class _OcrBenchmarkPageState extends State<OcrBenchmarkPage> {
     stopwatch.stop();
 
     // Save dump for export and offline use
-    try {
-      final dumpFile = File(
-        '/sdcard/Download/ocr_fixtures/real_images_ocr.json',
-      );
-      dumpFile.writeAsStringSync(jsonEncode(allExtractedDocs));
-    } catch (_) {}
+    final dumpPath =
+        widget.dumpOutputPath ??
+        (kDebugMode
+            ? '/sdcard/Download/ocr_fixtures/real_images_ocr.json'
+            : null);
+    if (dumpPath != null) {
+      try {
+        File(dumpPath).writeAsStringSync(jsonEncode(allExtractedDocs));
+      } catch (_) {}
+    }
 
     final itemRecall = totalExpectedItems > 0
         ? (totalCorrectItems / totalExpectedItems) * 100.0

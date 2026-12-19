@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/quality_report.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_capture_screen.dart';
+import 'package:my_sweet_home/features/ocr/presentation/providers/ocr_providers.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/framing_guide_overlay.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/quality_warning_dialog.dart';
 
@@ -50,10 +52,12 @@ void main() {
       'exibe elementos da UI: barra superior, guia, botões de galeria, foto e manual',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+              ),
             ),
           ),
         );
@@ -74,10 +78,12 @@ void main() {
       'alterna o ícone e estado do flash ao clicar no botão de flash',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+              ),
             ),
           ),
         );
@@ -107,11 +113,13 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              onImageCaptured: (path) => capturedPath = path,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                onImageCaptured: (path) => capturedPath = path,
+              ),
             ),
           ),
         );
@@ -135,12 +143,14 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              cameraPreview: const SizedBox(),
-              onImageCaptured: (path) => capturedPath = path,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                cameraPreview: const SizedBox(),
+                onImageCaptured: (path) => capturedPath = path,
+              ),
             ),
           ),
         );
@@ -172,12 +182,14 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              cameraPreview: const SizedBox(),
-              onImageCaptured: (path) => capturedPath = path,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                cameraPreview: const SizedBox(),
+                onImageCaptured: (path) => capturedPath = path,
+              ),
             ),
           ),
         );
@@ -201,11 +213,13 @@ void main() {
         bool manualCalled = false;
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              onManualEntry: () => manualCalled = true,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                onManualEntry: () => manualCalled = true,
+              ),
             ),
           ),
         );
@@ -222,10 +236,12 @@ void main() {
       (tester) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
-          MaterialApp(
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
+          ProviderScope(
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+              ),
             ),
           ),
         );
@@ -239,6 +255,39 @@ void main() {
         expect(find.byTooltip('Ativar flash'), findsOneWidget);
 
         handle.dispose();
+      },
+    );
+
+    testWidgets(
+      'resolves imagePickerPortProvider and imageQualityCheckerProvider by default',
+      (tester) async {
+        String? capturedPath;
+        fakePicker.galleryResultPath = '/tmp/provider_receipt.jpg';
+        fakeQualityChecker.reportToReturn = const QualityReport(
+          isAcceptable: true,
+          issues: [],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              imagePickerPortProvider.overrideWithValue(fakePicker),
+              imageQualityCheckerProvider.overrideWithValue(fakeQualityChecker),
+            ],
+            child: MaterialApp(
+              home: OcrCaptureScreen(
+                onImageCaptured: (path) => capturedPath = path,
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byIcon(AppIcons.gallery));
+        await tester.pumpAndSettle();
+
+        expect(fakePicker.galleryCallCount, equals(1));
+        expect(fakeQualityChecker.assessCallCount, equals(1));
+        expect(capturedPath, equals('/tmp/provider_receipt.jpg'));
       },
     );
   });

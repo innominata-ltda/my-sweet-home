@@ -6455,6 +6455,60 @@ abstract class AppLocalizations {
   /// **'Nenhum outro aparelho encontrado na rede local no momento.'**
   String get householdSyncNoPeersFound;
 
+  /// No description provided for @householdSyncPhaseConnecting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectando...'**
+  String get householdSyncPhaseConnecting;
+
+  /// No description provided for @householdSyncPhaseSending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviando alterações...'**
+  String get householdSyncPhaseSending;
+
+  /// No description provided for @householdSyncPhaseReceiving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebendo alterações...'**
+  String get householdSyncPhaseReceiving;
+
+  /// No description provided for @householdSyncLastSyncedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última sincronização às {time}'**
+  String householdSyncLastSyncedAt(String time);
+
+  /// No description provided for @householdSyncSummarySent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviado: {items}'**
+  String householdSyncSummarySent(String items);
+
+  /// No description provided for @householdSyncSummaryReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebido: {items}'**
+  String householdSyncSummaryReceived(String items);
+
+  /// No description provided for @householdSyncSummaryNoChanges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma alteração enviada ou recebida.'**
+  String get householdSyncSummaryNoChanges;
+
+  /// No description provided for @householdSyncRetryButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar novamente'**
+  String get householdSyncRetryButton;
+
+  /// No description provided for @householdSyncAreaOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get householdSyncAreaOther;
+
   /// No description provided for @householdLoadError.
   ///
   /// In pt, this message translates to:

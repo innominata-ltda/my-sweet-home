@@ -4,6 +4,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/features/sync/data/lan_sync_transport.dart';
 import 'package:my_sweet_home/features/sync/data/remote_sync_transport.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household_sync_status.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dart';
 
 /// Composite transport orchestrating local (LAN) and remote (cloud) synchronization
@@ -38,19 +39,28 @@ class CompositeSyncTransport implements SyncTransportPort {
   Stream<List<DiscoveredPeer>> watchPeers() => lanTransport.watchPeers();
 
   @override
-  Future<Result<SyncReport, Failure>> syncNow() async {
+  Future<Result<SyncReport, Failure>> syncNow({
+    SyncPhaseCallback? onPhaseChanged,
+  }) async {
+    final emitPhase = monotonicPhaseCallback(onPhaseChanged);
     // 1. Check whether remote synchronization (cloud) is permitted by user
     final isRemoteAllowed = await settingsRepository
         .isHouseholdSyncRemoteAllowed();
     if (!isRemoteAllowed) {
-      return lanTransport.syncNow();
+      return emitPhase == null
+          ? lanTransport.syncNow()
+          : lanTransport.syncNow(onPhaseChanged: emitPhase);
     }
 
     // 2. Execute LAN and remote synchronization concurrently so unreachable LAN
     // peers do not stall cloud sync (FR4).
     final results = await Future.wait([
-      lanTransport.syncNow(),
-      remoteTransport.syncNow(),
+      emitPhase == null
+          ? lanTransport.syncNow()
+          : lanTransport.syncNow(onPhaseChanged: emitPhase),
+      emitPhase == null
+          ? remoteTransport.syncNow()
+          : remoteTransport.syncNow(onPhaseChanged: emitPhase),
     ]);
     final lanResult = results[0];
     final remoteResult = results[1];
@@ -74,15 +84,6 @@ class CompositeSyncTransport implements SyncTransportPort {
     final lanReport = lanResult.valueOrNull ?? const SyncReport();
     final remoteReport = remoteResult.valueOrNull ?? const SyncReport();
 
-    return Ok(
-      SyncReport(
-        sentChangesCount:
-            lanReport.sentChangesCount + remoteReport.sentChangesCount,
-        appliedChangesCount:
-            lanReport.appliedChangesCount + remoteReport.appliedChangesCount,
-        peersContactedCount:
-            lanReport.peersContactedCount + remoteReport.peersContactedCount,
-      ),
-    );
+    return Ok(lanReport.merge(remoteReport));
   }
 }

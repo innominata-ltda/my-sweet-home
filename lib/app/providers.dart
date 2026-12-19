@@ -1,10 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/storage/cloud_storage_port.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/database/adapters/secure_database_key_store.dart';
 import 'package:my_sweet_home/data/database/database.dart';
+import 'package:my_sweet_home/data/database/database_key_store.dart';
 import 'package:my_sweet_home/data/storage/google_drive_storage_adapter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -25,8 +28,21 @@ final trashPolicyProvider = Provider<TrashPolicy>((ref) {
   );
 });
 
+/// Shared encrypted storage configured to preserve keys on transient errors.
+final secureStorageProvider = Provider<FlutterSecureStorage>(
+  (ref) =>
+      const FlutterSecureStorage(aOptions: AndroidOptions(resetOnError: false)),
+);
+
+/// Database encryption key store backed by [secureStorageProvider].
+final databaseKeyStoreProvider = Provider<DatabaseKeyStorePort>((ref) {
+  return SecureDatabaseKeyStore(storage: ref.watch(secureStorageProvider));
+});
+
 final cloudStoragePortProvider = Provider<CloudStoragePort>((ref) {
-  return GoogleDriveStorageAdapter();
+  return GoogleDriveStorageAdapter(
+    secureStorage: ref.watch(secureStorageProvider),
+  );
 });
 
 /// Formats a [PackageInfo] version string, appending `+buildNumber` when present.

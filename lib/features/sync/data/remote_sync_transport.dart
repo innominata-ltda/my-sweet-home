@@ -1,6 +1,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/result/result.dart';
@@ -13,6 +14,8 @@ import 'package:my_sweet_home/data/sync/change_source.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household.dart';
+import 'package:my_sweet_home/features/sync/domain/models/household_sync_status.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_key_store.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_batch_codec.dart';
@@ -27,6 +30,8 @@ import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dar
 /// **RN-333 / CA-8.1:** No cloud request is performed if consent
 /// `household_sync_remote` is denied or not granted.
 class RemoteSyncTransport implements SyncTransportPort {
+  static const int maxConcurrentDownloads = 3;
+
   final HouseholdRepository householdRepository;
   final HouseholdKeyStore keyStore;
   final ChangeSource changeSource;
@@ -56,6 +61,17 @@ class RemoteSyncTransport implements SyncTransportPort {
   });
 
   static String _ledgerKey(String fileName) => 'remote:$fileName';
+
+  Future<String?> _resolveLocalMemberName(Household household) async {
+    final membersRes = await householdRepository.getMembers();
+    final members = membersRes.valueOrNull ?? const [];
+    for (final m in members) {
+      if (m.siteId == household.localSiteId && m.name.isNotEmpty) {
+        return m.name;
+      }
+    }
+    return null;
+  }
 
   Future<void> _recordDiagnostic(
     String origin,
@@ -117,7 +133,9 @@ class RemoteSyncTransport implements SyncTransportPort {
   Stream<List<DiscoveredPeer>> watchPeers() => Stream.value(const []);
 
   @override
-  Future<Result<SyncReport, Failure>> syncNow() async {
+  Future<Result<SyncReport, Failure>> syncNow({
+    SyncPhaseCallback? onPhaseChanged,
+  }) async {
     // 1. Strict verification of prior consent (CA-8.1, RN-333)
     final isAllowed = await settingsRepository.isHouseholdSyncRemoteAllowed();
     if (!isAllowed) {
@@ -138,8 +156,12 @@ class RemoteSyncTransport implements SyncTransportPort {
       return const Err(HouseholdFailure('Chave da casa ausente.'));
     }
 
+    onPhaseChanged?.call(HouseholdSyncPhase.connecting);
+
     var sentCount = 0;
     var appliedCount = 0;
+    var sentByTable = const <String, int>{};
+    var appliedByTable = const <String, int>{};
     String? uploadedFileName;
     final folderId = await settingsRepository.getRemoteSyncFolderId();
 
@@ -160,6 +182,7 @@ class RemoteSyncTransport implements SyncTransportPort {
             SyncBatch(
               householdId: household.id,
               fromSiteId: household.localSiteId,
+              fromDeviceName: await _resolveLocalMemberName(household),
               senderVector: await changeSource.localVector(),
               changes:
                   (await changeSource.changesNotCoveredBy(
@@ -181,13 +204,20 @@ class RemoteSyncTransport implements SyncTransportPort {
         localBatch = SyncBatch(
           householdId: household.id,
           fromSiteId: household.localSiteId,
+          fromDeviceName: await _resolveLocalMemberName(household),
           senderVector: localVector,
           changes: changes,
           purged: tombstones,
         );
       }
 
-      if (localBatch.changes.isNotEmpty || localBatch.purged.isNotEmpty) {
+      final hasChanges =
+          localBatch.changes.isNotEmpty || localBatch.purged.isNotEmpty;
+      final needsPresence =
+          !hasChanges && !(await settingsRepository.isMemberAnnounced());
+
+      if (hasChanges || needsPresence) {
+        onPhaseChanged?.call(HouseholdSyncPhase.sending);
         final sealRes = await codec.seal(localBatch, key);
         if (sealRes.isErr) {
           return Err(sealRes.failureOrNull!);
@@ -208,6 +238,8 @@ class RemoteSyncTransport implements SyncTransportPort {
         }
         uploadedFileName = fileName;
         sentCount = localBatch.changes.length + localBatch.purged.length;
+        await settingsRepository.setMemberAnnounced(true);
+        sentByTable = countBatchByTable(localBatch);
       }
     } catch (e, stack) {
       await _recordDiagnostic(
@@ -225,6 +257,7 @@ class RemoteSyncTransport implements SyncTransportPort {
     }
 
     // 5. Download and apply changes from other household devices (CA-8.2)
+    onPhaseChanged?.call(HouseholdSyncPhase.receiving);
     final contactedPeers = <String>{};
     try {
       final listRes = await cloudStoragePort.listBackups(folderId: folderId);
@@ -246,6 +279,7 @@ class RemoteSyncTransport implements SyncTransportPort {
         );
       }
 
+      final pendingFiles = <String>[];
       for (final fileName in files) {
         if (!fileName.startsWith(prefix) || !fileName.endsWith('.syncbatch')) {
           continue;
@@ -258,53 +292,74 @@ class RemoteSyncTransport implements SyncTransportPort {
             await appliedBundleLedger!.contains(_ledgerKey(fileName))) {
           continue;
         }
+        pendingFiles.add(fileName);
+      }
 
-        final downloadRes = await cloudStoragePort.downloadBackup(
-          fileName: fileName,
-          folderId: folderId,
+      for (var i = 0; i < pendingFiles.length; i += maxConcurrentDownloads) {
+        final end = math.min(i + maxConcurrentDownloads, pendingFiles.length);
+        final chunk = pendingFiles.sublist(i, end);
+        final downloads = await Future.wait(
+          chunk.map((fileName) => _downloadFile(fileName, folderId)),
         );
-        if (downloadRes.isErr) {
-          await _recordDiagnostic(
-            'sync.remote.download',
-            downloadRes.failureOrNull!,
-            StackTrace.current,
-          );
-          continue;
-        }
-
-        final base64Content = downloadRes.valueOrNull!;
-        try {
-          final encryptedBytes = base64Decode(base64Content);
-          final openRes = await codec.open(encryptedBytes, key);
-          if (openRes.isErr) {
+        for (final item in downloads) {
+          final downloadRes = item.result;
+          if (downloadRes.isErr) {
             await _recordDiagnostic(
-              'sync.remote.open',
-              openRes.failureOrNull!,
+              'sync.remote.download',
+              downloadRes.failureOrNull!,
               StackTrace.current,
             );
             continue;
           }
-          final remoteBatch = openRes.valueOrNull!;
-          if (remoteBatch.householdId == household.id) {
-            contactedPeers.add(remoteBatch.fromSiteId);
-            final applyRes = await batchApplier.apply(remoteBatch);
-            if (applyRes.isOk) {
-              appliedCount +=
-                  remoteBatch.changes.length + remoteBatch.purged.length;
-              await appliedBundleLedger?.record(
-                _ledgerKey(fileName),
-                clock.nowUtc(),
-              );
-            } else {
+          final base64Content = downloadRes.valueOrNull!;
+          try {
+            final encryptedBytes = base64Decode(base64Content);
+            final openRes = await codec.open(encryptedBytes, key);
+            if (openRes.isErr) {
               await _recordDiagnostic(
-                'sync.remote.apply',
-                applyRes.failureOrNull!,
+                'sync.remote.open',
+                openRes.failureOrNull!,
                 StackTrace.current,
               );
+              continue;
             }
+            final remoteBatch = openRes.valueOrNull!;
+            if (remoteBatch.householdId == household.id) {
+              contactedPeers.add(remoteBatch.fromSiteId);
+              if (remoteBatch.fromSiteId != household.localSiteId) {
+                await householdRepository.upsertMember(
+                  siteId: remoteBatch.fromSiteId,
+                  deviceName:
+                      (remoteBatch.fromDeviceName != null &&
+                          remoteBatch.fromDeviceName!.isNotEmpty)
+                      ? remoteBatch.fromDeviceName!
+                      : 'Aparelho Conectado',
+                  lastSeenAt: clock.nowUtc(),
+                );
+              }
+              final applyRes = await batchApplier.apply(remoteBatch);
+              if (applyRes.isOk) {
+                appliedCount +=
+                    remoteBatch.changes.length + remoteBatch.purged.length;
+                appliedByTable = mergeTableCounts(
+                  appliedByTable,
+                  countBatchByTable(remoteBatch),
+                );
+                await appliedBundleLedger?.record(
+                  _ledgerKey(item.fileName),
+                  clock.nowUtc(),
+                );
+              } else {
+                await _recordDiagnostic(
+                  'sync.remote.apply',
+                  applyRes.failureOrNull!,
+                  StackTrace.current,
+                );
+              }
+            }
+          } catch (e, stack) {
+            await _recordDiagnostic('sync.remote.apply', e, stack);
           }
-        } catch (e, stack) {
-          await _recordDiagnostic('sync.remote.apply', e, stack);
         }
       }
     } catch (e, stack) {
@@ -327,7 +382,29 @@ class RemoteSyncTransport implements SyncTransportPort {
         sentChangesCount: sentCount,
         appliedChangesCount: appliedCount,
         peersContactedCount: contactedPeers.length,
+        sentByTable: sentByTable,
+        appliedByTable: appliedByTable,
       ),
     );
+  }
+
+  Future<({String fileName, Result<String, Failure> result})> _downloadFile(
+    String fileName,
+    String? folderId,
+  ) async {
+    try {
+      final downloadRes = await cloudStoragePort.downloadBackup(
+        fileName: fileName,
+        folderId: folderId,
+      );
+      return (fileName: fileName, result: downloadRes);
+    } catch (e) {
+      return (
+        fileName: fileName,
+        result: Err<String, Failure>(
+          StorageFailure(detail: 'Download failed: $e', cause: e),
+        ),
+      );
+    }
   }
 }

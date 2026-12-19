@@ -18,6 +18,7 @@ class FakeSettingsRepository implements SettingsRepository {
   DateTime? lastAppOpenTimestamp;
   DateTime? calendarLastSyncAt;
   String? remoteSyncFolderId;
+  bool memberAnnounced;
 
   FakeSettingsRepository({
     this.cloudOcrAllowed = false,
@@ -35,6 +36,7 @@ class FakeSettingsRepository implements SettingsRepository {
     this.lastAppOpenTimestamp,
     this.calendarLastSyncAt,
     this.remoteSyncFolderId,
+    this.memberAnnounced = false,
   });
 
   @override
@@ -164,5 +166,13 @@ class FakeSettingsRepository implements SettingsRepository {
   Future<void> setRemoteSyncFolderId(String? folderId) async {
     final trimmed = folderId?.trim() ?? '';
     remoteSyncFolderId = trimmed.isEmpty ? null : trimmed;
+  }
+
+  @override
+  Future<bool> isMemberAnnounced() async => memberAnnounced;
+
+  @override
+  Future<void> setMemberAnnounced(bool value) async {
+    memberAnnounced = value;
   }
 }

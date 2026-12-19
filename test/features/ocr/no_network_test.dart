@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
@@ -144,14 +145,16 @@ void main() {
         String? capturedPath;
 
         await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('pt'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: OcrCaptureScreen(
-              imagePickerPort: fakePicker,
-              imageQualityPort: fakeQualityChecker,
-              onImageCaptured: (path) => capturedPath = path,
+          ProviderScope(
+            child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: OcrCaptureScreen(
+                imagePickerPort: fakePicker,
+                imageQualityPort: fakeQualityChecker,
+                onImageCaptured: (path) => capturedPath = path,
+              ),
             ),
           ),
         );

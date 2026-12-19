@@ -8,6 +8,8 @@ import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_capture.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
+import 'package:my_sweet_home/data/sync/member_ack_store.dart';
+import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
 import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/lan_sync_transport.dart';
@@ -312,6 +314,106 @@ void main() {
         // Does not throw unhandled exception; returns Ok with 0 sent or handles normally
         expect(res.isOk, isTrue);
         expect(res.valueOrNull!.sentChangesCount, 0);
+      });
+
+      test('hard and soft deletions replicate over LAN with SyncBatchFactory and refresh B watch streams', () async {
+        final factoryA = SyncBatchFactory(
+          db: dbA,
+          changeSource: sourceA,
+          tombstoneStore: tombstoneStoreA,
+          registry: SyncTableRegistryImpl(),
+          clock: FakeClock(now),
+        );
+        final factoryB = SyncBatchFactory(
+          db: dbB,
+          changeSource: sourceB,
+          tombstoneStore: tombstoneStoreB,
+          registry: SyncTableRegistryImpl(),
+          clock: FakeClock(now),
+        );
+
+        final wiredA = LanSyncTransport(
+          householdRepository: repoA,
+          keyStore: keyStoreA,
+          changeSource: sourceA,
+          tombstoneStore: tombstoneStoreA,
+          codec: SyncBatchCodecImpl(),
+          batchApplier: applierA,
+          batchFactory: factoryA,
+          memberAckStore: MemberAckStore(db: dbA),
+        );
+        final wiredB = LanSyncTransport(
+          householdRepository: repoB,
+          keyStore: keyStoreB,
+          changeSource: sourceB,
+          tombstoneStore: tombstoneStoreB,
+          codec: SyncBatchCodecImpl(),
+          batchApplier: applierB,
+          batchFactory: factoryB,
+          memberAckStore: MemberAckStore(db: dbB),
+        );
+        addTearDown(wiredA.dispose);
+        addTearDown(wiredB.dispose);
+
+        expect((await wiredB.start()).isOk, isTrue);
+        wiredA.registerPeer(
+          DiscoveredPeer(
+            siteId: 'site-b',
+            address: '127.0.0.1',
+            port: wiredB.listeningPort!,
+          ),
+        );
+
+        await dbA
+            .into(dbA.shoppingLists)
+            .insert(
+              ShoppingListsCompanion.insert(id: 'list-conv', name: 'List'),
+            );
+        await dbA
+            .into(dbA.shoppingItems)
+            .insert(
+              ShoppingItemsCompanion.insert(
+                id: 'item-conv',
+                listId: const Value('list-conv'),
+                freeText: const Value('Tea'),
+                position: 0,
+                source: 'manual',
+              ),
+            );
+        await dbA
+            .into(dbA.tasks)
+            .insert(
+              TasksCompanion.insert(id: 'task-conv', title: 'Water plants'),
+            );
+
+        expect((await wiredA.syncNow()).isOk, isTrue);
+
+        final itemCountsB = <int>[];
+        final sub = dbB
+            .select(dbB.shoppingItems)
+            .watch()
+            .listen((rows) => itemCountsB.add(rows.length));
+        addTearDown(sub.cancel);
+        await pumpEventQueue();
+        expect(itemCountsB.last, 1);
+
+        // Hard delete shopping item & soft delete task on A
+        await (dbA.delete(
+          dbA.shoppingItems,
+        )..where((t) => t.id.equals('item-conv'))).go();
+        await (dbA.update(dbA.tasks)..where((t) => t.id.equals('task-conv')))
+            .write(TasksCompanion(deletedAt: Value(now.toIso8601String())));
+
+        final syncDel = await wiredA.syncNow();
+        expect(syncDel.isOk, isTrue);
+        expect(syncDel.valueOrNull!.sentChangesCount, greaterThan(0));
+
+        await pumpEventQueue();
+        expect(itemCountsB.last, 0);
+        final taskOnB = await (dbB.select(
+          dbB.tasks,
+        )..where((t) => t.id.equals('task-conv'))).getSingle();
+        expect(taskOnB.deletedAt, isNotNull);
       });
     },
   );

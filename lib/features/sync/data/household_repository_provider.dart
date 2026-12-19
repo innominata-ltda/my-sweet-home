@@ -37,7 +37,7 @@ import 'package:my_sweet_home/features/sync/domain/usecases/set_areas_usecase.da
 import 'package:my_sweet_home/features/sync/domain/usecases/sync_now_usecase.dart';
 
 final householdKeyStoreProvider = Provider<HouseholdKeyStore>((ref) {
-  return SecureHouseholdKeyStore();
+  return SecureHouseholdKeyStore(storage: ref.watch(secureStorageProvider));
 });
 
 final syncBatchCodecProvider = Provider<SyncBatchCodec>((ref) {
@@ -233,7 +233,8 @@ final householdSyncCoordinatorProvider = Provider<HouseholdSyncCoordinator>((
   final coordinator = HouseholdSyncCoordinator.fromDatabase(
     householdStream: repo.watchHousehold(),
     lanTransport: lanTransport,
-    syncRunner: compositeTransport.syncNow,
+    phasedSyncRunner: (onPhase) =>
+        compositeTransport.syncNow(onPhaseChanged: onPhase),
     database: db,
     onBatchApplied: batchApplier.onBatchApplied,
     tableRegistry: registry,

@@ -2,10 +2,11 @@ library;
 
 import 'dart:convert';
 
+import 'package:my_sweet_home/core/sync/domain/row_tombstone.dart';
+
 import '../../../../core/result/result.dart';
 import '../../../../core/sync/domain/column_version.dart';
 import '../../../../core/sync/domain/version_vector.dart';
-import '../../../../data/sync/tombstones.dart';
 
 /// 256-bit symmetric key (AES-256-GCM) for shared household (ADR-0007, RN-302).
 final class HouseholdKey {
@@ -71,6 +72,7 @@ final class SyncBatch {
   final int protocolVersion;
   final String householdId;
   final String fromSiteId;
+  final String? fromDeviceName;
   final VersionVector senderVector;
   final List<ColumnVersion> changes;
   final List<RowTombstone> purged;
@@ -80,6 +82,7 @@ final class SyncBatch {
     this.protocolVersion = currentProtocolVersion,
     required this.householdId,
     required this.fromSiteId,
+    this.fromDeviceName,
     required this.senderVector,
     this.changes = const [],
     this.purged = const [],
@@ -90,6 +93,7 @@ final class SyncBatch {
     'protocol_version': protocolVersion,
     'household_id': householdId,
     'from_site_id': fromSiteId,
+    if (fromDeviceName != null) 'from_device_name': fromDeviceName,
     'sender_vector': senderVector.toJson(),
     'changes': changes.map((c) => c.toJson()).toList(),
     'purged': purged.map((t) => t.toJson()).toList(),
@@ -106,6 +110,7 @@ final class SyncBatch {
       protocolVersion: (json['protocol_version'] as num?)?.toInt() ?? 1,
       householdId: json['household_id'] as String,
       fromSiteId: json['from_site_id'] as String,
+      fromDeviceName: json['from_device_name'] as String?,
       senderVector: VersionVector.fromJson(
         (json['sender_vector'] as Map).cast<String, dynamic>(),
       ),
@@ -127,6 +132,7 @@ final class SyncBatch {
           protocolVersion == other.protocolVersion &&
           householdId == other.householdId &&
           fromSiteId == other.fromSiteId &&
+          fromDeviceName == other.fromDeviceName &&
           senderVector == other.senderVector &&
           _listEquals(changes, other.changes) &&
           _listEquals(purged, other.purged) &&
@@ -137,6 +143,7 @@ final class SyncBatch {
     protocolVersion,
     householdId,
     fromSiteId,
+    fromDeviceName,
     senderVector,
     Object.hashAll(changes),
     Object.hashAll(purged),
@@ -165,4 +172,17 @@ final class SyncBatch {
     }
     return true;
   }
+}
+
+/// Counts changes and tombstones in [batch] grouped by table name.
+Map<String, int> countBatchByTable(SyncBatch batch) {
+  if (batch.changes.isEmpty && batch.purged.isEmpty) return const {};
+  final counts = <String, int>{};
+  for (final change in batch.changes) {
+    counts[change.table] = (counts[change.table] ?? 0) + 1;
+  }
+  for (final tombstone in batch.purged) {
+    counts[tombstone.table] = (counts[tombstone.table] ?? 0) + 1;
+  }
+  return Map.unmodifiable(counts);
 }

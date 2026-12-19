@@ -6,31 +6,10 @@ import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
-import 'package:http/http.dart' as http;
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/storage/cloud_storage_port.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-
-/// HTTP client to attach OAuth authentication headers (Bearer Token).
-class GoogleDriveAuthClient extends http.BaseClient {
-  final Map<String, String> _headers;
-  final http.Client _client;
-
-  GoogleDriveAuthClient(this._headers, [http.Client? client])
-    : _client = client ?? http.Client();
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) {
-    request.headers.addAll(_headers);
-    return _client.send(request);
-  }
-
-  @override
-  void close() {
-    _client.close();
-    super.close();
-  }
-}
+import 'package:my_sweet_home/data/auth/google_auth_session_manager.dart';
 
 /// Implementation of [CloudStoragePort] via Google Drive (ADR-0011, RF-127, RN-235, T-B01).
 ///
@@ -43,13 +22,9 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
   static const String keyRefreshToken = 'google_drive_refresh_token';
   static const String keyTokenExpiry = 'google_drive_token_expiry';
 
-  final GoogleSignIn _googleSignIn;
-  final FlutterSecureStorage _secureStorage;
+  final GoogleAuthSessionManager _authSession;
   final drive.DriveApi? _injectedDriveApi;
-  final Clock clock;
-  final String? _clientId;
   final bool interactive;
-  Future<void>? _initFuture;
   drive.DriveApi? _cachedDriveApi;
   String? _cachedFolderId;
 
@@ -57,79 +32,59 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
     GoogleSignIn? googleSignIn,
     drive.DriveApi? driveApi,
     FlutterSecureStorage? secureStorage,
-    this.clock = const SystemClock(),
+    Clock clock = const SystemClock(),
     String? clientId,
     String? initialFolderId,
     this.interactive = true,
   }) : _injectedDriveApi = driveApi,
-       _clientId = clientId ?? _resolveClientId(),
-       _secureStorage =
-           secureStorage ??
-           const FlutterSecureStorage(
-             aOptions: AndroidOptions(resetOnError: false),
-           ),
        _cachedFolderId = initialFolderId,
-       _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+       _authSession = GoogleAuthSessionManager(
+         scopes: const [drive.DriveApi.driveFileScope],
+         tokenKeyPrefix: 'google_drive_',
+         googleSignIn: googleSignIn,
+         secureStorage: secureStorage,
+         clock: clock,
+         clientId: clientId,
+         permissionFailureBuilder: () =>
+             const PermissionFailure(permission: 'google_drive_auth'),
+       );
 
-  Future<void> _ensureInitialized() {
-    return _initFuture ??= _googleSignIn.initialize(serverClientId: _clientId);
-  }
-
-  static String? _resolveClientId() {
-    if (Platform.environment.containsKey('GOOGLE_OAUTH_CLIENT_ID_ANDROID')) {
-      final val = Platform.environment['GOOGLE_OAUTH_CLIENT_ID_ANDROID'];
-      if (val != null && val.isNotEmpty) return val;
-    }
-    const fromEnv = String.fromEnvironment('GOOGLE_OAUTH_CLIENT_ID_ANDROID');
-    if (fromEnv.isNotEmpty) return fromEnv;
-    return null;
-  }
+  /// Clock used for token expiration checks.
+  Clock get clock => _authSession.clock;
 
   /// Returns the configured OAuth Client ID.
-  String? get clientId => _clientId;
+  String? get clientId => _authSession.clientId;
 
   /// Stores tokens in [FlutterSecureStorage] without plain text (RN-160, T-B01).
   Future<void> storeTokens({
     required String accessToken,
     String? refreshToken,
     DateTime? expiry,
-  }) async {
-    final effectiveExpiry =
-        expiry ?? clock.nowUtc().add(const Duration(minutes: 55));
-    await _secureStorage.write(key: keyAccessToken, value: accessToken);
-    if (refreshToken != null) {
-      await _secureStorage.write(key: keyRefreshToken, value: refreshToken);
-    }
-    await _secureStorage.write(
-      key: keyTokenExpiry,
-      value: effectiveExpiry.toUtc().toIso8601String(),
+  }) {
+    _cachedDriveApi = null;
+    return _authSession.storeTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      expiry: expiry,
     );
   }
 
   /// Reads the securely stored access token.
-  Future<String?> getStoredAccessToken() async {
-    return _secureStorage.read(key: keyAccessToken);
-  }
+  Future<String?> getStoredAccessToken() => _authSession.getStoredAccessToken();
 
   /// Reads the securely stored refresh token.
-  Future<String?> getStoredRefreshToken() async {
-    return _secureStorage.read(key: keyRefreshToken);
-  }
+  Future<String?> getStoredRefreshToken() =>
+      _authSession.getStoredRefreshToken();
 
   /// Reads the stored token expiration date.
-  Future<DateTime?> getStoredTokenExpiry() async {
-    final raw = await _secureStorage.read(key: keyTokenExpiry);
-    if (raw == null) return null;
-    return DateTime.tryParse(raw)?.toUtc();
-  }
+  Future<DateTime?> getStoredTokenExpiry() =>
+      _authSession.getStoredTokenExpiry();
 
   /// Clears all tokens from secure storage and memory caches (RN-158).
   Future<void> clearTokens() async {
     _cachedDriveApi = null;
     _cachedFolderId = null;
-    await _secureStorage.delete(key: keyAccessToken);
-    await _secureStorage.delete(key: keyRefreshToken);
-    await _secureStorage.delete(key: keyTokenExpiry);
+    await _authSession.clearTokens();
   }
 
   /// Returns the cached [drive.DriveApi] instance, if authenticated.
@@ -142,62 +97,19 @@ class GoogleDriveStorageAdapter implements CloudStoragePort {
     if (_injectedDriveApi != null) {
       return _injectedDriveApi;
     }
-    if (!forceRefresh && _cachedDriveApi != null) {
+    if (!forceRefresh &&
+        _cachedDriveApi != null &&
+        _authSession.hasValidCachedToken) {
       return _cachedDriveApi!;
     }
 
-    if (!forceRefresh) {
-      // Tries to reuse persisted secure token to avoid repeated prompt
-      final storedToken = await getStoredAccessToken();
-      final expiry = await getStoredTokenExpiry();
-      final isExpired = expiry != null && !expiry.isAfter(clock.nowUtc());
-      if (storedToken != null && storedToken.isNotEmpty && !isExpired) {
-        final authClient = GoogleDriveAuthClient({
-          'Authorization': 'Bearer $storedToken',
-        });
-        _cachedDriveApi = drive.DriveApi(authClient);
-        return _cachedDriveApi!;
-      }
-    }
+    _cachedDriveApi = null;
+    final authHeaders = await _authSession.getAuthHeaders(
+      forceRefresh: forceRefresh,
+      interactive: interactive,
+    );
 
-    await _ensureInitialized();
-    const scopes = [drive.DriveApi.driveFileScope];
-    final Map<String, String>? authHeaders;
-    try {
-      final lightweight = _googleSignIn.attemptLightweightAuthentication();
-      final existing = lightweight != null ? await lightweight : null;
-      final account =
-          existing ??
-          (interactive
-              ? await _googleSignIn.authenticate(scopeHint: scopes)
-              : null);
-      if (account == null) {
-        throw const PermissionFailure(permission: 'google_drive_auth');
-      }
-      authHeaders = await account.authorizationClient.authorizationHeaders(
-        scopes,
-        promptIfNecessary: interactive,
-      );
-    } on GoogleSignInException catch (e) {
-      throw FormatException(
-        'Google authentication canceled or unavailable: ${e.description ?? e.code.name}',
-      );
-    }
-
-    if (authHeaders == null) {
-      if (!interactive) {
-        throw const PermissionFailure(permission: 'google_drive_auth');
-      }
-      throw const FormatException(
-        'Google authentication canceled or unavailable',
-      );
-    }
-    final token = authHeaders['Authorization']?.replaceAll('Bearer ', '');
-    if (token != null && token.isNotEmpty) {
-      await storeTokens(accessToken: token);
-    }
-
-    final authClient = GoogleDriveAuthClient(authHeaders);
+    final authClient = GoogleBearerAuthClient(authHeaders);
     _cachedDriveApi = drive.DriveApi(authClient);
     return _cachedDriveApi!;
   }

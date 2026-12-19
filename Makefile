@@ -12,7 +12,7 @@ PY ?= python3
 TEST_JOBS ?= $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup gen check-gen format analyze test test-fast golden arch coverage check check-fast clean
+.PHONY: help setup gen check-gen format analyze test test-fast golden perf arch coverage check check-fast clean
 
 help: ## Show available make targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t24
@@ -43,6 +43,9 @@ test-fast: ## Run tests matching locally changed files without coverage
 
 golden: ## Run golden tests
 	@$(FLUTTER) test --no-pub --tags golden --reporter=failures-only
+
+perf: ## Run serial performance benchmarks
+	@$(FLUTTER) test --no-pub --tags performance -j 1 --reporter=expanded
 
 arch: ## Run architectural compliance tests
 	@$(FLUTTER) test --no-pub test/architecture --reporter=failures-only

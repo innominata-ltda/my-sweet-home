@@ -1,5 +1,7 @@
 library;
 
+import 'package:drift/drift.dart' show Variable;
+
 import '../../core/result/result.dart';
 import '../../core/sync/domain/sync_table_registry.dart';
 import '../../core/sync/domain/version_vector.dart';
@@ -74,7 +76,17 @@ final class SyncBatchFactory {
       }
 
       final changes = changesRes.valueOrNull ?? const [];
-      final tombstones = await tombstoneStore.getAllTombstones();
+      final allTombstones = await tombstoneStore.getAllTombstones();
+      final tombstones = allTombstones.where((t) {
+        if (!SyncTableRegistryImpl.isTableInAreas(
+          registry,
+          t.table,
+          householdInfo.sharedAreas,
+        )) {
+          return false;
+        }
+        return !effectivePeerVector.covers(t.hlc);
+      }).toList();
       final localVector = (await changeSource.localVector()).merge(
         currentHorizon,
       );
@@ -90,6 +102,7 @@ final class SyncBatchFactory {
         SyncBatch(
           householdId: householdInfo.id,
           fromSiteId: householdInfo.localSiteId,
+          fromDeviceName: householdInfo.localDeviceName,
           senderVector: localVector,
           changes: changes,
           purged: tombstones,
@@ -158,14 +171,29 @@ final class SyncBatchFactory {
     return manifest;
   }
 
+  Future<String?> _resolveLocalMemberNameFromRepo(String localSiteId) async {
+    final membersRes = await householdRepository!.getMembers();
+    final members = membersRes.valueOrNull ?? const [];
+    for (final m in members) {
+      if (m.siteId == localSiteId && m.name.isNotEmpty) {
+        return m.name;
+      }
+    }
+    return null;
+  }
+
   Future<_HouseholdMeta?> _resolveHouseholdInfo() async {
     if (householdRepository != null) {
       final res = await householdRepository!.getHousehold();
       final h = res.valueOrNull;
       if (h != null) {
+        final localDeviceName = await _resolveLocalMemberNameFromRepo(
+          h.localSiteId,
+        );
         return _HouseholdMeta(
           id: h.id,
           localSiteId: h.localSiteId,
+          localDeviceName: localDeviceName,
           sharedAreas: h.sharedAreas,
         );
       }
@@ -181,6 +209,18 @@ final class SyncBatchFactory {
     final data = rows.first.data;
     final id = data['id'] as String;
     final localSiteId = data['local_site_id'] as String;
+    final memberRows = await db
+        .customSelect(
+          'SELECT name FROM sync_members WHERE site_id = ? AND is_active = 1 LIMIT 1;',
+          variables: [Variable.withString(localSiteId)],
+        )
+        .get();
+    final rawName = memberRows.isEmpty
+        ? null
+        : memberRows.first.data['name'] as String?;
+    final localDeviceName = (rawName != null && rawName.isNotEmpty)
+        ? rawName
+        : null;
     final areasRaw = (data['shared_areas'] as String?) ?? '';
     final areas = <SyncArea>{};
     for (final part in areasRaw.split(',')) {
@@ -194,6 +234,7 @@ final class SyncBatchFactory {
     return _HouseholdMeta(
       id: id,
       localSiteId: localSiteId,
+      localDeviceName: localDeviceName,
       sharedAreas: areas.isEmpty ? SyncArea.values.toSet() : areas,
     );
   }
@@ -202,11 +243,13 @@ final class SyncBatchFactory {
 final class _HouseholdMeta {
   final String id;
   final String localSiteId;
+  final String? localDeviceName;
   final Set<SyncArea> sharedAreas;
 
   const _HouseholdMeta({
     required this.id,
     required this.localSiteId,
+    this.localDeviceName,
     required this.sharedAreas,
   });
 }

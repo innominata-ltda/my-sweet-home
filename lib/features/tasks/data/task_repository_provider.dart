@@ -35,7 +35,10 @@ final taskRepositoryProvider = Provider<TaskRepository>((ref) {
 });
 
 final calendarGatewayProvider = Provider<CalendarGatewayPort>((ref) {
-  return GoogleCalendarAdapter(clock: ref.watch(clockProvider));
+  return GoogleCalendarAdapter(
+    clock: ref.watch(clockProvider),
+    secureStorage: ref.watch(secureStorageProvider),
+  );
 });
 
 final taskSyncServiceProvider = Provider<TaskSyncService>((ref) {
