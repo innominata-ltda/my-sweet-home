@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.6.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.5.0...v0.6.0) - 2026-12-18
+
+### Added
+- **sync:** show live sync status card in household screen [#175] (8b95ba4)
+- **app:** add AppLifecycleCoordinator with error isolation [#178] (ad3159c)
+- **app:** add secureStorageProvider and wire key stores [#177] (ad7a389)
+
+### Fixed
+- **sync:** type error result in concurrent download helper [#175] (731c657)
+- **ocr:** avoid platform storage probe when fixture dirs set [#179] (55c7567)
+- **sync:** discover members and announce presence in transports [#173] (1009e24)
+- **repo:** avoid spurious deletes in recipe and bill upserts [#172] (f1cb288)
+- **sync:** make household quick actions responsive below 320dp [#174] (3383241)
+
+### Changed
+- **sync:** remove unused app providers import [#179] (5f591d7)
+- **app:** delegate MySweetHomeApp lifecycle to coordinator [#178] (dbbca86)
+- **tasks:** delegate Calendar auth to GoogleAuthSessionManager [#177] (d75f249)
+
 ## [0.5.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.4.2...v0.5.0) - 2026-12-18
 
 ### Added
