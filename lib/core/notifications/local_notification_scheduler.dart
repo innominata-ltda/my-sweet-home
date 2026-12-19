@@ -5,6 +5,16 @@ import 'package:my_sweet_home/core/notifications/notification_scheduler_port.dar
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+/// Returns a deterministic non-negative 31-bit notification ID using FNV-1a.
+int stableNotificationId(String id) {
+  int hash = 0x811c9dc5;
+  for (final codeUnit in id.codeUnits) {
+    hash ^= codeUnit;
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return hash & 0x7fffffff;
+}
+
 class LocalNotificationScheduler implements NotificationSchedulerPort {
   final FlutterLocalNotificationsPlugin _plugin;
   final ExactAlarmPermissionPort? exactAlarmPermission;
@@ -33,7 +43,7 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
         iOS: iosDetails,
       );
 
-      final int notificationId = n.id.hashCode;
+      final int notificationId = stableNotificationId(n.id);
 
       // Convert UTC instants directly into tz.local; for local DateTimes,
       // preserve the explicit local wall-clock components.
@@ -77,7 +87,7 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
   @override
   Future<Result<void, Failure>> cancel(String id) async {
     try {
-      await _plugin.cancel(id: id.hashCode);
+      await _plugin.cancel(id: stableNotificationId(id));
       return const Ok(null);
     } catch (e) {
       return Err(
