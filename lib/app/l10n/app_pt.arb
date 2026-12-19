@@ -789,6 +789,7 @@
   "settingsSectionHelp": "Ajuda e Sobre",
   "settingsAboutTitle": "Sobre",
   "settingsAboutSubtitle": "Informações sobre o aplicativo",
+  "settingsSaveError": "Não foi possível salvar a configuração. Tente novamente.",
   "backupMenuExportTitle": "Exportar Backup",
   "backupMenuExportSubtitle": "Gere um arquivo criptografado com seus dados",
   "backupMenuImportTitle": "Importar Backup",

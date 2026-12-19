@@ -789,6 +789,7 @@
   "settingsSectionHelp": "Help & About",
   "settingsAboutTitle": "About",
   "settingsAboutSubtitle": "Information about the app",
+  "settingsSaveError": "Could not save setting. Please try again.",
   "backupMenuExportTitle": "Export Backup",
   "backupMenuExportSubtitle": "Generate an encrypted file with your data",
   "backupMenuImportTitle": "Import Backup",

@@ -1500,6 +1500,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAboutSubtitle => 'Information about the app';
 
   @override
+  String get settingsSaveError => 'Could not save setting. Please try again.';
+
+  @override
   String get backupMenuExportTitle => 'Export Backup';
 
   @override

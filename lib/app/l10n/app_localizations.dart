@@ -2729,6 +2729,12 @@ abstract class AppLocalizations {
   /// **'Informações sobre o aplicativo'**
   String get settingsAboutSubtitle;
 
+  /// No description provided for @settingsSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar a configuração. Tente novamente.'**
+  String get settingsSaveError;
+
   /// No description provided for @backupMenuExportTitle.
   ///
   /// In pt, this message translates to:
