@@ -81,6 +81,7 @@ void main() {
 
         expect(result, hasLength(1));
         expect(result.first.id, 'task_t1');
+        expect(result.first.payload, '/tarefas');
         expect(result.first.scheduledAt.isUtc, isFalse);
         expect(result.first.scheduledAt, localDue);
       },

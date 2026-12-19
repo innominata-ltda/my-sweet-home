@@ -12,6 +12,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
@@ -37,6 +38,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   late final AppLifecycleCoordinator _lifecycleCoordinator;
   StreamSubscription<Uri?>? _widgetClickSub;
   HomeWidgetBackgroundHandler? _previousBackgroundHandler;
+  NotificationTapHandler? _previousNotificationTapHandler;
   HomeWidgetReactiveSync? _reactiveWidgetSync;
   HouseholdSyncCoordinator? _householdSyncCoordinator;
 
@@ -76,6 +78,10 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
         AppLifecycleParticipant(
           onInit: _initHomeWidgets,
           onDispose: _disposeHomeWidgets,
+        ),
+        AppLifecycleParticipant(
+          onInit: _initNotificationTapListener,
+          onDispose: _disposeNotificationTapListener,
         ),
         AppLifecycleParticipant(
           onInit: _initReactiveWidgetSync,
@@ -160,6 +166,28 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   void _routeFromWidgetUri(Uri? uri) {
     if (!mounted) return;
     final route = HomeWidgetDeepLink.resolveRoute(uri);
+    if (route == null) return;
+    try {
+      final router = widget.router ?? ref.read<GoRouter>(appRouterProvider);
+      router.go(route);
+    } catch (_) {
+      // Ignored in isolated widget tests without router/database overrides.
+    }
+  }
+
+  void _initNotificationTapListener() {
+    _previousNotificationTapHandler ??= notificationTapHandler;
+    setNotificationTapHandler(_routeFromNotificationPayload);
+  }
+
+  void _disposeNotificationTapListener() {
+    setNotificationTapHandler(_previousNotificationTapHandler);
+    _previousNotificationTapHandler = null;
+  }
+
+  void _routeFromNotificationPayload(String? payload) {
+    if (!mounted) return;
+    final route = resolveNotificationRoute(payload);
     if (route == null) return;
     try {
       final router = widget.router ?? ref.read<GoRouter>(appRouterProvider);
