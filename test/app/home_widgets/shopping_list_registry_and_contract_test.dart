@@ -109,7 +109,7 @@ void main() {
       'android/app/src/main/res/layout/widget_list_item_shopping.xml',
     ).readAsStringSync();
     expect(itemLayout, contains('widget_list_shopping_check'));
-    expect(itemLayout, contains('android:minHeight="40dp"'));
+    expect(itemLayout, contains('android:minHeight="44dp"'));
 
     final pt = File(
       'android/app/src/main/res/values-pt/widget_shopping_list_strings.xml',

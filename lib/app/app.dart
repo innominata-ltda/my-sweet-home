@@ -206,8 +206,10 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
   Future<void> _syncHomeWidgets() async {
     final coordinator = ref.read(homeWidgetSyncCoordinatorProvider);
     final palette = _resolveActivePalette();
-    _lastSyncedPaletteId = palette.id;
-    await coordinator.syncTheme(palette);
+    if (_lastSyncedPaletteId != palette.id) {
+      _lastSyncedPaletteId = palette.id;
+      await coordinator.syncTheme(palette);
+    }
     await coordinator.syncAll();
   }
 

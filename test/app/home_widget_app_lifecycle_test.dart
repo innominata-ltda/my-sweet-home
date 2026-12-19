@@ -11,6 +11,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
+import 'package:my_sweet_home/core/home_widgets/home_widget_theme.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 
 import '../fakes/fake_clock.dart';
@@ -109,7 +110,8 @@ void main() {
         );
 
         expect(fakePort.registeredCallback, same(homeWidgetBackgroundCallback));
-        expect(fakePort.updateCallCount, 1);
+        expect(fakePort.updateCallCount, HomeWidgetKind.values.length + 1);
+        expect(fakePort.data.containsKey(HomeWidgetTheme.storageKey), isTrue);
         expect(
           fakePort.data.containsKey(HomeWidgetKind.todayTasks.storageKey),
           isTrue,
@@ -127,7 +129,7 @@ void main() {
         }
         await tester.pumpAndSettle();
 
-        expect(fakePort.updateCallCount, 3);
+        expect(fakePort.updateCallCount, HomeWidgetKind.values.length + 3);
       },
     );
 
@@ -248,7 +250,7 @@ void main() {
         );
         expect(completedCount, 1);
         expect(previousCalls, 0);
-        expect(fakePort.updateCallCount, 2);
+        expect(fakePort.updateCallCount, HomeWidgetKind.values.length + 2);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
