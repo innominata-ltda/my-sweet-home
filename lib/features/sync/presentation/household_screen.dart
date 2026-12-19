@@ -88,14 +88,26 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
   }
 
   Future<void> _toggleRemoteSync(bool value) async {
+    final previous = _householdSyncRemote;
     setState(() => _householdSyncRemote = value);
     try {
       final settings = ref.read(settingsRepositoryProvider);
       await settings.setHouseholdSyncRemoteAllowed(value);
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        setState(() => _householdSyncRemote = previous);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.householdUnexpectedErrorWithDetail('$e')),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _toggleCalendarOwner(bool value) async {
+    final previous = _calendarOwner;
     setState(() => _calendarOwner = value);
     try {
       final guard = ref.read(calendarOwnerGuardProvider);
@@ -104,7 +116,17 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
       } else {
         await guard.releaseCalendarOwnership();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        setState(() => _calendarOwner = previous);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.householdUnexpectedErrorWithDetail('$e')),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _syncNow() async {
