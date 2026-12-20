@@ -63,11 +63,15 @@ void main() {
         advertisedTag: tagToday,
       );
 
-      // mDNS announcement contains only the rotating tag
+      // mDNS announcement contains only the rotating tag and opaque instance id
       // Without leaking householdId, siteId or nickname in plaintext
-      expect(service.name, 'MSH-$tagToday');
-      expect(service.attributes.keys, equals(['tag']));
+      expect(
+        service.name,
+        matches(RegExp('^MSH-${RegExp.escape(tagToday)}-[0-9a-f]{8}\$')),
+      );
+      expect(service.attributes.keys, equals(['tag', 'inst']));
       expect(service.attributes['tag'], tagToday);
+      expect(service.attributes['inst'], matches(RegExp(r'^[0-9a-f]{8}$')));
       expect(service.attributes.containsKey('householdId'), isFalse);
       expect(service.attributes.containsKey('siteId'), isFalse);
       expect(service.attributes.containsKey('name'), isFalse);
