@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -10,6 +11,7 @@ import 'package:my_sweet_home/features/products/data/product_repository_provider
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/list_estimate.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
+import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
 import 'package:my_sweet_home/features/shopping/domain/services/estimate_policy.dart';
 import 'package:my_sweet_home/features/shopping/domain/services/shopping_item_parser.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/add_shopping_item_usecase.dart';
@@ -119,8 +121,15 @@ class ShoppingListDetailNotifier
 
   final Ref ref;
   final String listId;
+  bool _disposed = false;
 
   ShoppingListDetailState get state => value;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Future<void> retry() => loadList(fallbackOnRetry: true);
 
@@ -128,6 +137,7 @@ class ShoppingListDetailNotifier
     bool fallbackOnRetry = false,
     bool silent = false,
   }) async {
+    if (_disposed) return;
     if (!silent) {
       value = value.copyWith(isLoading: true, clearError: true);
     }
@@ -155,6 +165,7 @@ class ShoppingListDetailNotifier
     }
 
     if (result.isErr) {
+      if (_disposed) return;
       value = value.copyWith(
         isLoading: false,
         errorMessage: 'Falha ao carregar lista de compras.',
@@ -165,6 +176,7 @@ class ShoppingListDetailNotifier
     final list = result.valueOrNull!;
     final estimateUseCase = ref.read(getListEstimateUseCaseProvider);
     final estimateResult = await estimateUseCase(list);
+    if (_disposed) return;
 
     value = ShoppingListDetailState(
       list: list,
@@ -260,7 +272,9 @@ class ShoppingListDetailNotifier
     value = value.copyWith(list: updatedList);
 
     final repo = ref.read(shoppingListRepositoryProvider);
-    final result = await repo.save(updatedList);
+    final result = repo is ShoppingItemMutationPort
+        ? await (repo as ShoppingItemMutationPort).deleteItems(listId, [itemId])
+        : await repo.save(updatedList);
     if (result.isErr) {
       final l10n = lookupAppLocalizations(
         PlatformDispatcher.instance.locale.languageCode == 'en'
@@ -277,12 +291,21 @@ class ShoppingListDetailNotifier
     final currentList = value.list;
     if (currentList == null) return;
 
+    final boughtIds = currentList.items
+        .where((i) => i.isBought)
+        .map((i) => i.id)
+        .toList();
     final updatedItems = currentList.items.where((i) => !i.isBought).toList();
     final updatedList = currentList.copyWith(items: updatedItems);
     value = value.copyWith(list: updatedList);
 
     final repo = ref.read(shoppingListRepositoryProvider);
-    final result = await repo.save(updatedList);
+    final result = repo is ShoppingItemMutationPort
+        ? await (repo as ShoppingItemMutationPort).deleteItems(
+            listId,
+            boughtIds,
+          )
+        : await repo.save(updatedList);
     if (result.isErr) {
       final l10n = lookupAppLocalizations(
         PlatformDispatcher.instance.locale.languageCode == 'en'
@@ -296,9 +319,38 @@ class ShoppingListDetailNotifier
   }
 }
 
+const Set<String> _shoppingSyncTables = {'shopping_lists', 'shopping_items'};
+
+/// Emits touched table sets whenever shopping tables change in SQLite
+/// (including remote sync applies via `db.notifyUpdates`).
+final shoppingTableUpdatesProvider = StreamProvider<Set<String>>((ref) {
+  try {
+    final db = ref.watch(databaseProvider);
+    return db.tableUpdates().map(
+      (updates) => updates.map((u) => u.table).toSet(),
+    );
+  } catch (_) {
+    return const Stream.empty();
+  }
+});
+
+bool _touchesShoppingTables(AsyncValue<Set<String>> next) {
+  final tables = next.asData?.value;
+  if (tables == null) return false;
+  return tables.any(_shoppingSyncTables.contains);
+}
+
 final shoppingListDetailProvider =
     Provider.family<ShoppingListDetailNotifier, String>((ref, listId) {
       final notifier = ShoppingListDetailNotifier(ref, listId);
+      ref.listen<AsyncValue<Set<String>>>(shoppingTableUpdatesProvider, (
+        _,
+        next,
+      ) {
+        if (_touchesShoppingTables(next)) {
+          unawaited(notifier.loadList(silent: true));
+        }
+      });
       ref.onDispose(notifier.dispose);
       return notifier;
     });
@@ -306,6 +358,11 @@ final shoppingListDetailProvider =
 final allShoppingListsProvider = FutureProvider<List<ShoppingList>>((
   ref,
 ) async {
+  ref.listen<AsyncValue<Set<String>>>(shoppingTableUpdatesProvider, (_, next) {
+    if (_touchesShoppingTables(next)) {
+      ref.invalidateSelf();
+    }
+  });
   final repo = ref.watch(shoppingListRepositoryProvider);
   final result = await repo.getAll();
   return result.valueOrNull ?? [];

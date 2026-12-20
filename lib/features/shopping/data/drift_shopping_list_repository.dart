@@ -10,7 +10,8 @@ import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart
 import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
 import 'package:my_sweet_home/features/shopping/domain/services/shopping_item_parser.dart';
 
-class DriftShoppingListRepository implements ShoppingListRepository {
+class DriftShoppingListRepository
+    implements ShoppingListRepository, ShoppingItemMutationPort {
   const DriftShoppingListRepository(this._db, this._parser, this._clock);
 
   final AppDatabase _db;
@@ -136,6 +137,80 @@ class DriftShoppingListRepository implements ShoppingListRepository {
             ]);
           });
         }
+      });
+      return const Ok(null);
+    } catch (e) {
+      return Err(StorageFailure(detail: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void, Failure>> upsertItem(
+    String listId,
+    ShoppingItem item, {
+    int? position,
+  }) async {
+    try {
+      await _db.transaction(() async {
+        final effectivePos =
+            position ??
+            ((await _db
+                    .customSelect(
+                      'SELECT COALESCE(MAX(position), -1) + 1 AS next_pos '
+                      'FROM shopping_items WHERE list_id = ?;',
+                      variables: [Variable.withString(listId)],
+                    )
+                    .getSingle())
+                .read<int>('next_pos'));
+        await _db
+            .into(_db.shoppingItems)
+            .insertOnConflictUpdate(
+              ShoppingItemsCompanion(
+                id: Value(item.id),
+                listId: Value(listId),
+                productId: Value(item.productId),
+                freeText: Value(item.rawText),
+                quantityMilli: Value(item.parsedQuantity?.valueMilli),
+                unit: Value(item.parsedQuantity?.unit.name),
+                isChecked: Value(item.isBought),
+                checkedAt: Value(item.boughtAt?.toUtc().toIso8601String()),
+                source: const Value('manual'),
+                position: Value(effectivePos),
+              ),
+            );
+        await (_db.update(
+          _db.shoppingLists,
+        )..where((t) => t.id.equals(listId))).write(
+          ShoppingListsCompanion(
+            updatedAt: Value(_clock.nowUtc().toIso8601String()),
+          ),
+        );
+      });
+      return const Ok(null);
+    } catch (e) {
+      return Err(StorageFailure(detail: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void, Failure>> deleteItems(
+    String listId,
+    Iterable<String> itemIds,
+  ) async {
+    final ids = itemIds.toList();
+    if (ids.isEmpty) return const Ok(null);
+    try {
+      await _db.transaction(() async {
+        await (_db.delete(
+          _db.shoppingItems,
+        )..where((t) => t.listId.equals(listId) & t.id.isIn(ids))).go();
+        await (_db.update(
+          _db.shoppingLists,
+        )..where((t) => t.id.equals(listId))).write(
+          ShoppingListsCompanion(
+            updatedAt: Value(_clock.nowUtc().toIso8601String()),
+          ),
+        );
       });
       return const Ok(null);
     } catch (e) {

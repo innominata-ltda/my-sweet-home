@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/config/security_limits.dart';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
+import 'package:my_sweet_home/core/diagnostics/file_diagnostic_log.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_applied_event.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
@@ -107,7 +111,38 @@ final bundleSyncTransportProvider = Provider<BundleSyncTransport>((ref) {
   );
 });
 
-final syncDiagnosticLogProvider = Provider<DiagnosticLogPort?>((ref) => null);
+/// Lazily resolves the app support directory so [syncDiagnosticLogProvider]
+/// remains synchronous while persisting bounded diagnostic logs on disk.
+final class _LazyFileDiagnosticLog implements DiagnosticLogPort {
+  _LazyFileDiagnosticLog({required this.limits});
+
+  final SecurityLimits limits;
+  Future<FileDiagnosticLog>? _logFuture;
+
+  Future<FileDiagnosticLog> _resolve() {
+    return _logFuture ??= getApplicationSupportDirectory().then(
+      (dir) => FileDiagnosticLog(
+        file: File('${dir.path}/diagnostics/sync.log'),
+        limits: limits,
+      ),
+    );
+  }
+
+  @override
+  Future<void> record(DiagnosticEntry entry) async =>
+      (await _resolve()).record(entry);
+
+  @override
+  Future<List<DiagnosticEntry>> entries() async => (await _resolve()).entries();
+
+  @override
+  Future<void> wipe() async => (await _resolve()).wipe();
+}
+
+final syncDiagnosticLogProvider = Provider<DiagnosticLogPort?>((ref) {
+  final limits = ref.watch(securityLimitsProvider);
+  return _LazyFileDiagnosticLog(limits: limits);
+});
 
 final remoteSyncTransportProvider = Provider<RemoteSyncTransport>((ref) {
   final db = ref.watch(databaseProvider);
@@ -214,6 +249,7 @@ final lanSyncTransportProvider = Provider<LanSyncTransport>((ref) {
     db: db,
     limits: limits,
     serverGuard: serverGuard,
+    diagnosticLog: ref.watch(syncDiagnosticLogProvider),
   );
   ref.onDispose(transport.stop);
   return transport;
