@@ -6,6 +6,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:my_sweet_home/core/config/security_limits.dart';
+import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/sync/domain/version_vector.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
@@ -47,6 +48,7 @@ class LanSyncTransport implements SyncTransportPort {
   final SecurityLimits limits;
   final LanServerGuard? serverGuard;
   final Uint8List Function(int)? randomBytes;
+  final DiagnosticLogPort? diagnosticLog;
 
   ServerSocket? _serverSocket;
   StreamSubscription<List<LanCandidate>>? _discoverySub;
@@ -73,7 +75,27 @@ class LanSyncTransport implements SyncTransportPort {
     this.limits = const SecurityLimits(),
     this.serverGuard,
     this.randomBytes,
+    this.diagnosticLog,
   });
+
+  Future<void> _recordDiagnostic(
+    String origin,
+    Object error,
+    StackTrace stack, {
+    DiagnosticLevel level = DiagnosticLevel.warning,
+  }) async {
+    try {
+      await diagnosticLog?.record(
+        DiagnosticEntry.fromError(
+          atUtc: clock.nowUtc(),
+          level: level,
+          origin: origin,
+          error: error,
+          stack: stack,
+        ),
+      );
+    } catch (_) {}
+  }
 
   /// Open TCP port of server (useful for loopback tests with ephemeral port).
   int? get serverPort => _serverSocket?.port;
@@ -512,14 +534,14 @@ class LanSyncTransport implements SyncTransportPort {
                 final responseBytes = sealRes.valueOrNull!;
                 await _writeMessage(socket, responseBytes);
               }
-            } catch (_) {
-              // Resposta opcional/best-effort
+            } catch (e, stack) {
+              unawaited(_recordDiagnostic('sync.lan.response', e, stack));
             }
           }
         }
       }
-    } catch (_) {
-      // Ignora falhas isoladas de socket para robustez (CA-6.2)
+    } catch (e, stack) {
+      unawaited(_recordDiagnostic('sync.lan.server', e, stack));
     } finally {
       guard?.release();
       await reader.cancel();
@@ -658,7 +680,13 @@ class LanSyncTransport implements SyncTransportPort {
           appliedByTable: appliedByTable,
         ),
       );
-    } catch (e) {
+    } catch (e, stack) {
+      await _recordDiagnostic(
+        'sync.lan.sync',
+        e,
+        stack,
+        level: DiagnosticLevel.error,
+      );
       return const Err(NetworkFailure(isOffline: false));
     }
   }
@@ -698,7 +726,14 @@ class LanSyncTransport implements SyncTransportPort {
         localSiteId: household.localSiteId,
         localDeviceName: localDeviceName,
       );
-      if (authResult.isErr) return const _PeerSyncOutcome();
+      if (authResult.isErr) {
+        await _recordDiagnostic(
+          'sync.lan.handshake',
+          authResult.failureOrNull!,
+          StackTrace.current,
+        );
+        return const _PeerSyncOutcome();
+      }
 
       final session = authResult.valueOrNull!;
       final authSiteId =
@@ -747,7 +782,8 @@ class LanSyncTransport implements SyncTransportPort {
         sentByTable: sentByTable,
         appliedByTable: appliedByTable,
       );
-    } catch (_) {
+    } catch (e, stack) {
+      await _recordDiagnostic('sync.lan.peer', e, stack);
       return const _PeerSyncOutcome();
     } finally {
       await reader?.cancel();
@@ -770,7 +806,14 @@ class LanSyncTransport implements SyncTransportPort {
       );
       if (responseBytes == null || responseBytes.isEmpty) return empty;
       final openRes = await codec.open(responseBytes, session.sessionKey);
-      if (!openRes.isOk) return empty;
+      if (!openRes.isOk) {
+        await _recordDiagnostic(
+          'sync.lan.open',
+          openRes.failureOrNull!,
+          StackTrace.current,
+        );
+        return empty;
+      }
       final responseBatch = openRes.valueOrNull!;
       if (responseBatch.householdId != household.id) return empty;
 
@@ -783,6 +826,12 @@ class LanSyncTransport implements SyncTransportPort {
         if (applied > 0) {
           appliedByTable = countBatchByTable(responseBatch);
         }
+      } else if (applyRes.isErr) {
+        await _recordDiagnostic(
+          'sync.lan.apply',
+          applyRes.failureOrNull!,
+          StackTrace.current,
+        );
       }
       final peerName =
           (session.remoteDeviceName != null &&
@@ -809,7 +858,8 @@ class LanSyncTransport implements SyncTransportPort {
         lastSeenAt: clock.nowUtc(),
       );
       return (applied: applied, appliedByTable: appliedByTable);
-    } catch (_) {
+    } catch (e, stack) {
+      await _recordDiagnostic('sync.lan.response', e, stack);
       return empty;
     }
   }
