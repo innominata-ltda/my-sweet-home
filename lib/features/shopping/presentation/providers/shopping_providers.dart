@@ -11,6 +11,7 @@ import 'package:my_sweet_home/features/products/data/product_repository_provider
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/list_estimate.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
+import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
 import 'package:my_sweet_home/features/shopping/domain/services/estimate_policy.dart';
 import 'package:my_sweet_home/features/shopping/domain/services/shopping_item_parser.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/add_shopping_item_usecase.dart';
@@ -271,7 +272,9 @@ class ShoppingListDetailNotifier
     value = value.copyWith(list: updatedList);
 
     final repo = ref.read(shoppingListRepositoryProvider);
-    final result = await repo.save(updatedList);
+    final result = repo is ShoppingItemMutationPort
+        ? await (repo as ShoppingItemMutationPort).deleteItems(listId, [itemId])
+        : await repo.save(updatedList);
     if (result.isErr) {
       final l10n = lookupAppLocalizations(
         PlatformDispatcher.instance.locale.languageCode == 'en'
@@ -288,12 +291,21 @@ class ShoppingListDetailNotifier
     final currentList = value.list;
     if (currentList == null) return;
 
+    final boughtIds = currentList.items
+        .where((i) => i.isBought)
+        .map((i) => i.id)
+        .toList();
     final updatedItems = currentList.items.where((i) => !i.isBought).toList();
     final updatedList = currentList.copyWith(items: updatedItems);
     value = value.copyWith(list: updatedList);
 
     final repo = ref.read(shoppingListRepositoryProvider);
-    final result = await repo.save(updatedList);
+    final result = repo is ShoppingItemMutationPort
+        ? await (repo as ShoppingItemMutationPort).deleteItems(
+            listId,
+            boughtIds,
+          )
+        : await repo.save(updatedList);
     if (result.isErr) {
       final l10n = lookupAppLocalizations(
         PlatformDispatcher.instance.locale.languageCode == 'en'

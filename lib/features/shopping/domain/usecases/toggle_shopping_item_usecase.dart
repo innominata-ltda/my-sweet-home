@@ -42,7 +42,14 @@ class ToggleShoppingItemUseCase {
 
     final updatedList = list.copyWith(items: newItems);
 
-    final saveResult = await _repository.save(updatedList);
+    final repo = _repository;
+    final saveResult = repo is ShoppingItemMutationPort
+        ? await (repo as ShoppingItemMutationPort).upsertItem(
+            listId,
+            updatedItem,
+            position: itemIndex,
+          )
+        : await repo.save(updatedList);
     return saveResult.fold((_) => Ok(updatedList), Err.new);
   }
 }
