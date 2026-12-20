@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.7.1](https://github.com/innominata-ltda/my-sweet-home/compare/v0.7.0...v0.7.1) - 2026-12-20
+
+### Fixed
+- **shopping:** use granular item mutations to avoid tombstones [#247] (7cfc3df)
+- **shopping:** listen to table updates without cross-feature import [#246] (e479b50)
+- **sync:** record LAN and remote sync failures in diagnostic log [#248] (83f172c)
+- **sync:** use opaque instance id for mDNS self-filtering [#245] (ad5caf9)
+
 ## [0.7.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.6.0...v0.7.0) - 2026-12-19
 
 ### Added
