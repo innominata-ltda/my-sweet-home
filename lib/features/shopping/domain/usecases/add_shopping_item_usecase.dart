@@ -45,7 +45,14 @@ class AddShoppingItemUseCase {
 
     final updatedList = list.copyWith(items: [...list.items, newItem]);
 
-    final saveResult = await _repository.save(updatedList);
+    final repo = _repository;
+    final saveResult = repo is ShoppingItemMutationPort
+        ? await (repo as ShoppingItemMutationPort).upsertItem(
+            listId,
+            newItem,
+            position: list.items.length,
+          )
+        : await repo.save(updatedList);
     return saveResult.fold((_) => Ok(updatedList), Err.new);
   }
 }
