@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/sync/domain/sync_applied_event.dart';
 import 'package:my_sweet_home/features/prices/data/prices_repository_provider.dart';
 import 'package:my_sweet_home/features/prices/domain/price_point/price_point.dart';
 import 'package:my_sweet_home/features/prices/domain/price_point/price_point_repository.dart';
@@ -14,7 +13,6 @@ import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
 import 'package:my_sweet_home/features/shopping/presentation/providers/shopping_providers.dart';
-import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 
 class _FakeShoppingRepo implements ShoppingListRepository {
   _FakeShoppingRepo(this.lists);
@@ -70,17 +68,9 @@ class _FakePriceRepo implements PricePointRepository {
   }) async => const Ok([]);
 }
 
-SyncAppliedEvent _evt(String table, String row) => SyncAppliedEvent(
-  householdId: 'h1',
-  fromSiteId: 'peer',
-  touchedTables: {table},
-  touchedRowIds: {row},
-  changesAppliedCount: 1,
-);
-
 void main() {
   group('Shopping providers reactive sync refresh', () {
-    late StreamController<SyncAppliedEvent> events;
+    late StreamController<Set<String>> tableUpdates;
     late _FakeShoppingRepo repo;
     late ProviderContainer container;
     final baseList = ShoppingList(
@@ -93,23 +83,23 @@ void main() {
     );
 
     setUp(() {
-      events = StreamController<SyncAppliedEvent>.broadcast();
+      tableUpdates = StreamController<Set<String>>.broadcast();
       repo = _FakeShoppingRepo([baseList]);
       container = ProviderContainer(
         overrides: [
           shoppingListRepositoryProvider.overrideWithValue(repo),
           pricePointRepositoryProvider.overrideWithValue(_FakePriceRepo()),
-          syncAppliedEventsStreamProvider.overrideWith((_) => events.stream),
+          shoppingTableUpdatesProvider.overrideWith((_) => tableUpdates.stream),
         ],
       );
     });
 
     tearDown(() async {
       container.dispose();
-      await events.close();
+      await tableUpdates.close();
     });
 
-    test('reloads silently on shopping_items event, ignores others', () async {
+    test('reloads silently on shopping_items update, ignores others', () async {
       final sub = container.listen(
         shoppingListDetailProvider('default'),
         (_, _) {},
@@ -118,7 +108,7 @@ void main() {
       await pumpEventQueue();
       expect(notifier.state.list?.items.length, 1);
       final initialCalls = repo.getByIdCalls;
-      events.add(_evt('tasks', 't1'));
+      tableUpdates.add({'tasks'});
       await pumpEventQueue();
       expect(repo.getByIdCalls, initialCalls);
       repo.lists = [
@@ -129,7 +119,7 @@ void main() {
           ],
         ),
       ];
-      events.add(_evt('shopping_items', 'i2'));
+      tableUpdates.add({'shopping_items'});
       await pumpEventQueue();
       expect(repo.getByIdCalls, initialCalls + 1);
       expect(notifier.state.list?.items.length, 2);
@@ -138,7 +128,7 @@ void main() {
     });
 
     test(
-      'invalidates allShoppingListsProvider on shopping_lists event',
+      'invalidates allShoppingListsProvider on shopping_lists update',
       () async {
         final sub = container.listen(allShoppingListsProvider, (_, _) {});
         expect(
@@ -154,7 +144,7 @@ void main() {
             createdAt: DateTime.utc(2026, 12, 20),
           ),
         ];
-        events.add(_evt('shopping_lists', 'l2'));
+        tableUpdates.add({'shopping_lists'});
         await pumpEventQueue();
         expect(
           (await container.read(allShoppingListsProvider.future)).length,
@@ -174,7 +164,7 @@ void main() {
       final callsBeforeDispose = repo.getByIdCalls;
       sub.close();
       container.dispose();
-      events.add(_evt('shopping_items', 'i2'));
+      tableUpdates.add({'shopping_items'});
       await pumpEventQueue();
       expect(repo.getByIdCalls, callsBeforeDispose);
       container = ProviderContainer();
