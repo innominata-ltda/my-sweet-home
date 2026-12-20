@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/sync/domain/sync_applied_event.dart';
-import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 import 'package:my_sweet_home/features/prices/data/prices_repository_provider.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
@@ -311,23 +309,36 @@ class ShoppingListDetailNotifier
 
 const Set<String> _shoppingSyncTables = {'shopping_lists', 'shopping_items'};
 
-bool _touchesShoppingTables(AsyncValue<SyncAppliedEvent> next) {
-  final event = next.asData?.value;
-  if (event == null) return false;
-  return event.touchedTables.any(_shoppingSyncTables.contains);
+/// Emits touched table sets whenever shopping tables change in SQLite
+/// (including remote sync applies via `db.notifyUpdates`).
+final shoppingTableUpdatesProvider = StreamProvider<Set<String>>((ref) {
+  try {
+    final db = ref.watch(databaseProvider);
+    return db.tableUpdates().map(
+      (updates) => updates.map((u) => u.table).toSet(),
+    );
+  } catch (_) {
+    return const Stream.empty();
+  }
+});
+
+bool _touchesShoppingTables(AsyncValue<Set<String>> next) {
+  final tables = next.asData?.value;
+  if (tables == null) return false;
+  return tables.any(_shoppingSyncTables.contains);
 }
 
 final shoppingListDetailProvider =
     Provider.family<ShoppingListDetailNotifier, String>((ref, listId) {
       final notifier = ShoppingListDetailNotifier(ref, listId);
-      ref.listen<AsyncValue<SyncAppliedEvent>>(
-        syncAppliedEventsStreamProvider,
-        (_, next) {
-          if (_touchesShoppingTables(next)) {
-            unawaited(notifier.loadList(silent: true));
-          }
-        },
-      );
+      ref.listen<AsyncValue<Set<String>>>(shoppingTableUpdatesProvider, (
+        _,
+        next,
+      ) {
+        if (_touchesShoppingTables(next)) {
+          unawaited(notifier.loadList(silent: true));
+        }
+      });
       ref.onDispose(notifier.dispose);
       return notifier;
     });
@@ -335,10 +346,7 @@ final shoppingListDetailProvider =
 final allShoppingListsProvider = FutureProvider<List<ShoppingList>>((
   ref,
 ) async {
-  ref.listen<AsyncValue<SyncAppliedEvent>>(syncAppliedEventsStreamProvider, (
-    _,
-    next,
-  ) {
+  ref.listen<AsyncValue<Set<String>>>(shoppingTableUpdatesProvider, (_, next) {
     if (_touchesShoppingTables(next)) {
       ref.invalidateSelf();
     }
