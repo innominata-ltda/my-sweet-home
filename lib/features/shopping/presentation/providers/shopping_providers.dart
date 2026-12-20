@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/core/sync/domain/sync_applied_event.dart';
+import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 import 'package:my_sweet_home/features/prices/data/prices_repository_provider.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
@@ -119,8 +122,15 @@ class ShoppingListDetailNotifier
 
   final Ref ref;
   final String listId;
+  bool _disposed = false;
 
   ShoppingListDetailState get state => value;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Future<void> retry() => loadList(fallbackOnRetry: true);
 
@@ -128,6 +138,7 @@ class ShoppingListDetailNotifier
     bool fallbackOnRetry = false,
     bool silent = false,
   }) async {
+    if (_disposed) return;
     if (!silent) {
       value = value.copyWith(isLoading: true, clearError: true);
     }
@@ -155,6 +166,7 @@ class ShoppingListDetailNotifier
     }
 
     if (result.isErr) {
+      if (_disposed) return;
       value = value.copyWith(
         isLoading: false,
         errorMessage: 'Falha ao carregar lista de compras.',
@@ -165,6 +177,7 @@ class ShoppingListDetailNotifier
     final list = result.valueOrNull!;
     final estimateUseCase = ref.read(getListEstimateUseCaseProvider);
     final estimateResult = await estimateUseCase(list);
+    if (_disposed) return;
 
     value = ShoppingListDetailState(
       list: list,
@@ -296,9 +309,25 @@ class ShoppingListDetailNotifier
   }
 }
 
+const Set<String> _shoppingSyncTables = {'shopping_lists', 'shopping_items'};
+
+bool _touchesShoppingTables(AsyncValue<SyncAppliedEvent> next) {
+  final event = next.asData?.value;
+  if (event == null) return false;
+  return event.touchedTables.any(_shoppingSyncTables.contains);
+}
+
 final shoppingListDetailProvider =
     Provider.family<ShoppingListDetailNotifier, String>((ref, listId) {
       final notifier = ShoppingListDetailNotifier(ref, listId);
+      ref.listen<AsyncValue<SyncAppliedEvent>>(
+        syncAppliedEventsStreamProvider,
+        (_, next) {
+          if (_touchesShoppingTables(next)) {
+            unawaited(notifier.loadList(silent: true));
+          }
+        },
+      );
       ref.onDispose(notifier.dispose);
       return notifier;
     });
@@ -306,6 +335,14 @@ final shoppingListDetailProvider =
 final allShoppingListsProvider = FutureProvider<List<ShoppingList>>((
   ref,
 ) async {
+  ref.listen<AsyncValue<SyncAppliedEvent>>(syncAppliedEventsStreamProvider, (
+    _,
+    next,
+  ) {
+    if (_touchesShoppingTables(next)) {
+      ref.invalidateSelf();
+    }
+  });
   final repo = ref.watch(shoppingListRepositoryProvider);
   final result = await repo.getAll();
   return result.valueOrNull ?? [];
