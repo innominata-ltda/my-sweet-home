@@ -121,6 +121,30 @@ class _MainShellPageState extends State<MainShellPage> {
     }
   }
 
+  Widget _wrapBodyWithScrim(
+    BuildContext context,
+    int selectedIndex,
+    Widget body,
+  ) {
+    if (!_quickActionsOpen || selectedIndex != 0) return body;
+    return Stack(
+      children: [
+        body,
+        Positioned.fill(
+          child: GestureDetector(
+            key: const Key('home_quick_action_scrim'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _quickActionsOpen = false),
+            child: ColoredBox(
+              color: Theme.of(context).colorScheme.scrim
+                  .withValues(alpha: 0.32),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildQuickActionFab(BuildContext context, AppLocalizations l10n) {
     bool disableAnimations = false;
     try {
@@ -170,7 +194,7 @@ class _MainShellPageState extends State<MainShellPage> {
     final l10n = AppLocalizations.of(context);
     final selectedIndex = _calculateSelectedIndex(context);
 
-    return Scaffold(
+    final scaffold = Scaffold(
       body: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
           if (notification.metrics.axis != Axis.horizontal) {
@@ -239,7 +263,7 @@ class _MainShellPageState extends State<MainShellPage> {
             _dragDistance = 0.0;
             _childScrolledHorizontally = false;
           },
-          child: widget.child,
+          child: _wrapBodyWithScrim(context, selectedIndex, widget.child),
         ),
       ),
       floatingActionButton: selectedIndex == 0
@@ -271,6 +295,15 @@ class _MainShellPageState extends State<MainShellPage> {
           ),
         ],
       ),
+    );
+    return PopScope(
+      canPop: !_quickActionsOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _quickActionsOpen) {
+          setState(() => _quickActionsOpen = false);
+        }
+      },
+      child: scaffold,
     );
   }
 }
