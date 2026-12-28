@@ -1452,6 +1452,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Follows the language set on your device';
 
   @override
+  String get settingsThemeModeTitle => 'Theme';
+
+  @override
+  String get settingsThemeModeSystem => 'System default';
+
+  @override
+  String get settingsThemeModeLight => 'Light';
+
+  @override
+  String get settingsThemeModeDark => 'Dark';
+
+  @override
   String get settingsOcrFormatTitle => 'Receipt model (OCR)';
 
   @override

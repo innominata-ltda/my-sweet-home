@@ -2639,6 +2639,30 @@ abstract class AppLocalizations {
   /// **'Segue o idioma configurado no aparelho'**
   String get settingsLanguageSystemSubtitle;
 
+  /// No description provided for @settingsThemeModeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeModeTitle;
+
+  /// No description provided for @settingsThemeModeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Padrão do sistema'**
+  String get settingsThemeModeSystem;
+
+  /// No description provided for @settingsThemeModeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get settingsThemeModeLight;
+
+  /// No description provided for @settingsThemeModeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get settingsThemeModeDark;
+
   /// No description provided for @settingsOcrFormatTitle.
   ///
   /// In pt, this message translates to:

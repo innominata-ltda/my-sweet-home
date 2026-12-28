@@ -1461,6 +1461,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Segue o idioma configurado no aparelho';
 
   @override
+  String get settingsThemeModeTitle => 'Tema';
+
+  @override
+  String get settingsThemeModeSystem => 'Padrão do sistema';
+
+  @override
+  String get settingsThemeModeLight => 'Claro';
+
+  @override
+  String get settingsThemeModeDark => 'Escuro';
+
+  @override
   String get settingsOcrFormatTitle => 'Modelo de nota fiscal (OCR)';
 
   @override
