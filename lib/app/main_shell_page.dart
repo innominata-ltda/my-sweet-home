@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/widgets/quick_action_fab.dart';
+import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 
 class MainShellPage extends StatefulWidget {
@@ -18,6 +21,7 @@ class _MainShellPageState extends State<MainShellPage> {
   bool _childScrolledHorizontally = false;
   bool _startedAtMin = false;
   bool _startedAtMax = false;
+  bool _quickActionsOpen = false;
 
   static const double _swipeThreshold = 40.0;
   static const double _velocityThreshold = 200.0;
@@ -53,6 +57,7 @@ class _MainShellPageState extends State<MainShellPage> {
     _childScrolledHorizontally = false;
     _startedAtMin = false;
     _startedAtMax = false;
+    _quickActionsOpen = false;
 
     switch (index) {
       case 0:
@@ -114,6 +119,50 @@ class _MainShellPageState extends State<MainShellPage> {
     if (current > 0) {
       _navigateToIndex(current - 1, context);
     }
+  }
+
+  Widget _buildQuickActionFab(BuildContext context, AppLocalizations l10n) {
+    bool disableAnimations = false;
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      disableAnimations = !container.read(visualEffectsEnabledProvider);
+    } catch (_) {
+      disableAnimations = false;
+    }
+    return QuickActionFab(
+      isOpen: _quickActionsOpen,
+      disableAnimations: disableAnimations,
+      tooltip: l10n.quickActionOpen,
+      closeTooltip: l10n.quickActionClose,
+      onToggle: () => setState(() => _quickActionsOpen = !_quickActionsOpen),
+      onClose: () => setState(() => _quickActionsOpen = false),
+      actions: [
+        QuickActionItem(
+          itemKey: const Key('quick_action_new_expense'),
+          icon: AppIcons.expense,
+          label: l10n.quickActionNewExpense,
+          onPressed: () => context.push('/despesas/nova'),
+        ),
+        QuickActionItem(
+          itemKey: const Key('quick_action_shopping_list'),
+          icon: AppIcons.shopping,
+          label: l10n.quickActionShoppingList,
+          onPressed: () => context.go('/listas'),
+        ),
+        QuickActionItem(
+          itemKey: const Key('quick_action_new_task'),
+          icon: AppIcons.task,
+          label: l10n.quickActionNewTask,
+          onPressed: () => context.go('/tarefas'),
+        ),
+        QuickActionItem(
+          itemKey: const Key('quick_action_scan_receipt'),
+          icon: AppIcons.camera,
+          label: l10n.navScanReceipt,
+          onPressed: () => context.push('/ocr'),
+        ),
+      ],
+    );
   }
 
   @override
@@ -194,11 +243,7 @@ class _MainShellPageState extends State<MainShellPage> {
         ),
       ),
       floatingActionButton: selectedIndex == 0
-          ? FloatingActionButton(
-              onPressed: () => context.push('/ocr'),
-              tooltip: l10n.navScanReceipt,
-              child: const Icon(AppIcons.camera),
-            )
+          ? _buildQuickActionFab(context, l10n)
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
