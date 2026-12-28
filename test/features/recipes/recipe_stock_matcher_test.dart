@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/ingredient.dart';
 import 'package:my_sweet_home/features/recipes/domain/usecases/recipe_stock_matcher.dart';
 
@@ -22,18 +21,15 @@ void main() {
         ),
       ],
       stockItems: const [
-        StockItem(
-          id: 's1',
+        PantryStockSnapshot(
           productId: 'p-flour',
           quantity: Quantity(1, Unit.kg),
         ),
-        StockItem(
-          id: 's2',
+        PantryStockSnapshot(
           productId: 'p-beans',
           quantity: Quantity(1000, Unit.g),
         ),
-        StockItem(
-          id: 's3',
+        PantryStockSnapshot(
           productId: 'p-egg',
           quantity: Quantity(500, Unit.g),
         ),
@@ -55,8 +51,7 @@ void main() {
     final matches = RecipeStockMatcher.matchAll(
       ingredients: const [Ingredient(name: 'Salt', productId: 'p-salt')],
       stockItems: const [
-        StockItem(
-          id: 's1',
+        PantryStockSnapshot(
           productId: 'p-salt',
           quantity: Quantity(1000, Unit.un),
         ),

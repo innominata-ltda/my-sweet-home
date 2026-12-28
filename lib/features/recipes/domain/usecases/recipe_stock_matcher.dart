@@ -1,6 +1,14 @@
+import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/text/normalizer.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/ingredient.dart';
+
+/// Minimal pantry stock snapshot used for recipe availability matching.
+final class PantryStockSnapshot {
+  const PantryStockSnapshot({required this.productId, required this.quantity});
+
+  final String productId;
+  final Quantity quantity;
+}
 
 /// Availability status of a recipe ingredient against current pantry stock.
 enum IngredientStockStatus { available, insufficient, missing, unknown }
@@ -15,21 +23,21 @@ final class IngredientStockMatch {
 
   final Ingredient ingredient;
   final IngredientStockStatus status;
-  final StockItem? stockItem;
+  final PantryStockSnapshot? stockItem;
 
   bool get shouldSendToList => status != IngredientStockStatus.available;
 }
 
-/// Pure matcher comparing recipe ingredients against pantry stock items.
+/// Pure matcher comparing recipe ingredients against pantry stock snapshots.
 abstract final class RecipeStockMatcher {
   static List<IngredientStockMatch> matchAll({
     required List<Ingredient> ingredients,
-    required List<StockItem> stockItems,
+    required List<PantryStockSnapshot> stockItems,
     Map<String, String> productNamesById = const {},
     double scaleFactor = 1.0,
   }) {
     final byProductId = {for (final item in stockItems) item.productId: item};
-    final byNormalizedName = <String, StockItem>{};
+    final byNormalizedName = <String, PantryStockSnapshot>{};
     for (final item in stockItems) {
       final rawName = productNamesById[item.productId];
       if (rawName != null && rawName.trim().isNotEmpty) {
