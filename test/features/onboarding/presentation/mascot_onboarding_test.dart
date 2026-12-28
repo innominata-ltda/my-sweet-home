@@ -72,67 +72,22 @@ void main() {
 
           final pageView = tester.widget<PageView>(find.byType(PageView));
           final delegate = pageView.childrenDelegate as SliverChildListDelegate;
-          expect(delegate.children.length, equals(8));
+          expect(delegate.children.length, equals(4));
 
-          // Passo 1: waving
+          // Step 1: waving
           expect(find.text('Oi! Eu sou a Momo 💕'), findsOneWidget);
           var mascotWidget = tester.widget<MascotWidget>(
             find.byType(MascotWidget).first,
           );
           expect(mascotWidget.expression, equals(MascotExpression.waving));
 
-          // Passo 2: pointing
-          await tester.tap(find.byKey(const Key('onboarding_next_button')));
-          await tester.pumpAndSettle();
-          expect(
-            find.text('Aqui a gente cuida do dinheirinho juntas'),
-            findsOneWidget,
-          );
-          mascotWidget = tester.widget<MascotWidget>(
-            find.byType(MascotWidget).first,
-          );
-          expect(mascotWidget.expression, equals(MascotExpression.pointing));
-
-          // Passo 3: shopping
-          await tester.tap(find.byKey(const Key('onboarding_next_button')));
-          await tester.pumpAndSettle();
-          expect(find.text('E também das comprinhas!'), findsOneWidget);
-          mascotWidget = tester.widget<MascotWidget>(
-            find.byType(MascotWidget).first,
-          );
-          expect(mascotWidget.expression, equals(MascotExpression.shopping));
-
-          // Passo 4: happy
-          await tester.tap(find.byKey(const Key('onboarding_next_button')));
-          await tester.pumpAndSettle();
-          expect(
-            find.text('Não esquece das tarefinhas do dia'),
-            findsOneWidget,
-          );
-          mascotWidget = tester.widget<MascotWidget>(
-            find.byType(MascotWidget).first,
-          );
-          expect(mascotWidget.expression, equals(MascotExpression.happy));
-
-          // Passo 5: budget
-          await tester.tap(find.byKey(const Key('onboarding_next_button')));
-          await tester.pumpAndSettle();
-          expect(
-            find.text('Eu te aviso quando algo precisa de atenção'),
-            findsOneWidget,
-          );
-          mascotWidget = tester.widget<MascotWidget>(
-            find.byType(MascotWidget).first,
-          );
-          expect(mascotWidget.expression, equals(MascotExpression.budget));
-
-          // Step 6: OnboardingRoutineStep (home catalog)
+          // Step 2: OnboardingRoutineStep (home catalog)
           await tester.tap(find.byKey(const Key('onboarding_next_button')));
           await tester.pumpAndSettle();
           expect(find.byType(OnboardingRoutineStep), findsOneWidget);
           expect(find.text('Monte sua rotina da casa'), findsOneWidget);
 
-          // Passo 7: Checklist da Primeira Casa (SPEC-015)
+          // Step 3: Checklist da Primeira Casa
           await tester.tap(find.byKey(const Key('onboarding_next_button')));
           await tester.pumpAndSettle();
           expect(find.text('Está montando sua casa nova?'), findsOneWidget);
@@ -141,7 +96,7 @@ void main() {
           );
           expect(mascotWidget.expression, equals(MascotExpression.happy));
 
-          // Passo 8: relaxed
+          // Step 4: relaxed
           await tester.tap(find.byKey(const Key('onboarding_next_button')));
           await tester.pumpAndSettle();
           expect(
