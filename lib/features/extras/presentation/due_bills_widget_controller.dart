@@ -175,45 +175,45 @@ class DueBillsWidgetController extends ValueNotifier<DueBillsWidgetState> {
     value = DueBillsWidgetSuccess(items: dueItems, hideValues: _hideValues);
   }
 
-  /// Marks a due bill payment as paid and reloads the widget list.
-  Future<Result<void, Failure>> markPaid(DueBillItem item) async {
-    if (_disposed || !_inFlightPaymentIds.add(item.payment.id)) {
+  Future<Result<void, Failure>> _runPaymentAction(
+    String paymentId,
+    Future<Result<void, Failure>> Function() action,
+  ) async {
+    if (_disposed || !_inFlightPaymentIds.add(paymentId)) {
       return const Ok(null);
     }
     try {
+      final result = await action();
+      if (result.isErr) {
+        return Err(result.failureOrNull!);
+      }
+      if (!_disposed) await load();
+      return const Ok(null);
+    } finally {
+      _inFlightPaymentIds.remove(paymentId);
+    }
+  }
+
+  /// Marks a due bill payment as paid and reloads the widget list.
+  Future<Result<void, Failure>> markPaid(DueBillItem item) {
+    return _runPaymentAction(item.payment.id, () async {
       final amount = item.bill.amount ?? item.payment.paidAmount;
       if (amount == null) {
         return const Err(ValidationFailure(fields: {'amount': 'missing'}));
       }
-      final result = await _paymentRepository.markPaid(
+      return _paymentRepository.markPaid(
         item.payment.id,
         amount: amount,
         paidOn: _clock.nowUtc(),
       );
-      if (result.isErr) {
-        return Err(result.failureOrNull!);
-      }
-      if (!_disposed) await load();
-      return const Ok(null);
-    } finally {
-      _inFlightPaymentIds.remove(item.payment.id);
-    }
+    });
   }
 
   /// Reverts a previously recorded bill payment and reloads the widget list.
-  Future<Result<void, Failure>> undoPaid(DueBillItem item) async {
-    if (_disposed || !_inFlightPaymentIds.add(item.payment.id)) {
-      return const Ok(null);
-    }
-    try {
-      final result = await _paymentRepository.unmarkPaid(item.payment.id);
-      if (result.isErr) {
-        return Err(result.failureOrNull!);
-      }
-      if (!_disposed) await load();
-      return const Ok(null);
-    } finally {
-      _inFlightPaymentIds.remove(item.payment.id);
-    }
+  Future<Result<void, Failure>> undoPaid(DueBillItem item) {
+    return _runPaymentAction(
+      item.payment.id,
+      () => _paymentRepository.unmarkPaid(item.payment.id),
+    );
   }
 }
