@@ -32,6 +32,7 @@ import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart
 import 'package:my_sweet_home/features/mascot/presentation/widgets/mascot_widget.dart';
 
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
+import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
@@ -441,8 +442,7 @@ class DashboardMascotGreeting extends StatelessWidget {
     final int urgentBillsCount = dueBillsState is DueBillsWidgetSuccess
         ? (dueBillsState! as DueBillsWidgetSuccess).items
               .where(
-                (item) =>
-                    item.status.name == 'late' || item.dueLabel == 'Vence hoje',
+                (item) => item.status == BillStatus.late || item.isDueToday,
               )
               .length
         : 0;
@@ -459,7 +459,7 @@ class DashboardMascotGreeting extends StatelessWidget {
       actionLabel = l10n.dashboardMonthBalanceTitle;
     } else if (urgentBillsCount > 0) {
       expression = MascotExpression.thinking;
-      greetingSubtitle = '$urgentBillsCount — ${l10n.dashboardDueBillsTitle}';
+      greetingSubtitle = l10n.mascotGreetingUrgentBills(urgentBillsCount);
       actionRoute = '/contas';
       actionLabel = l10n.dueBillsViewAll;
     } else if (isNearBudget) {
@@ -472,13 +472,14 @@ class DashboardMascotGreeting extends StatelessWidget {
       greetingSubtitle = l10n.momoDayOff;
     }
 
+    final baseSemantics = l10n.mascotGreetingSemantics(
+      config.displayName,
+      greetingTitle,
+      greetingSubtitle,
+    );
     final semanticText = actionLabel == null
-        ? l10n.mascotGreetingSemantics(
-            config.displayName,
-            greetingTitle,
-            greetingSubtitle,
-          )
-        : '${l10n.mascotGreetingSemantics(config.displayName, greetingTitle, greetingSubtitle)}. $actionLabel';
+        ? baseSemantics
+        : l10n.mascotGreetingActionSemantics(baseSemantics, actionLabel);
 
     final cardContent = AppCard(
       key: const Key('dashboard_mascot_greeting_card'),

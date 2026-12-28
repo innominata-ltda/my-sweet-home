@@ -16,12 +16,14 @@ class DueBillItem {
   final BillPayment payment;
   final BillStatus status;
   final String dueLabel;
+  final bool isDueToday;
 
   const DueBillItem({
     required this.bill,
     required this.payment,
     required this.status,
     required this.dueLabel,
+    this.isDueToday = false,
   });
 
   Money? get amount => payment.paidAmount ?? bill.amount;
@@ -164,6 +166,7 @@ class DueBillsWidgetController extends ValueNotifier<DueBillsWidgetState> {
               payment: p,
               status: status,
               dueLabel: dueLabel,
+              isDueToday: diffDays == 0,
             ),
           );
         }
