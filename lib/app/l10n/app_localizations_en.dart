@@ -1242,6 +1242,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navScanReceipt => 'Scan Receipt';
 
   @override
+  String get quickActionOpen => 'Quick actions';
+
+  @override
+  String get quickActionClose => 'Close quick actions';
+
+  @override
+  String get quickActionNewExpense => 'New expense';
+
+  @override
+  String get quickActionShoppingList => 'Shopping list';
+
+  @override
+  String get quickActionNewTask => 'New task';
+
+  @override
   String get pageNotFound => 'Page not found';
 
   @override

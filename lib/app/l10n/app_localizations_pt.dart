@@ -1248,6 +1248,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navScanReceipt => 'Escanear Nota Fiscal';
 
   @override
+  String get quickActionOpen => 'Ações rápidas';
+
+  @override
+  String get quickActionClose => 'Fechar ações rápidas';
+
+  @override
+  String get quickActionNewExpense => 'Nova despesa';
+
+  @override
+  String get quickActionShoppingList => 'Lista de compras';
+
+  @override
+  String get quickActionNewTask => 'Nova tarefa';
+
+  @override
   String get pageNotFound => 'Página não encontrada';
 
   @override
