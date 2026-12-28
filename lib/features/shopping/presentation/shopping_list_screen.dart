@@ -307,9 +307,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             if (!isEmpty)
               IconButton(
                 key: const Key('shopping_market_mode_toggle'),
-                icon: Icon(
-                  _marketMode ? AppIcons.shopping : AppIcons.checklist,
-                ),
+                icon: Icon(_marketMode ? AppIcons.store : AppIcons.category),
                 isSelected: _marketMode,
                 tooltip: l10n.shoppingMarketModeTooltip,
                 onPressed: () => setState(() => _marketMode = !_marketMode),
