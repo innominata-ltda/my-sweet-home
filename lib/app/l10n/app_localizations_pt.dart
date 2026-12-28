@@ -2320,6 +2320,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingWidgetViewAll => 'Ver todas as listas';
 
   @override
+  String get shoppingWidgetLoadError =>
+      'Não foi possível carregar suas listas de compras.';
+
+  @override
   String stockCardSemantics(String title) {
     return '$title, toque para ver detalhes';
   }
@@ -2402,6 +2406,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get todayTasksViewAll => 'Ver todas as tarefas';
+
+  @override
+  String get todayTasksWidgetLoadError =>
+      'Não foi possível carregar as tarefas de hoje.';
 
   @override
   String get commonAll => 'Todos';

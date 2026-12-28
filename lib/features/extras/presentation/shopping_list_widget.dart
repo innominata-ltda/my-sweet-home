@@ -31,21 +31,54 @@ class ShoppingListWidget extends StatelessWidget {
           );
         }
 
+        final l10n =
+            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+            lookupAppLocalizations(const Locale('pt'));
+
         if (state is ShoppingListWidgetError) {
+          final theme = Theme.of(context);
           return AppCard(
+            key: const Key('shopping_list_widget_error_card'),
             child: Padding(
               padding: const EdgeInsets.all(12.0),
-              child: Text(
-                'Erro ao carregar listas de compras: ${state.failure}',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        AppIcons.error,
+                        color: theme.colorScheme.error,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.shoppingWidgetLoadError,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  TextButton.icon(
+                    key: const Key('shopping_list_widget_retry_button'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                    ),
+                    onPressed: controller.load,
+                    icon: const Icon(AppIcons.restore, size: 18),
+                    label: Text(l10n.commonRetry),
+                  ),
+                ],
               ),
             ),
           );
         }
 
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
         final successState = state as ShoppingListWidgetSuccess;
         final theme = Theme.of(context);
 

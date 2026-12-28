@@ -393,7 +393,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           ListTile(
             key: const Key('settings_tutorial_tile'),
-            leading: const Icon(AppIcons.info),
+            leading: const Icon(AppIcons.help),
             title: Text(l10n.settingsTutorialOption),
             subtitle: Text(l10n.settingsTutorialSubtitle),
             onTap:
@@ -404,7 +404,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           ListTile(
             key: const Key('settings_language_tile'),
-            leading: const Icon(AppIcons.info),
+            leading: const Icon(AppIcons.language),
             title: Text(l10n.settingsLanguageTitle),
             subtitle: Text(_localeDisplayName(l10n, _appLocale)),
             onTap: _selectAppLocale,
