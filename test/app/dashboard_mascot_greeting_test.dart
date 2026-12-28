@@ -28,7 +28,11 @@ Widget _wrap(Widget child) => MaterialApp(
   home: Scaffold(body: child),
 );
 
-DueBillItem _dueBill({required BillStatus status, required String dueLabel}) {
+DueBillItem _dueBill({
+  required BillStatus status,
+  required String dueLabel,
+  bool isDueToday = false,
+}) {
   return DueBillItem(
     bill: Bill(
       id: 'b1',
@@ -46,6 +50,7 @@ DueBillItem _dueBill({required BillStatus status, required String dueLabel}) {
     ),
     status: status,
     dueLabel: dueLabel,
+    isDueToday: isDueToday,
   );
 }
 
@@ -114,5 +119,66 @@ void main() {
 
     await tester.tap(find.byKey(const Key('dashboard_mascot_greeting_tap')));
     expect(tappedRoute, '/despesas');
+  });
+
+  testWidgets('detects due-today bills via flag in EN and PT at 320dp 1.5x', (
+    tester,
+  ) async {
+    for (final locale in const [Locale('en'), Locale('pt')]) {
+      final l10n = lookupAppLocalizations(locale);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 640),
+              textScaler: TextScaler.linear(1.5),
+            ),
+            child: Scaffold(
+              body: SizedBox(
+                width: 320,
+                child: DashboardMascotGreeting(
+                  config: MascotConfig.defaultMomo,
+                  monthState: MonthBalanceWidgetSuccess(
+                    summary: const MonthSummary(
+                      month: YearMonth('2026-12'),
+                      actual: Money(10000),
+                      byCategory: [],
+                      monthsOfHistory: 1,
+                    ),
+                  ),
+                  tasksState: TodayTasksWidgetSuccess(tasks: const []),
+                  dueBillsState: DueBillsWidgetSuccess(
+                    items: [
+                      _dueBill(
+                        status: BillStatus.pending,
+                        dueLabel: 'Due today',
+                        isDueToday: true,
+                      ),
+                    ],
+                  ),
+                  onTapAction: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.mascotGreetingUrgentBills(1)), findsOneWidget);
+      expect(
+        find.byKey(const Key('mascot_greeting_action_label')),
+        findsOneWidget,
+      );
+    }
   });
 }
