@@ -390,7 +390,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                       : _marketMode
                       ? _buildMarketModeList(
                           context,
-                          list!,
+                          list,
                           groupedUnbought,
                           boughtItems,
                         )
