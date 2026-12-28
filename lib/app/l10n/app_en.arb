@@ -1077,6 +1077,7 @@
   "expensesMonthBudgetTooltip": "Monthly budget",
   "expensesPurchasesReceiptsTooltip": "Purchases & Receipts",
   "expensesExportTooltip": "Export expenses",
+  "expensesMoreOptionsTooltip": "More options",
   "expensesExportCsv": "Export CSV",
   "expensesExportPdf": "Export PDF",
   "expensesDeleteConfirmTitle": "Delete expense?",

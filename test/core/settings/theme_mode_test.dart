@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:my_sweet_home/app/app.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
@@ -123,6 +125,55 @@ void main() {
 
       expect(find.text('System default'), findsOneWidget);
       expect(find.byType(SnackBar), findsOneWidget);
+    });
+  });
+
+  group('MySweetHomeApp themeMode binding', () {
+    testWidgets('updates MaterialApp themeMode from appThemeModeProvider', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository();
+      final container = ProviderContainer(
+        overrides: [settingsRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
+
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: Text('home')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MySweetHomeApp(router: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.system);
+
+      await container
+          .read(appThemeModeProvider.notifier)
+          .setThemeMode(themeModeDarkId);
+      await tester.pumpAndSettle();
+
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.dark);
+
+      await container
+          .read(appThemeModeProvider.notifier)
+          .setThemeMode(themeModeLightId);
+      await tester.pumpAndSettle();
+
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
     });
   });
 }
