@@ -301,11 +301,11 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          for (var step = 0; step < 7; step++) {
+          for (var step = 0; step < 4; step++) {
             expect(tester.takeException(), isNull);
             expect(find.byType(MascotWidget), findsAtLeastNWidgets(1));
 
-            if (step < 6) {
+            if (step < 3) {
               final nextButton = find.byKey(
                 const Key('onboarding_next_button'),
               );

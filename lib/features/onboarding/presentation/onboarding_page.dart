@@ -63,7 +63,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   List<TaskPreset> _selectedRoutinePresets = [];
   bool _activateFirstHomeChecklist = false;
 
-  static const _pageCount = 8;
+  static const _pageCount = 4;
 
   @override
   void initState() {
@@ -123,7 +123,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _nextPage() async {
-    if (_currentPage == 5 && _selectedRoutinePresets.isNotEmpty) {
+    if (_currentPage == 1 && _selectedRoutinePresets.isNotEmpty) {
       final Clock clock = widget.clock ?? ref.read(clockProvider);
       final startDates = await BatchStartDatesSheet.show(
         context,
@@ -258,30 +258,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                         ],
                       ),
                     ),
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.pointing,
-                    title: l10n.onboardingStep2Title,
-                    subtitle: l10n.onboardingStep2Description,
-                    disableAnimations: animationsDisabled,
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.shopping,
-                    title: l10n.onboardingStep3Title,
-                    subtitle: l10n.onboardingStep3Description,
-                    disableAnimations: animationsDisabled,
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.happy,
-                    title: l10n.onboardingStep4Title,
-                    subtitle: l10n.onboardingStep4Description,
-                    disableAnimations: animationsDisabled,
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.budget,
-                    title: l10n.onboardingStep5Title,
-                    subtitle: l10n.onboardingStep5Description,
-                    disableAnimations: animationsDisabled,
                   ),
                   OnboardingRoutineStep(
                     catalogPort: widget.catalogPort,

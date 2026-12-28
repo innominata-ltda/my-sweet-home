@@ -63,11 +63,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Advance through first 5 explanatory steps
-        for (var i = 0; i < 5; i++) {
-          await tester.tap(find.byKey(const Key('onboarding_next_button')));
-          await tester.pumpAndSettle();
-        }
+        // Advance past Welcome to Starter Routines (index 1)
+        await tester.tap(find.byKey(const Key('onboarding_next_button')));
+        await tester.pumpAndSettle();
 
         // At step 6 (index 5): Set up your home routine
         expect(find.text('Monte sua rotina da casa'), findsOneWidget);
@@ -113,7 +111,7 @@ void main() {
               catalogPort: fakeCatalogPort,
               taskFromPresetPort: fakeTaskFromPresetPort,
               clock: clock,
-              initialStep: 5, // Inicia diretamente no passo da rotina
+              initialStep: 1, // Inicia diretamente no passo da rotina
             ),
             mascotRepo: fakeMascotRepo,
           ),
@@ -167,7 +165,7 @@ void main() {
               catalogPort: fakeCatalogPort,
               taskFromPresetPort: fakeTaskFromPresetPort,
               clock: clock,
-              initialStep: 5,
+              initialStep: 1,
             ),
             mascotRepo: fakeMascotRepo,
           ),
@@ -220,7 +218,7 @@ void main() {
               catalogPort: fakeCatalogPort,
               taskFromPresetPort: portWithSweep,
               clock: clock,
-              initialStep: 5,
+              initialStep: 1,
             ),
             mascotRepo: fakeMascotRepo,
           ),

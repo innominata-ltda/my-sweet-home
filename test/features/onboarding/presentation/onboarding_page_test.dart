@@ -95,7 +95,7 @@ void main() {
 
           await tester.pumpWidget(
             buildSubject(
-              initialStep: 7,
+              initialStep: 3,
               textScaleFactor: 2.0,
               onCustomize: () => customized = true,
               onComplete: () => completed = true,
@@ -137,7 +137,7 @@ void main() {
           var completed = false;
           await tester.pumpWidget(
             buildSubject(
-              initialStep: 6, // Step 7 (index 6): "Setting up your new home?"
+              initialStep: 2, // Step 7 (index 6): "Setting up your new home?"
               textScaleFactor: 1.0,
               onComplete: () => completed = true,
             ),
@@ -186,7 +186,7 @@ void main() {
           var completed = false;
           await tester.pumpWidget(
             buildSubject(
-              initialStep: 6,
+              initialStep: 2,
               textScaleFactor: 1.0,
               onComplete: () => completed = true,
             ),
