@@ -376,11 +376,18 @@ void main() {
         router.go('/despesas');
         await tester.pumpAndSettle();
 
+        expect(find.byKey(const Key('expenses_budget_button')), findsOneWidget);
+        expect(
+          find.byKey(const Key('expenses_more_menu_button')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('expenses_more_menu_button')));
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('expenses_economy_button')),
           findsOneWidget,
         );
-        expect(find.byKey(const Key('expenses_budget_button')), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('expenses_economy_button')));
         await tester.pumpAndSettle();
