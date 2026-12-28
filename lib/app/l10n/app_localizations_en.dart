@@ -2197,6 +2197,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dueBillsViewAll => 'View all bills';
 
   @override
+  String get dueBillsPayAction => 'Pay';
+
+  @override
+  String dueBillsPaidMessage(String title) {
+    return 'Bill \"$title\" marked as paid.';
+  }
+
+  @override
+  String get dueBillsPayError => 'Could not mark bill as paid.';
+
+  @override
+  String get dueBillsUndoError => 'Could not undo bill payment.';
+
+  @override
   String get economySetGoalTitle => 'Set Savings Goal';
 
   @override

@@ -2212,6 +2212,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dueBillsViewAll => 'Ver todas as contas';
 
   @override
+  String get dueBillsPayAction => 'Pagar';
+
+  @override
+  String dueBillsPaidMessage(String title) {
+    return 'Conta \"$title\" marcada como paga.';
+  }
+
+  @override
+  String get dueBillsPayError => 'Não foi possível marcar a conta como paga.';
+
+  @override
+  String get dueBillsUndoError => 'Não foi possível desfazer o pagamento.';
+
+  @override
   String get economySetGoalTitle => 'Definir Meta de Economia';
 
   @override

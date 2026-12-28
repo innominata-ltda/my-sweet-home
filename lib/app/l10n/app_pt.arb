@@ -1254,6 +1254,17 @@
     }
   },
   "dueBillsViewAll": "Ver todas as contas",
+  "dueBillsPayAction": "Pagar",
+  "dueBillsPaidMessage": "Conta \"{title}\" marcada como paga.",
+  "@dueBillsPaidMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dueBillsPayError": "Não foi possível marcar a conta como paga.",
+  "dueBillsUndoError": "Não foi possível desfazer o pagamento.",
   "economySetGoalTitle": "Definir Meta de Economia",
   "economySetGoalFieldLabel": "Meta de Economia do Mês",
   "economySaveGoalButton": "Salvar Meta",

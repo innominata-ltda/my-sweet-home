@@ -3927,6 +3927,30 @@ abstract class AppLocalizations {
   /// **'Ver todas as contas'**
   String get dueBillsViewAll;
 
+  /// No description provided for @dueBillsPayAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar'**
+  String get dueBillsPayAction;
+
+  /// No description provided for @dueBillsPaidMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta \"{title}\" marcada como paga.'**
+  String dueBillsPaidMessage(String title);
+
+  /// No description provided for @dueBillsPayError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível marcar a conta como paga.'**
+  String get dueBillsPayError;
+
+  /// No description provided for @dueBillsUndoError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível desfazer o pagamento.'**
+  String get dueBillsUndoError;
+
   /// No description provided for @economySetGoalTitle.
   ///
   /// In pt, this message translates to:
