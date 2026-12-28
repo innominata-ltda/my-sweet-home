@@ -2305,6 +2305,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingWidgetViewAll => 'View all lists';
 
   @override
+  String get shoppingWidgetLoadError => 'Could not load your shopping lists.';
+
+  @override
   String stockCardSemantics(String title) {
     return '$title, tap to view details';
   }
@@ -2385,6 +2388,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayTasksViewAll => 'View all tasks';
+
+  @override
+  String get todayTasksWidgetLoadError => 'Could not load today\'s tasks.';
 
   @override
   String get commonAll => 'All';

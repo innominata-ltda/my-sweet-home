@@ -47,6 +47,8 @@ abstract final class AppIcons {
   static const pending = Icons.radio_button_unchecked;
   static const late = Icons.warning_amber_outlined;
   static const info = Icons.info_outline;
+  static const help = Icons.help_outline;
+  static const language = Icons.language;
   static const success = Icons.check_circle_outline;
   static const error = Icons.error_outline;
   static const warning = Icons.warning_outlined;

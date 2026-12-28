@@ -4101,6 +4101,12 @@ abstract class AppLocalizations {
   /// **'Ver todas as listas'**
   String get shoppingWidgetViewAll;
 
+  /// No description provided for @shoppingWidgetLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar suas listas de compras.'**
+  String get shoppingWidgetLoadError;
+
   /// No description provided for @stockCardSemantics.
   ///
   /// In pt, this message translates to:
@@ -4238,6 +4244,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver todas as tarefas'**
   String get todayTasksViewAll;
+
+  /// No description provided for @todayTasksWidgetLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as tarefas de hoje.'**
+  String get todayTasksWidgetLoadError;
 
   /// No description provided for @commonAll.
   ///

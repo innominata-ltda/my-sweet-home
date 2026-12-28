@@ -1358,6 +1358,7 @@
     }
   },
   "shoppingWidgetViewAll": "Ver todas as listas",
+  "shoppingWidgetLoadError": "Não foi possível carregar suas listas de compras.",
   "stockCardSemantics": "{title}, toque para ver detalhes",
   "@stockCardSemantics": {
     "placeholders": {
@@ -1423,6 +1424,7 @@
   "todayTasksPendingStatus": "pendente",
   "todayTasksAllDoneMessage": "Todas as tarefas de hoje foram concluídas! 🎉",
   "todayTasksViewAll": "Ver todas as tarefas",
+  "todayTasksWidgetLoadError": "Não foi possível carregar as tarefas de hoje.",
   "commonAll": "Todos",
   "economyNoGoalSet": "Nenhuma meta definida",
   "economyChangeGoalButton": "Alterar Meta",
