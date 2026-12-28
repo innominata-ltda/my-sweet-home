@@ -3875,4 +3875,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncNotificationMemberJoinedBody(String name) {
     return '$name joined your household.';
   }
+
+  @override
+  String get purchaseUpdateStockTitle => 'Update pantry stock';
+
+  @override
+  String get purchaseUpdateStockSubtitle =>
+      'Add linked purchased items to pantry stock after saving.';
+
+  @override
+  String get purchaseStockSyncWarning =>
+      'Purchase saved, but some items could not be updated in stock.';
 }

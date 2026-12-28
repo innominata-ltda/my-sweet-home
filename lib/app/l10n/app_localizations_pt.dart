@@ -3914,4 +3914,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String syncNotificationMemberJoinedBody(String name) {
     return '$name entrou na sua casa.';
   }
+
+  @override
+  String get purchaseUpdateStockTitle => 'Atualizar estoque da despensa';
+
+  @override
+  String get purchaseUpdateStockSubtitle =>
+      'Somar os itens vinculados desta compra ao estoque ao salvar.';
+
+  @override
+  String get purchaseStockSyncWarning =>
+      'Compra salva, mas alguns itens não puderam ser atualizados no estoque.';
 }

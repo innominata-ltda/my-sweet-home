@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/providers.dart';
 
 import 'package:my_sweet_home/app/dashboard_screen.dart';
 import 'package:my_sweet_home/app/main_shell_page.dart';
@@ -22,6 +24,8 @@ import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.
 import 'package:my_sweet_home/features/backup/presentation/wipe_all_data_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_screen.dart';
+import 'package:my_sweet_home/features/extras/data/stock_repository_provider.dart';
+import 'package:my_sweet_home/features/extras/domain/sync_purchase_to_stock_usecase.dart';
 import 'package:my_sweet_home/features/extras/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
 import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
@@ -45,8 +49,6 @@ import 'package:my_sweet_home/features/expenses/presentation/budget_screen.dart'
 import 'package:my_sweet_home/features/prices/presentation/purchases_history_screen.dart';
 import 'package:my_sweet_home/features/mascot/presentation/pages/mascot_customization_page.dart';
 import 'package:my_sweet_home/features/mascot/presentation/pages/splash_screen.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
 import 'package:my_sweet_home/features/tasks/presentation/quick_add_task_sheet.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/task_preset_catalog_page.dart';
@@ -104,7 +106,33 @@ GoRouter appRouter(Ref ref) {
                         ),
                       )
                       .toList();
-                  return PurchaseRegistrationPage(initialItems: initialItems);
+                  return Consumer(
+                    builder: (context, ref, _) => PurchaseRegistrationPage(
+                      initialItems: initialItems,
+                      onSyncPurchaseToStock: (items) async {
+                        final deltas = items
+                            .where(
+                              (i) => i.product != null && i.quantity != null,
+                            )
+                            .map(
+                              (i) => PurchasedStockDelta(
+                                productId: i.product!.id,
+                                quantity: i.quantity!,
+                              ),
+                            )
+                            .toList(growable: false);
+                        if (deltas.isEmpty) return false;
+                        final useCase = SyncPurchaseToStockUseCase(
+                          ref.read(stockRepositoryProvider),
+                        );
+                        final report = await useCase(
+                          deltas,
+                          restockedAtUtc: ref.read(clockProvider).nowUtc(),
+                        );
+                        return report.hasWarnings;
+                      },
+                    ),
+                  );
                 },
               ),
               GoRoute(

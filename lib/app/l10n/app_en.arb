@@ -2391,5 +2391,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "purchaseUpdateStockTitle": "Update pantry stock",
+  "purchaseUpdateStockSubtitle": "Add linked purchased items to pantry stock after saving.",
+  "purchaseStockSyncWarning": "Purchase saved, but some items could not be updated in stock."
 }

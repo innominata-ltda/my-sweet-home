@@ -13,10 +13,21 @@ import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/presentation/widgets/create_product_dialog.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 
+/// Callback invoked after a purchase is saved when stock sync is opted in.
+/// Returns `true` if any item failed or was skipped due to a unit mismatch.
+typedef SyncPurchaseStockCallback = Future<bool> Function(
+  List<DraftPurchaseItem> items,
+);
+
 class PurchaseRegistrationPage extends ConsumerStatefulWidget {
-  const PurchaseRegistrationPage({super.key, this.initialItems});
+  const PurchaseRegistrationPage({
+    super.key,
+    this.initialItems,
+    this.onSyncPurchaseToStock,
+  });
 
   final List<InitialPurchaseItemDraft>? initialItems;
+  final SyncPurchaseStockCallback? onSyncPurchaseToStock;
 
   @override
   ConsumerState<PurchaseRegistrationPage> createState() =>
@@ -26,6 +37,32 @@ class PurchaseRegistrationPage extends ConsumerStatefulWidget {
 class _PurchaseRegistrationPageState
     extends ConsumerState<PurchaseRegistrationPage> {
   bool _initializedItems = false;
+  bool _updatePantryStock = false;
+
+  Future<void> _handleSaveSuccess(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<DraftPurchaseItem> items,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final syncCallback = widget.onSyncPurchaseToStock;
+    if (_updatePantryStock && syncCallback != null) {
+      var hasWarning = false;
+      try {
+        hasWarning = await syncCallback(items);
+      } catch (_) {
+        hasWarning = true;
+      }
+      if (hasWarning) {
+        messenger?.showSnackBar(
+          SnackBar(content: Text(l10n.purchaseStockSyncWarning)),
+        );
+      }
+    }
+    if (context.mounted) {
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   void initState() {
@@ -60,7 +97,7 @@ class _PurchaseRegistrationPageState
       }
       if (prev?.isSaving == true && !next.isSaving && next.error == null) {
         // Sucesso
-        Navigator.of(context).pop();
+        _handleSaveSuccess(context, l10n, prev?.items ?? const []);
       }
     });
 
@@ -136,6 +173,15 @@ class _PurchaseRegistrationPageState
               },
             ),
             const SizedBox(height: 16),
+            const Divider(),
+            SwitchListTile(
+              key: const Key('purchase_update_stock_switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.purchaseUpdateStockTitle),
+              subtitle: Text(l10n.purchaseUpdateStockSubtitle),
+              value: _updatePantryStock,
+              onChanged: (value) => setState(() => _updatePantryStock = value),
+            ),
             const Divider(),
             _TotalsSection(state: state, l10n: l10n),
           ],
