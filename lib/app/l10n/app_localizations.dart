@@ -2279,6 +2279,36 @@ abstract class AppLocalizations {
   /// **'Escanear Nota Fiscal'**
   String get navScanReceipt;
 
+  /// No description provided for @quickActionOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações rápidas'**
+  String get quickActionOpen;
+
+  /// No description provided for @quickActionClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar ações rápidas'**
+  String get quickActionClose;
+
+  /// No description provided for @quickActionNewExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova despesa'**
+  String get quickActionNewExpense;
+
+  /// No description provided for @quickActionShoppingList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista de compras'**
+  String get quickActionShoppingList;
+
+  /// No description provided for @quickActionNewTask.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova tarefa'**
+  String get quickActionNewTask;
+
   /// No description provided for @pageNotFound.
   ///
   /// In pt, this message translates to:
