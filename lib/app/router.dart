@@ -49,8 +49,6 @@ import 'package:my_sweet_home/features/expenses/presentation/budget_screen.dart'
 import 'package:my_sweet_home/features/prices/presentation/purchases_history_screen.dart';
 import 'package:my_sweet_home/features/mascot/presentation/pages/mascot_customization_page.dart';
 import 'package:my_sweet_home/features/mascot/presentation/pages/splash_screen.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
 import 'package:my_sweet_home/features/tasks/presentation/quick_add_task_sheet.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/task_preset_catalog_page.dart';
