@@ -431,7 +431,8 @@ class DashboardMascotGreeting extends StatelessWidget {
               .length
         : 0;
 
-    final bool allTasksDone = tasksState is TodayTasksWidgetSuccess &&
+    final bool allTasksDone =
+        tasksState is TodayTasksWidgetSuccess &&
         (tasksState as TodayTasksWidgetSuccess).tasks.isNotEmpty &&
         (tasksState as TodayTasksWidgetSuccess).pendingCount == 0;
 
