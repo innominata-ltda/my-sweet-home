@@ -1163,6 +1163,60 @@ abstract class AppLocalizations {
   /// **'Está acabando'**
   String get stockLowAlert;
 
+  /// No description provided for @stockUnitUn.
+  ///
+  /// In pt, this message translates to:
+  /// **'un'**
+  String get stockUnitUn;
+
+  /// No description provided for @stockUnitPack.
+  ///
+  /// In pt, this message translates to:
+  /// **'pct'**
+  String get stockUnitPack;
+
+  /// No description provided for @stockDecreaseTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diminuir quantidade'**
+  String get stockDecreaseTooltip;
+
+  /// No description provided for @stockIncreaseTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aumentar quantidade'**
+  String get stockIncreaseTooltip;
+
+  /// No description provided for @stockAddToListTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar à lista de compras'**
+  String get stockAddToListTooltip;
+
+  /// No description provided for @stockDefaultShoppingList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista de compras'**
+  String get stockDefaultShoppingList;
+
+  /// No description provided for @stockAddedToList.
+  ///
+  /// In pt, this message translates to:
+  /// **'{product} adicionado à {list}.'**
+  String stockAddedToList(String product, String list);
+
+  /// No description provided for @stockSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível atualizar o estoque.'**
+  String get stockSaveError;
+
+  /// No description provided for @stockAddToListError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível adicionar à lista de compras.'**
+  String get stockAddToListError;
+
   /// No description provided for @stockEstimateNotice.
   ///
   /// In pt, this message translates to:

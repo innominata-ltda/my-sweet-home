@@ -418,6 +418,25 @@
   "stockTitle": "Home stock",
   "stockEmpty": "No products in stock.",
   "stockLowAlert": "Running low",
+  "stockUnitUn": "un",
+  "stockUnitPack": "pk",
+  "stockDecreaseTooltip": "Decrease quantity",
+  "stockIncreaseTooltip": "Increase quantity",
+  "stockAddToListTooltip": "Add to shopping list",
+  "stockDefaultShoppingList": "Shopping list",
+  "stockAddedToList": "{product} added to {list}.",
+  "@stockAddedToList": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "stockSaveError": "Could not update stock item.",
+  "stockAddToListError": "Could not add item to shopping list.",
   "stockEstimateNotice": "Consumption estimate",
   "searchGlobalTitle": "Search",
   "searchGlobalHint": "Search across the app...",
