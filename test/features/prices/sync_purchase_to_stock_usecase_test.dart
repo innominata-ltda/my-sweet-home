@@ -54,35 +54,38 @@ class _FakeStockRepo implements StockRepository {
 void main() {
   final now = DateTime.utc(2026, 12, 28, 12);
 
-  test('increments existing stock, creates missing, aggregates duplicates', () async {
-    final repo = _FakeStockRepo();
-    repo.byProduct['p1'] = const StockItem(
-      id: 's-p1',
-      productId: 'p1',
-      quantity: Quantity(2000, Unit.un),
-    );
-    final useCase = SyncPurchaseToStockUseCase(repo);
-
-    final report = await useCase([
-      const PurchasedStockDelta(
-        productId: 'p1',
-        quantity: Quantity(1000, Unit.un),
-      ),
-      const PurchasedStockDelta(
+  test(
+    'increments existing stock, creates missing, aggregates duplicates',
+    () async {
+      final repo = _FakeStockRepo();
+      repo.byProduct['p1'] = const StockItem(
+        id: 's-p1',
         productId: 'p1',
         quantity: Quantity(2000, Unit.un),
-      ),
-      const PurchasedStockDelta(
-        productId: 'p2',
-        quantity: Quantity(500, Unit.g),
-      ),
-    ], restockedAtUtc: now);
+      );
+      final useCase = SyncPurchaseToStockUseCase(repo);
 
-    expect(report.updatedCount, 2);
-    expect(report.hasWarnings, isFalse);
-    expect(repo.byProduct['p1']!.quantity, const Quantity(5000, Unit.un));
-    expect(repo.byProduct['p2']!.quantity, const Quantity(500, Unit.g));
-  });
+      final report = await useCase([
+        const PurchasedStockDelta(
+          productId: 'p1',
+          quantity: Quantity(1000, Unit.un),
+        ),
+        const PurchasedStockDelta(
+          productId: 'p1',
+          quantity: Quantity(2000, Unit.un),
+        ),
+        const PurchasedStockDelta(
+          productId: 'p2',
+          quantity: Quantity(500, Unit.g),
+        ),
+      ], restockedAtUtc: now);
+
+      expect(report.updatedCount, 2);
+      expect(report.hasWarnings, isFalse);
+      expect(repo.byProduct['p1']!.quantity, const Quantity(5000, Unit.un));
+      expect(repo.byProduct['p2']!.quantity, const Quantity(500, Unit.g));
+    },
+  );
 
   test('skips unit mismatches and isolates per-item failures', () async {
     final repo = _FakeStockRepo();
