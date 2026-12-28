@@ -2394,5 +2394,10 @@
   },
   "purchaseUpdateStockTitle": "Atualizar estoque da despensa",
   "purchaseUpdateStockSubtitle": "Somar os itens vinculados desta compra ao estoque ao salvar.",
-  "purchaseStockSyncWarning": "Compra salva, mas alguns itens não puderam ser atualizados no estoque."
+  "purchaseStockSyncWarning": "Compra salva, mas alguns itens não puderam ser atualizados no estoque.",
+  "recipeStockReadyToCook": "Pronta para cozinhar! Todos os ingredientes estão na despensa.",
+  "recipeStockAvailable": "No estoque",
+  "recipeStockInsufficient": "Pouco no estoque",
+  "recipeStockMissing": "Faltando",
+  "recipeSendMissingIngredientsButton": "Enviar só o que falta"
 }

@@ -3886,4 +3886,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get purchaseStockSyncWarning =>
       'Purchase saved, but some items could not be updated in stock.';
+
+  @override
+  String get recipeStockReadyToCook =>
+      'Ready to cook! All ingredients are in your pantry.';
+
+  @override
+  String get recipeStockAvailable => 'In stock';
+
+  @override
+  String get recipeStockInsufficient => 'Low stock';
+
+  @override
+  String get recipeStockMissing => 'Missing';
+
+  @override
+  String get recipeSendMissingIngredientsButton => 'Send missing only';
 }

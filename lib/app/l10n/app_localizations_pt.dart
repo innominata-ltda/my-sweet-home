@@ -3925,4 +3925,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get purchaseStockSyncWarning =>
       'Compra salva, mas alguns itens não puderam ser atualizados no estoque.';
+
+  @override
+  String get recipeStockReadyToCook =>
+      'Pronta para cozinhar! Todos os ingredientes estão na despensa.';
+
+  @override
+  String get recipeStockAvailable => 'No estoque';
+
+  @override
+  String get recipeStockInsufficient => 'Pouco no estoque';
+
+  @override
+  String get recipeStockMissing => 'Faltando';
+
+  @override
+  String get recipeSendMissingIngredientsButton => 'Enviar só o que falta';
 }

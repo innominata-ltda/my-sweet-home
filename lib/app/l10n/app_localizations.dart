@@ -6838,6 +6838,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Compra salva, mas alguns itens não puderam ser atualizados no estoque.'**
   String get purchaseStockSyncWarning;
+
+  /// No description provided for @recipeStockReadyToCook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronta para cozinhar! Todos os ingredientes estão na despensa.'**
+  String get recipeStockReadyToCook;
+
+  /// No description provided for @recipeStockAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'No estoque'**
+  String get recipeStockAvailable;
+
+  /// No description provided for @recipeStockInsufficient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pouco no estoque'**
+  String get recipeStockInsufficient;
+
+  /// No description provided for @recipeStockMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltando'**
+  String get recipeStockMissing;
+
+  /// No description provided for @recipeSendMissingIngredientsButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar só o que falta'**
+  String get recipeSendMissingIngredientsButton;
 }
 
 class _AppLocalizationsDelegate
