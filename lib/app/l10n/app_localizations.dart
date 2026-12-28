@@ -3539,6 +3539,12 @@ abstract class AppLocalizations {
   /// **'Exportar despesas'**
   String get expensesExportTooltip;
 
+  /// No description provided for @expensesMoreOptionsTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais opções'**
+  String get expensesMoreOptionsTooltip;
+
   /// No description provided for @expensesExportCsv.
   ///
   /// In pt, this message translates to:

@@ -1969,6 +1969,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get expensesExportTooltip => 'Exportar despesas';
 
   @override
+  String get expensesMoreOptionsTooltip => 'Mais opções';
+
+  @override
   String get expensesExportCsv => 'Exportar CSV';
 
   @override

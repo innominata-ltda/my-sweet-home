@@ -1039,6 +1039,7 @@
   "expensesMonthBudgetTooltip": "Orçamento do mês",
   "expensesPurchasesReceiptsTooltip": "Compras e Notas Fiscais",
   "expensesExportTooltip": "Exportar despesas",
+  "expensesMoreOptionsTooltip": "Mais opções",
   "expensesExportCsv": "Exportar CSV",
   "expensesExportPdf": "Exportar PDF",
   "expensesDeleteConfirmTitle": "Excluir despesa?",

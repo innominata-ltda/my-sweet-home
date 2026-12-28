@@ -1955,6 +1955,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesExportTooltip => 'Export expenses';
 
   @override
+  String get expensesMoreOptionsTooltip => 'More options';
+
+  @override
   String get expensesExportCsv => 'Export CSV';
 
   @override
