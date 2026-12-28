@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/widgets/home_modules_hub_sheet.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
@@ -124,6 +125,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               icon: const Icon(AppIcons.search),
               tooltip: l10n.dashboardSearchTooltip,
               onPressed: () => context.push('/busca'),
+            ),
+          ),
+          Semantics(
+            label: l10n.settingsSectionModules,
+            button: true,
+            child: IconButton(
+              key: const Key('home_modules_hub_button'),
+              icon: const Icon(AppIcons.widgetIcon),
+              tooltip: l10n.settingsSectionModules,
+              onPressed: () => HomeModulesHubSheet.show(
+                context,
+                onCustomizeDashboard: () =>
+                    _openCustomizeSheet(context, layoutController),
+              ),
             ),
           ),
           Semantics(
