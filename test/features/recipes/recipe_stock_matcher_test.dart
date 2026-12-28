@@ -13,14 +13,8 @@ void main() {
           productId: 'p-flour',
           quantity: Quantity(500, Unit.g),
         ),
-        Ingredient(
-          name: 'Feijao',
-          quantity: Quantity(2000, Unit.g),
-        ),
-        Ingredient(
-          name: 'Olive Oil',
-          quantity: Quantity(100, Unit.ml),
-        ),
+        Ingredient(name: 'Feijao', quantity: Quantity(2000, Unit.g)),
+        Ingredient(name: 'Olive Oil', quantity: Quantity(100, Unit.ml)),
         Ingredient(
           name: 'Egg',
           productId: 'p-egg',
@@ -59,9 +53,7 @@ void main() {
 
   test('isReadyToCook returns true when every ingredient is available', () {
     final matches = RecipeStockMatcher.matchAll(
-      ingredients: const [
-        Ingredient(name: 'Salt', productId: 'p-salt'),
-      ],
+      ingredients: const [Ingredient(name: 'Salt', productId: 'p-salt')],
       stockItems: const [
         StockItem(
           id: 's1',
