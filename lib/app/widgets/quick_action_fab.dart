@@ -17,7 +17,8 @@ class QuickActionItem {
   final VoidCallback onPressed;
 }
 
-/// Expandable Home FAB speed dial with scrim, Back dismissal, and reduced motion.
+/// Expandable Home FAB speed dial supporting smooth fade and reduced motion.
+/// Host shells should wrap the screen in [PopScope] and render a scrim overlay.
 class QuickActionFab extends StatelessWidget {
   const QuickActionFab({
     super.key,
@@ -49,8 +50,9 @@ class QuickActionFab extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        if (isOpen)
-          AnimatedOpacity(
+        IgnorePointer(
+          ignoring: !isOpen,
+          child: AnimatedOpacity(
             duration: duration,
             opacity: isOpen ? 1.0 : 0.0,
             child: Padding(
@@ -117,6 +119,7 @@ class QuickActionFab extends StatelessWidget {
               ),
             ),
           ),
+        ),
         FloatingActionButton(
           key: const Key('home_quick_action_fab'),
           onPressed: onToggle,
