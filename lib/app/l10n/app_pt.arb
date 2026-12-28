@@ -418,6 +418,25 @@
   "stockTitle": "Estoque doméstico",
   "stockEmpty": "Nenhum produto no estoque.",
   "stockLowAlert": "Está acabando",
+  "stockUnitUn": "un",
+  "stockUnitPack": "pct",
+  "stockDecreaseTooltip": "Diminuir quantidade",
+  "stockIncreaseTooltip": "Aumentar quantidade",
+  "stockAddToListTooltip": "Adicionar à lista de compras",
+  "stockDefaultShoppingList": "Lista de compras",
+  "stockAddedToList": "{product} adicionado à {list}.",
+  "@stockAddedToList": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "stockSaveError": "Não foi possível atualizar o estoque.",
+  "stockAddToListError": "Não foi possível adicionar à lista de compras.",
   "stockEstimateNotice": "Estimativa de consumo",
   "searchGlobalTitle": "Busca",
   "searchGlobalHint": "Buscar em todo o app...",

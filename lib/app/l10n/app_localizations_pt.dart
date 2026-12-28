@@ -624,6 +624,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stockLowAlert => 'Está acabando';
 
   @override
+  String get stockUnitUn => 'un';
+
+  @override
+  String get stockUnitPack => 'pct';
+
+  @override
+  String get stockDecreaseTooltip => 'Diminuir quantidade';
+
+  @override
+  String get stockIncreaseTooltip => 'Aumentar quantidade';
+
+  @override
+  String get stockAddToListTooltip => 'Adicionar à lista de compras';
+
+  @override
+  String get stockDefaultShoppingList => 'Lista de compras';
+
+  @override
+  String stockAddedToList(String product, String list) {
+    return '$product adicionado à $list.';
+  }
+
+  @override
+  String get stockSaveError => 'Não foi possível atualizar o estoque.';
+
+  @override
+  String get stockAddToListError =>
+      'Não foi possível adicionar à lista de compras.';
+
+  @override
   String get stockEstimateNotice => 'Estimativa de consumo';
 
   @override

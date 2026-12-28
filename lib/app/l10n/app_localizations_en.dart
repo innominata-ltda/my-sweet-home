@@ -622,6 +622,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockLowAlert => 'Running low';
 
   @override
+  String get stockUnitUn => 'un';
+
+  @override
+  String get stockUnitPack => 'pk';
+
+  @override
+  String get stockDecreaseTooltip => 'Decrease quantity';
+
+  @override
+  String get stockIncreaseTooltip => 'Increase quantity';
+
+  @override
+  String get stockAddToListTooltip => 'Add to shopping list';
+
+  @override
+  String get stockDefaultShoppingList => 'Shopping list';
+
+  @override
+  String stockAddedToList(String product, String list) {
+    return '$product added to $list.';
+  }
+
+  @override
+  String get stockSaveError => 'Could not update stock item.';
+
+  @override
+  String get stockAddToListError => 'Could not add item to shopping list.';
+
+  @override
   String get stockEstimateNotice => 'Consumption estimate';
 
   @override
