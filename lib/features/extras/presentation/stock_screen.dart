@@ -20,17 +20,14 @@ import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart
 
 import 'stock_providers.dart';
 
-String _localizedUnitLabel(Unit unit, Locale locale) {
-  final isPt = locale.languageCode == 'pt';
-  return switch (unit) {
-    Unit.un => isPt ? 'un' : 'un',
-    Unit.pack => isPt ? 'pct' : 'pk',
-    Unit.kg => 'kg',
-    Unit.g => 'g',
-    Unit.l => 'L',
-    Unit.ml => 'ml',
-  };
-}
+String _unitLabel(AppLocalizations l10n, Unit unit) => switch (unit) {
+  Unit.un => l10n.stockUnitUn,
+  Unit.pack => l10n.stockUnitPack,
+  Unit.kg => 'kg',
+  Unit.g => 'g',
+  Unit.l => 'L',
+  Unit.ml => 'ml',
+};
 
 class StockScreen extends ConsumerStatefulWidget {
   const StockScreen({super.key});
@@ -84,12 +81,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                     items: Unit.values.map((u) {
                       return DropdownMenuItem(
                         value: u,
-                        child: Text(
-                          _localizedUnitLabel(
-                            u,
-                            Localizations.localeOf(context),
-                          ),
-                        ),
+                        child: Text(_unitLabel(l10n, u)),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -159,19 +151,30 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     );
   }
 
-  Future<void> _adjustQuantity(StockItem item, int deltaMilli) async {
+  Future<void> _adjustQuantity(
+    BuildContext context,
+    AppLocalizations l10n,
+    StockItem item,
+    int deltaMilli,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
     final nextMilli = (item.quantity.valueMilli + deltaMilli).clamp(0, 1 << 30);
-    await ref
-        .read(stockControllerProvider)
-        .updateQuantity(
-          productId: item.productId,
-          quantity: Quantity(nextMilli, item.quantity.unit),
-          lowStockThreshold: item.lowStockThreshold,
-        );
+    try {
+      await ref
+          .read(stockControllerProvider)
+          .updateQuantity(
+            productId: item.productId,
+            quantity: Quantity(nextMilli, item.quantity.unit),
+            lowStockThreshold: item.lowStockThreshold,
+          );
+    } catch (_) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.stockSaveError)));
+    }
   }
 
   Future<void> _addToShoppingList(
     BuildContext context,
+    AppLocalizations l10n,
     String productId,
     String displayName,
     Unit unit,
@@ -185,7 +188,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
           listRes.valueOrNull ??
           ShoppingList(
             id: 'default',
-            name: 'Compras',
+            name: l10n.stockDefaultShoppingList,
             items: const [],
             createdAt: now,
           );
@@ -196,18 +199,24 @@ class _StockScreenState extends ConsumerState<StockScreen> {
         parsedQuantity: Quantity(1000, unit),
         productId: productId,
       );
-      await repo.save(
+      final saveRes = await repo.save(
         currentList.copyWith(items: [...currentList.items, newItem]),
       );
+      if (!context.mounted) return;
+      if (saveRes.isErr) {
+        messenger?.showSnackBar(
+          SnackBar(content: Text(l10n.stockAddToListError)),
+        );
+        return;
+      }
       messenger?.showSnackBar(
-        SnackBar(content: Text('$displayName -> ${currentList.name}')),
+        SnackBar(
+          content: Text(l10n.stockAddedToList(displayName, currentList.name)),
+        ),
       );
     } catch (_) {
-      final l10n =
-          Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-          lookupAppLocalizations(const Locale('pt'));
       messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.stockLoadError('shopping_list'))),
+        SnackBar(content: Text(l10n.stockAddToListError)),
       );
     }
   }
@@ -304,33 +313,38 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                               child: Text(
                                 l10n.stockReportedQuantity(
                                   item.quantity.displayValue.toStringAsFixed(1),
-                                  _localizedUnitLabel(
-                                    item.quantity.unit,
-                                    Localizations.localeOf(context),
-                                  ),
+                                  _unitLabel(l10n, item.quantity.unit),
                                 ),
                                 style: Theme.of(context).textTheme.bodyMedium,
                               ),
                             ),
                             IconButton(
                               key: Key('stock_dec_${item.productId}'),
+                              tooltip: l10n.stockDecreaseTooltip,
                               icon: const Icon(AppIcons.removeCircle),
                               constraints: const BoxConstraints(
                                 minWidth: 44,
                                 minHeight: 44,
                               ),
                               onPressed: item.quantity.valueMilli > 0
-                                  ? () => _adjustQuantity(item, -1000)
+                                  ? () => _adjustQuantity(
+                                      context,
+                                      l10n,
+                                      item,
+                                      -1000,
+                                    )
                                   : null,
                             ),
                             IconButton(
                               key: Key('stock_inc_${item.productId}'),
+                              tooltip: l10n.stockIncreaseTooltip,
                               icon: const Icon(AppIcons.addCircle),
                               constraints: const BoxConstraints(
                                 minWidth: 44,
                                 minHeight: 44,
                               ),
-                              onPressed: () => _adjustQuantity(item, 1000),
+                              onPressed: () =>
+                                  _adjustQuantity(context, l10n, item, 1000),
                             ),
                             Consumer(
                               builder: (context, ref, _) {
@@ -342,6 +356,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                     item.productId;
                                 return IconButton(
                                   key: Key('stock_to_list_${item.productId}'),
+                                  tooltip: l10n.stockAddToListTooltip,
                                   icon: const Icon(AppIcons.sendToList),
                                   constraints: const BoxConstraints(
                                     minWidth: 44,
@@ -349,6 +364,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                   ),
                                   onPressed: () => _addToShoppingList(
                                     context,
+                                    l10n,
                                     item.productId,
                                     displayName,
                                     item.quantity.unit,
