@@ -17,6 +17,7 @@ import 'package:my_sweet_home/features/shopping/data/shopping_repository_provide
 import 'package:my_sweet_home/features/shopping/domain/models/list_estimate.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
+import 'package:my_sweet_home/features/shopping/domain/shopping_category_grouping.dart';
 import 'package:my_sweet_home/features/shopping/presentation/providers/shopping_providers.dart';
 import 'package:my_sweet_home/features/shopping/presentation/widgets/shopping_item_tile.dart';
 
@@ -28,11 +29,15 @@ class ShoppingListScreen extends ConsumerStatefulWidget {
     required this.listId,
     this.onRegisterPurchase,
     this.onRegisterItems,
+    this.productCategoryById = const {},
+    this.categoryLabelById = const {},
   });
 
   final String listId;
   final VoidCallback? onRegisterPurchase;
   final ValueChanged<List<ShoppingItem>>? onRegisterItems;
+  final Map<String, String> productCategoryById;
+  final Map<String, String> categoryLabelById;
 
   @override
   ConsumerState<ShoppingListScreen> createState() => _ShoppingListScreenState();
@@ -49,6 +54,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
   List<Product> _productSuggestions = const [];
   Product? _selectedProduct;
   int _searchToken = 0;
+  bool _marketMode = false;
 
   @override
   void dispose() {
@@ -286,10 +292,28 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             ? <ShoppingItem>[]
             : list.items.where((i) => i.isBought).toList();
         final sortedItems = [...unboughtItems, ...boughtItems];
+        final groupedUnbought = _marketMode
+            ? groupShoppingItemsByCategory(
+                items: unboughtItems,
+                productCategoryById: widget.productCategoryById,
+                categoryLabelById: widget.categoryLabelById,
+                otherLabel: l10n.shoppingMarketModeOther,
+              )
+            : const <ShoppingCategoryGroup>[];
 
         return AppScaffold(
           title: titleText,
           actions: [
+            if (!isEmpty)
+              IconButton(
+                key: const Key('shopping_market_mode_toggle'),
+                icon: Icon(
+                  _marketMode ? AppIcons.shopping : AppIcons.checklist,
+                ),
+                isSelected: _marketMode,
+                tooltip: l10n.shoppingMarketModeTooltip,
+                onPressed: () => setState(() => _marketMode = !_marketMode),
+              ),
             if (!isEmpty)
               IconButton(
                 icon: const Icon(AppIcons.purchase),
@@ -320,7 +344,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildSubmoduleShortcuts(context),
+                if (!_marketMode) _buildSubmoduleShortcuts(context),
                 if (!isEmpty && state.estimate != null)
                   _buildEstimateHeader(l10n, state.estimate!),
                 if (boughtItems.isNotEmpty) ...[
@@ -363,6 +387,13 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                           mascotExpression: MascotExpression.shopping,
                           mascotSemanticLabel: l10n.momoEmptyShoppingList,
                         )
+                      : _marketMode
+                      ? _buildMarketModeList(
+                          context,
+                          list!,
+                          groupedUnbought,
+                          boughtItems,
+                        )
                       : ListView.builder(
                           controller: _scrollController,
                           itemCount: sortedItems.length,
@@ -396,6 +427,51 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildMarketModeList(
+    BuildContext context,
+    ShoppingList list,
+    List<ShoppingCategoryGroup> groups,
+    List<ShoppingItem> boughtItems,
+  ) {
+    final theme = Theme.of(context);
+    return ListView(
+      controller: _scrollController,
+      children: [
+        for (final group in groups) ...[
+          Padding(
+            key: Key('market_group_${group.categoryId}'),
+            padding: const EdgeInsets.only(top: Spacing.sm, bottom: Spacing.xs),
+            child: Text(
+              '${group.label} (${group.items.length})',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          for (final item in group.items)
+            ShoppingItemTile(
+              item: item,
+              onToggle: (isBought) => _onToggleItem(item, isBought),
+              onDelete: () => ref
+                  .read(shoppingListDetailProvider(widget.listId))
+                  .removeItem(item.id),
+              onRegisterSingle: () => _registerPurchase(list, [item]),
+            ),
+        ],
+        if (boughtItems.isNotEmpty) const Divider(),
+        for (final item in boughtItems)
+          ShoppingItemTile(
+            item: item,
+            onToggle: (isBought) => _onToggleItem(item, isBought),
+            onDelete: () => ref
+                .read(shoppingListDetailProvider(widget.listId))
+                .removeItem(item.id),
+            onRegisterSingle: () => _registerPurchase(list, [item]),
+          ),
+      ],
     );
   }
 
