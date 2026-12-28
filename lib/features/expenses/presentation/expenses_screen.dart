@@ -21,6 +21,8 @@ import 'package:share_plus/share_plus.dart';
 
 typedef ShareExportedFileCallback = Future<void> Function(ExportedFile file);
 
+enum _ExpensesMenuAction { economy, purchases, csv, pdf }
+
 class ExpensesScreen extends ConsumerWidget {
   const ExpensesScreen({super.key, this.shareExportedFile});
 
@@ -156,28 +158,30 @@ class ExpensesScreen extends ConsumerWidget {
               ref.invalidate(currentMonthProvider);
             },
           ),
-          PopupMenuButton<String>(
+          PopupMenuButton<_ExpensesMenuAction>(
             key: const Key('expenses_more_menu_button'),
             icon: const Icon(AppIcons.more),
-            tooltip: loc.expensesExportTooltip,
+            tooltip: loc.expensesMoreOptionsTooltip,
             onSelected: (value) async {
               switch (value) {
-                case 'economy':
+                case _ExpensesMenuAction.economy:
                   await context.push('/economia');
                   break;
-                case 'purchases':
+                case _ExpensesMenuAction.purchases:
                   await context.push('/compras');
                   break;
-                case 'csv':
-                case 'pdf':
-                  await _exportMonth(context, ref, currentMonth, value);
+                case _ExpensesMenuAction.csv:
+                  await _exportMonth(context, ref, currentMonth, 'csv');
+                  break;
+                case _ExpensesMenuAction.pdf:
+                  await _exportMonth(context, ref, currentMonth, 'pdf');
                   break;
               }
             },
             itemBuilder: (context) => [
               PopupMenuItem(
                 key: const Key('expenses_economy_button'),
-                value: 'economy',
+                value: _ExpensesMenuAction.economy,
                 child: Row(
                   children: [
                     const Icon(AppIcons.economy, size: 20),
@@ -188,7 +192,7 @@ class ExpensesScreen extends ConsumerWidget {
               ),
               PopupMenuItem(
                 key: const Key('expenses_purchases_button'),
-                value: 'purchases',
+                value: _ExpensesMenuAction.purchases,
                 child: Row(
                   children: [
                     const Icon(AppIcons.bill, size: 20),
@@ -200,7 +204,7 @@ class ExpensesScreen extends ConsumerWidget {
               const PopupMenuDivider(),
               PopupMenuItem(
                 key: const Key('expenses_export_csv'),
-                value: 'csv',
+                value: _ExpensesMenuAction.csv,
                 child: Row(
                   children: [
                     const Icon(AppIcons.fileExport, size: 20),
@@ -211,7 +215,7 @@ class ExpensesScreen extends ConsumerWidget {
               ),
               PopupMenuItem(
                 key: const Key('expenses_export_pdf'),
-                value: 'pdf',
+                value: _ExpensesMenuAction.pdf,
                 child: Row(
                   children: [
                     const Icon(AppIcons.fileExport, size: 20),
