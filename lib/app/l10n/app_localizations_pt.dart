@@ -3941,4 +3941,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recipeSendMissingIngredientsButton => 'Enviar só o que falta';
+
+  @override
+  String get shoppingMarketModeTooltip => 'Modo mercado';
+
+  @override
+  String get shoppingMarketModeOther => 'Outros';
 }

@@ -2399,5 +2399,7 @@
   "recipeStockAvailable": "In stock",
   "recipeStockInsufficient": "Low stock",
   "recipeStockMissing": "Missing",
-  "recipeSendMissingIngredientsButton": "Send missing only"
+  "recipeSendMissingIngredientsButton": "Send missing only",
+  "shoppingMarketModeTooltip": "Market mode",
+  "shoppingMarketModeOther": "Other"
 }
