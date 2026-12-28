@@ -3,6 +3,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
+import 'package:my_sweet_home/design_system/components/app_undo_snack_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
@@ -16,12 +17,50 @@ class DueBillsWidget extends StatelessWidget {
     this.title,
     this.onTapBill,
     this.onTapViewAll,
+    this.onBillPaidChanged,
   });
 
   final DueBillsWidgetController controller;
   final String? title;
   final void Function(Bill bill)? onTapBill;
   final VoidCallback? onTapViewAll;
+  final VoidCallback? onBillPaidChanged;
+
+  Future<void> _handleMarkPaid(
+    BuildContext context,
+    AppLocalizations l10n,
+    DueBillItem item,
+  ) async {
+    if (item.bill.amount == null && item.payment.paidAmount == null) {
+      onTapBill?.call(item.bill);
+      return;
+    }
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final result = await controller.markPaid(item);
+    if (!context.mounted) return;
+    if (result.isErr) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.dueBillsPayError)));
+      return;
+    }
+    onBillPaidChanged?.call();
+    if (messenger == null) return;
+    messenger.clearSnackBars();
+    AppUndoSnackBar.show(
+      context,
+      message: l10n.dueBillsPaidMessage(item.bill.title),
+      undoLabel: l10n.shoppingListUndo,
+      onUndo: () async {
+        final undoResult = await controller.undoPaid(item);
+        if (!context.mounted) return;
+        if (undoResult.isErr) {
+          ScaffoldMessenger.maybeOf(context)
+              ?.showSnackBar(SnackBar(content: Text(l10n.dueBillsUndoError)));
+          return;
+        }
+        onBillPaidChanged?.call();
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,6 +251,21 @@ class DueBillsWidget extends StatelessWidget {
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
+                                ),
+                                const SizedBox(width: 4),
+                                IconButton(
+                                  key: Key('due_bill_pay_${item.bill.id}'),
+                                  tooltip: l10n.dueBillsPayAction,
+                                  icon: Icon(
+                                    AppIcons.check,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 44,
+                                    minHeight: 44,
+                                  ),
+                                  onPressed: () =>
+                                      _handleMarkPaid(context, l10n, item),
                                 ),
                               ],
                             ),

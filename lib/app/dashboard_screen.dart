@@ -294,6 +294,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             await context.push('/contas');
             await dueBillsController.load();
           },
+          onBillPaidChanged: monthController.load,
         );
       case DashboardItemKind.todayTasks:
         return TodayTasksWidget(

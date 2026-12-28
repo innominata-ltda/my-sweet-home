@@ -1263,6 +1263,17 @@
     }
   },
   "dueBillsViewAll": "View all bills",
+  "dueBillsPayAction": "Pay",
+  "dueBillsPaidMessage": "Bill \"{title}\" marked as paid.",
+  "@dueBillsPaidMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dueBillsPayError": "Could not mark bill as paid.",
+  "dueBillsUndoError": "Could not undo bill payment.",
   "economySetGoalTitle": "Set Savings Goal",
   "economySetGoalFieldLabel": "Monthly Savings Goal",
   "economySaveGoalButton": "Save Goal",
