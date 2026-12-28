@@ -67,6 +67,7 @@ class DueBillsWidgetController extends ValueNotifier<DueBillsWidgetState> {
   final Clock _clock;
   bool _hideValues;
   bool _disposed = false;
+  final Set<String> _inFlightPaymentIds = <String>{};
 
   bool get hideValues => _hideValues;
 
@@ -172,5 +173,47 @@ class DueBillsWidgetController extends ValueNotifier<DueBillsWidgetState> {
     dueItems.sort((a, b) => a.payment.dueOn.compareTo(b.payment.dueOn));
 
     value = DueBillsWidgetSuccess(items: dueItems, hideValues: _hideValues);
+  }
+
+  /// Marks a due bill payment as paid and reloads the widget list.
+  Future<Result<void, Failure>> markPaid(DueBillItem item) async {
+    if (_disposed || !_inFlightPaymentIds.add(item.payment.id)) {
+      return const Ok(null);
+    }
+    try {
+      final amount = item.bill.amount ?? item.payment.paidAmount;
+      if (amount == null) {
+        return const Err(ValidationFailure(fields: {'amount': 'missing'}));
+      }
+      final result = await _paymentRepository.markPaid(
+        item.payment.id,
+        amount: amount,
+        paidOn: _clock.nowUtc(),
+      );
+      if (result.isErr) {
+        return Err(result.failureOrNull!);
+      }
+      if (!_disposed) await load();
+      return const Ok(null);
+    } finally {
+      _inFlightPaymentIds.remove(item.payment.id);
+    }
+  }
+
+  /// Reverts a previously recorded bill payment and reloads the widget list.
+  Future<Result<void, Failure>> undoPaid(DueBillItem item) async {
+    if (_disposed || !_inFlightPaymentIds.add(item.payment.id)) {
+      return const Ok(null);
+    }
+    try {
+      final result = await _paymentRepository.unmarkPaid(item.payment.id);
+      if (result.isErr) {
+        return Err(result.failureOrNull!);
+      }
+      if (!_disposed) await load();
+      return const Ok(null);
+    } finally {
+      _inFlightPaymentIds.remove(item.payment.id);
+    }
   }
 }
