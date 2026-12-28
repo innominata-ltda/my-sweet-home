@@ -160,6 +160,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         child: ListenableBuilder(
           listenable: Listenable.merge([
             monthController,
+            dueBillsController,
             todayTasksController,
             layoutController,
           ]),
@@ -266,6 +267,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           config: mascotConfig,
           monthState: monthState,
           tasksState: tasksState,
+          dueBillsState: dueBillsController.value,
+          onTapAction: (route) async {
+            await context.push(route);
+            await Future.wait([
+              monthController.load(),
+              dueBillsController.load(),
+              todayTasksController.load(),
+            ]);
+          },
         );
       case DashboardItemKind.monthBalance:
         return MonthBalanceWidget(
@@ -370,18 +380,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 }
 
-/// Momo welcome card with speech bubble and welcoming messages (CA-110.6, RN-283, RN-284, CA-289.1).
+/// Momo welcome card with speech bubble and contextual action (CA-110.6, RN-283, RN-284, CA-289.1).
 class DashboardMascotGreeting extends StatelessWidget {
   const DashboardMascotGreeting({
     super.key,
     required this.config,
     required this.monthState,
     required this.tasksState,
+    this.dueBillsState,
+    this.onTapAction,
   });
 
   final MascotConfig config;
   final MonthBalanceWidgetState monthState;
   final TodayTasksWidgetState tasksState;
+  final DueBillsWidgetState? dueBillsState;
+  final ValueChanged<String>? onTapAction;
 
   @override
   Widget build(BuildContext context) {
@@ -393,92 +407,138 @@ class DashboardMascotGreeting extends StatelessWidget {
         ? l10n.momoGreeting
         : l10n.mascotGreetingNamed(config.displayName);
     String greetingSubtitle = l10n.mascotGreetingSubtitleDefault;
+    String? actionRoute;
+    String? actionLabel;
 
-    if (tasksState is TodayTasksWidgetSuccess) {
-      final t = tasksState as TodayTasksWidgetSuccess;
-      if (t.tasks.isNotEmpty && t.pendingCount == 0) {
-        expression = MascotExpression.relaxed;
-        greetingSubtitle = l10n.momoDayOff;
-      }
+    final summary = monthState is MonthBalanceWidgetSuccess
+        ? (monthState as MonthBalanceWidgetSuccess).summary
+        : null;
+    final bool isOverBudget =
+        summary?.budget != null &&
+        summary?.remaining != null &&
+        summary!.remaining!.cents < 0;
+    final bool isNearBudget =
+        summary?.budget != null &&
+        summary!.budget!.cents > 0 &&
+        (summary.actual.cents / summary.budget!.cents) >= 0.9;
+
+    final int urgentBillsCount = dueBillsState is DueBillsWidgetSuccess
+        ? (dueBillsState! as DueBillsWidgetSuccess).items
+              .where(
+                (item) =>
+                    item.status.name == 'late' || item.dueLabel == 'Vence hoje',
+              )
+              .length
+        : 0;
+
+    final bool allTasksDone = tasksState is TodayTasksWidgetSuccess &&
+        (tasksState as TodayTasksWidgetSuccess).tasks.isNotEmpty &&
+        (tasksState as TodayTasksWidgetSuccess).pendingCount == 0;
+
+    if (isOverBudget) {
+      expression = MascotExpression.worried;
+      greetingSubtitle = l10n.mascotGreetingSubtitleOverBudget;
+      actionRoute = '/despesas';
+      actionLabel = l10n.dashboardMonthBalanceTitle;
+    } else if (urgentBillsCount > 0) {
+      expression = MascotExpression.thinking;
+      greetingSubtitle = '$urgentBillsCount — ${l10n.dashboardDueBillsTitle}';
+      actionRoute = '/contas';
+      actionLabel = l10n.dueBillsViewAll;
+    } else if (isNearBudget) {
+      expression = MascotExpression.thinking;
+      greetingSubtitle = l10n.mascotGreetingSubtitleNearBudget;
+      actionRoute = '/despesas';
+      actionLabel = l10n.dashboardMonthBalanceTitle;
+    } else if (allTasksDone) {
+      expression = MascotExpression.relaxed;
+      greetingSubtitle = l10n.momoDayOff;
     }
 
-    if (monthState is MonthBalanceWidgetSuccess) {
-      final m = monthState as MonthBalanceWidgetSuccess;
-      final summary = m.summary;
-      if (summary.budget != null &&
-          summary.remaining != null &&
-          summary.remaining!.cents < 0) {
-        expression = MascotExpression.worried;
-        greetingSubtitle = l10n.mascotGreetingSubtitleOverBudget;
-      } else if (summary.budget != null &&
-          summary.budget!.cents > 0 &&
-          (summary.actual.cents / summary.budget!.cents) >= 0.9) {
-        expression = MascotExpression.thinking;
-        greetingSubtitle = l10n.mascotGreetingSubtitleNearBudget;
-      }
-    }
+    final semanticText = actionLabel == null
+        ? l10n.mascotGreetingSemantics(
+            config.displayName,
+            greetingTitle,
+            greetingSubtitle,
+          )
+        : '${l10n.mascotGreetingSemantics(config.displayName, greetingTitle, greetingSubtitle)}. $actionLabel';
 
-    final semanticText = l10n.mascotGreetingSemantics(
-      config.displayName,
-      greetingTitle,
-      greetingSubtitle,
+    final cardContent = AppCard(
+      key: const Key('dashboard_mascot_greeting_card'),
+      child: Row(
+        children: [
+          MascotWidget(
+            config: config,
+            expression: expression,
+            size: 64,
+            isDecorative: true,
+          ),
+          const SizedBox(width: Spacing.md),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.md,
+                vertical: Spacing.sm,
+              ),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.35,
+                ),
+                borderRadius: BorderRadius.circular(Radius.card),
+                border: Border.all(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    greetingTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    greetingSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  if (actionLabel != null && onTapAction != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      actionLabel,
+                      key: const Key('mascot_greeting_action_label'),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
 
     return Semantics(
       container: true,
       excludeSemantics: true,
+      button: actionRoute != null && onTapAction != null,
       label: semanticText,
-      child: AppCard(
-        key: const Key('dashboard_mascot_greeting_card'),
-        child: Row(
-          children: [
-            MascotWidget(
-              config: config,
-              expression: expression,
-              size: 64,
-              isDecorative: true,
-            ),
-            const SizedBox(width: Spacing.md),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.md,
-                  vertical: Spacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(
-                    alpha: 0.35,
-                  ),
-                  borderRadius: BorderRadius.circular(Radius.card),
-                  border: Border.all(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.2),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      greetingTitle,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      greetingSubtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: actionRoute != null && onTapAction != null
+          ? InkWell(
+              key: const Key('dashboard_mascot_greeting_tap'),
+              borderRadius: BorderRadius.circular(Radius.card),
+              onTap: () => onTapAction!(actionRoute!),
+              child: cardContent,
+            )
+          : cardContent,
     );
   }
 }
