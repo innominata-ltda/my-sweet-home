@@ -136,7 +136,8 @@ class _MainShellPageState extends State<MainShellPage> {
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _quickActionsOpen = false),
             child: ColoredBox(
-              color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
+              color: Theme.of(context).colorScheme.scrim
+                  .withValues(alpha: 0.32),
             ),
           ),
         ),
