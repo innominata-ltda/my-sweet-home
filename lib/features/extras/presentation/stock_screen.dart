@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/design_system/components/app_button.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
@@ -177,6 +178,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
   ) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
+      final now = ref.read(clockProvider).nowUtc();
       final repo = ref.read(shoppingListRepositoryProvider);
       final listRes = await repo.getById('default');
       final currentList =
@@ -185,10 +187,10 @@ class _StockScreenState extends ConsumerState<StockScreen> {
             id: 'default',
             name: 'Compras',
             items: const [],
-            createdAt: DateTime.now().toUtc(),
+            createdAt: now,
           );
       final newItem = ShoppingItem(
-        id: 'stock-${DateTime.now().microsecondsSinceEpoch}',
+        id: 'stock-${now.microsecondsSinceEpoch}',
         rawText: '1 $displayName',
         parsedName: displayName,
         parsedQuantity: Quantity(1000, unit),
