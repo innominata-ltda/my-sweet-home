@@ -2352,5 +2352,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "purchaseUpdateStockTitle": "Atualizar estoque da despensa",
+  "purchaseUpdateStockSubtitle": "Somar os itens vinculados desta compra ao estoque ao salvar.",
+  "purchaseStockSyncWarning": "Compra salva, mas alguns itens não puderam ser atualizados no estoque."
 }

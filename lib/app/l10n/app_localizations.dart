@@ -6748,6 +6748,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{name} entrou na sua casa.'**
   String syncNotificationMemberJoinedBody(String name);
+
+  /// No description provided for @purchaseUpdateStockTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar estoque da despensa'**
+  String get purchaseUpdateStockTitle;
+
+  /// No description provided for @purchaseUpdateStockSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somar os itens vinculados desta compra ao estoque ao salvar.'**
+  String get purchaseUpdateStockSubtitle;
+
+  /// No description provided for @purchaseStockSyncWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra salva, mas alguns itens não puderam ser atualizados no estoque.'**
+  String get purchaseStockSyncWarning;
 }
 
 class _AppLocalizationsDelegate
