@@ -679,6 +679,25 @@
   },
   "mascotGreetingSubtitleDefault": "Estou aqui para cuidar do seu cantinho com você!",
   "mascotGreetingSubtitleOverBudget": "Atenção com as continhas este mês! Mas estamos juntas nisso 💕",
+  "mascotGreetingUrgentBills": "{count, plural, =1{1 conta precisa da sua atenção.} other{{count} contas precisam da sua atenção.}}",
+  "@mascotGreetingUrgentBills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mascotGreetingActionSemantics": "{base}. {action}",
+  "@mascotGreetingActionSemantics": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "mascotGreetingSubtitleNearBudget": "Quase no limite do orçamento! Vamos cuidar com carinho dos gastos 💕",
   "mascotGreetingSemantics": "Mascote {name}: {title}. {subtitle}",
   "@mascotGreetingSemantics": {

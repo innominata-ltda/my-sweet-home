@@ -2351,6 +2351,18 @@ abstract class AppLocalizations {
   /// **'Atenção com as continhas este mês! Mas estamos juntas nisso 💕'**
   String get mascotGreetingSubtitleOverBudget;
 
+  /// No description provided for @mascotGreetingUrgentBills.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 conta precisa da sua atenção.} other{{count} contas precisam da sua atenção.}}'**
+  String mascotGreetingUrgentBills(int count);
+
+  /// No description provided for @mascotGreetingActionSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'{base}. {action}'**
+  String mascotGreetingActionSemantics(String base, String action);
+
   /// No description provided for @mascotGreetingSubtitleNearBudget.
   ///
   /// In pt, this message translates to:

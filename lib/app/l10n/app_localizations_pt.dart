@@ -1289,6 +1289,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Atenção com as continhas este mês! Mas estamos juntas nisso 💕';
 
   @override
+  String mascotGreetingUrgentBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contas precisam da sua atenção.',
+      one: '1 conta precisa da sua atenção.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mascotGreetingActionSemantics(String base, String action) {
+    return '$base. $action';
+  }
+
+  @override
   String get mascotGreetingSubtitleNearBudget =>
       'Quase no limite do orçamento! Vamos cuidar com carinho dos gastos 💕';
 

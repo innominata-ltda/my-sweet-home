@@ -679,6 +679,25 @@
   },
   "mascotGreetingSubtitleDefault": "I'm here to help take care of your cozy home with you!",
   "mascotGreetingSubtitleOverBudget": "Watch out for the bills this month! We're in this together 💕",
+  "mascotGreetingUrgentBills": "{count, plural, =1{1 bill needs your attention.} other{{count} bills need your attention.}}",
+  "@mascotGreetingUrgentBills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mascotGreetingActionSemantics": "{base}. {action}",
+  "@mascotGreetingActionSemantics": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "mascotGreetingSubtitleNearBudget": "Almost at the budget limit! Let's take care of spending gently 💕",
   "mascotGreetingSemantics": "Mascot {name}: {title}. {subtitle}",
   "@mascotGreetingSemantics": {
