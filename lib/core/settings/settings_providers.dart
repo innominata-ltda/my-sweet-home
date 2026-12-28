@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:my_sweet_home/app/providers.dart';
@@ -188,3 +189,34 @@ final syncNotificationsEnabledProvider =
     NotifierProvider<SyncNotificationsNotifier, bool>(
       SyncNotificationsNotifier.new,
     );
+
+/// Converts a canonical theme mode ID into a Flutter [ThemeMode].
+ThemeMode parseThemeMode(String? raw) {
+  return switch (normalizeThemeModeId(raw)) {
+    themeModeLightId => ThemeMode.light,
+    themeModeDarkId => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
+}
+
+/// Notifier for the persisted application theme mode ID.
+class ThemeModeNotifier extends Notifier<String>
+    with _PersistedSettingNotifier<String> {
+  @override
+  String build() {
+    resetExplicitUpdate();
+    loadInitialSetting((repo) => repo.getThemeMode());
+    return themeModeSystemId;
+  }
+
+  /// Updates [state] and persists the normalized theme mode via [SettingsRepository].
+  Future<void> setThemeMode(String mode) {
+    final normalized = normalizeThemeModeId(mode);
+    return persistSetting(normalized, (repo, v) => repo.setThemeMode(v));
+  }
+}
+
+/// Provider exposing the persisted theme mode ID (`system`, `light`, or `dark`).
+final appThemeModeProvider = NotifierProvider<ThemeModeNotifier, String>(
+  ThemeModeNotifier.new,
+);

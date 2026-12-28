@@ -13,6 +13,7 @@ class FakeSettingsRepository implements SettingsRepository {
   bool onboardingCompleted;
   bool householdTutorialCompleted;
   String appLocale;
+  String appThemeMode;
   String receiptFormat;
   bool retentionNotificationsEnabled;
   bool syncNotificationsEnabled;
@@ -32,6 +33,7 @@ class FakeSettingsRepository implements SettingsRepository {
     this.onboardingCompleted = false,
     this.householdTutorialCompleted = false,
     this.appLocale = AppLocaleRegistry.systemLocaleId,
+    this.appThemeMode = themeModeSystemId,
     this.receiptFormat = ReceiptFormatCatalog.autoFormatId,
     this.retentionNotificationsEnabled = true,
     this.syncNotificationsEnabled = true,
@@ -122,6 +124,14 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> setAppLocale(String localeId) async {
     appLocale = AppLocaleRegistry.normalizeLocaleId(localeId);
+  }
+
+  @override
+  Future<String> getThemeMode() async => normalizeThemeModeId(appThemeMode);
+
+  @override
+  Future<void> setThemeMode(String mode) async {
+    appThemeMode = normalizeThemeModeId(mode);
   }
 
   @override

@@ -265,6 +265,13 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
       activeLocale = null;
     }
 
+    ThemeMode activeThemeMode = ThemeMode.system;
+    try {
+      activeThemeMode = parseThemeMode(ref.watch(appThemeModeProvider));
+    } catch (_) {
+      activeThemeMode = ThemeMode.system;
+    }
+
     final supportedLocales = AppLocaleRegistry.supportedLocales
         .map((d) => Locale(d.languageCode, d.countryCode))
         .toList(growable: false);
@@ -273,6 +280,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       theme: lightTheme(palette.lightScheme),
       darkTheme: darkTheme(palette.darkScheme),
+      themeMode: activeThemeMode,
       routerConfig: effectiveRouter,
       locale: activeLocale,
       localizationsDelegates: const [

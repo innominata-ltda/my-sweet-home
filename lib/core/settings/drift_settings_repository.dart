@@ -227,6 +227,27 @@ class DriftSettingsRepository implements SettingsRepository {
   }
 
   @override
+  Future<String> getThemeMode() async {
+    final setting = await (_db.select(
+      _db.settings,
+    )..where((tbl) => tbl.key.equals('app_theme_mode'))).getSingleOrNull();
+    return normalizeThemeModeId(setting?.value);
+  }
+
+  @override
+  Future<void> setThemeMode(String mode) async {
+    final normalized = normalizeThemeModeId(mode);
+    await _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion(
+            key: const Value('app_theme_mode'),
+            value: Value(normalized),
+          ),
+        );
+  }
+
+  @override
   Future<String> getReceiptFormat() async {
     final setting = await (_db.select(
       _db.settings,
