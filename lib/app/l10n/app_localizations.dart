@@ -6868,6 +6868,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Enviar só o que falta'**
   String get recipeSendMissingIngredientsButton;
+
+  /// No description provided for @shoppingMarketModeTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo mercado'**
+  String get shoppingMarketModeTooltip;
+
+  /// No description provided for @shoppingMarketModeOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get shoppingMarketModeOther;
 }
 
 class _AppLocalizationsDelegate

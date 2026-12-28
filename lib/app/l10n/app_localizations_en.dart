@@ -3902,4 +3902,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipeSendMissingIngredientsButton => 'Send missing only';
+
+  @override
+  String get shoppingMarketModeTooltip => 'Market mode';
+
+  @override
+  String get shoppingMarketModeOther => 'Other';
 }
