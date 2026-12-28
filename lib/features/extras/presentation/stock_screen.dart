@@ -9,11 +9,27 @@ import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_scaffold.dart';
 import 'package:my_sweet_home/design_system/components/app_text_field.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/presentation/providers/product_detail_provider.dart';
+import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
+import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
+import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 
 import 'stock_providers.dart';
+
+String _localizedUnitLabel(Unit unit, Locale locale) {
+  final isPt = locale.languageCode == 'pt';
+  return switch (unit) {
+    Unit.un => isPt ? 'un' : 'un',
+    Unit.pack => isPt ? 'pct' : 'pk',
+    Unit.kg => 'kg',
+    Unit.g => 'g',
+    Unit.l => 'L',
+    Unit.ml => 'ml',
+  };
+}
 
 class StockScreen extends ConsumerStatefulWidget {
   const StockScreen({super.key});
@@ -65,7 +81,15 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                     value: _selectedUnit,
                     isExpanded: true,
                     items: Unit.values.map((u) {
-                      return DropdownMenuItem(value: u, child: Text(u.name));
+                      return DropdownMenuItem(
+                        value: u,
+                        child: Text(
+                          _localizedUnitLabel(
+                            u,
+                            Localizations.localeOf(context),
+                          ),
+                        ),
+                      );
                     }).toList(),
                     onChanged: (val) {
                       if (val != null) {
@@ -132,6 +156,58 @@ class _StockScreenState extends ConsumerState<StockScreen> {
         );
       },
     );
+  }
+
+  Future<void> _adjustQuantity(StockItem item, int deltaMilli) async {
+    final nextMilli = (item.quantity.valueMilli + deltaMilli).clamp(0, 1 << 30);
+    await ref
+        .read(stockControllerProvider)
+        .updateQuantity(
+          productId: item.productId,
+          quantity: Quantity(nextMilli, item.quantity.unit),
+          lowStockThreshold: item.lowStockThreshold,
+        );
+  }
+
+  Future<void> _addToShoppingList(
+    BuildContext context,
+    String productId,
+    String displayName,
+    Unit unit,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final repo = ref.read(shoppingListRepositoryProvider);
+      final listRes = await repo.getById('default');
+      final currentList =
+          listRes.valueOrNull ??
+          ShoppingList(
+            id: 'default',
+            name: 'Compras',
+            items: const [],
+            createdAt: DateTime.now().toUtc(),
+          );
+      final newItem = ShoppingItem(
+        id: 'stock-${DateTime.now().microsecondsSinceEpoch}',
+        rawText: '1 $displayName',
+        parsedName: displayName,
+        parsedQuantity: Quantity(1000, unit),
+        productId: productId,
+      );
+      await repo.save(
+        currentList.copyWith(items: [...currentList.items, newItem]),
+      );
+      messenger?.showSnackBar(
+        SnackBar(content: Text('$displayName -> ${currentList.name}')),
+      );
+    } catch (_) {
+      final l10n =
+          Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+          lookupAppLocalizations(const Locale('pt'));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.stockLoadError('shopping_list'))),
+      );
+    }
   }
 
   @override
@@ -220,12 +296,65 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          l10n.stockReportedQuantity(
-                            item.quantity.displayValue.toStringAsFixed(1),
-                            item.quantity.unit.name,
-                          ),
-                          style: Theme.of(context).textTheme.bodyMedium,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.stockReportedQuantity(
+                                  item.quantity.displayValue.toStringAsFixed(1),
+                                  _localizedUnitLabel(
+                                    item.quantity.unit,
+                                    Localizations.localeOf(context),
+                                  ),
+                                ),
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                            IconButton(
+                              key: Key('stock_dec_${item.productId}'),
+                              icon: const Icon(AppIcons.removeCircle),
+                              constraints: const BoxConstraints(
+                                minWidth: 44,
+                                minHeight: 44,
+                              ),
+                              onPressed: item.quantity.valueMilli > 0
+                                  ? () => _adjustQuantity(item, -1000)
+                                  : null,
+                            ),
+                            IconButton(
+                              key: Key('stock_inc_${item.productId}'),
+                              icon: const Icon(AppIcons.addCircle),
+                              constraints: const BoxConstraints(
+                                minWidth: 44,
+                                minHeight: 44,
+                              ),
+                              onPressed: () => _adjustQuantity(item, 1000),
+                            ),
+                            Consumer(
+                              builder: (context, ref, _) {
+                                final productAsync = ref.watch(
+                                  productDetailProvider(item.productId),
+                                );
+                                final displayName =
+                                    productAsync.value?.canonicalName ??
+                                    item.productId;
+                                return IconButton(
+                                  key: Key('stock_to_list_${item.productId}'),
+                                  icon: const Icon(AppIcons.sendToList),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 44,
+                                    minHeight: 44,
+                                  ),
+                                  onPressed: () => _addToShoppingList(
+                                    context,
+                                    item.productId,
+                                    displayName,
+                                    item.quantity.unit,
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
                         Consumer(
