@@ -5,6 +5,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart' hide Task;
 import 'package:my_sweet_home/features/tasks/data/task_dao.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';

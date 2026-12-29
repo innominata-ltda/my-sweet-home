@@ -130,6 +130,43 @@ class MyClass {}
       );
     });
 
+    test('core/ does not import features/, data/, or app/', () {
+      final coreFiles = _findDartFiles('$libPath/core').toList();
+
+      final violations = <String>[];
+      for (final file in coreFiles) {
+        final content = file.readAsStringSync();
+        final found = _findForbiddenImports(
+          content: content,
+          filePath: file.path,
+          forbiddenPatterns: _coreForbiddenPatterns,
+        );
+        violations.addAll(found);
+      }
+
+      expect(
+        violations,
+        isEmpty,
+        reason:
+            'Files in core/ violate dependency rule:\n'
+            '${violations.join('\n')}',
+      );
+    });
+
+    test('fixture: core file importing feature, data, or app is detected', () {
+      const fakeCode = '''
+import 'package:my_sweet_home/features/bills/domain/bill.dart';
+import 'package:my_sweet_home/data/database/database.dart';
+import 'package:my_sweet_home/app/providers.dart';
+''';
+      final violations = _findForbiddenImports(
+        content: fakeCode,
+        filePath: 'lib/core/sample.dart',
+        forbiddenPatterns: _coreForbiddenPatterns,
+      );
+      expect(violations.length, 3);
+    });
+
     test('features do not import internal files of other features', () {
       final featureFiles = _findDartFiles('$libPath/features').toList();
 
@@ -168,6 +205,12 @@ const _domainForbiddenPatterns = [
   r'import "dart:io"',
   r"import 'dart:html'",
   r"import 'package:my_sweet_home/.*/data/",
+];
+
+/// Prohibited imports in `core/` (cannot depend on upper layers).
+const _coreForbiddenPatterns = [
+  r"import 'package:my_sweet_home/(features|data|app)/",
+  r'import "package:my_sweet_home/(features|data|app)/',
 ];
 
 /// Prohibited imports in `presentation/` (cannot access data/ directly).

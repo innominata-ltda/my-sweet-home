@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' show AppDatabase;
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';

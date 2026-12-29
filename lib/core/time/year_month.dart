@@ -1,4 +1,4 @@
-import 'package:my_sweet_home/features/expenses/domain/models/date_range.dart';
+import 'package:my_sweet_home/core/time/date_range.dart';
 
 /// Accounting month. Value object representing a year-month period without
 /// loose integers to prevent transition month errors.

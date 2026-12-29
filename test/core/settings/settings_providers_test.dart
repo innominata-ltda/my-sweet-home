@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 
 import '../../fakes/fake_settings_repository.dart';
 

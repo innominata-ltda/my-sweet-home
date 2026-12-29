@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
-import 'package:my_sweet_home/core/settings/drift_settings_repository.dart';
+import 'package:my_sweet_home/data/settings/drift_settings_repository.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 
 /// Provider for settings and user consents repository.

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_registry.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_action_dispatcher.dart';
-import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/database/database_vault.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;

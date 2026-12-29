@@ -7,11 +7,11 @@ import 'package:my_sweet_home/app/home_widgets/builders/stock_alert_snapshot_bui
 import 'package:my_sweet_home/app/home_widgets/home_widget_registry.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
-import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' show AppDatabase;
 import 'package:my_sweet_home/features/extras/data/stock_repository_provider.dart';
 import 'package:my_sweet_home/features/extras/domain/stock_item.dart';

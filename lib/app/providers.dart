@@ -5,6 +5,7 @@ import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/storage/cloud_storage_port.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/adapters/secure_database_key_store.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/database/database_key_store.dart';

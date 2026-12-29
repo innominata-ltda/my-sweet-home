@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/features/ocr/data/ocr_data_providers.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_draft.dart';
 import 'package:my_sweet_home/features/ocr/domain/receipt_format_registry.dart';

@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/bootstrap.dart';
 import 'package:my_sweet_home/core/recurrence/materializer.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 
 import '../fakes/fake_clock.dart';

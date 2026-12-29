@@ -5,7 +5,7 @@ import 'package:my_sweet_home/core/home_widgets/adapters/home_widget_adapter.dar
 import 'package:my_sweet_home/core/home_widgets/home_widget_action_dispatcher.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_port.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 
 /// Optional diagnostic log sink used by home widget infrastructure.
 final homeWidgetDiagnosticLogProvider = Provider<DiagnosticLogPort?>(

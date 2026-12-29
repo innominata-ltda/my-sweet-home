@@ -36,8 +36,8 @@ import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
-import 'package:my_sweet_home/core/update/app_update_providers.dart';
-import 'package:my_sweet_home/core/update/update_dialog.dart';
+import 'package:my_sweet_home/app/update/app_update_providers.dart';
+import 'package:my_sweet_home/app/update/update_dialog.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});

@@ -18,7 +18,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 
 String _formatCalendarSyncFailure(Failure? failure) {
   if (failure is CalendarFailure) {

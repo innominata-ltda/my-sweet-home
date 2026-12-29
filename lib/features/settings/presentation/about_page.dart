@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
-import 'package:my_sweet_home/core/update/app_update_providers.dart';
-import 'package:my_sweet_home/core/update/update_dialog.dart';
+import 'package:my_sweet_home/app/update/app_update_providers.dart';
+import 'package:my_sweet_home/app/update/update_dialog.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 

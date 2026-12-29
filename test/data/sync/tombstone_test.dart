@@ -4,6 +4,7 @@ import 'package:my_sweet_home/core/sync/domain/column_version.dart';
 import 'package:my_sweet_home/core/sync/domain/hlc.dart';
 import 'package:my_sweet_home/core/sync/domain/version_vector.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_capture.dart';

@@ -10,7 +10,7 @@ import 'package:my_sweet_home/features/backup/data/drift_backup_service.dart';
 import 'package:my_sweet_home/features/backup/domain/backup_service.dart';
 import 'package:my_sweet_home/features/backup/presentation/encrypted_backup_dialog.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/date_range.dart';
+import 'package:my_sweet_home/core/time/date_range.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/category_repository.dart';

@@ -4,7 +4,7 @@ import 'package:my_sweet_home/core/id/deterministic_id.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/recurrence/recurrence_rule.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart' hide Task, Category;
 import 'package:my_sweet_home/features/bills/data/repositories/drift_bill_payment_repository.dart';
 import 'package:my_sweet_home/features/bills/data/repositories/drift_bill_repository.dart';

@@ -10,7 +10,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/update/app_update_port.dart';
-import 'package:my_sweet_home/core/update/app_update_providers.dart';
+import 'package:my_sweet_home/app/update/app_update_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' hide ShoppingList;
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
