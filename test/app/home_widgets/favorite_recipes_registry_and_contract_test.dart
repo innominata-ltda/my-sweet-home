@@ -17,7 +17,7 @@ import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' show AppDatabase;
 import 'package:my_sweet_home/features/recipes/data/recipe_repository_provider.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/recipe.dart';
-import 'package:my_sweet_home/features/recipes/presentation/recipe_containers.dart';
+import 'package:my_sweet_home/app/containers/recipe_containers.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_home_widget_port.dart';
