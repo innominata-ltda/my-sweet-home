@@ -6,7 +6,9 @@ import 'package:my_sweet_home/data/database/database.dart'
     hide ChecklistItem, ShoppingList;
 import 'package:my_sweet_home/features/extras/data/checklist_repository_provider.dart';
 import 'package:my_sweet_home/features/extras/data/repositories/drift_checklist_repository.dart';
-import 'package:my_sweet_home/features/extras/data/repositories/fake_checklist_repository.dart';
+
+import '../../fakes/fake_checklist_repository.dart';
+
 import 'package:my_sweet_home/features/extras/domain/models/checklist_item.dart';
 import 'package:my_sweet_home/features/extras/domain/usecases/convert_checklist_to_shopping_list_usecase.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_screen.dart';

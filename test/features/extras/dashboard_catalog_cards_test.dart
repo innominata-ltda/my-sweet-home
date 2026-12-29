@@ -8,8 +8,10 @@ import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
-import 'package:my_sweet_home/features/extras/data/repositories/fake_checklist_repository.dart';
-import 'package:my_sweet_home/features/extras/data/repositories/fake_savings_goal_repository.dart';
+
+import '../../fakes/fake_checklist_repository.dart';
+import '../../fakes/fake_savings_goal_repository.dart';
+
 import 'package:my_sweet_home/features/extras/presentation/checklist_dashboard_card.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_providers.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_dashboard_card.dart';
