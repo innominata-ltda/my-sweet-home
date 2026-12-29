@@ -85,6 +85,18 @@ abstract class Clock {
       },
     );
 
+    test('lib/ contains zero fake_*.dart files', () {
+      final fakesInLib = _findDartFiles('lib')
+          .where((f) => f.uri.pathSegments.last.startsWith('fake_'))
+          .map((f) => f.path)
+          .toList();
+      expect(
+        fakesInLib,
+        isEmpty,
+        reason: 'Test fakes belong in test/fakes/:\n${fakesInLib.join('\n')}',
+      );
+    });
+
     test('fake_clock.dart cobre Clock (Port bem-conhecido)', () {
       // Well-known ports from 004-testing §3 that already have fakes:
       final knownFakes = Directory('test/fakes').existsSync()

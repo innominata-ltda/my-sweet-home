@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import '../../../fakes/fake_mascot_repository.dart';
+
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot.dart';
 
 void main() {

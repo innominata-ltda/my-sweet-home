@@ -8,7 +8,9 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/data/repositories/drift_mascot_repository.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import '../../../fakes/fake_mascot_repository.dart';
+
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/presentation/controllers/mascot_controller.dart';
 import 'package:my_sweet_home/features/mascot/presentation/controllers/mascot_customization_state.dart';

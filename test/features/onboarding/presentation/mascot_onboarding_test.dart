@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import '../../../fakes/fake_mascot_repository.dart';
+
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/presentation/widgets/mascot_widget.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_page.dart';

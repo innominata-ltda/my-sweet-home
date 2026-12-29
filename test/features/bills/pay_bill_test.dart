@@ -16,7 +16,7 @@ import '../../fakes/fake_clock.dart';
 import '../../fakes/recording_scheduler.dart';
 import '../../fakes/sequential_id_generator.dart';
 
-import 'package:my_sweet_home/features/expenses/data/repositories/fake_expense_repository.dart';
+import '../../fakes/fake_expense_repository.dart';
 
 void main() {
   group('PayBillUseCase', () {

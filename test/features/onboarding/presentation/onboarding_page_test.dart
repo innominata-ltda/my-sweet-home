@@ -8,7 +8,9 @@ import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
 import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_providers.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import '../../../fakes/fake_mascot_repository.dart';
+
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_page.dart';
 
 import '../../../../test/fakes/fake_dashboard_layout_repository.dart';
