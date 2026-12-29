@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/money/money.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart' as db_pkg;
 import 'package:my_sweet_home/design_system/components/app_money_field.dart';

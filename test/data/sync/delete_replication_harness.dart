@@ -4,7 +4,6 @@ import 'package:drift/drift.dart';
 import 'package:my_sweet_home/core/config/security_limits.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';

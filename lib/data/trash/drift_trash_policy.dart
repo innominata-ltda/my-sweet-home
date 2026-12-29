@@ -14,11 +14,7 @@ final class DriftTrashPolicy implements TrashPolicy {
   final AppDatabase db;
   final Clock clock;
 
-  static const Set<String> _supportedTables = {
-    'purchases',
-    'expenses',
-    'tasks',
-  };
+  static const Set<String> supportedTables = {'purchases', 'expenses', 'tasks'};
 
   @override
   Duration get undoWindow => const Duration(seconds: 5);
@@ -32,7 +28,7 @@ final class DriftTrashPolicy implements TrashPolicy {
     String id,
   ) async {
     final normalizedTable = table.trim().toLowerCase();
-    if (!_supportedTables.contains(normalizedTable)) {
+    if (!supportedTables.contains(normalizedTable)) {
       return Err(
         StorageFailure(detail: 'Table "$table" does not support soft delete'),
       );
@@ -126,8 +122,9 @@ final class DriftTrashPolicy implements TrashPolicy {
   @override
   @override
   Future<Result<void, Failure>> restore(TrashTicket ticket) =>
-      restoreTrashTicket(db, ticket);
+      restoreTrashTicket(db, ticket, supportedTables);
 
   @override
-  Future<Result<int, Failure>> sweepExpired() => sweepExpiredTrash(db, clock);
+  Future<Result<int, Failure>> sweepExpired() =>
+      sweepExpiredTrash(db, clock, retention);
 }

@@ -6,9 +6,10 @@ import 'package:my_sweet_home/data/database/database.dart';
 Future<Result<void, Failure>> restoreTrashTicket(
   AppDatabase db,
   TrashTicket ticket,
+  Set<String> supportedTables,
 ) async {
   final normalizedTable = ticket.table.trim().toLowerCase();
-  if (!_supportedTables.contains(normalizedTable)) {
+  if (!supportedTables.contains(normalizedTable)) {
     return Err(
       StorageFailure(
         detail: 'Table "${ticket.table}" does not support soft delete',

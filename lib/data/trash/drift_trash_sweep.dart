@@ -7,6 +7,7 @@ import 'package:my_sweet_home/data/database/database.dart';
 Future<Result<int, Failure>> sweepExpiredTrash(
   AppDatabase db,
   Clock clock,
+  Duration retention,
 ) async {
   try {
     final touchedTables = <String>{};

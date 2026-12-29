@@ -14,7 +14,6 @@ import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/recurrence/materializer.dart';
 import 'package:my_sweet_home/data/settings/drift_settings_repository.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/database/database_vault.dart';
