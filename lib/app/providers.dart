@@ -1,9 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:my_sweet_home/core/id/id_generator.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/storage/cloud_storage_port.dart';
-import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/adapters/secure_database_key_store.dart';
@@ -15,12 +14,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 final databaseProvider = Provider<AppDatabase>((ref) {
   throw UnimplementedError();
 });
-
-final clockProvider = Provider<Clock>((ref) => const SystemClock());
-
-final idGeneratorProvider = Provider<IdGenerator>(
-  (ref) => const UuidV7Generator(),
-);
 
 final trashPolicyProvider = Provider<TrashPolicy>((ref) {
   return DriftTrashPolicy(
