@@ -9,7 +9,7 @@ import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/ocr/data/ocr_data_providers.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/presentation/providers/product_list_provider.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/current_month_provider.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard_provider.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/expense_list_provider.dart';

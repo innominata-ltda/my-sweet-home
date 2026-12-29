@@ -4,7 +4,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard_provider.dart';
 

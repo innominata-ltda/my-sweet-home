@@ -8,7 +8,7 @@ import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/reminder_planner.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 abstract interface class PayBillUseCase {
   Future<Result<BillPayment, Failure>> call(

@@ -5,7 +5,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/current_month_provider.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard_provider.dart';
 

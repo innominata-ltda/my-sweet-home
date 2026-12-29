@@ -12,7 +12,7 @@ import 'package:my_sweet_home/features/bills/domain/bill_materializer.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/domain/due_date_policy.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 void main() {
   late AppDatabase db;

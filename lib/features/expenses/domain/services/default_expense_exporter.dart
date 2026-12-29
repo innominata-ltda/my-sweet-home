@@ -10,7 +10,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/date_range.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/category_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/services/expense_exporter.dart';

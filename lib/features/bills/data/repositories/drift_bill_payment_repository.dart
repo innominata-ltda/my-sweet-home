@@ -5,7 +5,7 @@ import 'package:my_sweet_home/data/database/database.dart' as db;
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 class DriftBillPaymentRepository implements BillPaymentRepository {
   final db.AppDatabase _db;

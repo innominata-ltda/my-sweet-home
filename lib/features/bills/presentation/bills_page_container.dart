@@ -20,7 +20,7 @@ import 'package:my_sweet_home/features/bills/presentation/bill_history_controlle
 import 'package:my_sweet_home/features/bills/presentation/bill_history_screen.dart';
 import 'package:my_sweet_home/features/bills/presentation/create_bill_dialog.dart';
 import 'package:my_sweet_home/core/notifications/notification_providers.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_materializer.dart';
 import 'package:my_sweet_home/features/bills/domain/pay_bill_use_case.dart';

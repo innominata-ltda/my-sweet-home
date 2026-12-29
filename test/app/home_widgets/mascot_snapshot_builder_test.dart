@@ -3,7 +3,7 @@ import 'package:my_sweet_home/app/home_widgets/builders/mascot_snapshot_builder.
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 
 import 'mascot_test_helpers.dart';

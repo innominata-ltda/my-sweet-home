@@ -3,7 +3,7 @@ import 'package:my_sweet_home/app/home_widgets/builders/due_bills_snapshot_build
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 import 'due_bills_test_helpers.dart';
 

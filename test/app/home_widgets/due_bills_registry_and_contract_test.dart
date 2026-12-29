@@ -16,7 +16,7 @@ import 'package:my_sweet_home/core/settings/settings_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' show AppDatabase;
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_home_widget_port.dart';
