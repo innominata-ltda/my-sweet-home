@@ -354,8 +354,6 @@ const _legacyCrossFeaturePresentationDataAllowlist = <String>{
   'lib/features/recipes/presentation/recipe_providers.dart->shopping',
   'lib/features/shopping/presentation/providers/shopping_providers.dart->prices',
   'lib/features/shopping/presentation/providers/shopping_providers.dart->products',
-  'lib/features/stock/presentation/stock_screen.dart->products',
-  'lib/features/stock/presentation/stock_screen.dart->shopping',
 };
 
 List<String> _findCrossFeaturePresentationDataImports({

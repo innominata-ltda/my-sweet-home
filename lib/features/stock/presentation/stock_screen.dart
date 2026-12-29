@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/components/app_button.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
@@ -11,14 +11,23 @@ import 'package:my_sweet_home/design_system/components/app_scaffold.dart';
 import 'package:my_sweet_home/design_system/components/app_text_field.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
-import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
-import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/presentation/providers/product_detail_provider.dart';
-import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
-import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
-import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 
 import 'package:my_sweet_home/features/stock/presentation/stock_providers.dart';
+
+/// Resolves or creates a product ID for a newly entered stock item name.
+typedef ResolveStockProductId = Future<String> Function({
+  required String name,
+  required Unit unit,
+});
+
+/// Adds a stock item to the default shopping list and returns the list name.
+typedef AddStockItemToListCallback = Future<Result<String, Failure>> Function({
+  required String productId,
+  required String displayName,
+  required Unit unit,
+  required String defaultListName,
+});
 
 String _unitLabel(AppLocalizations l10n, Unit unit) => switch (unit) {
   Unit.un => l10n.stockUnitUn,
@@ -30,7 +39,14 @@ String _unitLabel(AppLocalizations l10n, Unit unit) => switch (unit) {
 };
 
 class StockScreen extends ConsumerStatefulWidget {
-  const StockScreen({super.key});
+  const StockScreen({
+    super.key,
+    this.onResolveOrCreateProductId,
+    this.onAddToShoppingList,
+  });
+
+  final ResolveStockProductId? onResolveOrCreateProductId;
+  final AddStockItemToListCallback? onAddToShoppingList;
 
   @override
   ConsumerState<StockScreen> createState() => _StockScreenState();
@@ -103,29 +119,14 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                     final name = _productNameController.text.trim();
                     final qtyVal = int.tryParse(_quantityController.text) ?? 1;
                     if (name.isNotEmpty) {
-                      final productRepo = ref.read(productRepositoryProvider);
-                      final searchRes = await productRepo.search(name);
-                      final existing = searchRes.valueOrNull
-                          ?.where(
-                            (p) =>
-                                p.canonicalName.toLowerCase() ==
-                                name.toLowerCase(),
-                          )
-                          .firstOrNull;
-
-                      final String productId;
-                      if (existing != null) {
-                        productId = existing.id;
-                      } else {
-                        final created = await productRepo.create(
-                          NewProduct(
-                            canonicalName: name,
-                            categoryId: 'cat_food',
-                            defaultUnit: _selectedUnit,
-                          ),
-                        );
-                        productId = created.valueOrNull?.id ?? name;
-                      }
+                      final resolveProductId =
+                          widget.onResolveOrCreateProductId;
+                      final String productId = resolveProductId != null
+                          ? await resolveProductId(
+                              name: name,
+                              unit: _selectedUnit,
+                            )
+                          : name;
 
                       final quantity = Quantity(qtyVal * 1000, _selectedUnit);
                       await ref
@@ -180,27 +181,19 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     Unit unit,
   ) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    try {
-      final now = ref.read(clockProvider).nowUtc();
-      final repo = ref.read(shoppingListRepositoryProvider);
-      final listRes = await repo.getById('default');
-      final currentList =
-          listRes.valueOrNull ??
-          ShoppingList(
-            id: 'default',
-            name: l10n.stockDefaultShoppingList,
-            items: const [],
-            createdAt: now,
-          );
-      final newItem = ShoppingItem(
-        id: 'stock-${now.microsecondsSinceEpoch}',
-        rawText: '1 $displayName',
-        parsedName: displayName,
-        parsedQuantity: Quantity(1000, unit),
-        productId: productId,
+    final addToList = widget.onAddToShoppingList;
+    if (addToList == null) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.stockAddToListError)),
       );
-      final saveRes = await repo.save(
-        currentList.copyWith(items: [...currentList.items, newItem]),
+      return;
+    }
+    try {
+      final saveRes = await addToList(
+        productId: productId,
+        displayName: displayName,
+        unit: unit,
+        defaultListName: l10n.stockDefaultShoppingList,
       );
       if (!context.mounted) return;
       if (saveRes.isErr) {
@@ -211,7 +204,9 @@ class _StockScreenState extends ConsumerState<StockScreen> {
       }
       messenger?.showSnackBar(
         SnackBar(
-          content: Text(l10n.stockAddedToList(displayName, currentList.name)),
+          content: Text(
+            l10n.stockAddedToList(displayName, saveRes.valueOrNull!),
+          ),
         ),
       );
     } catch (_) {

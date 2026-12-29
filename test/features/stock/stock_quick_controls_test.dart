@@ -10,7 +10,7 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
 import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/products/presentation/providers/product_detail_provider.dart';
-import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
+import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
 
@@ -65,7 +65,6 @@ Widget _wrap({
     overrides: [
       clockProvider.overrideWithValue(_FixedClock(DateTime.utc(2026, 12, 28))),
       stockRepositoryProvider.overrideWithValue(stockRepo),
-      shoppingListRepositoryProvider.overrideWithValue(shoppingRepo),
       productDetailProvider('p1').overrideWith((_) async => null),
     ],
     child: MaterialApp(
@@ -77,7 +76,42 @@ Widget _wrap({
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const StockScreen(),
+      home: StockScreen(
+        onAddToShoppingList:
+            ({
+              required productId,
+              required displayName,
+              required unit,
+              required defaultListName,
+            }) async {
+              final now = DateTime.utc(2026, 12, 28);
+              final list =
+                  (await shoppingRepo.getById('default')).valueOrNull ??
+                  ShoppingList(
+                    id: 'default',
+                    name: defaultListName,
+                    items: const [],
+                    createdAt: now,
+                  );
+              final saveRes = await shoppingRepo.save(
+                list.copyWith(
+                  items: [
+                    ...list.items,
+                    ShoppingItem(
+                      id: 'stock-${now.microsecondsSinceEpoch}',
+                      rawText: '1 $displayName',
+                      parsedName: displayName,
+                      parsedQuantity: Quantity(1000, unit),
+                      productId: productId,
+                    ),
+                  ],
+                ),
+              );
+              return saveRes.isErr
+                  ? Err(saveRes.failureOrNull!)
+                  : Ok(list.name);
+            },
+      ),
     ),
   );
 }

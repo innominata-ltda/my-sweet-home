@@ -20,6 +20,8 @@ import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_provid
 import 'package:my_sweet_home/features/extras/presentation/global_search_controller.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_providers.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
+import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
+import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
@@ -243,7 +245,31 @@ void main() {
           routes: [
             GoRoute(
               path: '/estoque',
-              builder: (context, state) => const StockScreen(),
+              builder: (context, state) => Consumer(
+                builder: (context, ref, _) => StockScreen(
+                  onResolveOrCreateProductId:
+                      ({required name, required unit}) async {
+                        final productRepo = ref.read(productRepositoryProvider);
+                        final searchRes = await productRepo.search(name);
+                        final existing = searchRes.valueOrNull
+                            ?.where(
+                              (p) =>
+                                  p.canonicalName.toLowerCase() ==
+                                  name.toLowerCase(),
+                            )
+                            .firstOrNull;
+                        if (existing != null) return existing.id;
+                        final created = await productRepo.create(
+                          NewProduct(
+                            canonicalName: name,
+                            categoryId: 'cat_food',
+                            defaultUnit: unit,
+                          ),
+                        );
+                        return created.valueOrNull?.id ?? name;
+                      },
+                ),
+              ),
             ),
           ],
         );
