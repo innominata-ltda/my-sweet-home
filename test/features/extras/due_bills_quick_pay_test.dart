@@ -8,8 +8,8 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/extras/presentation/due_bills_widget.dart';
-import 'package:my_sweet_home/features/extras/presentation/due_bills_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget_controller.dart';
 
 import '../../fakes/fake_bill_payment_repository.dart';
 import '../../fakes/fake_bill_repository.dart';

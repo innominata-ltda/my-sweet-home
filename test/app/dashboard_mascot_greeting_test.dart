@@ -11,9 +11,9 @@ import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
-import 'package:my_sweet_home/features/extras/presentation/due_bills_widget_controller.dart';
-import 'package:my_sweet_home/features/extras/presentation/month_balance_widget_controller.dart';
-import 'package:my_sweet_home/features/extras/presentation/today_tasks_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/month_balance_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/today_tasks_widget_controller.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 
 Widget _wrap(Widget child) => MaterialApp(

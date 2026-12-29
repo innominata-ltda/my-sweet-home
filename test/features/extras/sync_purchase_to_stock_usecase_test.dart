@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_consumption_estimate.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_repository.dart';
-import 'package:my_sweet_home/features/extras/domain/sync_purchase_to_stock_usecase.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_consumption_estimate.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_repository.dart';
+import 'package:my_sweet_home/features/stock/domain/sync_purchase_to_stock_usecase.dart';
 
 class _FakeStockRepo implements StockRepository {
   final Map<String, StockItem> byProduct = {};

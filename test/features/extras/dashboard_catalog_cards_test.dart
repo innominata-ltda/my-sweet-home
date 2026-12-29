@@ -12,13 +12,13 @@ import 'package:my_sweet_home/features/expenses/domain/repositories/month_summar
 import '../../fakes/fake_checklist_repository.dart';
 import '../../fakes/fake_savings_goal_repository.dart';
 
-import 'package:my_sweet_home/features/extras/presentation/checklist_dashboard_card.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/checklist_dashboard_card.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_providers.dart';
-import 'package:my_sweet_home/features/extras/presentation/economy_dashboard_card.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/economy_dashboard_card.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_providers.dart';
-import 'package:my_sweet_home/features/extras/presentation/recipes_dashboard_card.dart';
-import 'package:my_sweet_home/features/extras/presentation/stock_dashboard_card.dart';
-import 'package:my_sweet_home/features/extras/presentation/stock_providers.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/recipes_dashboard_card.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/stock_dashboard_card.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_providers.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/ingredient.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/recipe.dart';
 
