@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/id/deterministic_id.dart';
 import 'package:my_sweet_home/core/recurrence/recurrence_rule.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';

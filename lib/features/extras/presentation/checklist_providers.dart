@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/extras/data/checklist_repository_provider.dart';
 import 'package:my_sweet_home/features/extras/domain/models/checklist_item.dart';

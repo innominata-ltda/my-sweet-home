@@ -5,7 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
 import 'package:my_sweet_home/features/tasks/domain/repositories.dart';

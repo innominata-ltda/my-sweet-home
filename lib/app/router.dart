@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 
 import 'package:my_sweet_home/app/dashboard_screen.dart';
 import 'package:my_sweet_home/app/main_shell_page.dart';
