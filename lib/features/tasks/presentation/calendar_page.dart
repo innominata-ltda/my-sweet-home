@@ -16,6 +16,7 @@ import 'package:my_sweet_home/features/tasks/presentation/week_view.dart';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/app/settings/settings_providers.dart';

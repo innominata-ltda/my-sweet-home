@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/features/bills/data/adapters/battery_optimization_adapter.dart';
 import 'package:my_sweet_home/features/bills/data/adapters/battery_warning_storage_adapter.dart';
 import 'package:my_sweet_home/features/bills/data/drift_bills_preferences.dart';

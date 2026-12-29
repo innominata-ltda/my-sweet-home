@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/features/extras/data/drift_stock_repository.dart';
 import 'package:my_sweet_home/features/extras/domain/stock_repository.dart';
 

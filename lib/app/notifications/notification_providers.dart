@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/notifications/adapters/exact_alarm_permission_adapter.dart';
 import 'package:my_sweet_home/core/notifications/household_sync_notification_coordinator.dart';
 import 'package:my_sweet_home/core/notifications/local_notification_scheduler.dart';

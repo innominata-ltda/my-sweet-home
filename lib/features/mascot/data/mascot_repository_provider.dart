@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/features/mascot/data/repositories/drift_mascot_repository.dart';
 import 'package:my_sweet_home/features/mascot/data/resolvers/mascot_asset_resolver_impl.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
