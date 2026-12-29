@@ -26,6 +26,12 @@ import 'package:my_sweet_home/features/extras/presentation/economy_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_screen.dart';
 import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
 import 'package:my_sweet_home/features/stock/domain/sync_purchase_to_stock_usecase.dart';
+import 'package:my_sweet_home/core/quantity/quantity.dart';
+import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
+import 'package:my_sweet_home/features/products/domain/product.dart';
+import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
+import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
 import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
@@ -371,7 +377,62 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/estoque',
-        builder: (context, state) => const StockScreen(),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => StockScreen(
+            onResolveOrCreateProductId: ({required name, required unit}) async {
+              final productRepo = ref.read(productRepositoryProvider);
+              final searchRes = await productRepo.search(name);
+              final existing = searchRes.valueOrNull
+                  ?.where(
+                    (p) => p.canonicalName.toLowerCase() == name.toLowerCase(),
+                  )
+                  .firstOrNull;
+              if (existing != null) return existing.id;
+              final created = await productRepo.create(
+                NewProduct(
+                  canonicalName: name,
+                  categoryId: 'cat_food',
+                  defaultUnit: unit,
+                ),
+              );
+              return created.valueOrNull?.id ?? name;
+            },
+            onAddToShoppingList:
+                ({
+                  required productId,
+                  required displayName,
+                  required unit,
+                  required defaultListName,
+                }) async {
+                  final now = ref.read(clockProvider).nowUtc();
+                  final repo = ref.read(shoppingListRepositoryProvider);
+                  final listRes = await repo.getById('default');
+                  final currentList =
+                      listRes.valueOrNull ??
+                      ShoppingList(
+                        id: 'default',
+                        name: defaultListName,
+                        items: const [],
+                        createdAt: now,
+                      );
+                  final newItem = ShoppingItem(
+                    id: 'stock-${now.microsecondsSinceEpoch}',
+                    rawText: '1 $displayName',
+                    parsedName: displayName,
+                    parsedQuantity: Quantity(1000, unit),
+                    productId: productId,
+                  );
+                  final saveRes = await repo.save(
+                    currentList.copyWith(
+                      items: [...currentList.items, newItem],
+                    ),
+                  );
+                  return saveRes.isErr
+                      ? Err(saveRes.failureOrNull!)
+                      : Ok(currentList.name);
+                },
+          ),
+        ),
       ),
       GoRoute(
         path: '/busca',
