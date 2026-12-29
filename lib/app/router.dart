@@ -37,13 +37,13 @@ import 'package:my_sweet_home/features/prices/presentation/purchase_registration
 import 'package:my_sweet_home/features/prices/presentation/providers/purchase_registration_state.dart';
 import 'package:my_sweet_home/features/prices/presentation/price_history_page.dart';
 
-import 'package:my_sweet_home/features/bills/presentation/bills_page_container.dart';
+import 'package:my_sweet_home/app/containers/bills_page_container.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
 import 'package:my_sweet_home/features/expenses/presentation/quick_add_expense_container.dart';
 
 import 'package:my_sweet_home/features/backup/presentation/export_backup_screen.dart';
-import 'package:my_sweet_home/features/recipes/presentation/recipe_containers.dart';
-import 'package:my_sweet_home/features/ocr/presentation/ocr_review_container.dart';
+import 'package:my_sweet_home/app/containers/recipe_containers.dart';
+import 'package:my_sweet_home/app/containers/ocr_review_container.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_benchmark_page.dart';
 import 'package:my_sweet_home/features/expenses/presentation/budget_screen.dart';
 import 'package:my_sweet_home/features/prices/presentation/purchases_history_screen.dart';
