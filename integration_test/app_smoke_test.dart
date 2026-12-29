@@ -11,7 +11,7 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/seed_loader.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
-import 'package:my_sweet_home/features/bills/presentation/bills_page_container.dart';
+import 'package:my_sweet_home/app/containers/bills_page_container.dart';
 import 'package:my_sweet_home/features/expenses/presentation/expenses_screen.dart';
 import 'package:my_sweet_home/features/settings/presentation/settings_page.dart';
 import 'package:my_sweet_home/features/shopping/presentation/shopping_list_screen.dart';
@@ -39,46 +39,54 @@ void main() {
       final nowStr = now.toIso8601String();
 
       // 1. Real expense in current month (R$ 10,00)
-      await db.into(db.expenses).insert(
-        ExpensesCompanion.insert(
-          id: 'exp_smoke_1',
-          amountCents: 1000,
-          occurredOn: nowStr,
-          createdAt: drift.Value(nowStr),
-          updatedAt: drift.Value(nowStr),
-        ),
-      );
+      await db
+          .into(db.expenses)
+          .insert(
+            ExpensesCompanion.insert(
+              id: 'exp_smoke_1',
+              amountCents: 1000,
+              occurredOn: nowStr,
+              createdAt: drift.Value(nowStr),
+              updatedAt: drift.Value(nowStr),
+            ),
+          );
 
       // 2. Tarefa do dia com dueAt preenchido
-      await db.into(db.tasks).insert(
-        TasksCompanion.insert(
-          id: 'task_smoke_1',
-          title: 'Smoke Test Task',
-          dueAt: drift.Value(nowStr),
-          isCompleted: const drift.Value(false),
-          createdAt: drift.Value(nowStr),
-          updatedAt: drift.Value(nowStr),
-        ),
-      );
+      await db
+          .into(db.tasks)
+          .insert(
+            TasksCompanion.insert(
+              id: 'task_smoke_1',
+              title: 'Smoke Test Task',
+              dueAt: drift.Value(nowStr),
+              isCompleted: const drift.Value(false),
+              createdAt: drift.Value(nowStr),
+              updatedAt: drift.Value(nowStr),
+            ),
+          );
 
       // 3. Conta e pagamento a vencer hoje
-      await db.into(db.bills).insert(
-        BillsCompanion.insert(
-          id: 'bill_smoke_1',
-          title: 'Smoke Test Bill',
-          amountCents: const drift.Value(5000),
-          isAmountVariable: false,
-          dueDay: now.day,
-        ),
-      );
-      await db.into(db.billPayments).insert(
-        BillPaymentsCompanion.insert(
-          id: 'payment_smoke_1',
-          billId: const drift.Value('bill_smoke_1'),
-          dueOn: nowStr,
-          status: 'pending',
-        ),
-      );
+      await db
+          .into(db.bills)
+          .insert(
+            BillsCompanion.insert(
+              id: 'bill_smoke_1',
+              title: 'Smoke Test Bill',
+              amountCents: const drift.Value(5000),
+              isAmountVariable: false,
+              dueDay: now.day,
+            ),
+          );
+      await db
+          .into(db.billPayments)
+          .insert(
+            BillPaymentsCompanion.insert(
+              id: 'payment_smoke_1',
+              billId: const drift.Value('bill_smoke_1'),
+              dueOn: nowStr,
+              status: 'pending',
+            ),
+          );
 
       // Primeiro boot do app
       await tester.pumpWidget(
@@ -110,7 +118,10 @@ void main() {
       expect(find.text('Smoke Test Task'), findsOneWidget);
 
       // Active list (ShoppingListWidget Card)
-      expect(find.byKey(const Key('shopping_list_widget_card')), findsOneWidget);
+      expect(
+        find.byKey(const Key('shopping_list_widget_card')),
+        findsOneWidget,
+      );
 
       // --- 2. Shell tab navigation ---
       // Expenses tab
@@ -151,7 +162,9 @@ void main() {
       if (backButton.evaluate().isNotEmpty) {
         await tester.tap(backButton);
       } else {
-        final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+        final navigator = tester.state<NavigatorState>(
+          find.byType(Navigator).last,
+        );
         navigator.pop();
       }
       await tester.pumpAndSettle();

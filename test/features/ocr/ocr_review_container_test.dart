@@ -10,7 +10,7 @@ import 'package:my_sweet_home/features/ocr/domain/models/ocr_document.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_draft.dart';
 import 'package:my_sweet_home/features/ocr/domain/ports/text_recognizer_port.dart';
 import 'package:my_sweet_home/features/ocr/domain/save_receipt_use_case.dart';
-import 'package:my_sweet_home/features/ocr/presentation/ocr_review_container.dart';
+import 'package:my_sweet_home/app/containers/ocr_review_container.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_review_screen.dart';
 import 'package:my_sweet_home/features/ocr/data/ocr_data_providers.dart';
 import 'package:my_sweet_home/features/prices/domain/purchase/purchase.dart';

@@ -10,7 +10,7 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/seed_loader.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
-import 'package:my_sweet_home/features/bills/presentation/bills_page_container.dart';
+import 'package:my_sweet_home/app/containers/bills_page_container.dart';
 import 'package:my_sweet_home/features/expenses/presentation/expenses_screen.dart';
 import 'package:my_sweet_home/features/settings/presentation/settings_page.dart';
 import 'package:my_sweet_home/features/shopping/presentation/shopping_list_screen.dart';
