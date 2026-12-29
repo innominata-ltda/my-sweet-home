@@ -10,7 +10,7 @@ import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_scaffold.dart';
 import 'package:my_sweet_home/design_system/components/app_text_field.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/presentation/providers/product_detail_provider.dart';
@@ -18,7 +18,7 @@ import 'package:my_sweet_home/features/shopping/data/shopping_repository_provide
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 
-import 'stock_providers.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_providers.dart';
 
 String _unitLabel(AppLocalizations l10n, Unit unit) => switch (unit) {
   Unit.un => l10n.stockUnitUn,

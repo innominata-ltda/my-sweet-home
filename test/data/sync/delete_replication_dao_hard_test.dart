@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/data/database/database.dart';
-import 'package:my_sweet_home/features/extras/data/drift_stock_repository.dart';
+import 'package:my_sweet_home/features/stock/data/drift_stock_repository.dart';
 import 'package:my_sweet_home/features/extras/data/repositories/drift_checklist_repository.dart';
 import 'package:my_sweet_home/features/shopping/data/drift_shopping_list_repository.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart'

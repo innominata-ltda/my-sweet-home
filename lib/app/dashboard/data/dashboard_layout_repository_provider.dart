@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/data/drift_dashboard_layout_repository.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout_repository.dart';
+import 'package:my_sweet_home/app/dashboard/data/drift_dashboard_layout_repository.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout_repository.dart';
 
 class _InMemoryDashboardLayoutRepository implements DashboardLayoutRepository {
   DashboardLayoutConfig _config = const DashboardLayoutConfig(

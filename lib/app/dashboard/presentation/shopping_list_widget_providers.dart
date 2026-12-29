@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
-import 'package:my_sweet_home/features/extras/presentation/shopping_list_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/shopping_list_widget_controller.dart';
 
 final shoppingListWidgetControllerProvider =
     Provider.family<ShoppingListWidgetController, ShoppingListWidgetParams>((

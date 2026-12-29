@@ -1,9 +1,9 @@
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_consumption_estimate.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_repository.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_consumption_estimate.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_repository.dart';
 
 class FakeStockRepository implements StockRepository {
   FakeStockRepository([Clock? clock]) : _clock = clock ?? SystemClock();

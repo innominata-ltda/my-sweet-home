@@ -2,8 +2,8 @@ library;
 
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_consumption_estimate.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_consumption_estimate.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
 
 /// Contract of the household stock repository (RF-101, RN-251).
 abstract interface class StockRepository {

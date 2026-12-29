@@ -7,7 +7,7 @@ import 'package:my_sweet_home/design_system/components/app_undo_snack_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
-import 'package:my_sweet_home/features/extras/presentation/due_bills_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget_controller.dart';
 
 /// Widget de contas a vencer para a tela inicial / dashboard (RF-102, RN-253, CA-3.1, CA-3.2, CA-110.6, RN-284).
 class DueBillsWidget extends StatelessWidget {

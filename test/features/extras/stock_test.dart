@@ -9,12 +9,12 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart' hide StockItem;
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
-import 'package:my_sweet_home/features/extras/data/drift_stock_repository.dart';
-import 'package:my_sweet_home/features/extras/data/stock_repository_provider.dart';
+import 'package:my_sweet_home/features/stock/data/drift_stock_repository.dart';
+import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
 import 'package:my_sweet_home/features/extras/domain/models/savings_goal.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_consumption_estimate.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
-import 'package:my_sweet_home/features/extras/presentation/stock_screen.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_consumption_estimate.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_stock_repository.dart';

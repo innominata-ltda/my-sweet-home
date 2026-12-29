@@ -1,6 +1,6 @@
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_repository.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_repository.dart';
 
 /// A purchased product quantity eligible for syncing into pantry stock.
 final class PurchasedStockDelta {

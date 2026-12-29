@@ -5,7 +5,7 @@ import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
-import 'package:my_sweet_home/features/extras/presentation/stock_providers.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_providers.dart';
 
 /// Dashboard card for Household Stock module (RF-102, RF-105, RN-370, CA-3.5).
 class StockDashboardCard extends ConsumerWidget {

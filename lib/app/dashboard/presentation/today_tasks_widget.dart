@@ -6,7 +6,7 @@ import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/cute_checkbox.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
-import 'package:my_sweet_home/features/extras/presentation/today_tasks_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/today_tasks_widget_controller.dart';
 
 /// Widget de tarefas do dia para a tela inicial / dashboard (RF-102, CA-110.6, RN-284).
 class TodayTasksWidget extends StatelessWidget {
