@@ -1,34 +1,13 @@
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/features/ocr/domain/column_detector.dart';
+import 'package:my_sweet_home/features/ocr/domain/items_row_totals_classifier.dart';
+import 'package:my_sweet_home/features/ocr/domain/items_value_parsers.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/ocr_document.dart';
+import 'package:my_sweet_home/features/ocr/domain/column_detector.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_item_draft.dart';
+import 'package:my_sweet_home/features/ocr/domain/pending_item_builder.dart';
 
-/// Classification of quantity pattern match in a line.
-class _QtyMatch {
-  final Quantity quantity;
-  final Money unitPrice;
-  final Money? totalPrice;
-  final String textBefore;
-  final String textAfter;
-
-  const _QtyMatch({
-    required this.quantity,
-    required this.unitPrice,
-    this.totalPrice,
-    required this.textBefore,
-    required this.textAfter,
-  });
-}
-
-/// Extrai a lista de itens ([ReceiptItemDraft]) de um documento de OCR ([OcrDocument])
-/// ou de uma lista de linhas visuais ([OcrRow]).
-///
-/// Trata:
-/// - Simple or 2-line wrapped description (CA-2.2)
-/// - Items weighed by kg/g with fractional quantity (e.g. 0.734 KG X 39.90 -> R$ 29.29) (CA-2.3)
-/// - EAN/GTIN code and item number
-/// - Per-item confidence level (confidence < 0.6 yields `selected = false`, RN-195)
 final class ItemsParser {
   final ColumnDetector columnDetector;
 
@@ -46,7 +25,7 @@ final class ItemsParser {
     if (inputRows.isEmpty) return const [];
 
     final result = <ReceiptItemDraft>[];
-    _PendingItemBuilder? pending;
+    PendingItemBuilder? pending;
 
     for (var i = 0; i < inputRows.length; i++) {
       final row = inputRows[i];
@@ -85,7 +64,7 @@ final class ItemsParser {
       }
 
       // 1. Ignore footers and totals (saving pending item if it already has price)
-      if (_isFooterOrTotalsRow(lineText)) {
+      if (isFooterOrTotalsRow(lineText)) {
         if (pending != null && pending.hasPrice) {
           final item = pending.build();
           if (item != null) {
@@ -96,7 +75,7 @@ final class ItemsParser {
 
         // If items already extracted and reached closing/totals/payment/tax footer section,
         // stop reading items to prevent EFT vouchers or footers from turning into products.
-        if (result.isNotEmpty && _isEndOfItemsSection(lineText)) {
+        if (result.isNotEmpty && isEndOfItemsSection(lineText)) {
           break;
         }
         continue;
@@ -132,7 +111,7 @@ final class ItemsParser {
       final qtyMatch = _matchQuantityExpression(lineText);
 
       if (qtyMatch != null) {
-        pending ??= _PendingItemBuilder();
+        pending ??= PendingItemBuilder();
         pending.addQtyLine(row, qtyMatch);
 
         final item = pending.build();
@@ -144,10 +123,10 @@ final class ItemsParser {
       }
 
       // 4. Check if line has isolated price at end or right segment
-      final priceAtEnd = _extractPriceAtEnd(row);
+      final priceAtEnd = extractPriceAtEnd(row);
 
       if (priceAtEnd != null) {
-        pending ??= _PendingItemBuilder();
+        pending ??= PendingItemBuilder();
         pending.addDescriptionRowWithPrice(row, priceAtEnd);
 
         final item = pending.build();
@@ -159,7 +138,7 @@ final class ItemsParser {
       }
 
       // 5. Plain text line without price (could be line 1 of a 2-line item)
-      pending ??= _PendingItemBuilder();
+      pending ??= PendingItemBuilder();
       pending.addTextRow(row);
     }
 
@@ -217,7 +196,7 @@ final class ItemsParser {
       caseSensitive: false,
     ).firstMatch(text);
     if (dePorMatch != null) {
-      return _parseMoney(dePorMatch.group(1)!.replaceAll(' ', ''));
+      return parseMoney(dePorMatch.group(1)!.replaceAll(' ', ''));
     }
 
     final valLiqMatch = RegExp(
@@ -225,7 +204,7 @@ final class ItemsParser {
       caseSensitive: false,
     ).firstMatch(text.trim());
     if (valLiqMatch != null) {
-      return _parseMoney(valLiqMatch.group(1)!.replaceAll(' ', ''));
+      return parseMoney(valLiqMatch.group(1)!.replaceAll(' ', ''));
     }
     return null;
   }
@@ -333,7 +312,7 @@ final class ItemsParser {
     return false;
   }
 
-  _QtyMatch? _matchQuantityExpression(String rawText) {
+  QtyMatch? _matchQuantityExpression(String rawText) {
     // Pre-normalization of OCR merges:
     // - Two decimal prices stuck without space: "2,394.78" -> "2,39 4.78"
     // - "TUN" / "TUR" / "1N" / "1H" followed by price -> "1UN"
@@ -366,17 +345,17 @@ final class ItemsParser {
       final unitPriceStr = matchX.group(3)!;
       final totalPriceStr = matchX.group(4);
 
-      final unit = _parseUnit(unitStr);
-      final quantity = _parseQuantity(qtyStr, unit);
-      final unitPrice = _parseMoney(unitPriceStr) ?? Money.zero;
+      final unit = parseUnit(unitStr);
+      final quantity = parseQuantity(qtyStr, unit);
+      final unitPrice = parseMoney(unitPriceStr) ?? Money.zero;
       final totalPrice = totalPriceStr != null
-          ? _parseMoney(totalPriceStr)
+          ? parseMoney(totalPriceStr)
           : null;
 
       final textBefore = text.substring(0, matchX.start);
       final textAfter = text.substring(matchX.end);
 
-      return _QtyMatch(
+      return QtyMatch(
         quantity: quantity,
         unitPrice: unitPrice,
         totalPrice: totalPrice,
@@ -417,17 +396,17 @@ final class ItemsParser {
       final unitPriceStr = (matchNoX.group(3) ?? matchNoX.group(6))!;
       final totalPriceStr = isTwoPrices ? matchNoX.group(4) : null;
 
-      final unit = _parseUnit(unitStr);
-      final quantity = _parseQuantity(qtyStr, unit);
-      final unitPrice = _parseMoney(unitPriceStr) ?? Money.zero;
+      final unit = parseUnit(unitStr);
+      final quantity = parseQuantity(qtyStr, unit);
+      final unitPrice = parseMoney(unitPriceStr) ?? Money.zero;
       final totalPrice = totalPriceStr != null
-          ? _parseMoney(totalPriceStr)
+          ? parseMoney(totalPriceStr)
           : null;
 
       final textBefore = text.substring(0, matchNoX.start);
       final textAfter = text.substring(matchNoX.end);
 
-      return _QtyMatch(
+      return QtyMatch(
         quantity: quantity,
         unitPrice: unitPrice,
         totalPrice: totalPrice,
@@ -443,11 +422,11 @@ final class ItemsParser {
     );
     final matchTax = regTaxLine.firstMatch(text);
     if (matchTax != null) {
-      final unitPrice = _parseMoney(matchTax.group(1)!) ?? Money.zero;
+      final unitPrice = parseMoney(matchTax.group(1)!) ?? Money.zero;
       final totalPrice = matchTax.group(2) != null
-          ? _parseMoney(matchTax.group(2)!)
+          ? parseMoney(matchTax.group(2)!)
           : unitPrice;
-      return _QtyMatch(
+      return QtyMatch(
         quantity: const Quantity(1000, Unit.un),
         unitPrice: unitPrice,
         totalPrice: totalPrice,
@@ -458,4 +437,4 @@ final class ItemsParser {
 
     return null;
   }
-
+}
