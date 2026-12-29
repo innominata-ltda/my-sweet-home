@@ -3,7 +3,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
-import 'package:my_sweet_home/features/extras/presentation/month_balance_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/month_balance_widget_controller.dart';
 
 final monthBalanceWidgetControllerProvider =
     Provider.family<MonthBalanceWidgetController, MonthBalanceWidgetParams>((

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout_repository.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout_repository.dart';
 
 sealed class DashboardLayoutState {
   const DashboardLayoutState();

@@ -6,8 +6,8 @@ import 'package:my_sweet_home/design_system/theme/spacing.dart' hide Radius;
 import 'package:my_sweet_home/design_system/theme/spacing.dart'
     as app_spacing
     show Radius;
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_layout_controller.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_controller.dart';
 
 /// Modal bottom sheet for customizing order and visibility of Dashboard
 /// (RF-105, RN-372, RN-374, RN-376, A11Y-10, CA-3.3, CA-3.4, CA-3.6, CA-3.7).

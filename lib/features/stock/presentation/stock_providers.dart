@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/data/stock_repository_provider.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_consumption_estimate.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_repository.dart';
+import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_consumption_estimate.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_repository.dart';
 
 class StockState {
   const StockState({

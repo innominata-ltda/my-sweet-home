@@ -1,5 +1,5 @@
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
 
 /// Persistence port for customized Dashboard layout (RN-375).
 /// Fake required in `test/fakes/fake_dashboard_layout_repository.dart`.

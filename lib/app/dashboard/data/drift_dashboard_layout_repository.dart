@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/data/database/database.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout_repository.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout_repository.dart';
 
 /// Drift implementation of Dashboard layout persistence using transversal `settings` table (RN-375).
 class DriftDashboardLayoutRepository implements DashboardLayoutRepository {

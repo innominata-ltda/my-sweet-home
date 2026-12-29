@@ -5,7 +5,7 @@ import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
-import 'package:my_sweet_home/features/extras/presentation/shopping_list_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/shopping_list_widget_controller.dart';
 
 /// Widget de listas de compras para a tela inicial / dashboard (RF-102).
 class ShoppingListWidget extends StatelessWidget {

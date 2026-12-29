@@ -3,7 +3,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
-import 'package:my_sweet_home/features/extras/presentation/month_balance_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/month_balance_widget_controller.dart';
 
 /// Month balance widget for home screen / dashboard (RF-102, RN-253, CA-3.2, CA-110.6, RN-284, RN-293).
 class MonthBalanceWidget extends StatelessWidget {

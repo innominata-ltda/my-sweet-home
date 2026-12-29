@@ -5,7 +5,7 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
-import 'package:my_sweet_home/features/extras/presentation/due_bills_widget_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget_controller.dart';
 
 final dueBillsWidgetControllerProvider =
     Provider.family<DueBillsWidgetController, DueBillsWidgetParams>((
