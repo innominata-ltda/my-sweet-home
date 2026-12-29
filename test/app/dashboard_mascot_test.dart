@@ -13,7 +13,7 @@ import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart
 import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';

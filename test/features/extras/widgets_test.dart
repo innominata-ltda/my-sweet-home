@@ -8,7 +8,7 @@ import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
 import 'package:my_sweet_home/features/extras/presentation/due_bills_widget.dart';
 import 'package:my_sweet_home/features/extras/presentation/due_bills_widget_controller.dart';

@@ -10,7 +10,7 @@ import 'package:my_sweet_home/features/bills/domain/bill.dart' as domain;
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart'
     as domain;
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 void main() {
   late AppDatabase db;

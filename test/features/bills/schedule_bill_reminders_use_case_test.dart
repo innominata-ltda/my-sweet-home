@@ -7,7 +7,7 @@ import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/reminder_planner.dart';
 import 'package:my_sweet_home/features/bills/domain/schedule_bill_reminders_use_case.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 
 import '../../fakes/fake_bill_repository.dart';

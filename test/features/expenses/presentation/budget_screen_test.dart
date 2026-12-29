@@ -11,7 +11,7 @@ import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/data/repositories/drift_budget_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/budget.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/budget_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/category_repository.dart';
 import 'package:my_sweet_home/features/expenses/presentation/budget_screen.dart';
