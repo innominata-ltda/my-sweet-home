@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/app.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_background.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
