@@ -14,7 +14,7 @@ import 'package:my_sweet_home/features/expenses/presentation/providers/current_m
 import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard_provider.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/expense_list_provider.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/presentation/widgets/expenses_dashboard.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';

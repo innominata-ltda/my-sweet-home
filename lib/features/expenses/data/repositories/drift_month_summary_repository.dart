@@ -4,7 +4,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
 
 class DriftMonthSummaryRepository implements MonthSummaryRepository {

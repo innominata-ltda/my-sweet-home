@@ -2,7 +2,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 abstract interface class ExpenseRepository {
   Future<Result<Expense, Failure>> add(NewExpense e, {String? rrule});
