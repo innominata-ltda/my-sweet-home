@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 
 Future<Result<int, Failure>> sweepExpiredTrash(
