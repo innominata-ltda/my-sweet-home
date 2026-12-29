@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';

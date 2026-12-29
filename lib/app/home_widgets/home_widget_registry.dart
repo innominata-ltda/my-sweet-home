@@ -13,7 +13,7 @@ import 'package:my_sweet_home/app/home_widgets/builders/stock_alert_snapshot_bui
 import 'package:my_sweet_home/app/home_widgets/builders/today_tasks_snapshot_builder.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_action_dispatcher.dart';
-import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';

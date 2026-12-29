@@ -16,7 +16,7 @@ import 'package:my_sweet_home/features/task_presets/domain/ports/task_preset_cat
 import 'package:my_sweet_home/features/task_presets/domain/task_preset.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/batch_start_dates_sheet.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/onboarding_routine_step.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 
 /// Tela de onboarding interativo do My Sweet Home guiado pela Momo (SPEC-012, SPEC-014).
 class OnboardingPage extends ConsumerStatefulWidget {
