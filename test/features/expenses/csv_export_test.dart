@@ -6,7 +6,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/expenses/data/repositories/fake_category_repository.dart';
 import 'package:my_sweet_home/features/expenses/data/repositories/fake_expense_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/date_range.dart';
+import 'package:my_sweet_home/core/time/date_range.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
 import 'package:my_sweet_home/features/expenses/domain/services/expense_exporter.dart';
 import 'package:my_sweet_home/features/expenses/domain/services/default_expense_exporter.dart';

@@ -8,12 +8,12 @@ import 'package:my_sweet_home/app/home_widgets/builders/month_balance_snapshot_b
 import 'package:my_sweet_home/app/home_widgets/home_widget_registry.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
-import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' show AppDatabase;
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';

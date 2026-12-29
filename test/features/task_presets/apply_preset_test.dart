@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/task_presets/data/drift_task_from_preset.dart';
 import 'package:my_sweet_home/features/task_presets/domain/task_preset.dart';

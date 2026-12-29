@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart' hide Task, Category;
 import 'package:my_sweet_home/features/tasks/data/task_dao.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';

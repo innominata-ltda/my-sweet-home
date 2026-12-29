@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/update/app_update_adapter.dart';
 import 'package:my_sweet_home/core/update/app_update_port.dart';
-import 'package:my_sweet_home/core/update/app_update_service.dart';
+import 'package:my_sweet_home/data/update/app_update_service.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 
 import '../fakes/fake_clock.dart';
