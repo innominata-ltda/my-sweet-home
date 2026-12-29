@@ -19,7 +19,7 @@ import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/extras/data/checklist_repository_provider.dart';
 import 'package:my_sweet_home/features/extras/data/savings_goal_repository_provider.dart';
-import 'package:my_sweet_home/features/extras/data/stock_repository_provider.dart';
+import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 import 'package:my_sweet_home/features/recipes/data/recipe_repository_provider.dart';

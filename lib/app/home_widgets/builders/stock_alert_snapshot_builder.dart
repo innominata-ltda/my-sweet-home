@@ -2,8 +2,8 @@ import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_sync_coordinator.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_repository.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_repository.dart';
 import 'package:my_sweet_home/features/products/domain/matcher.dart';
 import 'package:my_sweet_home/features/products/domain/product_repository.dart';
 

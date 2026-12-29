@@ -24,12 +24,12 @@ import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.
 import 'package:my_sweet_home/features/backup/presentation/wipe_all_data_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_screen.dart';
-import 'package:my_sweet_home/features/extras/data/stock_repository_provider.dart';
-import 'package:my_sweet_home/features/extras/domain/sync_purchase_to_stock_usecase.dart';
-import 'package:my_sweet_home/features/extras/presentation/stock_screen.dart';
+import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
+import 'package:my_sweet_home/features/stock/domain/sync_purchase_to_stock_usecase.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_layout_providers.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_providers.dart';
 import 'package:my_sweet_home/features/recipes/presentation/recipe_preparation_screen.dart';
 import 'package:my_sweet_home/features/recipes/presentation/recipe_draft_screen.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
