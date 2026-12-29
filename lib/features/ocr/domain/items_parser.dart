@@ -4,7 +4,6 @@ import 'package:my_sweet_home/features/ocr/domain/column_detector.dart';
 import 'package:my_sweet_home/features/ocr/domain/items_row_totals_classifier.dart';
 import 'package:my_sweet_home/features/ocr/domain/items_value_parsers.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/ocr_document.dart';
-import 'package:my_sweet_home/features/ocr/domain/column_detector.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_item_draft.dart';
 import 'package:my_sweet_home/features/ocr/domain/pending_item_builder.dart';
 
