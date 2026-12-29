@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-import 'package:my_sweet_home/features/expenses/data/repositories/fake_expense_repository.dart';
+
+import '../../fakes/fake_expense_repository.dart';
+
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/prices/domain/purchase/purchase.dart';
 import 'package:my_sweet_home/features/prices/domain/store/store.dart';
