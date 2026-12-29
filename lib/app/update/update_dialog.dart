@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/core/update/app_update_port.dart';
-import 'package:my_sweet_home/core/update/app_update_service.dart';
+import 'package:my_sweet_home/data/update/app_update_service.dart';
 
 /// Displays non-blocking update confirmation dialog (RN-042, CA-12.1, CA-12.2).
 Future<void> showAppUpdateDialog({

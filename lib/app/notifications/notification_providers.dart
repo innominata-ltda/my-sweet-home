@@ -12,7 +12,7 @@ import 'package:my_sweet_home/core/notifications/retention_notification_coordina
 import 'package:my_sweet_home/core/notifications/retention_notification_planner.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_boot_rescheduler.dart';
 import 'package:my_sweet_home/features/bills/domain/reminder_planner.dart';

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/update/app_update_adapter.dart';
 import 'package:my_sweet_home/core/update/app_update_port.dart';
-import 'package:my_sweet_home/core/update/app_update_service.dart';
+import 'package:my_sweet_home/data/update/app_update_service.dart';
 
 /// Provider for native store update port.
 final appUpdatePortProvider = Provider<AppUpdatePort>((ref) {
