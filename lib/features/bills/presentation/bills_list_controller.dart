@@ -13,7 +13,7 @@ import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart
 import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/features/bills/domain/bills_preferences.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 // ... (other parts remain untouched or already updated, so let's target the exact piece)
 
