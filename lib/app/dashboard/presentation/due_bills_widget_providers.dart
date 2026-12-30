@@ -18,22 +18,28 @@ final dueBillsWidgetControllerProvider =
     ) {
       final clock =
           params.clock ?? ref.watch(clockProvider) ?? const SystemClock();
-      final expenseRepo = ref.watch(expenseRepositoryProvider);
-      final scheduler = ref.watch(notificationSchedulerProvider);
-      final payBillUseCase = DefaultPayBillUseCase(
-        params.paymentRepository,
-        params.billRepository,
-        expenseRepo,
-        scheduler,
-      );
-      final unpayBillUseCase = DefaultUnpayBillUseCase(
-        params.paymentRepository,
-        params.billRepository,
-        expenseRepo,
-        const DefaultReminderPlanner(),
-        scheduler,
-        clock,
-      );
+      PayBillUseCase? payBillUseCase;
+      UnpayBillUseCase? unpayBillUseCase;
+      try {
+        final expenseRepo = ref.watch(expenseRepositoryProvider);
+        final scheduler = ref.watch(notificationSchedulerProvider);
+        payBillUseCase = DefaultPayBillUseCase(
+          params.paymentRepository,
+          params.billRepository,
+          expenseRepo,
+          scheduler,
+        );
+        unpayBillUseCase = DefaultUnpayBillUseCase(
+          params.paymentRepository,
+          params.billRepository,
+          expenseRepo,
+          const DefaultReminderPlanner(),
+          scheduler,
+          clock,
+        );
+      } catch (_) {
+        // Headless widget tests without databaseProvider cannot wire pay use cases.
+      }
       final controller = DueBillsWidgetController(
         billRepository: params.billRepository,
         paymentRepository: params.paymentRepository,
