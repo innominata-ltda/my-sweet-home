@@ -20,7 +20,7 @@ import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/category_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/expense_repository.dart';
-import 'package:my_sweet_home/features/expenses/domain/services/default_expense_exporter.dart';
+import 'package:my_sweet_home/features/expenses/data/services/default_expense_exporter.dart';
 import 'package:my_sweet_home/features/sync/data/sync_batch_codec_impl.dart';
 import 'package:my_sweet_home/features/sync/domain/sync_batch.dart';
 
