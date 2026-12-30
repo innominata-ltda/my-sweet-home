@@ -1478,14 +1478,14 @@ void main() {
       });
 
       test('escapeCsvField neutralizes leading formula prefixes', () {
-        expect(BackupCsvFormatter.escapeCsvField('=SUM(A1:A2)'), "'=SUM(A1:A2)");
+        expect(
+          BackupCsvFormatter.escapeCsvField('=SUM(A1:A2)'),
+          "'=SUM(A1:A2)",
+        );
         expect(BackupCsvFormatter.escapeCsvField('+1+2'), "'+1+2");
         expect(BackupCsvFormatter.escapeCsvField('-cmd'), "'-cmd");
         expect(BackupCsvFormatter.escapeCsvField('@formula'), "'@formula");
-        expect(
-          BackupCsvFormatter.escapeCsvField('=cmd;bad'),
-          '"\'=cmd;bad"',
-        );
+        expect(BackupCsvFormatter.escapeCsvField('=cmd;bad'), '"\'=cmd;bad"');
         expect(BackupCsvFormatter.escapeCsvField('Normal text'), 'Normal text');
       });
     });
