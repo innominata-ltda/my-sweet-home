@@ -19,18 +19,53 @@ class DriftSettingsRepository implements SettingsRepository {
     return consent?.granted ?? false;
   }
 
-  @override
-  Future<void> setCloudOcrAllowed(bool value) async {
-    await _db
-        .into(_db.consents)
-        .insertOnConflictUpdate(
+  Future<void> _setConsent(String key, bool value) async {
+    final nowIso = _clock.nowUtc().toIso8601String();
+    await _db.transaction(() async {
+      if (value) {
+        await _db
+            .into(_db.consents)
+            .insertOnConflictUpdate(
+              ConsentsCompanion(
+                key: Value(key),
+                granted: const Value(true),
+                grantedAt: Value(nowIso),
+                revokedAt: const Value(null),
+              ),
+            );
+        return;
+      }
+
+      final existing = await (_db.select(
+        _db.consents,
+      )..where((tbl) => tbl.key.equals(key))).getSingleOrNull();
+      if (existing != null) {
+        await (_db.update(
+          _db.consents,
+        )..where((tbl) => tbl.key.equals(key))).write(
           ConsentsCompanion(
-            key: const Value('cloud_ocr'),
-            granted: Value(value),
-            grantedAt: Value(_clock.nowUtc().toIso8601String()),
+            granted: const Value(false),
+            revokedAt: Value(nowIso),
           ),
         );
+      } else {
+        await _db
+            .into(_db.consents)
+            .insert(
+              ConsentsCompanion(
+                key: Value(key),
+                granted: const Value(false),
+                grantedAt: const Value(null),
+                revokedAt: Value(nowIso),
+              ),
+            );
+      }
+    });
   }
+
+  @override
+  Future<void> setCloudOcrAllowed(bool value) =>
+      _setConsent('cloud_ocr', value);
 
   @override
   Future<bool> isCloudBackupAllowed() async {
@@ -41,17 +76,8 @@ class DriftSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> setCloudBackupAllowed(bool value) async {
-    await _db
-        .into(_db.consents)
-        .insertOnConflictUpdate(
-          ConsentsCompanion(
-            key: const Value('cloud_backup'),
-            granted: Value(value),
-            grantedAt: Value(_clock.nowUtc().toIso8601String()),
-          ),
-        );
-  }
+  Future<void> setCloudBackupAllowed(bool value) =>
+      _setConsent('cloud_backup', value);
 
   @override
   Future<bool> isDeleteReceiptPhotoEnabled() async {
@@ -105,17 +131,8 @@ class DriftSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> setHouseholdSyncAllowed(bool value) async {
-    await _db
-        .into(_db.consents)
-        .insertOnConflictUpdate(
-          ConsentsCompanion(
-            key: const Value('household_sync'),
-            granted: Value(value),
-            grantedAt: Value(_clock.nowUtc().toIso8601String()),
-          ),
-        );
-  }
+  Future<void> setHouseholdSyncAllowed(bool value) =>
+      _setConsent('household_sync', value);
 
   @override
   Future<bool> isHouseholdSyncRemoteAllowed() async {
@@ -127,17 +144,8 @@ class DriftSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> setHouseholdSyncRemoteAllowed(bool value) async {
-    await _db
-        .into(_db.consents)
-        .insertOnConflictUpdate(
-          ConsentsCompanion(
-            key: const Value('household_sync_remote'),
-            granted: Value(value),
-            grantedAt: Value(_clock.nowUtc().toIso8601String()),
-          ),
-        );
-  }
+  Future<void> setHouseholdSyncRemoteAllowed(bool value) =>
+      _setConsent('household_sync_remote', value);
 
   @override
   Future<bool> isVisualEffectsEnabled() async {
