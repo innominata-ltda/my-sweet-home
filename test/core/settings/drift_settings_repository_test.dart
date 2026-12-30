@@ -206,5 +206,69 @@ void main() {
         expect(await repository.isMemberAnnounced(), isFalse);
       },
     );
+    test(
+      'revoking consent preserves grantedAt and records UTC revokedAt',
+      () async {
+        final t1 = DateTime.utc(2026, 1, 10, 8, 0);
+        final t2 = DateTime.utc(2026, 1, 11, 9, 30);
+        final t3 = DateTime.utc(2026, 1, 12, 10, 45);
+        var now = t1;
+        final repo = DriftSettingsRepository(
+          db,
+          clock: _MutableClock(() => now),
+        );
+
+        await repo.setCloudOcrAllowed(true);
+        var row = await (db.select(
+          db.consents,
+        )..where((t) => t.key.equals('cloud_ocr'))).getSingle();
+        expect(row.granted, isTrue);
+        expect(row.grantedAt, t1.toIso8601String());
+        expect(row.revokedAt, isNull);
+
+        now = t2;
+        await repo.setCloudOcrAllowed(false);
+        row = await (db.select(
+          db.consents,
+        )..where((t) => t.key.equals('cloud_ocr'))).getSingle();
+        expect(row.granted, isFalse);
+        expect(row.grantedAt, t1.toIso8601String());
+        expect(row.revokedAt, t2.toIso8601String());
+
+        now = t3;
+        await repo.setCloudOcrAllowed(true);
+        row = await (db.select(
+          db.consents,
+        )..where((t) => t.key.equals('cloud_ocr'))).getSingle();
+        expect(row.granted, isTrue);
+        expect(row.grantedAt, t3.toIso8601String());
+        expect(row.revokedAt, isNull);
+      },
+    );
+
+    test('revoking an ungranted consent records only UTC revokedAt', () async {
+      final t1 = DateTime.utc(2026, 2, 1, 12, 0);
+      final repo = DriftSettingsRepository(db, clock: _MutableClock(() => t1));
+
+      await repo.setCloudBackupAllowed(false);
+      final row = await (db.select(
+        db.consents,
+      )..where((t) => t.key.equals('cloud_backup'))).getSingle();
+      expect(row.granted, isFalse);
+      expect(row.grantedAt, isNull);
+      expect(row.revokedAt, t1.toIso8601String());
+    });
   });
+}
+
+class _MutableClock extends Clock {
+  _MutableClock(this._now);
+
+  final DateTime Function() _now;
+
+  @override
+  DateTime nowUtc() => _now();
+
+  @override
+  DateTime nowLocal() => _now().toLocal();
 }
