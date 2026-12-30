@@ -12,7 +12,6 @@ concurrency:
 
 permissions:
   contents: read
-  actions: write
 
 jobs:
   verify:
@@ -75,30 +74,54 @@ jobs:
   build-android:
     name: build de release (Android)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
     steps:
-      - name: liberar espaco em disco no runner
-        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
+      - name: detectar mudancas para build Android
+        id: android-check
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ -z "${{ github.base_ref }}" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- \
+            'lib/**' 'android/**' 'assets/**' pubspec.yaml pubspec.lock Makefile .github/workflows/flutter.yml | grep -q .; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No Android/Dart/asset changes detected; skipping release build."
+          fi
+
+      - name: liberar espaco em disco no runner
+        if: steps.android-check.outputs.run == 'true'
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        if: steps.android-check.outputs.run == 'true'
         with:
           channel: stable
           flutter-version-file: .fvmrc
           cache: true
 
       - name: dependencias
+        if: steps.android-check.outputs.run == 'true'
         run: flutter pub get
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.android-check.outputs.run == 'true'
         with:
           distribution: "temurin"
           java-version: "17"
           cache: "gradle"
 
       - name: cache Android NDK e CMake
+        if: steps.android-check.outputs.run == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -107,6 +130,7 @@ jobs:
           key: android-ndk-cmake-${{ runner.os }}-r28c-3.22.1
 
       - name: gerar keystore efemero de release para verificacao de tamanho (CA-4.1, CA-5.10)
+        if: steps.android-check.outputs.run == 'true'
         run: |
           keytool -genkeypair -v -keystore android/app/upload-keystore.jks \
             -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
@@ -120,9 +144,11 @@ jobs:
           EOF
 
       - name: build de release (Android)
+        if: steps.android-check.outputs.run == 'true'
         run: flutter build apk --release --split-per-abi --target-platform android-arm64,android-x64
 
       - name: tamanho do app (RNF-004)
+        if: steps.android-check.outputs.run == 'true'
         run: |
           max=$((85 * 1024 * 1024))
           for apk in build/app/outputs/flutter-apk/*-release.apk; do
@@ -132,7 +158,7 @@ jobs:
           done
 
       - name: limpar build e encerrar Gradle daemon antes de salvar cache
-        if: always()
+        if: always() && steps.android-check.outputs.run == 'true'
         run: |
           ./android/gradlew -p android --stop || true
           rm -rf build android/.gradle android/app/build
