@@ -17,7 +17,17 @@ void main() {
     });
 
     test('FREQ desconhecido retorna null', () {
-      expect(RecurrenceRule.tryParse('FREQ=YEARLY'), isNull);
+      expect(RecurrenceRule.tryParse('FREQ=UNKNOWN'), isNull);
+      final yearly = RecurrenceRule.tryParse(
+        'FREQ=YEARLY;INTERVAL=1',
+        dtStart: utc(2024, 2, 29),
+      );
+      expect(yearly, isNotNull);
+      expect(yearly!.toRrule(), 'FREQ=YEARLY;INTERVAL=1');
+      expect(
+        yearly.occurrencesBetween(utc(2024, 1, 1), utc(2026, 12, 31)).toList(),
+        [utc(2024, 2, 29), utc(2025, 2, 28), utc(2026, 2, 28)],
+      );
     });
 
     test('invalid INTERVAL returns null', () {

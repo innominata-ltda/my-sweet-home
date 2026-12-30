@@ -210,6 +210,8 @@ class Bills extends Table {
   TextColumn get paymentMethod => text().nullable()();
   IntColumn get reminderDaysBefore =>
       integer().withDefault(const Constant(3))();
+  TextColumn get recurrenceRule =>
+      text().withDefault(const Constant('FREQ=MONTHLY;INTERVAL=1'))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override

@@ -25,20 +25,19 @@ void main() {
       await db.close();
     });
 
-    test('CA-4.5: shouldShowNotice() returns true once when exact alarm permission is missing, and false subsequently', () async {
+    test('CA-4.5: shouldShowNotice() does not mutate seen flag until markNoticeAsSeen()', () async {
       final permission = FakeExactAlarmPermission(false);
       final service = ExactAlarmNoticeService(
         permission: permission,
         storage: storage,
       );
 
-      // 1ª vez: deve exibir o aviso
       final firstCall = await service.shouldShowNotice();
       expect(firstCall, isTrue);
+      expect(await service.shouldShowNotice(), isTrue);
 
-      // 2nd time: should not display warning again (only once)
-      final secondCall = await service.shouldShowNotice();
-      expect(secondCall, isFalse);
+      await service.markNoticeAsSeen();
+      expect(await service.shouldShowNotice(), isFalse);
     });
 
     test('shouldShowNotice() returns false if exact alarm permission is already granted', () async {

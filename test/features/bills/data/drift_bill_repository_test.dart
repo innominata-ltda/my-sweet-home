@@ -197,4 +197,61 @@ void main() {
     )..where((t) => t.id.equals('exp_internet_2'))).getSingle();
     expect(exp2.billId, isNull);
   });
+
+  test(
+    'upsert persists weekly, biweekly, and yearly recurrence rules',
+    () async {
+      for (final rrule in [
+        'FREQ=WEEKLY;INTERVAL=1',
+        'FREQ=WEEKLY;INTERVAL=2',
+        'FREQ=YEARLY;INTERVAL=1',
+      ]) {
+        final res = await billRepo.upsert(
+          domain.NewBill(
+            title: 'Bill $rrule',
+            categoryId: const CategoryId('cat_housing'),
+            dueDay: 10,
+            recurrence: RecurrenceRule.tryParse(rrule)!,
+            amount: const Money(5000),
+            isEstimated: false,
+          ),
+        );
+        expect(res.isOk, isTrue);
+        final loaded = await billRepo.byId(res.valueOrNull!.id);
+        expect(loaded.valueOrNull?.recurrence.toRrule(), rrule);
+      }
+    },
+  );
+
+  test('upsert preserves isActive false on a paused bill', () async {
+    final created = await billRepo.upsert(
+      domain.NewBill(
+        title: 'Gym',
+        categoryId: const CategoryId('cat_housing'),
+        dueDay: 5,
+        recurrence: RecurrenceRule.tryParse('FREQ=MONTHLY;INTERVAL=1')!,
+        amount: const Money(9900),
+        isEstimated: false,
+      ),
+    );
+    final id = created.valueOrNull!.id;
+    expect((await billRepo.pause(id)).isOk, isTrue);
+
+    final updated = await billRepo.upsert(
+      domain.NewBill(
+        id: id,
+        title: 'Gym Updated',
+        categoryId: const CategoryId('cat_housing'),
+        dueDay: 8,
+        recurrence: RecurrenceRule.tryParse('FREQ=MONTHLY;INTERVAL=1')!,
+        amount: const Money(10900),
+        isEstimated: false,
+      ),
+    );
+    expect(updated.isOk, isTrue);
+    expect(updated.valueOrNull!.isPaused, isTrue);
+    final reloaded = await billRepo.byId(id);
+    expect(reloaded.valueOrNull?.isPaused, isTrue);
+    expect(reloaded.valueOrNull?.title, 'Gym Updated');
+  });
 }

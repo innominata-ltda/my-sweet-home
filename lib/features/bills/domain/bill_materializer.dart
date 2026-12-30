@@ -1,5 +1,6 @@
 import 'package:my_sweet_home/core/id/deterministic_id.dart';
 import 'package:my_sweet_home/core/recurrence/materializer.dart';
+import 'package:my_sweet_home/core/recurrence/recurrence_rule.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
@@ -33,6 +34,7 @@ final class BillMaterializer implements RecurrenceMaterializer {
 
     final bills = (activeBillsResult as Ok<List<Bill>, Failure>).value;
     final payments = <BillPayment>[];
+    final endDate = DateTime.utc(instant.year, instant.month, instant.day);
 
     for (final bill in bills) {
       final historyResult = await paymentRepo.historyOf(bill.id);
@@ -40,34 +42,24 @@ final class BillMaterializer implements RecurrenceMaterializer {
           ? historyResult.value
           : <BillPayment>[];
 
-      final DateTime startDate;
-      if (existingPayments.isNotEmpty) {
-        final latestDue = existingPayments
-            .map((p) => p.dueOn)
-            .reduce((a, b) => a.isAfter(b) ? a : b);
-        startDate = DateTime.utc(latestDue.year, latestDue.month + 1);
-      } else {
-        startDate = DateTime.utc(instant.year, instant.month);
-      }
+      final latestDue = existingPayments.isNotEmpty
+          ? existingPayments
+                .map((p) => p.dueOn)
+                .reduce((a, b) => a.isAfter(b) ? a : b)
+          : null;
 
-      if (startDate.isAfter(instant)) {
-        continue;
-      }
+      final existingIso = {for (final p in existingPayments) _isoDate(p.dueOn)};
+      final dueDates = _generateDueDates(
+        bill: bill,
+        latestDue: latestDue,
+        endDate: endDate,
+      );
 
-      var currentMonth = YearMonth.of(startDate);
-      final endMonth = YearMonth.of(instant);
-
-      while (currentMonth.iso.compareTo(endMonth.iso) <= 0) {
-        final dueOn = dueDatePolicy.dueDateFor(
-          dueDay: bill.dueDay,
-          month: currentMonth,
-        );
-
-        final dueIso =
-            '${dueOn.year.toString().padLeft(4, '0')}-${dueOn.month.toString().padLeft(2, '0')}-${dueOn.day.toString().padLeft(2, '0')}';
+      for (final dueOn in dueDates) {
+        final dueIso = _isoDate(dueOn);
+        if (!existingIso.add(dueIso)) continue;
         final paymentId = deterministicIdGen.forOccurrence(bill.id, dueIso);
         payments.add(BillPayment(id: paymentId, billId: bill.id, dueOn: dueOn));
-        currentMonth = currentMonth.next;
       }
     }
 
@@ -77,4 +69,92 @@ final class BillMaterializer implements RecurrenceMaterializer {
 
     return paymentRepo.upsertOccurrences(payments);
   }
+
+  List<DateTime> _generateDueDates({
+    required Bill bill,
+    required DateTime? latestDue,
+    required DateTime endDate,
+  }) {
+    final rule = bill.recurrence;
+    final interval = rule.interval < 1 ? 1 : rule.interval;
+
+    switch (rule.frequency) {
+      case RecurrenceFrequency.monthly:
+        var month = latestDue != null
+            ? _advanceMonths(YearMonth.of(latestDue), interval)
+            : YearMonth.of(endDate);
+        final endMonth = YearMonth.of(endDate);
+        final result = <DateTime>[];
+        while (month.iso.compareTo(endMonth.iso) <= 0) {
+          result.add(
+            dueDatePolicy.dueDateFor(dueDay: bill.dueDay, month: month),
+          );
+          month = _advanceMonths(month, interval);
+        }
+        return result;
+
+      case RecurrenceFrequency.weekly:
+        final stepDays = 7 * interval;
+        var current = latestDue != null
+            ? DateTime.utc(
+                latestDue.year,
+                latestDue.month,
+                latestDue.day,
+              ).add(Duration(days: stepDays))
+            : dueDatePolicy.dueDateFor(
+                dueDay: bill.dueDay,
+                month: YearMonth.of(endDate),
+              );
+        final result = <DateTime>[];
+        while (!current.isAfter(endDate)) {
+          result.add(current);
+          current = current.add(Duration(days: stepDays));
+        }
+        return result;
+
+      case RecurrenceFrequency.daily:
+        var current = latestDue != null
+            ? DateTime.utc(
+                latestDue.year,
+                latestDue.month,
+                latestDue.day,
+              ).add(Duration(days: interval))
+            : dueDatePolicy.dueDateFor(
+                dueDay: bill.dueDay,
+                month: YearMonth.of(endDate),
+              );
+        final result = <DateTime>[];
+        while (!current.isAfter(endDate)) {
+          result.add(current);
+          current = current.add(Duration(days: interval));
+        }
+        return result;
+
+      case RecurrenceFrequency.yearly:
+        final baseMonth = latestDue?.month ?? endDate.month;
+        var year = latestDue != null ? latestDue.year + interval : endDate.year;
+        final result = <DateTime>[];
+        while (true) {
+          final dueOn = dueDatePolicy.dueDateFor(
+            dueDay: bill.dueDay,
+            month: YearMonth.of(DateTime.utc(year, baseMonth)),
+          );
+          if (dueOn.isAfter(endDate)) break;
+          result.add(dueOn);
+          year += interval;
+        }
+        return result;
+    }
+  }
+
+  static YearMonth _advanceMonths(YearMonth ym, int count) {
+    var current = ym;
+    for (var i = 0; i < count; i++) {
+      current = current.next;
+    }
+    return current;
+  }
+
+  static String _isoDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }

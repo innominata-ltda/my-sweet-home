@@ -72,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   static const List<String> searchIndexTriggers = [
     '''
@@ -348,6 +348,14 @@ class AppDatabase extends _$AppDatabase {
         }
         for (final stmt in SyncTriggers.createStatements) {
           await customStatement(stmt);
+        }
+      }
+      if (from < 9) {
+        final billCols = (await customSelect(
+          'PRAGMA table_info(bills);',
+        ).get()).map((r) => r.read<String>('name')).toSet();
+        if (!billCols.contains('recurrence_rule')) {
+          await m.addColumn(bills, bills.recurrenceRule);
         }
       }
     },

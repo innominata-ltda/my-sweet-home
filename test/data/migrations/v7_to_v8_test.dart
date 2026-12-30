@@ -59,7 +59,7 @@ void main() {
 
     test('bumps user_version to 8 and preserves existing data', () async {
       final version = await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(version.read<int>('user_version'), equals(8));
+      expect(version.read<int>('user_version'), greaterThanOrEqualTo(8));
       expect(await db.expenses.count().getSingle(), equals(10000));
       expect(await db.bills.count().getSingle(), equals(500));
     });

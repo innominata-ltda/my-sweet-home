@@ -2972,6 +2972,18 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
     requiredDuringInsert: false,
     defaultValue: const Constant(3),
   );
+  static const VerificationMeta _recurrenceRuleMeta = const VerificationMeta(
+    'recurrenceRule',
+  );
+  @override
+  late final GeneratedColumn<String> recurrenceRule = GeneratedColumn<String>(
+    'recurrence_rule',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('FREQ=MONTHLY;INTERVAL=1'),
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -2997,6 +3009,7 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
     categoryId,
     paymentMethod,
     reminderDaysBefore,
+    recurrenceRule,
     isActive,
   ];
   @override
@@ -3076,6 +3089,15 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
         ),
       );
     }
+    if (data.containsKey('recurrence_rule')) {
+      context.handle(
+        _recurrenceRuleMeta,
+        recurrenceRule.isAcceptableOrUnknown(
+          data['recurrence_rule']!,
+          _recurrenceRuleMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_active')) {
       context.handle(
         _isActiveMeta,
@@ -3123,6 +3145,10 @@ class $BillsTable extends Bills with TableInfo<$BillsTable, Bill> {
         DriftSqlType.int,
         data['${effectivePrefix}reminder_days_before'],
       )!,
+      recurrenceRule: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recurrence_rule'],
+      )!,
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
@@ -3145,6 +3171,7 @@ class Bill extends DataClass implements Insertable<Bill> {
   final String? categoryId;
   final String? paymentMethod;
   final int reminderDaysBefore;
+  final String recurrenceRule;
   final bool isActive;
   const Bill({
     required this.id,
@@ -3155,6 +3182,7 @@ class Bill extends DataClass implements Insertable<Bill> {
     this.categoryId,
     this.paymentMethod,
     required this.reminderDaysBefore,
+    required this.recurrenceRule,
     required this.isActive,
   });
   @override
@@ -3174,6 +3202,7 @@ class Bill extends DataClass implements Insertable<Bill> {
       map['payment_method'] = Variable<String>(paymentMethod);
     }
     map['reminder_days_before'] = Variable<int>(reminderDaysBefore);
+    map['recurrence_rule'] = Variable<String>(recurrenceRule);
     map['is_active'] = Variable<bool>(isActive);
     return map;
   }
@@ -3194,6 +3223,7 @@ class Bill extends DataClass implements Insertable<Bill> {
           ? const Value.absent()
           : Value(paymentMethod),
       reminderDaysBefore: Value(reminderDaysBefore),
+      recurrenceRule: Value(recurrenceRule),
       isActive: Value(isActive),
     );
   }
@@ -3212,6 +3242,7 @@ class Bill extends DataClass implements Insertable<Bill> {
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       paymentMethod: serializer.fromJson<String?>(json['paymentMethod']),
       reminderDaysBefore: serializer.fromJson<int>(json['reminderDaysBefore']),
+      recurrenceRule: serializer.fromJson<String>(json['recurrenceRule']),
       isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
@@ -3227,6 +3258,7 @@ class Bill extends DataClass implements Insertable<Bill> {
       'categoryId': serializer.toJson<String?>(categoryId),
       'paymentMethod': serializer.toJson<String?>(paymentMethod),
       'reminderDaysBefore': serializer.toJson<int>(reminderDaysBefore),
+      'recurrenceRule': serializer.toJson<String>(recurrenceRule),
       'isActive': serializer.toJson<bool>(isActive),
     };
   }
@@ -3240,6 +3272,7 @@ class Bill extends DataClass implements Insertable<Bill> {
     Value<String?> categoryId = const Value.absent(),
     Value<String?> paymentMethod = const Value.absent(),
     int? reminderDaysBefore,
+    String? recurrenceRule,
     bool? isActive,
   }) => Bill(
     id: id ?? this.id,
@@ -3252,6 +3285,7 @@ class Bill extends DataClass implements Insertable<Bill> {
         ? paymentMethod.value
         : this.paymentMethod,
     reminderDaysBefore: reminderDaysBefore ?? this.reminderDaysBefore,
+    recurrenceRule: recurrenceRule ?? this.recurrenceRule,
     isActive: isActive ?? this.isActive,
   );
   Bill copyWithCompanion(BillsCompanion data) {
@@ -3274,6 +3308,9 @@ class Bill extends DataClass implements Insertable<Bill> {
       reminderDaysBefore: data.reminderDaysBefore.present
           ? data.reminderDaysBefore.value
           : this.reminderDaysBefore,
+      recurrenceRule: data.recurrenceRule.present
+          ? data.recurrenceRule.value
+          : this.recurrenceRule,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
@@ -3289,6 +3326,7 @@ class Bill extends DataClass implements Insertable<Bill> {
           ..write('categoryId: $categoryId, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reminderDaysBefore: $reminderDaysBefore, ')
+          ..write('recurrenceRule: $recurrenceRule, ')
           ..write('isActive: $isActive')
           ..write(')'))
         .toString();
@@ -3304,6 +3342,7 @@ class Bill extends DataClass implements Insertable<Bill> {
     categoryId,
     paymentMethod,
     reminderDaysBefore,
+    recurrenceRule,
     isActive,
   );
   @override
@@ -3318,6 +3357,7 @@ class Bill extends DataClass implements Insertable<Bill> {
           other.categoryId == this.categoryId &&
           other.paymentMethod == this.paymentMethod &&
           other.reminderDaysBefore == this.reminderDaysBefore &&
+          other.recurrenceRule == this.recurrenceRule &&
           other.isActive == this.isActive);
 }
 
@@ -3330,6 +3370,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
   final Value<String?> categoryId;
   final Value<String?> paymentMethod;
   final Value<int> reminderDaysBefore;
+  final Value<String> recurrenceRule;
   final Value<bool> isActive;
   final Value<int> rowid;
   const BillsCompanion({
@@ -3341,6 +3382,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     this.categoryId = const Value.absent(),
     this.paymentMethod = const Value.absent(),
     this.reminderDaysBefore = const Value.absent(),
+    this.recurrenceRule = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3353,6 +3395,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     this.categoryId = const Value.absent(),
     this.paymentMethod = const Value.absent(),
     this.reminderDaysBefore = const Value.absent(),
+    this.recurrenceRule = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3368,6 +3411,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     Expression<String>? categoryId,
     Expression<String>? paymentMethod,
     Expression<int>? reminderDaysBefore,
+    Expression<String>? recurrenceRule,
     Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
@@ -3381,6 +3425,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
       if (paymentMethod != null) 'payment_method': paymentMethod,
       if (reminderDaysBefore != null)
         'reminder_days_before': reminderDaysBefore,
+      if (recurrenceRule != null) 'recurrence_rule': recurrenceRule,
       if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3395,6 +3440,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     Value<String?>? categoryId,
     Value<String?>? paymentMethod,
     Value<int>? reminderDaysBefore,
+    Value<String>? recurrenceRule,
     Value<bool>? isActive,
     Value<int>? rowid,
   }) {
@@ -3407,6 +3453,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
       categoryId: categoryId ?? this.categoryId,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       reminderDaysBefore: reminderDaysBefore ?? this.reminderDaysBefore,
+      recurrenceRule: recurrenceRule ?? this.recurrenceRule,
       isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
@@ -3439,6 +3486,9 @@ class BillsCompanion extends UpdateCompanion<Bill> {
     if (reminderDaysBefore.present) {
       map['reminder_days_before'] = Variable<int>(reminderDaysBefore.value);
     }
+    if (recurrenceRule.present) {
+      map['recurrence_rule'] = Variable<String>(recurrenceRule.value);
+    }
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
@@ -3459,6 +3509,7 @@ class BillsCompanion extends UpdateCompanion<Bill> {
           ..write('categoryId: $categoryId, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reminderDaysBefore: $reminderDaysBefore, ')
+          ..write('recurrenceRule: $recurrenceRule, ')
           ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -19149,6 +19200,7 @@ typedef $$BillsTableCreateCompanionBuilder = BillsCompanion Function({
   Value<String?> categoryId,
   Value<String?> paymentMethod,
   Value<int> reminderDaysBefore,
+  Value<String> recurrenceRule,
   Value<bool> isActive,
   Value<int> rowid,
 });
@@ -19161,6 +19213,7 @@ typedef $$BillsTableUpdateCompanionBuilder = BillsCompanion Function({
   Value<String?> categoryId,
   Value<String?> paymentMethod,
   Value<int> reminderDaysBefore,
+  Value<String> recurrenceRule,
   Value<bool> isActive,
   Value<int> rowid,
 });
@@ -19264,6 +19317,11 @@ class $$BillsTableFilterComposer extends Composer<_$AppDatabase, $BillsTable> {
 
   ColumnFilters<int> get reminderDaysBefore => $composableBuilder(
     column: $table.reminderDaysBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recurrenceRule => $composableBuilder(
+    column: $table.recurrenceRule,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19390,6 +19448,11 @@ class $$BillsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get recurrenceRule => $composableBuilder(
+    column: $table.recurrenceRule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -19454,6 +19517,11 @@ class $$BillsTableAnnotationComposer
 
   GeneratedColumn<int> get reminderDaysBefore => $composableBuilder(
     column: $table.reminderDaysBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recurrenceRule => $composableBuilder(
+    column: $table.recurrenceRule,
     builder: (column) => column,
   );
 
@@ -19574,6 +19642,7 @@ class $$BillsTableTableManager
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> paymentMethod = const Value.absent(),
                 Value<int> reminderDaysBefore = const Value.absent(),
+                Value<String> recurrenceRule = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BillsCompanion(
@@ -19585,6 +19654,7 @@ class $$BillsTableTableManager
                 categoryId: categoryId,
                 paymentMethod: paymentMethod,
                 reminderDaysBefore: reminderDaysBefore,
+                recurrenceRule: recurrenceRule,
                 isActive: isActive,
                 rowid: rowid,
               ),
@@ -19598,6 +19668,7 @@ class $$BillsTableTableManager
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> paymentMethod = const Value.absent(),
                 Value<int> reminderDaysBefore = const Value.absent(),
+                Value<String> recurrenceRule = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BillsCompanion.insert(
@@ -19609,6 +19680,7 @@ class $$BillsTableTableManager
                 categoryId: categoryId,
                 paymentMethod: paymentMethod,
                 reminderDaysBefore: reminderDaysBefore,
+                recurrenceRule: recurrenceRule,
                 isActive: isActive,
                 rowid: rowid,
               ),

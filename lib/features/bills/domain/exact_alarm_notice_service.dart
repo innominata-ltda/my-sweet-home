@@ -14,16 +14,20 @@ class ExactAlarmNoticeService {
   ExactAlarmNoticeService({required this.permission, required this.storage});
 
   /// Returns `true` if exact alarm warning should be displayed on bills screen.
-  /// Displayed only once when permission is not granted.
+  ///
+  /// Does not mutate seen state; call [markNoticeAsSeen] only after the notice
+  /// is actually shown to the user.
   Future<bool> shouldShowNotice() async {
     final canSchedule = await permission.canScheduleExact();
     if (canSchedule) return false;
 
     final hasSeen = await storage.hasSeenNotice();
-    if (hasSeen) return false;
+    return !hasSeen;
+  }
 
+  /// Marks the exact alarm notice as seen after displaying it.
+  Future<void> markNoticeAsSeen() async {
     await storage.markNoticeAsSeen();
-    return true;
   }
 
   /// Returns whether permanent banner notice should remain displayed if permission remains denied.

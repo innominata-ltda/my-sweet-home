@@ -30,12 +30,15 @@ class DriftBillRepository implements BillRepository {
   }
 
   Bill _map(db.Bill data) {
+    final recurrence =
+        RecurrenceRule.tryParse(data.recurrenceRule) ??
+        RecurrenceRule.tryParse('FREQ=MONTHLY;INTERVAL=1')!;
     return Bill(
       id: data.id,
       title: data.title,
       categoryId: CategoryId(data.categoryId ?? 'cat_other'),
       dueDay: data.dueDay,
-      recurrence: RecurrenceRule.tryParse('FREQ=MONTHLY;INTERVAL=1')!,
+      recurrence: recurrence,
       amount: data.amountCents != null ? Money(data.amountCents!) : null,
       isEstimated: data.isAmountVariable,
       noticeDays: data.reminderDaysBefore,
@@ -47,6 +50,9 @@ class DriftBillRepository implements BillRepository {
   Future<Result<Bill, Failure>> upsert(NewBill b) async {
     try {
       final id = b.id ?? _idGenerator.newId();
+      final existing = await (_db.select(
+        _db.bills,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       final companion = db.BillsCompanion.insert(
         id: id,
         title: b.title,
@@ -55,7 +61,8 @@ class DriftBillRepository implements BillRepository {
         dueDay: b.dueDay,
         categoryId: Value(b.categoryId.value),
         reminderDaysBefore: Value(b.noticeDays),
-        isActive: const Value(true),
+        recurrenceRule: Value(b.recurrence.toRrule()),
+        isActive: Value(existing?.isActive ?? true),
       );
 
       await _db.into(_db.bills).insertOnConflictUpdate(companion);
@@ -65,7 +72,7 @@ class DriftBillRepository implements BillRepository {
       )..where((t) => t.id.equals(id))).getSingle();
       return Ok(_map(row));
     } catch (e) {
-      return Err(StorageFailure(detail: 'Erro ao salvar conta: $e', cause: e));
+      return Err(StorageFailure(detail: 'Failed to save bill: $e', cause: e));
     }
   }
 
