@@ -3901,6 +3901,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeStockMissing => 'Missing';
 
   @override
+  String get recipeStockUnknown => 'Unknown';
+
+  @override
   String get recipeSendMissingIngredientsButton => 'Send missing only';
 
   @override

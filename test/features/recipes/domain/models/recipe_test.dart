@@ -81,6 +81,18 @@ void main() {
       expect(updated.tags, {'doce', 'chocolate'});
       expect(updated.isFavorite, isTrue);
       expect(recipe, isNot(equals(updated)));
+
+      final diffTags = recipe.copyWith(tags: {'other'});
+      expect(recipe, isNot(equals(diffTags)));
+      expect(recipe.hashCode, isNot(equals(diffTags.hashCode)));
+
+      final diffIng = recipe.copyWith(
+        ingredients: const [
+          Ingredient(name: 'Salt', quantity: Quantity(5, Unit.g)),
+        ],
+      );
+      expect(recipe, isNot(equals(diffIng)));
+      expect(recipe.hashCode, isNot(equals(diffIng.hashCode)));
     });
 
     test('NewRecipe instantiates with default and custom values', () {

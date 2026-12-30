@@ -364,7 +364,7 @@ class _StockStatusBadge extends StatelessWidget {
       ),
       IngredientStockStatus.unknown => (
         AppIcons.help,
-        loc.recipeStockMissing,
+        loc.recipeStockUnknown,
         colorScheme.outline,
       ),
     };

@@ -95,4 +95,32 @@ Frite os temperos.
     ]);
     expect(draft.prepText, 'Frite os temperos.');
   });
+
+  test(
+    'Parses English units, headers and unicode bullets without mojibake',
+    () {
+      const text = '''
+Garlic Pasta
+
+Ingredients:
+\u2022 2 cups pasta
+\u2022 3 cloves garlic
+\u2022 1 tbsp olive oil
+\u2022 salt to taste
+
+Directions:
+Boil pasta and saute garlic.
+''';
+      final draft = parser.parse(text);
+
+      expect(draft.title, 'Garlic Pasta');
+      expect(draft.ingredients, [
+        '2 cups pasta',
+        '3 cloves garlic',
+        '1 tbsp olive oil',
+        'salt to taste',
+      ]);
+      expect(draft.prepText, 'Boil pasta and saute garlic.');
+    },
+  );
 }
