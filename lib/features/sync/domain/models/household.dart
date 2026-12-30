@@ -48,10 +48,24 @@ final class Household {
           id == other.id &&
           name == other.name &&
           localSiteId == other.localSiteId &&
+          _setEquals(sharedAreas, other.sharedAreas) &&
+          createdAt == other.createdAt &&
+          joinedAt == other.joinedAt &&
           active == other.active;
 
   @override
-  int get hashCode => Object.hash(id, name, localSiteId, active);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    localSiteId,
+    Object.hashAllUnordered(sharedAreas),
+    createdAt,
+    joinedAt,
+    active,
+  );
+
+  static bool _setEquals<T>(Set<T> a, Set<T> b) =>
+      a.length == b.length && a.containsAll(b);
 }
 
 /// Representation of a member device of household in the domain.
@@ -101,10 +115,15 @@ final class Member {
           runtimeType == other.runtimeType &&
           id == other.id &&
           siteId == other.siteId &&
-          householdId == other.householdId;
+          householdId == other.householdId &&
+          name == other.name &&
+          joinedAt == other.joinedAt &&
+          lastSeenAt == other.lastSeenAt &&
+          active == other.active;
 
   @override
-  int get hashCode => Object.hash(id, siteId, householdId);
+  int get hashCode =>
+      Object.hash(id, siteId, householdId, name, joinedAt, lastSeenAt, active);
 }
 
 /// Preview data of local records by area before joining a household (RN-314).

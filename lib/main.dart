@@ -9,6 +9,8 @@ import 'package:my_sweet_home/app/home_widgets/home_widget_registry.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/app/sync/sync_di_overrides.dart';
+import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
 import 'package:my_sweet_home/core/recurrence/materializer.dart';
@@ -106,6 +108,10 @@ Future<void> _runAppWithDatabase(AppDatabase db) async {
         homeWidgetActionDispatcherProvider.overrideWith(
           buildAppHomeWidgetActionDispatcher,
         ),
+        derivedDataRebuildersProvider.overrideWith(
+          buildAppDerivedDataRebuilders,
+        ),
+        householdBackupPortProvider.overrideWith(buildAppHouseholdBackupPort),
       ],
       child: const MySweetHomeApp(),
     ),

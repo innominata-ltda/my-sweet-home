@@ -9,11 +9,13 @@ import 'package:my_sweet_home/design_system/theme/spacing.dart';
 /// Dialog for manual generation and sharing of update bundle (.mshsync) (RF-123, RN-331).
 class BundleShareDialog extends StatefulWidget {
   final Future<Uint8List?> Function() onGenerateBundle;
+  final Future<void> Function(Uint8List bytes)? onShareBundle;
   final Future<bool> Function(Uint8List bytes)? onApplyBundle;
 
   const BundleShareDialog({
     super.key,
     required this.onGenerateBundle,
+    this.onShareBundle,
     this.onApplyBundle,
   });
 
@@ -75,6 +77,16 @@ class _BundleShareDialogState extends State<BundleShareDialog> {
           icon: const Icon(AppIcons.fileExport),
           isLoading: _isGenerating,
           onPressed: () async {
+            final existingBytes = _generatedBytes;
+            if (existingBytes != null && widget.onShareBundle != null) {
+              setState(() => _isGenerating = true);
+              try {
+                await widget.onShareBundle!(existingBytes);
+              } finally {
+                if (mounted) setState(() => _isGenerating = false);
+              }
+              return;
+            }
             setState(() => _isGenerating = true);
             try {
               final bytes = await widget.onGenerateBundle();

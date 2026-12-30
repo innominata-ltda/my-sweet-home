@@ -66,7 +66,10 @@ class BundleSyncTransport {
 
     final SyncBatch batch;
     if (batchFactory != null) {
-      final factoryRes = await batchFactory!.forRecipient(null);
+      final factoryRes = await batchFactory!.forRecipient(
+        null,
+        areasOverride: effectiveAreas,
+      );
       if (factoryRes.isErr) {
         return Err(factoryRes.failureOrNull!);
       }
