@@ -28,6 +28,17 @@ class _RecordingBuilder implements HomeWidgetSnapshotBuilder {
   }
 }
 
+Future<void> _waitUntil(
+  bool Function() predicate, {
+  Duration timeout = const Duration(seconds: 1),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!predicate()) {
+    if (DateTime.now().isAfter(deadline)) return;
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
 void main() {
   final fixedNow = DateTime.utc(2026, 12, 6, 15, 0);
 
@@ -68,13 +79,13 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(builtKinds, isEmpty);
 
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await _waitUntil(() => builtKinds.isNotEmpty);
     expect(builtKinds, [HomeWidgetKind.firstHomeChecklist]);
 
     // Shared table: expenses -> monthBalance, mascotMomo, economyGoal.
     builtKinds.clear();
     controller.add({'expenses'});
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await _waitUntil(() => builtKinds.length >= 3);
     expect(
       builtKinds.toSet(),
       equals({
@@ -87,7 +98,7 @@ void main() {
     // Shared table: tasks -> todayTasks, mascotMomo.
     builtKinds.clear();
     controller.add({'tasks'});
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await _waitUntil(() => builtKinds.length >= 2);
     expect(
       builtKinds.toSet(),
       equals({HomeWidgetKind.todayTasks, HomeWidgetKind.mascotMomo}),
@@ -96,7 +107,7 @@ void main() {
     // Shared table: bills -> dueBills, mascotMomo.
     builtKinds.clear();
     controller.add({'bill_payments'});
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    await _waitUntil(() => builtKinds.length >= 2);
     expect(
       builtKinds.toSet(),
       equals({HomeWidgetKind.dueBills, HomeWidgetKind.mascotMomo}),
@@ -123,7 +134,7 @@ void main() {
     expect(builtKinds, isEmpty);
 
     controller.add({'shopping_items'});
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    await _waitUntil(() => builtKinds.isNotEmpty);
     expect(builtKinds, [HomeWidgetKind.shoppingList]);
   });
 
@@ -144,7 +155,7 @@ void main() {
 
       controller.addError(StateError('stream hiccup'));
       controller.add({'stock_items'});
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await _waitUntil(() => builtKinds.isNotEmpty);
       expect(builtKinds, [HomeWidgetKind.stockAlert]);
 
       builtKinds.clear();
@@ -181,7 +192,9 @@ void main() {
           ),
         );
 
-    await Future<void>.delayed(const Duration(milliseconds: 80));
+    await _waitUntil(
+      () => builtKinds.contains(HomeWidgetKind.firstHomeChecklist),
+    );
     expect(builtKinds, contains(HomeWidgetKind.firstHomeChecklist));
   });
 }
