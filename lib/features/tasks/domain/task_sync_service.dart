@@ -69,6 +69,7 @@ class TaskSyncService {
       local: localTasks,
       remote: remoteSnapshot,
       lastSyncAt: effectiveLastSyncAt,
+      window: window,
     );
 
     final applyRes = await executor.apply(plan, interactive: interactive);
