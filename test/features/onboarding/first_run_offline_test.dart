@@ -11,7 +11,7 @@ import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
 import 'package:my_sweet_home/core/recurrence/materializer.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/bills/data/repositories/drift_bill_payment_repository.dart';
 import 'package:my_sweet_home/features/bills/data/repositories/drift_bill_repository.dart';
@@ -162,53 +162,24 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          // Passo 1: Boas-vindas
+          // Step 1: Welcome
           expect(find.text('Oi! Eu sou a Momo 💕'), findsOneWidget);
           final nextButton = find.byKey(const Key('onboarding_next_button'));
           expect(nextButton, findsOneWidget);
           await tester.tap(nextButton);
           await tester.pumpAndSettle();
 
-          // Passo 2: Despesas
-          expect(
-            find.text('Aqui a gente cuida do dinheirinho juntas'),
-            findsOneWidget,
-          );
-          await tester.tap(nextButton);
-          await tester.pumpAndSettle();
-
-          // Passo 3: Comprinhas
-          expect(find.text('E também das comprinhas!'), findsOneWidget);
-          await tester.tap(nextButton);
-          await tester.pumpAndSettle();
-
-          // Passo 4: Tarefas
-          expect(
-            find.text('Não esquece das tarefinhas do dia'),
-            findsOneWidget,
-          );
-          await tester.tap(nextButton);
-          await tester.pumpAndSettle();
-
-          // Passo 5: Contas
-          expect(
-            find.text('Eu te aviso quando algo precisa de atenção'),
-            findsOneWidget,
-          );
-          await tester.tap(nextButton);
-          await tester.pumpAndSettle();
-
-          // Passo 6: Rotina da casa (SPEC-014)
+          // Step 2: Starter routines
           expect(find.text('Monte sua rotina da casa'), findsOneWidget);
           await tester.tap(nextButton);
           await tester.pumpAndSettle();
 
-          // Passo 7: Checklist da Primeira Casa (SPEC-015)
+          // Step 3: First-home checklist
           expect(find.text('Está montando sua casa nova?'), findsOneWidget);
           await tester.tap(nextButton);
           await tester.pumpAndSettle();
 
-          // Step 8: Customization
+          // Step 4: Customization
           expect(
             find.text('Pode personalizar meu visual quando quiser!'),
             findsOneWidget,
@@ -260,13 +231,10 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          // Advance to second screen
+          // Advance to second screen (starter routines)
           await tester.tap(find.byKey(const Key('onboarding_next_button')));
           await tester.pumpAndSettle();
-          expect(
-            find.text('Aqui a gente cuida do dinheirinho juntas'),
-            findsOneWidget,
-          );
+          expect(find.text('Monte sua rotina da casa'), findsOneWidget);
 
           // Pula a partir da segunda tela
           await tester.tap(find.byKey(const Key('onboarding_skip_button')));

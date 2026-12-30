@@ -1,3 +1,17 @@
+/// Canonical theme mode IDs persisted in settings.
+const String themeModeSystemId = 'system';
+const String themeModeLightId = 'light';
+const String themeModeDarkId = 'dark';
+
+/// Normalizes any stored or user-supplied theme mode ID to a valid value.
+String normalizeThemeModeId(String? raw) {
+  return switch (raw?.trim().toLowerCase()) {
+    themeModeLightId => themeModeLightId,
+    themeModeDarkId => themeModeDarkId,
+    _ => themeModeSystemId,
+  };
+}
+
 /// Repository for querying and updating application settings and user consents.
 ///
 /// **Rule REPO-009:** No data leaves the device without explicit per-action consent.
@@ -87,6 +101,14 @@ abstract interface class SettingsRepository {
 
   /// Persists the preferred app locale ID (`'system'` or a registered locale ID).
   Future<void> setAppLocale(String localeId);
+
+  /// Returns the preferred app theme mode (`'system'`, `'light'`, or `'dark'`).
+  ///
+  /// Default: `'system'`.
+  Future<String> getThemeMode();
+
+  /// Persists the preferred app theme mode (`'system'`, `'light'`, or `'dark'`).
+  Future<void> setThemeMode(String mode);
 
   /// Returns the preferred receipt OCR format ID (`'auto'` or a registered format ID).
   ///

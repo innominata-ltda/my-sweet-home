@@ -13,14 +13,16 @@ import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
 import 'package:my_sweet_home/features/extras/domain/models/global_search_result.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_layout_providers.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_providers.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_controller.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_providers.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
-import 'package:my_sweet_home/features/extras/presentation/stock_screen.dart';
+import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
+import 'package:my_sweet_home/features/products/domain/product.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
@@ -243,7 +245,31 @@ void main() {
           routes: [
             GoRoute(
               path: '/estoque',
-              builder: (context, state) => const StockScreen(),
+              builder: (context, state) => Consumer(
+                builder: (context, ref, _) => StockScreen(
+                  onResolveOrCreateProductId:
+                      ({required name, required unit}) async {
+                        final productRepo = ref.read(productRepositoryProvider);
+                        final searchRes = await productRepo.search(name);
+                        final existing = searchRes.valueOrNull
+                            ?.where(
+                              (p) =>
+                                  p.canonicalName.toLowerCase() ==
+                                  name.toLowerCase(),
+                            )
+                            .firstOrNull;
+                        if (existing != null) return existing.id;
+                        final created = await productRepo.create(
+                          NewProduct(
+                            canonicalName: name,
+                            categoryId: 'cat_food',
+                            defaultUnit: unit,
+                          ),
+                        );
+                        return created.valueOrNull?.id ?? name;
+                      },
+                ),
+              ),
             ),
           ],
         );

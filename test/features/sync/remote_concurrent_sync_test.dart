@@ -156,23 +156,26 @@ void main() {
     expect(phases, contains(HouseholdSyncPhase.receiving));
   });
 
-  test('partial download failure still applies valid batches', () async {
-    final badName = 'sync_${household.id}_peer2_2.syncbatch';
-    final cloud = _TrackingCloudPort(
-      delay: const Duration(milliseconds: 80),
-      failingFiles: {badName},
-    );
-    for (var i = 1; i <= 3; i++) {
-      cloud.remoteFiles['sync_${household.id}_peer${i}_$i.syncbatch'] =
-          await sealTaskBatch('peer$i', 't_$i');
-    }
-    final transport = buildTransport(cloud);
+  test(
+    'partial download failure applies valid batches and returns Err',
+    () async {
+      final badName = 'sync_${household.id}_peer2_2.syncbatch';
+      final cloud = _TrackingCloudPort(
+        delay: const Duration(milliseconds: 80),
+        failingFiles: {badName},
+      );
+      for (var i = 1; i <= 3; i++) {
+        cloud.remoteFiles['sync_${household.id}_peer${i}_$i.syncbatch'] =
+            await sealTaskBatch('peer$i', 't_$i');
+      }
+      final transport = buildTransport(cloud);
 
-    final res = await transport.syncNow();
+      final res = await transport.syncNow();
 
-    expect(res.isOk, isTrue);
-    expect(cloud.maxInFlight, equals(3));
-    expect(res.valueOrNull!.appliedByTable, {'tasks': 4});
-    expect(res.valueOrNull!.peersContactedCount, 2);
-  });
+      expect(res.isErr, isTrue);
+      expect(cloud.maxInFlight, equals(3));
+      final tasks = await db.select(db.tasks).get();
+      expect(tasks.map((t) => t.id).toSet(), {'t_1', 't_3'});
+    },
+  );
 }

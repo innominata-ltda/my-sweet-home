@@ -16,17 +16,14 @@ import 'package:my_sweet_home/features/tasks/presentation/week_view.dart';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 
 String _formatCalendarSyncFailure(Failure? failure) {
-  if (failure is CalendarFailure) {
-    if (failure.isNetworkError) {
-      return userMessageFor(const NetworkFailure(isOffline: false));
-    }
-    final message = failure.message.trim();
-    if (message.isNotEmpty) return message;
+  if (failure is CalendarFailure && failure.isNetworkError) {
+    return userMessageFor(const NetworkFailure(isOffline: false));
   }
   if (failure != null) {
     return userMessageFor(failure);
@@ -276,22 +273,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
               await settings.setCloudBackupAllowed(true);
 
               if (!context.mounted) return;
-              final syncService = ref.read(taskSyncServiceProvider);
+              final coordinator = ref.read(calendarSyncCoordinatorProvider);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(l10n.calendarSyncStarting)),
               );
 
-              final now = ref.read(clockProvider).nowUtc();
-              final window = models.DateTimeRange(
-                start: now.subtract(const Duration(days: 30)),
-                end: now.add(const Duration(days: 90)),
-              );
-              final lastSyncAt = await settings.getCalendarLastSyncAt();
-
-              final res = await syncService.sync(
-                window: window,
-                lastSyncAt: lastSyncAt,
-              );
+              final res = await coordinator.syncNow();
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
@@ -457,12 +444,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                     },
                     onToggleComplete: (task, completed) async {
                       final repo = ref.read(taskRepositoryProvider);
-                      if (completed) {
-                        await repo.complete(task.id);
-                      } else {
-                        await repo.uncomplete(task.id);
+                      final res = completed
+                          ? await repo.complete(task.id)
+                          : await repo.uncomplete(task.id);
+                      if (res.isOk) {
+                        ref.invalidate(calendarTasksProvider);
+                        return true;
                       }
-                      ref.invalidate(calendarTasksProvider);
+                      return false;
                     },
                     onDeleteTask: (task) async {
                       final repo = ref.read(taskRepositoryProvider);

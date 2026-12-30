@@ -119,5 +119,60 @@ void main() {
         );
       },
     );
+
+    testWidgets('invokes onWipeCompleted callback after wipe succeeds', (
+      tester,
+    ) async {
+      var resetCalled = false;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: lightTheme(),
+            home: WipeAllDataScreen(
+              wipeAllDataUseCase: fakeUseCase,
+              onWipeCompleted: () async {
+                resetCalled = true;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Apagar todos os dados'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apagar tudo permanentemente'));
+      await tester.pumpAndSettle();
+
+      expect(resetCalled, isTrue);
+    });
+
+    testWidgets('displays friendly error message when wipe fails', (
+      tester,
+    ) async {
+      final failUseCase = FakeWipeAllDataUseCase()..shouldFail = true;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: lightTheme(),
+            home: WipeAllDataScreen(wipeAllDataUseCase: failUseCase),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apagar todos os dados'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apagar tudo permanentemente'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to wipe application data. Please try again.'),
+        findsOneWidget,
+      );
+    });
   });
 }

@@ -6,7 +6,7 @@ import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/budget.dart'
     as domain;
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/budget_repository.dart';
 
 class MonthBudgetIncome {
@@ -90,7 +90,8 @@ class DriftBudgetRepository implements BudgetRepository {
   Future<Result<MonthBudgetIncome, Failure>> getIncome(YearMonth m) async {
     try {
       final query = db.select(db.budgets)
-        ..where((t) => t.yearMonth.equals(m.iso) & t.categoryId.isNull());
+        ..where((t) => t.yearMonth.equals(m.iso) & t.categoryId.isNull())
+        ..limit(1);
       final row = await query.getSingleOrNull();
 
       if (row != null) {
@@ -125,7 +126,8 @@ class DriftBudgetRepository implements BudgetRepository {
       return await db.transaction(() async {
         final totalLimit = Money(baseIncome.cents + extraIncome.cents);
         final existingQuery = db.select(db.budgets)
-          ..where((t) => t.yearMonth.equals(month.iso) & t.categoryId.isNull());
+          ..where((t) => t.yearMonth.equals(month.iso) & t.categoryId.isNull())
+          ..limit(1);
 
         final existing = await existingQuery.getSingleOrNull();
 
@@ -181,7 +183,8 @@ class DriftBudgetRepository implements BudgetRepository {
                 ? t.categoryId.isNull()
                 : t.categoryId.equals(category.value);
             return monthFilter & catFilter;
-          });
+          })
+          ..limit(1);
 
         final existing = await existingQuery.getSingleOrNull();
 

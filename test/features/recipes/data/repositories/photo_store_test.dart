@@ -114,5 +114,35 @@ void main() {
       );
       expect(deleteResult.isOk, isTrue);
     });
+
+    test(
+      'deletePhoto rejects path outside photos directory without deleting it',
+      () async {
+        final outsideDir = await Directory.systemTemp.createTemp(
+          'recipe_outside_',
+        );
+        final outsideFile = File(p.join(outsideDir.path, 'keep.jpg'));
+        await outsideFile.writeAsString('do not delete');
+        addTearDown(() async {
+          if (await outsideDir.exists()) {
+            await outsideDir.delete(recursive: true);
+          }
+        });
+
+        final result = await store.deletePhoto(outsideFile.path);
+        expect(result.isErr, isTrue);
+        expect(result.failureOrNull, isA<StorageFailure>());
+        expect(await outsideFile.exists(), isTrue);
+      },
+    );
+
+    test('savePhoto rejects recipeId traversal outside photos dir', () async {
+      final result = await store.savePhoto(
+        sourcePath: sourcePath,
+        recipeId: '../../escaped',
+      );
+      expect(result.isErr, isTrue);
+      expect(result.failureOrNull, isA<ValidationFailure>());
+    });
   });
 }

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/notifications/local_notification_scheduler.dart';
-import 'package:my_sweet_home/core/notifications/notification_providers.dart';
+import 'package:my_sweet_home/app/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/domain/reminder_planner.dart'

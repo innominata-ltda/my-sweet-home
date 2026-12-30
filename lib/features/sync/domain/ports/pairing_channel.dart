@@ -45,7 +45,6 @@ final class Invite {
   final DateTime expiresAt;
   final String? lanHost;
   final int? lanPort;
-  final List<int>? sealedKey;
   final List<String>? sharedAreas;
   final String? hostSiteId;
   final String? hostDeviceName;
@@ -58,7 +57,6 @@ final class Invite {
     required this.expiresAt,
     this.lanHost,
     this.lanPort,
-    this.sealedKey,
     this.sharedAreas,
     this.hostSiteId,
     this.hostDeviceName,
@@ -91,7 +89,6 @@ final class Invite {
       'e': expiresAt.toUtc().toIso8601String(),
       if (lanHost != null) 'lh': lanHost,
       if (lanPort != null) 'lp': lanPort,
-      if (sealedKey != null) 'sk': base64Encode(sealedKey!),
       if (sharedAreas != null) 'sa': sharedAreas,
       if (hostSiteId != null) 'hs': hostSiteId,
       if (hostDeviceName != null) 'hn': hostDeviceName,
@@ -126,7 +123,6 @@ final class Invite {
       expiresAt: DateTime.parse(json['e'] as String),
       lanHost: json['lh'] as String?,
       lanPort: json['lp'] as int?,
-      sealedKey: json['sk'] != null ? base64Decode(json['sk'] as String) : null,
       sharedAreas: (json['sa'] as List<dynamic>?)
           ?.map((e) => e.toString())
           .toList(),

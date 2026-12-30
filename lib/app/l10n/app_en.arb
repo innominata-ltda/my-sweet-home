@@ -418,6 +418,25 @@
   "stockTitle": "Home stock",
   "stockEmpty": "No products in stock.",
   "stockLowAlert": "Running low",
+  "stockUnitUn": "un",
+  "stockUnitPack": "pk",
+  "stockDecreaseTooltip": "Decrease quantity",
+  "stockIncreaseTooltip": "Increase quantity",
+  "stockAddToListTooltip": "Add to shopping list",
+  "stockDefaultShoppingList": "Shopping list",
+  "stockAddedToList": "{product} added to {list}.",
+  "@stockAddedToList": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "stockSaveError": "Could not update stock item.",
+  "stockAddToListError": "Could not add item to shopping list.",
   "stockEstimateNotice": "Consumption estimate",
   "searchGlobalTitle": "Search",
   "searchGlobalHint": "Search across the app...",
@@ -660,6 +679,11 @@
   "navBills": "Bills",
   "navExpenses": "Expenses",
   "navScanReceipt": "Scan Receipt",
+  "quickActionOpen": "Quick actions",
+  "quickActionClose": "Close quick actions",
+  "quickActionNewExpense": "New expense",
+  "quickActionShoppingList": "Shopping list",
+  "quickActionNewTask": "New task",
   "pageNotFound": "Page not found",
   "dashboardSearchTooltip": "Global search",
   "settingsTitle": "Settings",
@@ -674,6 +698,25 @@
   },
   "mascotGreetingSubtitleDefault": "I'm here to help take care of your cozy home with you!",
   "mascotGreetingSubtitleOverBudget": "Watch out for the bills this month! We're in this together 💕",
+  "mascotGreetingUrgentBills": "{count, plural, =1{1 bill needs your attention.} other{{count} bills need your attention.}}",
+  "@mascotGreetingUrgentBills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mascotGreetingActionSemantics": "{base}. {action}",
+  "@mascotGreetingActionSemantics": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "mascotGreetingSubtitleNearBudget": "Almost at the budget limit! Let's take care of spending gently 💕",
   "mascotGreetingSemantics": "Mascot {name}: {title}. {subtitle}",
   "@mascotGreetingSemantics": {
@@ -774,6 +817,10 @@
   "settingsLanguageTitle": "App language",
   "settingsLanguageSystem": "Automatic (system)",
   "settingsLanguageSystemSubtitle": "Follows the language set on your device",
+  "settingsThemeModeTitle": "Theme",
+  "settingsThemeModeSystem": "System default",
+  "settingsThemeModeLight": "Light",
+  "settingsThemeModeDark": "Dark",
   "settingsOcrFormatTitle": "Receipt model (OCR)",
   "settingsOcrFormatAuto": "Automatic (best model)",
   "settingsOcrFormatAutoSubtitle": "Automatically selects the highest-scoring format",
@@ -1030,6 +1077,7 @@
   "expensesMonthBudgetTooltip": "Monthly budget",
   "expensesPurchasesReceiptsTooltip": "Purchases & Receipts",
   "expensesExportTooltip": "Export expenses",
+  "expensesMoreOptionsTooltip": "More options",
   "expensesExportCsv": "Export CSV",
   "expensesExportPdf": "Export PDF",
   "expensesDeleteConfirmTitle": "Delete expense?",
@@ -1254,6 +1302,17 @@
     }
   },
   "dueBillsViewAll": "View all bills",
+  "dueBillsPayAction": "Pay",
+  "dueBillsPaidMessage": "Bill \"{title}\" marked as paid.",
+  "@dueBillsPaidMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dueBillsPayError": "Could not mark bill as paid.",
+  "dueBillsUndoError": "Could not undo bill payment.",
   "economySetGoalTitle": "Set Savings Goal",
   "economySetGoalFieldLabel": "Monthly Savings Goal",
   "economySaveGoalButton": "Save Goal",
@@ -1358,6 +1417,7 @@
     }
   },
   "shoppingWidgetViewAll": "View all lists",
+  "shoppingWidgetLoadError": "Could not load your shopping lists.",
   "stockCardSemantics": "{title}, tap to view details",
   "@stockCardSemantics": {
     "placeholders": {
@@ -1423,6 +1483,7 @@
   "todayTasksPendingStatus": "pending",
   "todayTasksAllDoneMessage": "All of today's tasks are done! 🎉",
   "todayTasksViewAll": "View all tasks",
+  "todayTasksWidgetLoadError": "Could not load today's tasks.",
   "commonAll": "All",
   "economyNoGoalSet": "No goal set",
   "economyChangeGoalButton": "Change Goal",
@@ -2330,5 +2391,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "purchaseUpdateStockTitle": "Update pantry stock",
+  "purchaseUpdateStockSubtitle": "Add linked purchased items to pantry stock after saving.",
+  "purchaseStockSyncWarning": "Purchase saved, but some items could not be updated in stock.",
+  "recipeStockReadyToCook": "Ready to cook! All ingredients are in your pantry.",
+  "recipeStockAvailable": "In stock",
+  "recipeStockInsufficient": "Low stock",
+  "recipeStockMissing": "Missing",
+  "recipeSendMissingIngredientsButton": "Send missing only",
+  "shoppingMarketModeTooltip": "Market mode",
+  "shoppingMarketModeOther": "Other"
 }

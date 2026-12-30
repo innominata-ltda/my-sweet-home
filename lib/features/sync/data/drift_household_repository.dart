@@ -4,11 +4,15 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/core/sync/domain/hlc.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
+import 'package:my_sweet_home/core/sync/domain/version_vector.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
+import 'package:my_sweet_home/data/sync/change_capture.dart';
+import 'package:my_sweet_home/data/sync/member_ack_store.dart';
 import 'package:my_sweet_home/data/sync/natural_key_merger.dart';
 import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tables/sync_triggers.dart';
+import 'package:my_sweet_home/features/sync/data/calendar_owner_guard.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_key_store.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
@@ -221,7 +225,16 @@ class DriftHouseholdRepository implements HouseholdRepository {
               .customSelect('SELECT * FROM ${spec.table}')
               .get();
           for (final row in rows) {
-            final rowId = row.data['id']?.toString();
+            final String? rowId;
+            if (spec.table == 'recipe_tags') {
+              final recipeId = row.data['recipe_id']?.toString();
+              final tag = row.data['tag']?.toString();
+              rowId = (recipeId != null && tag != null)
+                  ? '$recipeId:$tag'
+                  : null;
+            } else {
+              rowId = row.data['id']?.toString();
+            }
             if (rowId == null) continue;
 
             final area = spec.areaOf(row.data);
@@ -281,21 +294,26 @@ class DriftHouseholdRepository implements HouseholdRepository {
         return Ok(c > 0);
       }
 
-      // If there are other members, verify if local versions are uncovered by peer vectors
-      final pendingCount = await _db
+      // If there are other active members, check active member acks (RN-428).
+      final maxLocalRow = await _db
           .customSelect(
-            'SELECT COUNT(*) AS c FROM sync_column_versions v '
-            'WHERE v.site_id = ? '
-            'AND NOT EXISTS ('
-            '  SELECT 1 FROM sync_peer_vectors p '
-            '  WHERE p.site_id = v.site_id AND p.hlc >= v.hlc'
-            ')',
+            'SELECT MAX(hlc) AS max_hlc FROM sync_column_versions WHERE site_id = ?',
             variables: [Variable.withString(household.localSiteId)],
           )
           .getSingle();
+      final maxHlcStr = maxLocalRow.data['max_hlc'] as String?;
+      if (maxHlcStr == null) return const Ok(false);
 
-      final count = pendingCount.data['c'] as int? ?? 0;
-      return Ok(count > 0);
+      final maxLocalHlc = Hlc.parse(maxHlcStr);
+      final ackStore = MemberAckStore(db: _db, clock: _clock);
+      final acks = await ackStore.activeMemberAcks(household.id);
+      for (final member in otherMembers) {
+        final memberAck = acks[member.siteId] ?? VersionVector.empty;
+        if (!memberAck.covers(maxLocalHlc)) {
+          return const Ok(true);
+        }
+      }
+      return const Ok(false);
     } catch (e) {
       return Err(HouseholdFailure('Falha ao verificar mudanças pendentes', e));
     }
@@ -335,36 +353,51 @@ class DriftHouseholdRepository implements HouseholdRepository {
         const TableUpdate('sync_members', kind: UpdateKind.delete),
         const TableUpdate('sync_column_versions', kind: UpdateKind.delete),
         const TableUpdate('sync_peer_vectors', kind: UpdateKind.delete),
+        const TableUpdate('sync_row_tombstones', kind: UpdateKind.delete),
+        const TableUpdate('sync_member_acks', kind: UpdateKind.delete),
+        const TableUpdate('sync_applied_bundles', kind: UpdateKind.delete),
+        const TableUpdate('sync_compaction_horizon', kind: UpdateKind.delete),
       };
 
-      await _db.transaction(() async {
-        if (!keepCopy) {
-          // Break links from preserved catalog and cyclic purchase/expense FKs
-          await _db.customStatement(
-            'UPDATE products SET category_id = NULL WHERE category_id IS NOT NULL',
-          );
-          await _db.customStatement(
-            'UPDATE purchases SET expense_id = NULL WHERE expense_id IS NOT NULL',
-          );
-          updatedTables.add(
-            const TableUpdate('products', kind: UpdateKind.update),
-          );
+      final changeCapture = ChangeCapture(db: _db, clock: _clock);
+      await changeCapture.runAsRemote(() async {
+        await _db.transaction(() async {
+          // Deactivate the household before any deletes so triggers cannot fire.
+          await (_db.update(_db.syncHouseholds)
+                ..where((tbl) => tbl.id.equals(household.id)))
+              .write(const SyncHouseholdsCompanion(active: Value(false)));
 
-          for (final table in _wipeOrder) {
-            await _db.customStatement('DELETE FROM $table');
-            updatedTables.add(TableUpdate(table, kind: UpdateKind.delete));
+          if (!keepCopy) {
+            // Break links from preserved catalog and cyclic purchase/expense FKs
+            await _db.customStatement(
+              'UPDATE products SET category_id = NULL WHERE category_id IS NOT NULL',
+            );
+            await _db.customStatement(
+              'UPDATE purchases SET expense_id = NULL WHERE expense_id IS NOT NULL',
+            );
+            updatedTables.add(
+              const TableUpdate('products', kind: UpdateKind.update),
+            );
+
+            for (final table in _wipeOrder) {
+              await _db.customStatement('DELETE FROM $table');
+              updatedTables.add(TableUpdate(table, kind: UpdateKind.delete));
+            }
           }
-        }
 
-        // Deactivate the household
-        await (_db.update(_db.syncHouseholds)
-              ..where((tbl) => tbl.id.equals(household.id)))
-            .write(const SyncHouseholdsCompanion(active: Value(false)));
-
-        // Clear members and sync metadata
-        await _db.delete(_db.syncMembers).go();
-        await _db.customStatement('DELETE FROM sync_column_versions');
-        await _db.customStatement('DELETE FROM sync_peer_vectors');
+          // Clear members and all sync metadata tables
+          await _db.delete(_db.syncMembers).go();
+          await _db.customStatement('DELETE FROM sync_column_versions');
+          await _db.customStatement('DELETE FROM sync_peer_vectors');
+          await _db.customStatement('DELETE FROM sync_row_tombstones');
+          await _db.customStatement('DELETE FROM sync_member_acks');
+          await _db.customStatement('DELETE FROM sync_applied_bundles');
+          await _db.customStatement('DELETE FROM sync_compaction_horizon');
+          await _db.customStatement(
+            'DELETE FROM settings WHERE key = ? AND value = ?',
+            [CalendarOwnerGuard.settingKey, household.localSiteId],
+          );
+        });
       });
 
       _db.notifyUpdates(updatedTables);
@@ -567,9 +600,15 @@ class DriftHouseholdRepository implements HouseholdRepository {
       final nowUtc = _clock.nowUtc();
       final nowIso = (lastSeenAt ?? nowUtc).toUtc().toIso8601String();
 
-      final existing = await (_db.select(
-        _db.syncMembers,
-      )..where((tbl) => tbl.siteId.equals(siteId))).getSingleOrNull();
+      final existing =
+          await (_db.select(_db.syncMembers)
+                ..where(
+                  (tbl) =>
+                      tbl.householdId.equals(household.id) &
+                      tbl.siteId.equals(siteId),
+                )
+                ..limit(1))
+              .getSingleOrNull();
 
       if (existing == null) {
         await _db
@@ -585,6 +624,8 @@ class DriftHouseholdRepository implements HouseholdRepository {
                 isActive: const Value(true),
               ),
             );
+      } else if (!existing.isActive) {
+        return const Ok(null);
       } else {
         await (_db.update(
           _db.syncMembers,
@@ -594,7 +635,6 @@ class DriftHouseholdRepository implements HouseholdRepository {
                 ? Value(deviceName)
                 : const Value.absent(),
             lastSeenAt: Value(nowIso),
-            isActive: const Value(true),
           ),
         );
       }

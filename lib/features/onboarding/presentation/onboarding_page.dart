@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
@@ -16,7 +16,7 @@ import 'package:my_sweet_home/features/task_presets/domain/ports/task_preset_cat
 import 'package:my_sweet_home/features/task_presets/domain/task_preset.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/batch_start_dates_sheet.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/onboarding_routine_step.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 
 /// Tela de onboarding interativo do My Sweet Home guiado pela Momo (SPEC-012, SPEC-014).
 class OnboardingPage extends ConsumerStatefulWidget {
@@ -63,7 +63,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   List<TaskPreset> _selectedRoutinePresets = [];
   bool _activateFirstHomeChecklist = false;
 
-  static const _pageCount = 8;
+  static const _pageCount = 4;
 
   @override
   void initState() {
@@ -123,7 +123,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   void _nextPage() async {
-    if (_currentPage == 5 && _selectedRoutinePresets.isNotEmpty) {
+    if (_currentPage == 1 && _selectedRoutinePresets.isNotEmpty) {
       final Clock clock = widget.clock ?? ref.read(clockProvider);
       final startDates = await BatchStartDatesSheet.show(
         context,
@@ -258,30 +258,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                         ],
                       ),
                     ),
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.pointing,
-                    title: l10n.onboardingStep2Title,
-                    subtitle: l10n.onboardingStep2Description,
-                    disableAnimations: animationsDisabled,
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.shopping,
-                    title: l10n.onboardingStep3Title,
-                    subtitle: l10n.onboardingStep3Description,
-                    disableAnimations: animationsDisabled,
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.happy,
-                    title: l10n.onboardingStep4Title,
-                    subtitle: l10n.onboardingStep4Description,
-                    disableAnimations: animationsDisabled,
-                  ),
-                  OnboardingStep(
-                    expression: MascotExpression.budget,
-                    title: l10n.onboardingStep5Title,
-                    subtitle: l10n.onboardingStep5Description,
-                    disableAnimations: animationsDisabled,
                   ),
                   OnboardingRoutineStep(
                     catalogPort: widget.catalogPort,

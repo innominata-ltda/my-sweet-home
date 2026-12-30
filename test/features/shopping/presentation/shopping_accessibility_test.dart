@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/components/app_text_field.dart';

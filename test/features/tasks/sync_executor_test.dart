@@ -218,33 +218,30 @@ void main() {
       },
     );
 
-    test(
-      'Tarefa excluída localmente sem remoteEventId é removida do banco',
-      () async {
-        final deletedTask = Task(
-          id: 't_deleted',
-          title: 'Excluída Localmente',
-          allDay: false,
-          isCompleted: false,
-          syncState: SyncState.dirty,
-          createdAt: now,
-          updatedAt: now,
-          deletedAt: now,
-        );
-        await repo.saveSyncedTask(deletedTask);
+    test('soft-deleted local-only task stays in Trash during sync', () async {
+      final deletedTask = Task(
+        id: 't_deleted',
+        title: 'Excluída Localmente',
+        allDay: false,
+        isCompleted: false,
+        syncState: SyncState.dirty,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: now,
+      );
+      await repo.saveSyncedTask(deletedTask);
 
-        final window = DateTimeRange(
-          start: now.subtract(const Duration(days: 30)),
-          end: now.add(const Duration(days: 90)),
-        );
+      final window = DateTimeRange(
+        start: now.subtract(const Duration(days: 30)),
+        end: now.add(const Duration(days: 90)),
+      );
 
-        final result = await syncService.sync(window: window);
-        expect(result.isOk, isTrue);
-        final report = result.valueOrNull!;
-        expect(report.deletedCount, 1);
-        expect(repo.tasks.containsKey('t_deleted'), isFalse);
-      },
-    );
+      final result = await syncService.sync(window: window);
+      expect(result.isOk, isTrue);
+      final report = result.valueOrNull!;
+      expect(report.deletedCount, 0);
+      expect(repo.tasks.containsKey('t_deleted'), isTrue);
+    });
 
     test(
       'Locally deleted task with remoteEventId deletes on remote and local db',

@@ -11,11 +11,11 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/core/home_widgets/home_widget_deep_link.dart';
-import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
-import 'package:my_sweet_home/core/notifications/notification_providers.dart';
+import 'package:my_sweet_home/app/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/theme/app_palette.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
@@ -265,6 +265,13 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
       activeLocale = null;
     }
 
+    ThemeMode activeThemeMode = ThemeMode.system;
+    try {
+      activeThemeMode = parseThemeMode(ref.watch(appThemeModeProvider));
+    } catch (_) {
+      activeThemeMode = ThemeMode.system;
+    }
+
     final supportedLocales = AppLocaleRegistry.supportedLocales
         .map((d) => Locale(d.languageCode, d.countryCode))
         .toList(growable: false);
@@ -273,6 +280,7 @@ class _MySweetHomeAppState extends ConsumerState<MySweetHomeApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       theme: lightTheme(palette.lightScheme),
       darkTheme: darkTheme(palette.darkScheme),
+      themeMode: activeThemeMode,
       routerConfig: effectiveRouter,
       locale: activeLocale,
       localizationsDelegates: const [

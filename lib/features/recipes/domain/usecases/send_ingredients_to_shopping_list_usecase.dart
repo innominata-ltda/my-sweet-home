@@ -20,8 +20,10 @@ class SendIngredientsToShoppingListUseCase {
     required String listId,
     required Recipe recipe,
     required int targetServings,
+    List<Ingredient>? onlyIngredients,
   }) async {
-    if (recipe.ingredients.isEmpty) {
+    final ingredientsToSend = onlyIngredients ?? recipe.ingredients;
+    if (ingredientsToSend.isEmpty) {
       return const Err(
         ValidationFailure(
           fields: {'ingredients': 'A receita não tem ingredientes.'},
@@ -50,7 +52,7 @@ class SendIngredientsToShoppingListUseCase {
     final updatedItems = List<ShoppingItem>.from(list.items);
     final double scale = targetServings / recipe.servings;
 
-    for (final ingredient in recipe.ingredients) {
+    for (final ingredient in ingredientsToSend) {
       Quantity? scaledQuantity;
       if (ingredient.quantity != null) {
         scaledQuantity = Quantity(

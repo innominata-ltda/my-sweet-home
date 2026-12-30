@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/data/database/database.dart' show AppDatabase;
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
@@ -108,6 +109,10 @@ void main() {
 
       expect(
         find.textContaining('serverClientId must be provided on Android'),
+        findsNothing,
+      );
+      expect(
+        find.textContaining('Falha na integração com o calendário.'),
         findsOneWidget,
       );
       expect(find.textContaining('Instance of'), findsNothing);

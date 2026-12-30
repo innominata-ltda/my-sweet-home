@@ -1354,7 +1354,7 @@ void main() {
             );
 
             expect(importRes.isErr, isTrue);
-            expect(importRes.failureOrNull, isA<StorageFailure>());
+            expect(importRes.failureOrNull, isA<ValidationFailure>());
 
             // Due to full transaction rollback ("all-or-nothing"), cat_base was preserved!
             // And cat_nova_1 was NOT partially saved in database.
@@ -1427,6 +1427,66 @@ void main() {
         final hashB = await BackupBundle.computeChecksum(tablesB);
 
         expect(hashA, equals(hashB));
+      });
+
+      test('computeChecksum includes photos deterministically and verifyIntegrity rejects tampered photos', () async {
+        final tables = {
+          'categories': [
+            {
+              'id': 'cat_1',
+              'name': 'Food',
+              'kind': 'expense',
+              'icon_key': 'food',
+            },
+          ],
+        };
+        final photosA = {'a.jpg': 'YWJj', 'b.jpg': 'ZGVm'};
+        final photosB = {'b.jpg': 'ZGVm', 'a.jpg': 'YWJj'};
+
+        final hashA = await BackupBundle.computeChecksum(
+          tables,
+          photos: photosA,
+        );
+        final hashB = await BackupBundle.computeChecksum(
+          tables,
+          photos: photosB,
+        );
+        expect(hashA, equals(hashB));
+
+        final hashWithoutPhotos = await BackupBundle.computeChecksum(tables);
+        expect(hashA, isNot(equals(hashWithoutPhotos)));
+
+        final validBundle = BackupBundle(
+          schemaVersion: 1,
+          exportedAt: '2026-10-01T12:00:00Z',
+          tables: tables,
+          csv: const {},
+          photos: photosA,
+          checksum: hashA,
+        );
+        expect(await validBundle.verifyIntegrity(), isTrue);
+
+        final tamperedBundle = BackupBundle(
+          schemaVersion: 1,
+          exportedAt: '2026-10-01T12:00:00Z',
+          tables: tables,
+          csv: const {},
+          photos: {'a.jpg': 'VEFNUEVSRUQ=', 'b.jpg': 'ZGVm'},
+          checksum: hashA,
+        );
+        expect(await tamperedBundle.verifyIntegrity(), isFalse);
+      });
+
+      test('escapeCsvField neutralizes leading formula prefixes', () {
+        expect(
+          BackupCsvFormatter.escapeCsvField('=SUM(A1:A2)'),
+          "'=SUM(A1:A2)",
+        );
+        expect(BackupCsvFormatter.escapeCsvField('+1+2'), "'+1+2");
+        expect(BackupCsvFormatter.escapeCsvField('-cmd'), "'-cmd");
+        expect(BackupCsvFormatter.escapeCsvField('@formula'), "'@formula");
+        expect(BackupCsvFormatter.escapeCsvField('=cmd;bad'), '"\'=cmd;bad"');
+        expect(BackupCsvFormatter.escapeCsvField('Normal text'), 'Normal text');
       });
     });
 
@@ -1548,14 +1608,18 @@ void main() {
               },
             ],
           };
-          final checksum = await BackupBundle.computeChecksum(tables);
+          final photos = {'/app/storage/receipt_1.jpg': encodedPhoto};
+          final checksum = await BackupBundle.computeChecksum(
+            tables,
+            photos: photos,
+          );
 
           final bundle = BackupBundle(
             schemaVersion: db.schemaVersion,
             exportedAt: '2026-10-01T12:00:00Z',
             tables: tables,
             csv: {},
-            photos: {'/app/storage/receipt_1.jpg': encodedPhoto},
+            photos: photos,
             checksum: checksum,
           );
 

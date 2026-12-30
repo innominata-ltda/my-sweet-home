@@ -20,39 +20,60 @@ class SqlitePurchaseRepository implements PurchaseRepository {
   Future<Result<void, Failure>> save(Purchase purchase) async {
     try {
       await _db.transaction(() async {
-        // Salva a compra
-        await _db
-            .into(_db.purchases)
-            .insertOnConflictUpdate(
-              db.PurchasesCompanion(
-                id: Value(purchase.id),
-                storeId: Value(purchase.storeId),
-                purchasedAt: Value(purchase.date.toUtc().toIso8601String()),
-                totalCents: Value(purchase.totalAmount.cents),
-                discountCents: Value(purchase.discountAmount.cents),
-                source: const Value('manual'),
-              ),
-            );
+        final existingPurchase = await (_db.select(
+          _db.purchases,
+        )..where((t) => t.id.equals(purchase.id))).getSingleOrNull();
 
-        // Remove old items and old price points (in case of update)
-        await (_db.delete(_db.pricePoints)..where(
-              (t) => t.purchaseItemId.isInQuery(
-                _db.selectOnly(_db.purchaseItems)
-                  ..addColumns([_db.purchaseItems.id])
-                  ..where(_db.purchaseItems.purchaseId.equals(purchase.id)),
-              ),
-            ))
-            .go();
-        await (_db.delete(
+        if (existingPurchase == null) {
+          await _db
+              .into(_db.purchases)
+              .insert(
+                db.PurchasesCompanion(
+                  id: Value(purchase.id),
+                  storeId: Value(purchase.storeId),
+                  purchasedAt: Value(purchase.date.toUtc().toIso8601String()),
+                  totalCents: Value(purchase.totalAmount.cents),
+                  discountCents: Value(purchase.discountAmount.cents),
+                  source: const Value('manual'),
+                ),
+              );
+        } else {
+          await (_db.update(
+            _db.purchases,
+          )..where((t) => t.id.equals(purchase.id))).write(
+            db.PurchasesCompanion(
+              storeId: Value(purchase.storeId),
+              purchasedAt: Value(purchase.date.toUtc().toIso8601String()),
+              totalCents: Value(purchase.totalAmount.cents),
+              discountCents: Value(purchase.discountAmount.cents),
+            ),
+          );
+        }
+
+        // Diff existing items and price points instead of deleting all rows
+        final existingItemRows = await (_db.select(
           _db.purchaseItems,
-        )..where((t) => t.purchaseId.equals(purchase.id))).go();
+        )..where((t) => t.purchaseId.equals(purchase.id))).get();
+        final newItemIds = purchase.items.map((e) => e.id).toSet();
+        final removedItemIds = existingItemRows
+            .map((e) => e.id)
+            .where((id) => !newItemIds.contains(id))
+            .toList();
+        if (removedItemIds.isNotEmpty) {
+          await (_db.delete(
+            _db.pricePoints,
+          )..where((t) => t.purchaseItemId.isIn(removedItemIds))).go();
+          await (_db.delete(
+            _db.purchaseItems,
+          )..where((t) => t.id.isIn(removedItemIds))).go();
+        }
 
-        // Insert items and price points
+        // Insert or update items and price points
         var position = 0;
         for (final item in purchase.items) {
           await _db
               .into(_db.purchaseItems)
-              .insert(
+              .insertOnConflictUpdate(
                 db.PurchaseItemsCompanion.insert(
                   id: item.id,
                   purchaseId: purchase.id,
@@ -93,6 +114,10 @@ class SqlitePurchaseRepository implements PurchaseRepository {
                     source: pp.source.name,
                   ),
                 );
+          } else {
+            await (_db.delete(
+              _db.pricePoints,
+            )..where((t) => t.purchaseItemId.equals(item.id))).go();
           }
         }
       });
@@ -221,6 +246,11 @@ class SqlitePurchaseRepository implements PurchaseRepository {
               ),
             ))
             .write(db.PricePointsCompanion(deletedAt: Value(now)));
+
+        // 3. Cascade soft delete to linked expenses
+        await (_db.update(_db.expenses)
+              ..where((t) => t.purchaseId.equals(id) & t.deletedAt.isNull()))
+            .write(db.ExpensesCompanion(deletedAt: Value(now)));
       });
       return const Ok(null);
     } catch (e) {
@@ -246,6 +276,10 @@ class SqlitePurchaseRepository implements PurchaseRepository {
               ),
             ))
             .write(const db.PricePointsCompanion(deletedAt: Value(null)));
+
+        // 3. Cascade restore to linked expenses
+        await (_db.update(_db.expenses)..where((t) => t.purchaseId.equals(id)))
+            .write(const db.ExpensesCompanion(deletedAt: Value(null)));
       });
       return const Ok(null);
     } catch (e) {

@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/core/home_widgets/home_widget_providers.dart';
-import 'package:my_sweet_home/core/notifications/notification_providers.dart';
+import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
+import 'package:my_sweet_home/app/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
+import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/settings/presentation/about_page.dart';
@@ -48,6 +49,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _retentionNotifications = true;
   bool _syncNotifications = true;
   String _appLocale = AppLocaleRegistry.systemLocaleId;
+  String _appThemeMode = themeModeSystemId;
   String _receiptFormat = ReceiptFormatCatalog.autoFormatId;
   bool _loaded = false;
 
@@ -110,6 +112,9 @@ class _SettingsPageState extends State<SettingsPage> {
       });
       repo.getAppLocale().then((v) {
         if (mounted) setState(() => _appLocale = v);
+      });
+      repo.getThemeMode().then((v) {
+        if (mounted) setState(() => _appThemeMode = v);
       });
       repo.getReceiptFormat().then((v) {
         if (mounted) setState(() => _receiptFormat = v);
@@ -261,6 +266,52 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  String _themeModeDisplayName(AppLocalizations l10n, String modeId) {
+    return switch (normalizeThemeModeId(modeId)) {
+      themeModeLightId => l10n.settingsThemeModeLight,
+      themeModeDarkId => l10n.settingsThemeModeDark,
+      _ => l10n.settingsThemeModeSystem,
+    };
+  }
+
+  Future<void> _selectThemeMode() async {
+    final l10n = _resolveL10n(context);
+    await _showOptionPicker(
+      title: l10n.settingsThemeModeTitle,
+      currentId: _appThemeMode,
+      options: [
+        (
+          id: themeModeSystemId,
+          title: l10n.settingsThemeModeSystem,
+          subtitle: null,
+          key: const Key('settings_theme_mode_option_system'),
+        ),
+        (
+          id: themeModeLightId,
+          title: l10n.settingsThemeModeLight,
+          subtitle: null,
+          key: const Key('settings_theme_mode_option_light'),
+        ),
+        (
+          id: themeModeDarkId,
+          title: l10n.settingsThemeModeDark,
+          subtitle: null,
+          key: const Key('settings_theme_mode_option_dark'),
+        ),
+      ],
+      onSelected: (selectedId) async {
+        final previous = _appThemeMode;
+        await _runSettingChange(
+          apply: () => _appThemeMode = selectedId,
+          rollback: () => _appThemeMode = previous,
+          persist: (container) => container
+              .read(appThemeModeProvider.notifier)
+              .setThemeMode(selectedId),
+        );
+      },
+    );
+  }
+
   Future<void> _selectAppLocale() async {
     final l10n = _resolveL10n(context);
     await _showOptionPicker(
@@ -393,7 +444,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           ListTile(
             key: const Key('settings_tutorial_tile'),
-            leading: const Icon(AppIcons.info),
+            leading: const Icon(AppIcons.help),
             title: Text(l10n.settingsTutorialOption),
             subtitle: Text(l10n.settingsTutorialSubtitle),
             onTap:
@@ -403,8 +454,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 },
           ),
           ListTile(
+            key: const Key('settings_theme_mode_tile'),
+            leading: const Icon(AppIcons.qualityDark),
+            title: Text(l10n.settingsThemeModeTitle),
+            subtitle: Text(_themeModeDisplayName(l10n, _appThemeMode)),
+            onTap: _selectThemeMode,
+          ),
+          ListTile(
             key: const Key('settings_language_tile'),
-            leading: const Icon(AppIcons.info),
+            leading: const Icon(AppIcons.language),
             title: Text(l10n.settingsLanguageTitle),
             subtitle: Text(_localeDisplayName(l10n, _appLocale)),
             onTap: _selectAppLocale,

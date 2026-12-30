@@ -624,6 +624,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stockLowAlert => 'Está acabando';
 
   @override
+  String get stockUnitUn => 'un';
+
+  @override
+  String get stockUnitPack => 'pct';
+
+  @override
+  String get stockDecreaseTooltip => 'Diminuir quantidade';
+
+  @override
+  String get stockIncreaseTooltip => 'Aumentar quantidade';
+
+  @override
+  String get stockAddToListTooltip => 'Adicionar à lista de compras';
+
+  @override
+  String get stockDefaultShoppingList => 'Lista de compras';
+
+  @override
+  String stockAddedToList(String product, String list) {
+    return '$product adicionado à $list.';
+  }
+
+  @override
+  String get stockSaveError => 'Não foi possível atualizar o estoque.';
+
+  @override
+  String get stockAddToListError =>
+      'Não foi possível adicionar à lista de compras.';
+
+  @override
   String get stockEstimateNotice => 'Estimativa de consumo';
 
   @override
@@ -1248,6 +1278,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navScanReceipt => 'Escanear Nota Fiscal';
 
   @override
+  String get quickActionOpen => 'Ações rápidas';
+
+  @override
+  String get quickActionClose => 'Fechar ações rápidas';
+
+  @override
+  String get quickActionNewExpense => 'Nova despesa';
+
+  @override
+  String get quickActionShoppingList => 'Lista de compras';
+
+  @override
+  String get quickActionNewTask => 'Nova tarefa';
+
+  @override
   String get pageNotFound => 'Página não encontrada';
 
   @override
@@ -1272,6 +1317,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mascotGreetingSubtitleOverBudget =>
       'Atenção com as continhas este mês! Mas estamos juntas nisso 💕';
+
+  @override
+  String mascotGreetingUrgentBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contas precisam da sua atenção.',
+      one: '1 conta precisa da sua atenção.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mascotGreetingActionSemantics(String base, String action) {
+    return '$base. $action';
+  }
 
   @override
   String get mascotGreetingSubtitleNearBudget =>
@@ -1459,6 +1520,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsLanguageSystemSubtitle =>
       'Segue o idioma configurado no aparelho';
+
+  @override
+  String get settingsThemeModeTitle => 'Tema';
+
+  @override
+  String get settingsThemeModeSystem => 'Padrão do sistema';
+
+  @override
+  String get settingsThemeModeLight => 'Claro';
+
+  @override
+  String get settingsThemeModeDark => 'Escuro';
 
   @override
   String get settingsOcrFormatTitle => 'Modelo de nota fiscal (OCR)';
@@ -1942,6 +2015,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get expensesExportTooltip => 'Exportar despesas';
 
   @override
+  String get expensesMoreOptionsTooltip => 'Mais opções';
+
+  @override
   String get expensesExportCsv => 'Exportar CSV';
 
   @override
@@ -2212,6 +2288,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dueBillsViewAll => 'Ver todas as contas';
 
   @override
+  String get dueBillsPayAction => 'Pagar';
+
+  @override
+  String dueBillsPaidMessage(String title) {
+    return 'Conta \"$title\" marcada como paga.';
+  }
+
+  @override
+  String get dueBillsPayError => 'Não foi possível marcar a conta como paga.';
+
+  @override
+  String get dueBillsUndoError => 'Não foi possível desfazer o pagamento.';
+
+  @override
   String get economySetGoalTitle => 'Definir Meta de Economia';
 
   @override
@@ -2320,6 +2410,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shoppingWidgetViewAll => 'Ver todas as listas';
 
   @override
+  String get shoppingWidgetLoadError =>
+      'Não foi possível carregar suas listas de compras.';
+
+  @override
   String stockCardSemantics(String title) {
     return '$title, toque para ver detalhes';
   }
@@ -2402,6 +2496,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get todayTasksViewAll => 'Ver todas as tarefas';
+
+  @override
+  String get todayTasksWidgetLoadError =>
+      'Não foi possível carregar as tarefas de hoje.';
 
   @override
   String get commonAll => 'Todos';
@@ -3816,4 +3914,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String syncNotificationMemberJoinedBody(String name) {
     return '$name entrou na sua casa.';
   }
+
+  @override
+  String get purchaseUpdateStockTitle => 'Atualizar estoque da despensa';
+
+  @override
+  String get purchaseUpdateStockSubtitle =>
+      'Somar os itens vinculados desta compra ao estoque ao salvar.';
+
+  @override
+  String get purchaseStockSyncWarning =>
+      'Compra salva, mas alguns itens não puderam ser atualizados no estoque.';
+
+  @override
+  String get recipeStockReadyToCook =>
+      'Pronta para cozinhar! Todos os ingredientes estão na despensa.';
+
+  @override
+  String get recipeStockAvailable => 'No estoque';
+
+  @override
+  String get recipeStockInsufficient => 'Pouco no estoque';
+
+  @override
+  String get recipeStockMissing => 'Faltando';
+
+  @override
+  String get recipeSendMissingIngredientsButton => 'Enviar só o que falta';
+
+  @override
+  String get shoppingMarketModeTooltip => 'Modo mercado';
+
+  @override
+  String get shoppingMarketModeOther => 'Outros';
 }

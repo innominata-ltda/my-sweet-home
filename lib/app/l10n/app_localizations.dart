@@ -1163,6 +1163,60 @@ abstract class AppLocalizations {
   /// **'Está acabando'**
   String get stockLowAlert;
 
+  /// No description provided for @stockUnitUn.
+  ///
+  /// In pt, this message translates to:
+  /// **'un'**
+  String get stockUnitUn;
+
+  /// No description provided for @stockUnitPack.
+  ///
+  /// In pt, this message translates to:
+  /// **'pct'**
+  String get stockUnitPack;
+
+  /// No description provided for @stockDecreaseTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diminuir quantidade'**
+  String get stockDecreaseTooltip;
+
+  /// No description provided for @stockIncreaseTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aumentar quantidade'**
+  String get stockIncreaseTooltip;
+
+  /// No description provided for @stockAddToListTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar à lista de compras'**
+  String get stockAddToListTooltip;
+
+  /// No description provided for @stockDefaultShoppingList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista de compras'**
+  String get stockDefaultShoppingList;
+
+  /// No description provided for @stockAddedToList.
+  ///
+  /// In pt, this message translates to:
+  /// **'{product} adicionado à {list}.'**
+  String stockAddedToList(String product, String list);
+
+  /// No description provided for @stockSaveError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível atualizar o estoque.'**
+  String get stockSaveError;
+
+  /// No description provided for @stockAddToListError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível adicionar à lista de compras.'**
+  String get stockAddToListError;
+
   /// No description provided for @stockEstimateNotice.
   ///
   /// In pt, this message translates to:
@@ -2279,6 +2333,36 @@ abstract class AppLocalizations {
   /// **'Escanear Nota Fiscal'**
   String get navScanReceipt;
 
+  /// No description provided for @quickActionOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ações rápidas'**
+  String get quickActionOpen;
+
+  /// No description provided for @quickActionClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar ações rápidas'**
+  String get quickActionClose;
+
+  /// No description provided for @quickActionNewExpense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova despesa'**
+  String get quickActionNewExpense;
+
+  /// No description provided for @quickActionShoppingList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista de compras'**
+  String get quickActionShoppingList;
+
+  /// No description provided for @quickActionNewTask.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova tarefa'**
+  String get quickActionNewTask;
+
   /// No description provided for @pageNotFound.
   ///
   /// In pt, this message translates to:
@@ -2320,6 +2404,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Atenção com as continhas este mês! Mas estamos juntas nisso 💕'**
   String get mascotGreetingSubtitleOverBudget;
+
+  /// No description provided for @mascotGreetingUrgentBills.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 conta precisa da sua atenção.} other{{count} contas precisam da sua atenção.}}'**
+  String mascotGreetingUrgentBills(int count);
+
+  /// No description provided for @mascotGreetingActionSemantics.
+  ///
+  /// In pt, this message translates to:
+  /// **'{base}. {action}'**
+  String mascotGreetingActionSemantics(String base, String action);
 
   /// No description provided for @mascotGreetingSubtitleNearBudget.
   ///
@@ -2638,6 +2734,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Segue o idioma configurado no aparelho'**
   String get settingsLanguageSystemSubtitle;
+
+  /// No description provided for @settingsThemeModeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeModeTitle;
+
+  /// No description provided for @settingsThemeModeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Padrão do sistema'**
+  String get settingsThemeModeSystem;
+
+  /// No description provided for @settingsThemeModeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get settingsThemeModeLight;
+
+  /// No description provided for @settingsThemeModeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get settingsThemeModeDark;
 
   /// No description provided for @settingsOcrFormatTitle.
   ///
@@ -3485,6 +3605,12 @@ abstract class AppLocalizations {
   /// **'Exportar despesas'**
   String get expensesExportTooltip;
 
+  /// No description provided for @expensesMoreOptionsTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais opções'**
+  String get expensesMoreOptionsTooltip;
+
   /// No description provided for @expensesExportCsv.
   ///
   /// In pt, this message translates to:
@@ -3927,6 +4053,30 @@ abstract class AppLocalizations {
   /// **'Ver todas as contas'**
   String get dueBillsViewAll;
 
+  /// No description provided for @dueBillsPayAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pagar'**
+  String get dueBillsPayAction;
+
+  /// No description provided for @dueBillsPaidMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta \"{title}\" marcada como paga.'**
+  String dueBillsPaidMessage(String title);
+
+  /// No description provided for @dueBillsPayError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível marcar a conta como paga.'**
+  String get dueBillsPayError;
+
+  /// No description provided for @dueBillsUndoError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível desfazer o pagamento.'**
+  String get dueBillsUndoError;
+
   /// No description provided for @economySetGoalTitle.
   ///
   /// In pt, this message translates to:
@@ -4101,6 +4251,12 @@ abstract class AppLocalizations {
   /// **'Ver todas as listas'**
   String get shoppingWidgetViewAll;
 
+  /// No description provided for @shoppingWidgetLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar suas listas de compras.'**
+  String get shoppingWidgetLoadError;
+
   /// No description provided for @stockCardSemantics.
   ///
   /// In pt, this message translates to:
@@ -4238,6 +4394,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver todas as tarefas'**
   String get todayTasksViewAll;
+
+  /// No description provided for @todayTasksWidgetLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as tarefas de hoje.'**
+  String get todayTasksWidgetLoadError;
 
   /// No description provided for @commonAll.
   ///
@@ -6658,6 +6820,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{name} entrou na sua casa.'**
   String syncNotificationMemberJoinedBody(String name);
+
+  /// No description provided for @purchaseUpdateStockTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar estoque da despensa'**
+  String get purchaseUpdateStockTitle;
+
+  /// No description provided for @purchaseUpdateStockSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Somar os itens vinculados desta compra ao estoque ao salvar.'**
+  String get purchaseUpdateStockSubtitle;
+
+  /// No description provided for @purchaseStockSyncWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compra salva, mas alguns itens não puderam ser atualizados no estoque.'**
+  String get purchaseStockSyncWarning;
+
+  /// No description provided for @recipeStockReadyToCook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronta para cozinhar! Todos os ingredientes estão na despensa.'**
+  String get recipeStockReadyToCook;
+
+  /// No description provided for @recipeStockAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'No estoque'**
+  String get recipeStockAvailable;
+
+  /// No description provided for @recipeStockInsufficient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pouco no estoque'**
+  String get recipeStockInsufficient;
+
+  /// No description provided for @recipeStockMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltando'**
+  String get recipeStockMissing;
+
+  /// No description provided for @recipeSendMissingIngredientsButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar só o que falta'**
+  String get recipeSendMissingIngredientsButton;
+
+  /// No description provided for @shoppingMarketModeTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo mercado'**
+  String get shoppingMarketModeTooltip;
+
+  /// No description provided for @shoppingMarketModeOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get shoppingMarketModeOther;
 }
 
 class _AppLocalizationsDelegate

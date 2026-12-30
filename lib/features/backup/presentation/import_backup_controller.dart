@@ -52,14 +52,25 @@ final class ImportBackupError extends ImportBackupState {
 /// Controller responsible for backup preview and import state (RN-232).
 class ImportBackupController extends ValueNotifier<ImportBackupState> {
   final BackupService backupService;
+  final Future<void> Function()? onImportCompleted;
 
-  ImportBackupController({required this.backupService})
+  ImportBackupController({required this.backupService, this.onImportCompleted})
     : super(ImportBackupInitial());
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   /// Generates preview from JSON backup content.
   Future<void> loadPreview(String jsonContent) async {
+    if (_disposed) return;
     value = ImportBackupLoading();
     final result = await backupService.previewBackup(jsonContent);
+    if (_disposed) return;
 
     result.fold(
       (preview) {
@@ -92,10 +103,12 @@ class ImportBackupController extends ValueNotifier<ImportBackupState> {
 
     value = ImportBackupLoading();
     final result = await backupService.importBackup(jsonContent, mode: mode);
+    if (_disposed) return;
 
     result.fold(
       (_) {
         value = ImportBackupSuccess(importedMode: mode);
+        onImportCompleted?.call();
       },
       (failure) {
         value = ImportBackupError(_failureToMessage(failure));

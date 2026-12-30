@@ -7,7 +7,7 @@ import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart' as db_pkg;
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/expense_repository.dart';
 
 class DriftExpenseRepository implements ExpenseRepository {
@@ -109,74 +109,76 @@ class DriftExpenseRepository implements ExpenseRepository {
     String? rrule,
   }) async {
     try {
-      final now = clock.nowUtc();
+      return await db.transaction(() async {
+        final now = clock.nowUtc();
 
-      final currentExpense = await (db.select(
-        db.expenses,
-      )..where((tbl) => tbl.id.equals(id.value))).getSingleOrNull();
+        final currentExpense = await (db.select(
+          db.expenses,
+        )..where((tbl) => tbl.id.equals(id.value))).getSingleOrNull();
 
-      if (currentExpense == null) {
-        return Err(NotFoundFailure(what: 'Expense ${id.value} not found'));
-      }
-
-      String? ruleId = currentExpense.recurringRuleId;
-
-      if (rrule != null && rrule.isNotEmpty) {
-        if (ruleId != null) {
-          await (db.update(
-            db.recurringRules,
-          )..where((tbl) => tbl.id.equals(ruleId!))).write(
-            db_pkg.RecurringRulesCompanion(
-              rrule: Value(rrule),
-              amountCents: Value(e.amount.cents),
-              title: Value(e.description ?? ''),
-              categoryId: Value(e.categoryId?.value),
-            ),
-          );
-        } else {
-          ruleId = idGenerator.newId();
-          await db
-              .into(db.recurringRules)
-              .insert(
-                db_pkg.RecurringRulesCompanion.insert(
-                  id: ruleId,
-                  kind: 'expense',
-                  rrule: rrule,
-                  startsOn: e.occurredOn.toIso8601String().substring(0, 10),
-                  amountCents: Value(e.amount.cents),
-                  categoryId: Value(e.categoryId?.value),
-                  title: e.description ?? '',
-                  lastMaterializedOn: const Value(null),
-                ),
-              );
+        if (currentExpense == null) {
+          return Err(NotFoundFailure(what: 'Expense ${id.value} not found'));
         }
-      }
 
-      final updatedRows =
-          await (db.update(
-            db.expenses,
-          )..where((tbl) => tbl.id.equals(id.value))).write(
-            db_pkg.ExpensesCompanion(
-              amountCents: Value(e.amount.cents),
-              occurredOn: Value(
-                e.occurredOn.toIso8601String().substring(0, 10),
+        String? ruleId = currentExpense.recurringRuleId;
+
+        if (rrule != null && rrule.isNotEmpty) {
+          if (ruleId != null) {
+            await (db.update(
+              db.recurringRules,
+            )..where((tbl) => tbl.id.equals(ruleId!))).write(
+              db_pkg.RecurringRulesCompanion(
+                rrule: Value(rrule),
+                amountCents: Value(e.amount.cents),
+                title: Value(e.description ?? ''),
+                categoryId: Value(e.categoryId?.value),
               ),
-              categoryId: Value(e.categoryId?.value),
-              description: Value(e.description),
-              notes: Value(e.notes),
-              recurringRuleId: Value(ruleId),
-              updatedAt: Value(now.toIso8601String()),
-            ),
-          );
+            );
+          } else {
+            ruleId = idGenerator.newId();
+            await db
+                .into(db.recurringRules)
+                .insert(
+                  db_pkg.RecurringRulesCompanion.insert(
+                    id: ruleId,
+                    kind: 'expense',
+                    rrule: rrule,
+                    startsOn: e.occurredOn.toIso8601String().substring(0, 10),
+                    amountCents: Value(e.amount.cents),
+                    categoryId: Value(e.categoryId?.value),
+                    title: e.description ?? '',
+                    lastMaterializedOn: const Value(null),
+                  ),
+                );
+          }
+        }
 
-      if (updatedRows == 0) {
-        return Err(NotFoundFailure(what: 'Expense ${id.value} not found'));
-      }
+        final updatedRows =
+            await (db.update(
+              db.expenses,
+            )..where((tbl) => tbl.id.equals(id.value))).write(
+              db_pkg.ExpensesCompanion(
+                amountCents: Value(e.amount.cents),
+                occurredOn: Value(
+                  e.occurredOn.toIso8601String().substring(0, 10),
+                ),
+                categoryId: Value(e.categoryId?.value),
+                description: Value(e.description),
+                notes: Value(e.notes),
+                recurringRuleId: Value(ruleId),
+                updatedAt: Value(now.toIso8601String()),
+              ),
+            );
 
-      final row = await (db.select(
-        db.expenses,
-      )..where((tbl) => tbl.id.equals(id.value))).getSingle();
-      return Ok(_mapToDomain(row));
+        if (updatedRows == 0) {
+          return Err(NotFoundFailure(what: 'Expense ${id.value} not found'));
+        }
+
+        final row = await (db.select(
+          db.expenses,
+        )..where((tbl) => tbl.id.equals(id.value))).getSingle();
+        return Ok(_mapToDomain(row));
+      });
     } catch (err) {
       return Err(
         StorageFailure(detail: 'Erro ao atualizar despesa', cause: err),

@@ -20,6 +20,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
   final calendar.CalendarApi? _injectedCalendarApi;
   final http.Client Function()? _httpClientFactory;
   calendar.CalendarApi? _cachedCalendarApi;
+  GoogleBearerAuthClient? _ownedAuthClient;
 
   static const String keyAccessToken = 'google_calendar_access_token';
   static const String keyRefreshToken = 'google_calendar_refresh_token';
@@ -65,13 +66,19 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
   /// Returns the cached [calendar.CalendarApi] instance, if authenticated.
   calendar.CalendarApi? get cachedCalendarApi => _cachedCalendarApi;
 
+  void _resetCachedApi() {
+    _cachedCalendarApi = null;
+    _ownedAuthClient?.close();
+    _ownedAuthClient = null;
+  }
+
   /// Stores tokens in [FlutterSecureStorage] without plain text (RN-160).
   Future<void> storeTokens({
     required String accessToken,
     String? refreshToken,
     DateTime? expiry,
   }) {
-    _cachedCalendarApi = null;
+    _resetCachedApi();
     return _authSession.storeTokens(
       accessToken: accessToken,
       refreshToken: refreshToken,
@@ -92,9 +99,12 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
 
   /// Clears all tokens from secure storage and in-memory caches (RN-158).
   Future<void> clearTokens() {
-    _cachedCalendarApi = null;
+    _resetCachedApi();
     return _authSession.clearTokens();
   }
+
+  /// Releases the cached HTTP client held by this adapter.
+  void close() => _resetCachedApi();
 
   /// Returns a functional instance of Google Calendar API.
   Future<calendar.CalendarApi> _getCalendarApi({
@@ -110,7 +120,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
         _authSession.hasValidCachedToken) {
       return _cachedCalendarApi!;
     }
-    _cachedCalendarApi = null;
+    _resetCachedApi();
 
     final Map<String, String> authHeaders;
     try {
@@ -128,6 +138,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
       authHeaders,
       _httpClientFactory?.call(),
     );
+    _ownedAuthClient = authClient;
     _cachedCalendarApi = calendar.CalendarApi(authClient);
     return _cachedCalendarApi!;
   }
@@ -219,16 +230,29 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
     bool interactive = true,
   }) async {
     return _execute((api) async {
-      final response = await api.events.list(
-        'primary',
-        timeMin: window.start.toUtc(),
-        timeMax: window.end.toUtc(),
-        updatedMin: updatedMin?.toUtc(),
-        singleEvents: true,
-        showDeleted: true,
-      );
-
-      final items = response.items ?? [];
+      final items = <calendar.Event>[];
+      final seenPageTokens = <String>{};
+      String? pageToken;
+      do {
+        final response = await api.events.list(
+          'primary',
+          timeMin: window.start.toUtc(),
+          timeMax: window.end.toUtc(),
+          updatedMin: updatedMin?.toUtc(),
+          singleEvents: true,
+          showDeleted: true,
+          pageToken: pageToken,
+        );
+        if (response.items != null) {
+          items.addAll(response.items!);
+        }
+        final next = response.nextPageToken;
+        if (next == null || next.isEmpty || !seenPageTokens.add(next)) {
+          pageToken = null;
+        } else {
+          pageToken = next;
+        }
+      } while (pageToken != null);
       final remoteEvents = items.map((e) {
         final isCancelled = e.status == 'cancelled';
         DateTime? startDt;
@@ -282,7 +306,9 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
             e.start!.day,
           );
           googleEvent.start = calendar.EventDateTime(date: dateOnly);
-          googleEvent.end = calendar.EventDateTime(date: dateOnly);
+          googleEvent.end = calendar.EventDateTime(
+            date: dateOnly.add(const Duration(days: 1)),
+          );
         } else {
           final startUtc = e.start!.toUtc();
           final endUtc = startUtc.add(const Duration(hours: 1));
@@ -335,7 +361,13 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
     bool interactive = true,
   }) async {
     return _execute((api) async {
-      await api.events.delete('primary', eventId);
+      try {
+        await api.events.delete('primary', eventId);
+      } on calendar.DetailedApiRequestError catch (e) {
+        if (e.status != 404 && e.status != 410) {
+          rethrow;
+        }
+      }
     }, interactive: interactive);
   }
 
@@ -353,7 +385,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
   }) async {
     try {
       // 1-2. Clear saved tokens and GoogleSignIn session (RN-158, CA-5.1)
-      _cachedCalendarApi = null;
+      _resetCachedApi();
       await _authSession.disconnect();
 
       // 3. Preserves all local tasks in repository unlinking remoteEventId/remoteEtag
@@ -373,6 +405,7 @@ class GoogleCalendarAdapter implements CalendarGatewayPort {
                 isCompleted: task.isCompleted,
                 completedAt: task.completedAt,
                 recurringRuleId: task.recurringRuleId,
+                sourcePresetId: task.sourcePresetId,
                 syncState: SyncState.synced,
                 createdAt: task.createdAt,
                 updatedAt: task.updatedAt,

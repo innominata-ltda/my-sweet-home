@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:my_sweet_home/core/config/security_limits.dart';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/core/sync/domain/version_vector.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
@@ -15,6 +16,7 @@ import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
 import 'package:my_sweet_home/data/sync/member_ack_store.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
+import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/lan/discovery_tag.dart';
 import 'package:my_sweet_home/features/sync/data/lan/frame_reader.dart';
@@ -77,6 +79,28 @@ class LanSyncTransport implements SyncTransportPort {
     this.randomBytes,
     this.diagnosticLog,
   });
+
+  final SyncTableRegistry _registry = SyncTableRegistryImpl();
+
+  Future<List<RowTombstone>> _sharedTombstones(
+    Household household, [
+    VersionVector? peerVector,
+  ]) async {
+    final effectiveAreas = SyncTableRegistryImpl.effectiveAreas(
+      household.sharedAreas,
+    );
+    final all = await tombstoneStore.getAllTombstones();
+    return all.where((t) {
+      if (!SyncTableRegistryImpl.isTableInAreas(
+        _registry,
+        t.table,
+        effectiveAreas,
+      )) {
+        return false;
+      }
+      return peerVector == null || !peerVector.covers(t.hlc);
+    }).toList();
+  }
 
   Future<void> _recordDiagnostic(
     String origin,
@@ -505,7 +529,10 @@ class LanSyncTransport implements SyncTransportPort {
                             household.sharedAreas,
                           )).valueOrNull ??
                           [],
-                      purged: await tombstoneStore.getAllTombstones(),
+                      purged: await _sharedTombstones(
+                        household,
+                        batch.senderVector,
+                      ),
                     );
               } else {
                 final localChangesRes = await changeSource.changesNotCoveredBy(
@@ -513,7 +540,10 @@ class LanSyncTransport implements SyncTransportPort {
                   household.sharedAreas,
                 );
                 final localChanges = localChangesRes.valueOrNull ?? [];
-                final tombstones = await tombstoneStore.getAllTombstones();
+                final tombstones = await _sharedTombstones(
+                  household,
+                  batch.senderVector,
+                );
                 final localVector = await changeSource.localVector();
 
                 responseBatch = SyncBatch(
@@ -660,6 +690,7 @@ class LanSyncTransport implements SyncTransportPort {
       var contacted = 0;
       var sentByTable = const <String, int>{};
       var appliedByTable = const <String, int>{};
+      Failure? firstFailure;
       for (final outcome in outcomes) {
         sentCount += outcome.sent;
         appliedCount += outcome.applied;
@@ -669,6 +700,11 @@ class LanSyncTransport implements SyncTransportPort {
           appliedByTable,
           outcome.appliedByTable,
         );
+        firstFailure ??= outcome.failure;
+      }
+
+      if (firstFailure != null) {
+        return Err(firstFailure);
       }
 
       return Ok(
@@ -747,6 +783,7 @@ class LanSyncTransport implements SyncTransportPort {
         localMemberName: localMemberName,
       );
       final sealRes = await codec.seal(batch, session.sessionKey);
+      Failure? peerFailure;
       if (sealRes.isOk) {
         onPhaseChanged?.call(HouseholdSyncPhase.sending);
         await _writeMessage(clientSocket, sealRes.valueOrNull!);
@@ -761,6 +798,7 @@ class LanSyncTransport implements SyncTransportPort {
         );
         appliedCount = received.applied;
         appliedByTable = received.appliedByTable;
+        peerFailure = received.failure;
       }
 
       final effectivePeerName =
@@ -781,6 +819,7 @@ class LanSyncTransport implements SyncTransportPort {
         contacted: 1,
         sentByTable: sentByTable,
         appliedByTable: appliedByTable,
+        failure: peerFailure,
       );
     } catch (e, stack) {
       await _recordDiagnostic('sync.lan.peer', e, stack);
@@ -791,14 +830,14 @@ class LanSyncTransport implements SyncTransportPort {
     }
   }
 
-  Future<({int applied, Map<String, int> appliedByTable})>
+  Future<({int applied, Map<String, int> appliedByTable, Failure? failure})>
   _readAndApplyResponse({
     required FrameReader reader,
     required LanSession session,
     required Household household,
     required DiscoveredPeer peer,
   }) async {
-    const empty = (applied: 0, appliedByTable: <String, int>{});
+    const empty = (applied: 0, appliedByTable: <String, int>{}, failure: null);
     try {
       final responseBytes = await reader.next(
         maxBytes: limits.lanMaxMessageBytes,
@@ -807,18 +846,20 @@ class LanSyncTransport implements SyncTransportPort {
       if (responseBytes == null || responseBytes.isEmpty) return empty;
       final openRes = await codec.open(responseBytes, session.sessionKey);
       if (!openRes.isOk) {
-        await _recordDiagnostic(
-          'sync.lan.open',
-          openRes.failureOrNull!,
-          StackTrace.current,
+        final failure = openRes.failureOrNull!;
+        await _recordDiagnostic('sync.lan.open', failure, StackTrace.current);
+        return (
+          applied: 0,
+          appliedByTable: const <String, int>{},
+          failure: failure,
         );
-        return empty;
       }
       final responseBatch = openRes.valueOrNull!;
       if (responseBatch.householdId != household.id) return empty;
 
       var applied = 0;
       var appliedByTable = const <String, int>{};
+      Failure? applyFailure;
       final applyRes = await batchApplier.apply(responseBatch);
       final report = applyRes.valueOrNull;
       if (applyRes.isOk && report != null) {
@@ -827,9 +868,10 @@ class LanSyncTransport implements SyncTransportPort {
           appliedByTable = countBatchByTable(responseBatch);
         }
       } else if (applyRes.isErr) {
+        applyFailure = applyRes.failureOrNull!;
         await _recordDiagnostic(
           'sync.lan.apply',
-          applyRes.failureOrNull!,
+          applyFailure,
           StackTrace.current,
         );
       }
@@ -857,10 +899,18 @@ class LanSyncTransport implements SyncTransportPort {
         deviceName: peerName,
         lastSeenAt: clock.nowUtc(),
       );
-      return (applied: applied, appliedByTable: appliedByTable);
+      return (
+        applied: applied,
+        appliedByTable: appliedByTable,
+        failure: applyFailure,
+      );
     } catch (e, stack) {
       await _recordDiagnostic('sync.lan.response', e, stack);
-      return empty;
+      return (
+        applied: 0,
+        appliedByTable: const <String, int>{},
+        failure: StorageFailure(detail: 'LAN response failed: $e', cause: e),
+      );
     }
   }
 
@@ -875,8 +925,9 @@ class LanSyncTransport implements SyncTransportPort {
         return factoryRes.valueOrNull!;
       }
     }
+    final effectivePeerVector = peerVector ?? VersionVector.empty;
     final changesRes = await changeSource.changesNotCoveredBy(
-      const VersionVector({}),
+      effectivePeerVector,
       household.sharedAreas,
     );
     return SyncBatch(
@@ -885,7 +936,7 @@ class LanSyncTransport implements SyncTransportPort {
       fromDeviceName: localMemberName,
       senderVector: await changeSource.localVector(),
       changes: changesRes.valueOrNull ?? [],
-      purged: await tombstoneStore.getAllTombstones(),
+      purged: await _sharedTombstones(household, effectivePeerVector),
     );
   }
 
@@ -901,6 +952,7 @@ final class _PeerSyncOutcome {
   final int contacted;
   final Map<String, int> sentByTable;
   final Map<String, int> appliedByTable;
+  final Failure? failure;
 
   const _PeerSyncOutcome({
     this.sent = 0,
@@ -908,5 +960,6 @@ final class _PeerSyncOutcome {
     this.contacted = 0,
     this.sentByTable = const {},
     this.appliedByTable = const {},
+    this.failure,
   });
 }

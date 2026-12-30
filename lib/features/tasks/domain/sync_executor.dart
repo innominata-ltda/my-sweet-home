@@ -52,21 +52,21 @@ class DefaultSyncExecutor implements SyncExecutor {
               taskEvent,
               interactive: interactive,
             );
-            if (pushRes.isOk) {
-              final remoteEvent = pushRes.valueOrNull!;
-              await repository.saveSyncedTask(
-                conflict.local.copyWith(
-                  remoteEventId: remoteEvent.id,
-                  remoteEtag: remoteEvent.etag,
-                  syncState: SyncState.synced,
-                  updatedAt: clock.nowUtc(),
-                ),
-              );
-              pushed++;
-            }
+            if (pushRes.isErr) return Err(pushRes.failureOrNull!);
+            final remoteEvent = pushRes.valueOrNull!;
+            final saveRes = await repository.saveSyncedTask(
+              conflict.local.copyWith(
+                remoteEventId: remoteEvent.id,
+                remoteEtag: remoteEvent.etag,
+                syncState: SyncState.synced,
+                updatedAt: clock.nowUtc(),
+              ),
+            );
+            if (saveRes.isErr) return Err(saveRes.failureOrNull!);
+            pushed++;
           } else if (choice == ConflictChoice.keepRemote) {
             final remoteEvent = conflict.remote;
-            await repository.saveSyncedTask(
+            final saveRes = await repository.saveSyncedTask(
               conflict.local.copyWith(
                 title: remoteEvent.summary ?? conflict.local.title,
                 notes: remoteEvent.description,
@@ -77,6 +77,7 @@ class DefaultSyncExecutor implements SyncExecutor {
                 updatedAt: clock.nowUtc(),
               ),
             );
+            if (saveRes.isErr) return Err(saveRes.failureOrNull!);
             pulled++;
           }
           conflictCount++;
@@ -192,10 +193,13 @@ class DefaultSyncExecutor implements SyncExecutor {
           updatedAt: _epoch,
         ),
       );
-      if (task.id.isNotEmpty && task.syncState != SyncState.synced) {
-        await repository.saveSyncedTask(
+      if (task.id.isNotEmpty &&
+          task.syncState != SyncState.synced &&
+          task.syncState != SyncState.conflict) {
+        final saveRes = await repository.saveSyncedTask(
           task.copyWith(syncState: SyncState.synced),
         );
+        if (saveRes.isErr) return Err(saveRes.failureOrNull!);
       }
     }
 

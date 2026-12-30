@@ -32,9 +32,9 @@ final class SecureHouseholdKeyStore implements HouseholdKeyStore {
 
   @override
   Future<Result<void, Failure>> write(HouseholdKey key) async {
-    _cachedKey = key;
     try {
       await storage.write(key: keyName, value: key.toBase64());
+      _cachedKey = key;
       return const Ok(null);
     } catch (e) {
       return Err(KeyStoreFailure('Falha ao salvar chave da casa', e));
@@ -43,9 +43,9 @@ final class SecureHouseholdKeyStore implements HouseholdKeyStore {
 
   @override
   Future<Result<void, Failure>> wipe() async {
-    _cachedKey = null;
     try {
       await storage.delete(key: keyName);
+      _cachedKey = null;
       return const Ok(null);
     } catch (e) {
       return Err(KeyStoreFailure('Falha ao apagar chave da casa', e));

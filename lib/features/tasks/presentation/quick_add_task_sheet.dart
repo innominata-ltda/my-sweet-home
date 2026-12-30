@@ -171,7 +171,11 @@ class _QuickAddTaskSheetState extends State<QuickAddTaskSheet> {
           if (mounted) {
             final l10n = AppLocalizations.of(context);
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.taskQuickAddError(err.toString()))),
+              SnackBar(
+                content: Text(
+                  l10n.taskQuickAddError('Não foi possível salvar a tarefa.'),
+                ),
+              ),
             );
           }
         },
@@ -197,7 +201,11 @@ class _QuickAddTaskSheetState extends State<QuickAddTaskSheet> {
         if (mounted) {
           final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.taskQuickAddError(err.toString()))),
+            SnackBar(
+              content: Text(
+                l10n.taskQuickAddError('Não foi possível salvar a tarefa.'),
+              ),
+            ),
           );
         }
       },

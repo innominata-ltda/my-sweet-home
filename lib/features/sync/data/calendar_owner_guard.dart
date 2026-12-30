@@ -46,27 +46,29 @@ class CalendarOwnerGuard implements CalendarOwnerPort {
       return true;
     }
 
-    final setting = await (db.select(
-      db.settings,
-    )..where((tbl) => tbl.key.equals(settingKey))).getSingleOrNull();
+    return db.transaction(() async {
+      final setting = await (db.select(
+        db.settings,
+      )..where((tbl) => tbl.key.equals(settingKey))).getSingleOrNull();
 
-    if (setting != null &&
-        setting.value.isNotEmpty &&
-        setting.value != household.localSiteId) {
-      return false;
-    }
+      if (setting != null &&
+          setting.value.isNotEmpty &&
+          setting.value != household.localSiteId) {
+        return false;
+      }
 
-    await db
-        .into(db.settings)
-        .insertOnConflictUpdate(
-          SettingsCompanion(
-            key: const Value(settingKey),
-            value: Value(household.localSiteId),
-            updatedAt: Value(clock.nowUtc().toIso8601String()),
-          ),
-        );
+      await db
+          .into(db.settings)
+          .insertOnConflictUpdate(
+            SettingsCompanion(
+              key: const Value(settingKey),
+              value: Value(household.localSiteId),
+              updatedAt: Value(clock.nowUtc().toIso8601String()),
+            ),
+          );
 
-    return true;
+      return true;
+    });
   }
 
   @override

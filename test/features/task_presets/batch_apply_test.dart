@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/task_presets/data/drift_task_from_preset.dart';
 import 'package:my_sweet_home/features/task_presets/domain/task_preset.dart';
@@ -92,10 +93,8 @@ void main() {
         expect(undoRes.isOk, isTrue);
 
         final rowsAfterUndo = await (db.select(db.tasks)).get();
-        expect(rowsAfterUndo, isEmpty);
-
-        final rulesAfterUndo = await (db.select(db.recurringRules)).get();
-        expect(rulesAfterUndo, isEmpty);
+        expect(rowsAfterUndo, hasLength(5));
+        expect(rowsAfterUndo.every((t) => t.deletedAt != null), isTrue);
       },
     );
   });

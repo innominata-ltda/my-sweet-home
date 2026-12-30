@@ -3,12 +3,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_layout_providers.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_providers.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import '../../../fakes/fake_mascot_repository.dart';
+
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_page.dart';
 
 import '../../../../test/fakes/fake_dashboard_layout_repository.dart';
@@ -95,7 +97,7 @@ void main() {
 
           await tester.pumpWidget(
             buildSubject(
-              initialStep: 7,
+              initialStep: 3,
               textScaleFactor: 2.0,
               onCustomize: () => customized = true,
               onComplete: () => completed = true,
@@ -137,7 +139,7 @@ void main() {
           var completed = false;
           await tester.pumpWidget(
             buildSubject(
-              initialStep: 6, // Step 7 (index 6): "Setting up your new home?"
+              initialStep: 2, // Step 7 (index 6): "Setting up your new home?"
               textScaleFactor: 1.0,
               onComplete: () => completed = true,
             ),
@@ -186,7 +188,7 @@ void main() {
           var completed = false;
           await tester.pumpWidget(
             buildSubject(
-              initialStep: 6,
+              initialStep: 2,
               textScaleFactor: 1.0,
               onComplete: () => completed = true,
             ),

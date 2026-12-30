@@ -418,8 +418,9 @@ void main() {
               body: DayView(
                 date: targetDate,
                 tasks: tasks,
-                onToggleComplete: (task, completed) {
+                onToggleComplete: (task, completed) async {
                   toggleCalled = true;
+                  return true;
                 },
               ),
             ),

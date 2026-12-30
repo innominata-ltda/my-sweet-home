@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_sweet_home/app/dashboard/data/dashboard_layout_repository_provider.dart';
 import 'package:my_sweet_home/app/dashboard_screen.dart';
+
+import '../../fakes/fake_dashboard_layout_repository.dart';
+
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
@@ -11,10 +15,10 @@ import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/bills/data/bills_repository_provider.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_customize_sheet.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_layout_controller.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_customize_sheet.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_controller.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
@@ -26,7 +30,6 @@ import 'package:my_sweet_home/features/tasks/domain/repositories.dart';
 
 import '../../fakes/fake_bill_payment_repository.dart';
 import '../../fakes/fake_bill_repository.dart';
-import '../../fakes/fake_dashboard_layout_repository.dart';
 import '../../fakes/sequential_id_generator.dart';
 
 class _FakeMonthSummaryRepo implements MonthSummaryRepository {
@@ -89,6 +92,9 @@ void main() {
             billRepositoryProvider.overrideWithValue(fakeBillRepo),
             billPaymentRepositoryProvider.overrideWithValue(fakePaymentRepo),
             shoppingListRepositoryProvider.overrideWithValue(fakeShoppingRepo),
+            dashboardLayoutRepositoryProvider.overrideWithValue(
+              FakeDashboardLayoutRepository(),
+            ),
           ],
           child: MaterialApp(
             theme: lightTheme(),

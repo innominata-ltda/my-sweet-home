@@ -32,7 +32,11 @@ class DriftCategoryRepository implements CategoryRepository {
   }) async {
     try {
       final query = _db.select(_db.categories)
-        ..where((t) => t.kind.equals(kind.name));
+        ..where((t) => t.kind.equals(kind.name))
+        ..orderBy([
+          (t) => OrderingTerm.asc(t.sortOrder),
+          (t) => OrderingTerm.asc(t.name),
+        ]);
       final rows = await query.get();
       return Ok(rows.map(_mapCategory).toList());
     } catch (e, st) {
@@ -65,10 +69,12 @@ class DriftCategoryRepository implements CategoryRepository {
   @override
   Future<Result<void, Failure>> deactivate(CategoryId id) async {
     try {
-      final expensesCountQuery = _db.select(_db.expenses)
-        ..where((t) => t.categoryId.equals(id.value));
-      final expensesCount = (await expensesCountQuery.get()).length;
-      if (expensesCount > 0) {
+      final inUse =
+          await (_db.select(_db.expenses)
+                ..where((t) => t.categoryId.equals(id.value))
+                ..limit(1))
+              .getSingleOrNull();
+      if (inUse != null) {
         return const Err(
           StorageFailure(detail: 'Category is in use and cannot be deleted'),
         );

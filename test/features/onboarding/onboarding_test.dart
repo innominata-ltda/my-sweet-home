@@ -6,9 +6,20 @@ import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_page.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_step.dart';
+import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
+import 'package:my_sweet_home/features/task_presets/presentation/onboarding_routine_step.dart';
+
+import '../../fakes/fake_task_from_preset.dart';
+import '../../fakes/fake_task_preset_catalog.dart';
 
 Widget _buildSubject({VoidCallback? onComplete}) {
   return ProviderScope(
+    overrides: [
+      taskPresetCatalogProvider.overrideWithValue(
+        FakeTaskPresetCatalog.defaultFixture(),
+      ),
+      taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
+    ],
     child: MaterialApp(home: OnboardingPage(onComplete: onComplete)),
   );
 }
@@ -26,7 +37,7 @@ void main() {
 
       final pageView = tester.widget<PageView>(pageViewFinder);
       final delegate = pageView.childrenDelegate as SliverChildListDelegate;
-      expect(delegate.children.length, equals(8));
+      expect(delegate.children.length, equals(4));
 
       // Screen 1 is visible initially
       expect(find.text('Oi! Eu sou a Momo 💕'), findsOneWidget);
@@ -79,12 +90,12 @@ void main() {
       },
     );
 
-    testWidgets('Displays page indicator with 8 dots', (tester) async {
+    testWidgets('Displays page indicator with 4 dots', (tester) async {
       await tester.pumpWidget(_buildSubject());
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('page_indicator')), findsOneWidget);
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 4; i++) {
         expect(find.byKey(Key('page_indicator_dot_$i')), findsOneWidget);
       }
     });
@@ -107,22 +118,22 @@ void main() {
       expect(completed, isTrue);
     });
 
-    testWidgets('Skip button is present on all 8 screens', (tester) async {
+    testWidgets('Skip button is present on all 4 screens', (tester) async {
       var completed = false;
       await tester.pumpWidget(
         _buildSubject(onComplete: () => completed = true),
       );
       await tester.pumpAndSettle();
 
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 4; i++) {
         expect(find.byKey(const Key('onboarding_skip_button')), findsOneWidget);
-        if (i < 7) {
+        if (i < 3) {
           await tester.tap(find.text('Próximo'));
           await tester.pumpAndSettle();
         }
       }
 
-      // Tapping Skip on Screen 8 also completes
+      // Tapping Skip on Screen 4 also completes
       await tester.tap(find.byKey(const Key('onboarding_skip_button')));
       await tester.pumpAndSettle();
       expect(completed, isTrue);
@@ -139,24 +150,21 @@ void main() {
       await tester.tap(find.text('Próximo'));
       await tester.pumpAndSettle();
 
-      // Now on Screen 2
-      expect(
-        find.text('Aqui a gente cuida do dinheirinho juntas'),
-        findsOneWidget,
-      );
+      // Now on Screen 2 (starter routines)
+      expect(find.byType(OnboardingRoutineStep), findsOneWidget);
     });
 
     testWidgets('On the last screen, button is Comecar', (tester) async {
       await tester.pumpWidget(_buildSubject());
       await tester.pumpAndSettle();
 
-      // Advances through the first 7 screens (0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7)
-      for (var i = 0; i < 7; i++) {
+      // Advances through the first 3 screens (0 -> 1 -> 2 -> 3)
+      for (var i = 0; i < 3; i++) {
         await tester.tap(find.text('Próximo'));
         await tester.pumpAndSettle();
       }
 
-      // On Screen 8
+      // On Screen 4
       expect(
         find.text('Pode personalizar meu visual quando quiser!'),
         findsOneWidget,
@@ -173,7 +181,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Advances to the last screen
-      for (var i = 0; i < 7; i++) {
+      for (var i = 0; i < 3; i++) {
         await tester.tap(find.text('Próximo'));
         await tester.pumpAndSettle();
       }
@@ -192,17 +200,17 @@ void main() {
       await tester.pumpAndSettle();
 
       void assertNoInputs(int step) {
-        // Step 6 (index 5: routine) has suggestion search, but no personal data input (RN-012/RN-365)
-        if (step != 5) {
+        // Step 2 (index 1: routine) has suggestion search, but no personal data input (RN-012/RN-365)
+        if (step != 1) {
           expect(find.byType(TextField), findsNothing);
         }
         expect(find.byType(TextFormField), findsNothing);
         expect(find.byType(Form), findsNothing);
       }
 
-      for (var i = 0; i < 7; i++) {
+      for (var i = 0; i < 4; i++) {
         assertNoInputs(i);
-        if (i < 6) {
+        if (i < 3) {
           await tester.tap(find.text('Próximo'));
           await tester.pumpAndSettle();
         }
@@ -300,11 +308,19 @@ void main() {
       );
 
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+        ProviderScope(
+          overrides: [
+            taskPresetCatalogProvider.overrideWithValue(
+              FakeTaskPresetCatalog.defaultFixture(),
+            ),
+            taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
+          ],
+          child: MaterialApp.router(routerConfig: router),
+        ),
       );
       await tester.pumpAndSettle();
 
-      for (var i = 0; i < 7; i++) {
+      for (var i = 0; i < 3; i++) {
         await tester.tap(find.text('Próximo'));
         await tester.pumpAndSettle();
       }

@@ -8,10 +8,10 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
-import 'package:my_sweet_home/features/bills/presentation/bills_page_container.dart';
+import 'package:my_sweet_home/app/containers/bills_page_container.dart';
 import 'package:my_sweet_home/features/mascot/presentation/pages/mascot_customization_page.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_capture_screen.dart';
-import 'package:my_sweet_home/features/recipes/presentation/recipe_containers.dart';
+import 'package:my_sweet_home/app/containers/recipe_containers.dart';
 import 'package:my_sweet_home/features/sync/presentation/household_screen.dart';
 
 void main() {

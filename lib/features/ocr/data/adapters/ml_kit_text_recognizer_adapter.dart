@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/ocr_document.dart';
 import 'package:my_sweet_home/features/ocr/domain/ports/text_recognizer_port.dart';
@@ -14,14 +16,18 @@ import 'package:my_sweet_home/features/ocr/domain/ports/text_recognizer_port.dar
 class MlKitTextRecognizerAdapter implements TextRecognizerPort {
   final TextRecognizer _recognizer;
   final bool _ownsRecognizer;
+  final Future<Directory> Function() _getTempDir;
 
   /// Cria um adapter do ML Kit.
   ///
   /// If a custom [recognizer] is not provided, creates default instance
   /// para o script latino ([TextRecognitionScript.latin]).
-  MlKitTextRecognizerAdapter({TextRecognizer? recognizer})
-    : _recognizer = recognizer ?? TextRecognizer(),
-      _ownsRecognizer = recognizer == null;
+  MlKitTextRecognizerAdapter({
+    TextRecognizer? recognizer,
+    Future<Directory> Function()? getTempDir,
+  }) : _recognizer = recognizer ?? TextRecognizer(),
+       _ownsRecognizer = recognizer == null,
+       _getTempDir = getTempDir ?? getTemporaryDirectory;
 
   @override
   Future<Result<OcrDocument, OcrFailure>> recognizeFile(String filePath) async {
@@ -48,16 +54,22 @@ class MlKitTextRecognizerAdapter implements TextRecognizerPort {
       return const Err(OcrFailure(message: 'Bytes de imagem estão vazios.'));
     }
 
-    final tempDir = Directory.systemTemp;
+    final tempDir = await _getTempDir();
+    if (!await tempDir.exists()) {
+      await tempDir.create(recursive: true);
+    }
     final tempFile = File(
-      '${tempDir.path}/ocr_temp_${DateTime.now().microsecondsSinceEpoch}.jpg',
+      p.join(
+        tempDir.path,
+        'ocr_temp_${DateTime.now().microsecondsSinceEpoch}.jpg',
+      ),
     );
 
     try {
       await tempFile.writeAsBytes(bytes, flush: true);
       return await _processImageFile(tempFile, bytes);
     } finally {
-      if (tempFile.existsSync()) {
+      if (await tempFile.exists()) {
         try {
           await tempFile.delete();
         } catch (_) {

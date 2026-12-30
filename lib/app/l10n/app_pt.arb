@@ -418,6 +418,25 @@
   "stockTitle": "Estoque doméstico",
   "stockEmpty": "Nenhum produto no estoque.",
   "stockLowAlert": "Está acabando",
+  "stockUnitUn": "un",
+  "stockUnitPack": "pct",
+  "stockDecreaseTooltip": "Diminuir quantidade",
+  "stockIncreaseTooltip": "Aumentar quantidade",
+  "stockAddToListTooltip": "Adicionar à lista de compras",
+  "stockDefaultShoppingList": "Lista de compras",
+  "stockAddedToList": "{product} adicionado à {list}.",
+  "@stockAddedToList": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "stockSaveError": "Não foi possível atualizar o estoque.",
+  "stockAddToListError": "Não foi possível adicionar à lista de compras.",
   "stockEstimateNotice": "Estimativa de consumo",
   "searchGlobalTitle": "Busca",
   "searchGlobalHint": "Buscar em todo o app...",
@@ -660,6 +679,11 @@
   "navBills": "Contas",
   "navExpenses": "Despesas",
   "navScanReceipt": "Escanear Nota Fiscal",
+  "quickActionOpen": "Ações rápidas",
+  "quickActionClose": "Fechar ações rápidas",
+  "quickActionNewExpense": "Nova despesa",
+  "quickActionShoppingList": "Lista de compras",
+  "quickActionNewTask": "Nova tarefa",
   "pageNotFound": "Página não encontrada",
   "dashboardSearchTooltip": "Busca global",
   "settingsTitle": "Ajustes",
@@ -674,6 +698,25 @@
   },
   "mascotGreetingSubtitleDefault": "Estou aqui para cuidar do seu cantinho com você!",
   "mascotGreetingSubtitleOverBudget": "Atenção com as continhas este mês! Mas estamos juntas nisso 💕",
+  "mascotGreetingUrgentBills": "{count, plural, =1{1 conta precisa da sua atenção.} other{{count} contas precisam da sua atenção.}}",
+  "@mascotGreetingUrgentBills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mascotGreetingActionSemantics": "{base}. {action}",
+  "@mascotGreetingActionSemantics": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
   "mascotGreetingSubtitleNearBudget": "Quase no limite do orçamento! Vamos cuidar com carinho dos gastos 💕",
   "mascotGreetingSemantics": "Mascote {name}: {title}. {subtitle}",
   "@mascotGreetingSemantics": {
@@ -774,6 +817,10 @@
   "settingsLanguageTitle": "Idioma do aplicativo",
   "settingsLanguageSystem": "Automático (sistema)",
   "settingsLanguageSystemSubtitle": "Segue o idioma configurado no aparelho",
+  "settingsThemeModeTitle": "Tema",
+  "settingsThemeModeSystem": "Padrão do sistema",
+  "settingsThemeModeLight": "Claro",
+  "settingsThemeModeDark": "Escuro",
   "settingsOcrFormatTitle": "Modelo de nota fiscal (OCR)",
   "settingsOcrFormatAuto": "Automático (melhor modelo)",
   "settingsOcrFormatAutoSubtitle": "Seleciona automaticamente o formato com maior pontuação",
@@ -1030,6 +1077,7 @@
   "expensesMonthBudgetTooltip": "Orçamento do mês",
   "expensesPurchasesReceiptsTooltip": "Compras e Notas Fiscais",
   "expensesExportTooltip": "Exportar despesas",
+  "expensesMoreOptionsTooltip": "Mais opções",
   "expensesExportCsv": "Exportar CSV",
   "expensesExportPdf": "Exportar PDF",
   "expensesDeleteConfirmTitle": "Excluir despesa?",
@@ -1254,6 +1302,17 @@
     }
   },
   "dueBillsViewAll": "Ver todas as contas",
+  "dueBillsPayAction": "Pagar",
+  "dueBillsPaidMessage": "Conta \"{title}\" marcada como paga.",
+  "@dueBillsPaidMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dueBillsPayError": "Não foi possível marcar a conta como paga.",
+  "dueBillsUndoError": "Não foi possível desfazer o pagamento.",
   "economySetGoalTitle": "Definir Meta de Economia",
   "economySetGoalFieldLabel": "Meta de Economia do Mês",
   "economySaveGoalButton": "Salvar Meta",
@@ -1358,6 +1417,7 @@
     }
   },
   "shoppingWidgetViewAll": "Ver todas as listas",
+  "shoppingWidgetLoadError": "Não foi possível carregar suas listas de compras.",
   "stockCardSemantics": "{title}, toque para ver detalhes",
   "@stockCardSemantics": {
     "placeholders": {
@@ -1423,6 +1483,7 @@
   "todayTasksPendingStatus": "pendente",
   "todayTasksAllDoneMessage": "Todas as tarefas de hoje foram concluídas! 🎉",
   "todayTasksViewAll": "Ver todas as tarefas",
+  "todayTasksWidgetLoadError": "Não foi possível carregar as tarefas de hoje.",
   "commonAll": "Todos",
   "economyNoGoalSet": "Nenhuma meta definida",
   "economyChangeGoalButton": "Alterar Meta",
@@ -2330,5 +2391,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "purchaseUpdateStockTitle": "Atualizar estoque da despensa",
+  "purchaseUpdateStockSubtitle": "Somar os itens vinculados desta compra ao estoque ao salvar.",
+  "purchaseStockSyncWarning": "Compra salva, mas alguns itens não puderam ser atualizados no estoque.",
+  "recipeStockReadyToCook": "Pronta para cozinhar! Todos os ingredientes estão na despensa.",
+  "recipeStockAvailable": "No estoque",
+  "recipeStockInsufficient": "Pouco no estoque",
+  "recipeStockMissing": "Faltando",
+  "recipeSendMissingIngredientsButton": "Enviar só o que falta",
+  "shoppingMarketModeTooltip": "Modo mercado",
+  "shoppingMarketModeOther": "Outros"
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
@@ -14,12 +15,14 @@ import 'package:my_sweet_home/features/expenses/presentation/providers/current_m
 import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard_provider.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/expense_list_provider.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/presentation/widgets/expenses_dashboard.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 typedef ShareExportedFileCallback = Future<void> Function(ExportedFile file);
+
+enum _ExpensesMenuAction { economy, purchases, csv, pdf }
 
 class ExpensesScreen extends ConsumerWidget {
   const ExpensesScreen({super.key, this.shareExportedFile});
@@ -57,7 +60,9 @@ class ExpensesScreen extends ConsumerWidget {
         if (context.mounted) {
           final loc = AppLocalizations.of(context);
           messenger.showSnackBar(
-            SnackBar(content: Text(loc.expensesExportError('$failure'))),
+            SnackBar(
+              content: Text(loc.expensesExportError(userMessageFor(failure))),
+            ),
           );
         }
       case Ok(:final value):
@@ -147,12 +152,6 @@ class ExpensesScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            key: const Key('expenses_economy_button'),
-            icon: const Icon(AppIcons.economy),
-            tooltip: loc.economyTitle,
-            onPressed: () => context.push('/economia'),
-          ),
-          IconButton(
             key: const Key('expenses_budget_button'),
             icon: const Icon(AppIcons.budget),
             tooltip: loc.expensesMonthBudgetTooltip,
@@ -162,27 +161,71 @@ class ExpensesScreen extends ConsumerWidget {
               ref.invalidate(currentMonthProvider);
             },
           ),
-          IconButton(
-            icon: const Icon(AppIcons.bill),
-            tooltip: loc.expensesPurchasesReceiptsTooltip,
-            onPressed: () => context.push('/compras'),
-          ),
-          PopupMenuButton<String>(
-            key: const Key('expenses_export_button'),
-            icon: const Icon(AppIcons.fileExport),
-            tooltip: loc.expensesExportTooltip,
-            onSelected: (format) =>
-                _exportMonth(context, ref, currentMonth, format),
+          PopupMenuButton<_ExpensesMenuAction>(
+            key: const Key('expenses_more_menu_button'),
+            icon: const Icon(AppIcons.more),
+            tooltip: loc.expensesMoreOptionsTooltip,
+            onSelected: (value) async {
+              switch (value) {
+                case _ExpensesMenuAction.economy:
+                  await context.push('/economia');
+                  break;
+                case _ExpensesMenuAction.purchases:
+                  await context.push('/compras');
+                  break;
+                case _ExpensesMenuAction.csv:
+                  await _exportMonth(context, ref, currentMonth, 'csv');
+                  break;
+                case _ExpensesMenuAction.pdf:
+                  await _exportMonth(context, ref, currentMonth, 'pdf');
+                  break;
+              }
+            },
             itemBuilder: (context) => [
               PopupMenuItem(
+                key: const Key('expenses_economy_button'),
+                value: _ExpensesMenuAction.economy,
+                child: Row(
+                  children: [
+                    const Icon(AppIcons.economy, size: 20),
+                    const SizedBox(width: 12),
+                    Flexible(child: Text(loc.economyTitle)),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                key: const Key('expenses_purchases_button'),
+                value: _ExpensesMenuAction.purchases,
+                child: Row(
+                  children: [
+                    const Icon(AppIcons.bill, size: 20),
+                    const SizedBox(width: 12),
+                    Flexible(child: Text(loc.expensesPurchasesReceiptsTooltip)),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
                 key: const Key('expenses_export_csv'),
-                value: 'csv',
-                child: Text(loc.expensesExportCsv),
+                value: _ExpensesMenuAction.csv,
+                child: Row(
+                  children: [
+                    const Icon(AppIcons.fileExport, size: 20),
+                    const SizedBox(width: 12),
+                    Flexible(child: Text(loc.expensesExportCsv)),
+                  ],
+                ),
               ),
               PopupMenuItem(
                 key: const Key('expenses_export_pdf'),
-                value: 'pdf',
-                child: Text(loc.expensesExportPdf),
+                value: _ExpensesMenuAction.pdf,
+                child: Row(
+                  children: [
+                    const Icon(AppIcons.fileExport, size: 20),
+                    const SizedBox(width: 12),
+                    Flexible(child: Text(loc.expensesExportPdf)),
+                  ],
+                ),
               ),
             ],
           ),

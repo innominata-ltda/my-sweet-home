@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/design_system/components/app_money_field.dart';
-import 'package:my_sweet_home/features/expenses/data/repositories/fake_expense_repository.dart';
+
+import '../../fakes/fake_expense_repository.dart';
+
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/presentation/quick_add_expense_screen.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 

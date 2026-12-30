@@ -2,12 +2,15 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 import 'package:my_sweet_home/features/mascot/data/repositories/drift_mascot_repository.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import '../../../fakes/fake_mascot_repository.dart';
+
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/presentation/controllers/mascot_controller.dart';
 import 'package:my_sweet_home/features/mascot/presentation/controllers/mascot_customization_state.dart';

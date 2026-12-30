@@ -157,6 +157,9 @@ void main() {
 
     expect(streamBuilds, 1);
     expect(find.byType(SnackBar), findsOneWidget);
-    expect(find.text('Unexpected error: Bad state: boom'), findsOneWidget);
+    expect(
+      find.text('Unexpected error: Tente novamente em instantes.'),
+      findsOneWidget,
+    );
   });
 }

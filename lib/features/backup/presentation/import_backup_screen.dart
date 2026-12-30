@@ -7,24 +7,73 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/concurrency/background_runner_port.dart';
+import 'package:my_sweet_home/core/concurrency/isolate_background_runner_adapter.dart';
+import 'package:my_sweet_home/core/config/security_limits.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/backup/data/backup_service_provider.dart';
 import 'package:my_sweet_home/features/backup/domain/backup_service.dart';
 import 'package:my_sweet_home/features/backup/presentation/import_backup_controller.dart';
 
+/// Thrown before reading a backup file into memory when it exceeds size limits.
+class BackupFileTooLargeException implements Exception {
+  final int actualBytes;
+  final int maxBytes;
+  const BackupFileTooLargeException({
+    required this.actualBytes,
+    required this.maxBytes,
+  });
+}
+
 /// Reads backup file content from a [PlatformFile] using [path] or [readAsBytes].
+///
+/// Rejects files exceeding [maxBytes] before loading the full payload into RAM.
 @visibleForTesting
-Future<String?> readPickedPlatformFile(PlatformFile file) async {
+Future<String?> readPickedPlatformFile(
+  PlatformFile file, {
+  int? maxBytes,
+}) async {
+  final limit = maxBytes ?? const SecurityLimits().maxBackupBytes;
   final path = file.path;
   if (path != null && path.isNotEmpty) {
-    return File(path).readAsString();
+    final ioFile = File(path);
+    final size = await ioFile.length();
+    if (size > limit) {
+      throw BackupFileTooLargeException(actualBytes: size, maxBytes: limit);
+    }
+    return ioFile.readAsString();
+  }
+  final declaredSize = await file.length();
+  if (declaredSize != null && declaredSize > limit) {
+    throw BackupFileTooLargeException(
+      actualBytes: declaredSize,
+      maxBytes: limit,
+    );
   }
   final bytes = await file.readAsBytes();
+  if (bytes.length > limit) {
+    throw BackupFileTooLargeException(
+      actualBytes: bytes.length,
+      maxBytes: limit,
+    );
+  }
   if (bytes.isNotEmpty) {
     return utf8.decode(bytes);
   }
   return null;
+}
+
+bool _detectEncryptedEnvelope(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    return decoded is Map<String, dynamic> &&
+        decoded.containsKey('salt') &&
+        decoded.containsKey('ciphertext');
+  } catch (_) {
+    return false;
+  }
 }
 
 typedef PickBackupContent = Future<String?> Function();
@@ -40,12 +89,16 @@ class ImportBackupScreen extends ConsumerStatefulWidget {
     this.backupService,
     this.controller,
     this.pickBackupContent,
+    this.runner,
+    this.onImportCompleted,
   });
 
   final String? jsonContent;
   final BackupService? backupService;
   final ImportBackupController? controller;
   final PickBackupContent? pickBackupContent;
+  final BackgroundRunnerPort? runner;
+  final Future<void> Function()? onImportCompleted;
 
   @override
   ConsumerState<ImportBackupScreen> createState() => _ImportBackupScreenState();
@@ -62,7 +115,10 @@ class _ImportBackupScreenState extends ConsumerState<ImportBackupScreen> {
     } else {
       final BackupService service =
           widget.backupService ?? ref.read(backupServiceProvider);
-      _controller = ImportBackupController(backupService: service);
+      _controller = ImportBackupController(
+        backupService: service,
+        onImportCompleted: widget.onImportCompleted,
+      );
     }
 
     if (widget.jsonContent != null && widget.jsonContent!.isNotEmpty) {
@@ -377,23 +433,28 @@ class _ImportBackupScreenState extends ConsumerState<ImportBackupScreen> {
     return readPickedPlatformFile(files.single);
   }
 
-  bool _isEncryptedEnvelope(String raw) {
-    try {
-      final decoded = jsonDecode(raw);
-      return decoded is Map<String, dynamic> &&
-          decoded.containsKey('salt') &&
-          decoded.containsKey('ciphertext');
-    } catch (_) {
-      return false;
-    }
+  Future<bool> _isEncryptedEnvelope(String raw) {
+    final activeRunner =
+        widget.runner ?? const IsolateBackgroundRunnerAdapter();
+    return activeRunner.run(() => _detectEncryptedEnvelope(raw));
   }
 
   Future<void> _pickAndLoadBackup() async {
     final picker = widget.pickBackupContent ?? _defaultPickBackupContent;
-    final content = await picker();
+    final String? content;
+    try {
+      content = await picker();
+    } on BackupFileTooLargeException {
+      if (!mounted) return;
+      _controller.value = ImportBackupError(
+        'Backup file exceeds the maximum supported size.',
+      );
+      return;
+    }
     if (content == null || content.isEmpty || !mounted) return;
 
-    if (!_isEncryptedEnvelope(content)) {
+    if (!await _isEncryptedEnvelope(content)) {
+      if (!mounted) return;
       await _controller.loadPreview(content);
       return;
     }
@@ -434,9 +495,14 @@ class _ImportBackupScreenState extends ConsumerState<ImportBackupScreen> {
       password,
     );
     if (!mounted) return;
+    if (res.isOk) {
+      await widget.onImportCompleted?.call();
+    }
+    if (!mounted) return;
     final message = switch (res) {
       Ok() => 'Backup restaurado com sucesso!',
-      Err(:final failure) => 'Falha ao restaurar backup: $failure',
+      Err(:final failure) =>
+        'Falha ao restaurar backup: ${userMessageFor(failure)}',
     };
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));

@@ -136,7 +136,9 @@ class _JoinPreviewDialogState extends State<JoinPreviewDialog> {
     final displayedError =
         _errorMessage ??
         (_previewFailure != null
-            ? l10n.householdJoinPreviewError(_previewFailure.toString())
+            ? l10n.householdJoinPreviewError(
+                'Não foi possível carregar a prévia.',
+              )
             : null);
 
     return Dialog(

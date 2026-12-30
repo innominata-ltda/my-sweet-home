@@ -113,29 +113,50 @@ class DriftShoppingListRepository
           )..where((t) => t.listId.equals(list.id))).go();
         }
 
-        // Insere ou atualiza os itens
+        // Insert new items or update existing ones without clobbering source
         if (list.items.isNotEmpty) {
-          await _db.batch((batch) {
-            batch.insertAllOnConflictUpdate(_db.shoppingItems, [
-              for (var i = 0; i < list.items.length; i++)
+          final existingRows = await (_db.select(
+            _db.shoppingItems,
+          )..where((t) => t.listId.equals(list.id))).get();
+          final existingIds = existingRows.map((e) => e.id).toSet();
+          for (var i = 0; i < list.items.length; i++) {
+            final item = list.items[i];
+            if (existingIds.contains(item.id)) {
+              await (_db.update(
+                _db.shoppingItems,
+              )..where((t) => t.id.equals(item.id))).write(
                 ShoppingItemsCompanion(
-                  id: Value(list.items[i].id),
                   listId: Value(list.id),
-                  productId: Value(list.items[i].productId),
-                  freeText: Value(list.items[i].rawText),
-                  quantityMilli: Value(
-                    list.items[i].parsedQuantity?.valueMilli,
-                  ),
-                  unit: Value(list.items[i].parsedQuantity?.unit.name),
-                  isChecked: Value(list.items[i].isBought),
-                  checkedAt: Value(
-                    list.items[i].boughtAt?.toUtc().toIso8601String(),
-                  ),
-                  source: const Value('manual'), // fallback source
+                  productId: Value(item.productId),
+                  freeText: Value(item.rawText),
+                  quantityMilli: Value(item.parsedQuantity?.valueMilli),
+                  unit: Value(item.parsedQuantity?.unit.name),
+                  isChecked: Value(item.isBought),
+                  checkedAt: Value(item.boughtAt?.toUtc().toIso8601String()),
                   position: Value(i),
                 ),
-            ]);
-          });
+              );
+            } else {
+              await _db
+                  .into(_db.shoppingItems)
+                  .insert(
+                    ShoppingItemsCompanion(
+                      id: Value(item.id),
+                      listId: Value(list.id),
+                      productId: Value(item.productId),
+                      freeText: Value(item.rawText),
+                      quantityMilli: Value(item.parsedQuantity?.valueMilli),
+                      unit: Value(item.parsedQuantity?.unit.name),
+                      isChecked: Value(item.isBought),
+                      checkedAt: Value(
+                        item.boughtAt?.toUtc().toIso8601String(),
+                      ),
+                      source: const Value('manual'),
+                      position: Value(i),
+                    ),
+                  );
+            }
+          }
         }
       });
       return const Ok(null);
@@ -255,8 +276,10 @@ class DriftShoppingListRepository
       parsedName: parsed.name,
       parsedQuantity: quantity,
       productId: row.productId,
-      boughtAt: row.checkedAt != null
-          ? DateTime.parse(row.checkedAt!).toUtc()
+      boughtAt: row.isChecked
+          ? (row.checkedAt != null
+                ? DateTime.parse(row.checkedAt!).toUtc()
+                : _clock.nowUtc())
           : null,
     );
   }

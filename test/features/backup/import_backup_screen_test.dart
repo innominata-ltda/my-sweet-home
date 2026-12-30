@@ -13,6 +13,8 @@ import 'package:my_sweet_home/features/backup/data/drift_backup_service.dart';
 import 'package:my_sweet_home/features/backup/domain/backup_bundle.dart';
 import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.dart';
 
+import '../../fakes/recording_background_runner.dart';
+
 void main() {
   group('T-03 — ImportBackupScreen Widget Tests (RN-232)', () {
     late AppDatabase db;
@@ -223,6 +225,59 @@ void main() {
 
       expect(content, isNull);
     });
+
+    test('rejects oversized file before reading full bytes into RAM', () async {
+      final dir = await Directory.systemTemp.createTemp('mshbackup_big_');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/big.mshbackup');
+      await file.writeAsBytes(Uint8List(64));
+
+      await expectLater(
+        () => readPickedPlatformFile(
+          _FakePlatformFile(
+            name: 'big.mshbackup',
+            uri: file.uri,
+            bytes: Uint8List(0),
+          ),
+          maxBytes: 16,
+        ),
+        throwsA(isA<BackupFileTooLargeException>()),
+      );
+    });
+
+    testWidgets(
+      'offloads encrypted envelope detection to BackgroundRunnerPort',
+      (tester) async {
+        final db = AppDatabase.memory();
+        addTearDown(db.close);
+        final runner = RecordingBackgroundRunner();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              backupServiceProvider.overrideWithValue(DriftBackupService(db)),
+            ],
+            child: MaterialApp(
+              home: ImportBackupScreen(
+                runner: runner,
+                pickBackupContent: () async =>
+                    '{"salt":"abc","ciphertext":"xyz"}',
+              ),
+            ),
+          ),
+        );
+        await tester.tap(
+          find.byKey(const Key('import_backup_pick_file_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(runner.runCount, equals(1));
+        expect(
+          find.byKey(const Key('import_encrypted_password_field')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }
 

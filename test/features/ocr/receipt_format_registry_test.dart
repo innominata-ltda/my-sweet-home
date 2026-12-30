@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/regionalization/regionalization_models.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/ocr_document.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_draft.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_item_draft.dart';

@@ -94,7 +94,9 @@ class MascotCustomizationController
           value = MascotCustomizationError(_formatFailure(failure));
       }
     } catch (e) {
-      value = MascotCustomizationError('Falha ao carregar personalização: $e');
+      value = const MascotCustomizationError(
+        'Não foi possível carregar a personalização.',
+      );
     }
   }
 

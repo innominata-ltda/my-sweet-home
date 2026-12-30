@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/pairing_channel.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/sync_transport_port.dart';
@@ -71,11 +71,10 @@ class _StubSyncTransport implements SyncTransportPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Invite _invite({List<int>? publicKey, List<int>? sealedKey}) => Invite(
+Invite _invite({List<int>? publicKey}) => Invite(
   householdId: 'h-1',
   householdName: 'Casa Teste',
   publicKey: publicKey ?? List.generate(32, (i) => i + 1),
-  sealedKey: sealedKey,
   expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 10)),
 );
 
@@ -169,20 +168,14 @@ void main() {
 
   testWidgets('aborts with SnackBar when confirm returns Err', (tester) async {
     pairing.confirmResult = const Err(NetworkFailure(isOffline: false));
-    await triggerJoin(
-      tester,
-      _invite(sealedKey: List.generate(32, (i) => i + 5)).toQrString(),
-    );
+    await triggerJoin(tester, _invite().toQrString());
     expect(find.byType(JoinPreviewDialog), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
   testWidgets('aborts with SnackBar when confirm throws', (tester) async {
     pairing.confirmError = Exception('confirm failed');
-    await triggerJoin(
-      tester,
-      _invite(sealedKey: List.generate(32, (i) => i + 5)).toQrString(),
-    );
+    await triggerJoin(tester, _invite().toQrString());
     expect(find.byType(JoinPreviewDialog), findsNothing);
     expect(find.byType(SnackBar), findsOneWidget);
   });

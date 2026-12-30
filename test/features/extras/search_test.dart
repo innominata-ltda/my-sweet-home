@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/extras/data/global_search_repository_provider.dart';
 import 'package:my_sweet_home/features/extras/data/repositories/drift_global_search_repository.dart';
-import 'package:my_sweet_home/features/extras/data/repositories/fake_global_search_repository.dart';
+
+import '../../fakes/fake_global_search_repository.dart';
+
 import 'package:my_sweet_home/features/extras/domain/models/global_search_result.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
 

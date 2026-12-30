@@ -1,7 +1,7 @@
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/features/prices/data/prices_repository_provider.dart';

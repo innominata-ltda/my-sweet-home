@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
-import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/pairing_channel.dart';
@@ -58,21 +58,7 @@ Future<void> openHouseholdJoinPreview({
       return;
     }
     sasCode = session.sasCode;
-    if (invite.sealedKey != null) {
-      final confirmRes = await channel.confirm(session, accepted: true);
-      if (confirmRes.isErr || confirmRes.valueOrNull == null) {
-        if (context.mounted) {
-          _showSnackBar(
-            messenger,
-            _formatJoinFailure(confirmRes.failureOrNull, loc),
-          );
-        }
-        return;
-      }
-      householdKey = confirmRes.valueOrNull!;
-    } else if (invite.publicKey.length == 32) {
-      householdKey = HouseholdKey(invite.publicKey);
-    } else {
+    if (invite.publicKey.length != 32) {
       final failure = ValidationFailure(
         fields: {'publicKey': loc.householdInvalidInviteError},
       );
@@ -81,6 +67,17 @@ Future<void> openHouseholdJoinPreview({
       }
       return;
     }
+    final confirmRes = await channel.confirm(session, accepted: true);
+    if (confirmRes.isErr || confirmRes.valueOrNull == null) {
+      if (context.mounted) {
+        _showSnackBar(
+          messenger,
+          _formatJoinFailure(confirmRes.failureOrNull, loc),
+        );
+      }
+      return;
+    }
+    householdKey = confirmRes.valueOrNull!;
   } catch (_) {
     if (context.mounted) {
       _showSnackBar(messenger, loc.householdErrorGeneric);
@@ -171,7 +168,10 @@ Future<void> _runPostJoinSync({
       );
     }
   } catch (e) {
-    _showSnackBar(messenger, loc.householdSyncUnexpectedError('$e'));
+    _showSnackBar(
+      messenger,
+      loc.householdSyncUnexpectedError('Tente novamente em instantes.'),
+    );
   }
 }
 

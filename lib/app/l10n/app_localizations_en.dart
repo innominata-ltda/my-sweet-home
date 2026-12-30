@@ -622,6 +622,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockLowAlert => 'Running low';
 
   @override
+  String get stockUnitUn => 'un';
+
+  @override
+  String get stockUnitPack => 'pk';
+
+  @override
+  String get stockDecreaseTooltip => 'Decrease quantity';
+
+  @override
+  String get stockIncreaseTooltip => 'Increase quantity';
+
+  @override
+  String get stockAddToListTooltip => 'Add to shopping list';
+
+  @override
+  String get stockDefaultShoppingList => 'Shopping list';
+
+  @override
+  String stockAddedToList(String product, String list) {
+    return '$product added to $list.';
+  }
+
+  @override
+  String get stockSaveError => 'Could not update stock item.';
+
+  @override
+  String get stockAddToListError => 'Could not add item to shopping list.';
+
+  @override
   String get stockEstimateNotice => 'Consumption estimate';
 
   @override
@@ -1242,6 +1271,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navScanReceipt => 'Scan Receipt';
 
   @override
+  String get quickActionOpen => 'Quick actions';
+
+  @override
+  String get quickActionClose => 'Close quick actions';
+
+  @override
+  String get quickActionNewExpense => 'New expense';
+
+  @override
+  String get quickActionShoppingList => 'Shopping list';
+
+  @override
+  String get quickActionNewTask => 'New task';
+
+  @override
   String get pageNotFound => 'Page not found';
 
   @override
@@ -1266,6 +1310,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mascotGreetingSubtitleOverBudget =>
       'Watch out for the bills this month! We\'re in this together 💕';
+
+  @override
+  String mascotGreetingUrgentBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills need your attention.',
+      one: '1 bill needs your attention.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mascotGreetingActionSemantics(String base, String action) {
+    return '$base. $action';
+  }
 
   @override
   String get mascotGreetingSubtitleNearBudget =>
@@ -1450,6 +1510,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsLanguageSystemSubtitle =>
       'Follows the language set on your device';
+
+  @override
+  String get settingsThemeModeTitle => 'Theme';
+
+  @override
+  String get settingsThemeModeSystem => 'System default';
+
+  @override
+  String get settingsThemeModeLight => 'Light';
+
+  @override
+  String get settingsThemeModeDark => 'Dark';
 
   @override
   String get settingsOcrFormatTitle => 'Receipt model (OCR)';
@@ -1928,6 +2000,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expensesExportTooltip => 'Export expenses';
 
   @override
+  String get expensesMoreOptionsTooltip => 'More options';
+
+  @override
   String get expensesExportCsv => 'Export CSV';
 
   @override
@@ -2197,6 +2272,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dueBillsViewAll => 'View all bills';
 
   @override
+  String get dueBillsPayAction => 'Pay';
+
+  @override
+  String dueBillsPaidMessage(String title) {
+    return 'Bill \"$title\" marked as paid.';
+  }
+
+  @override
+  String get dueBillsPayError => 'Could not mark bill as paid.';
+
+  @override
+  String get dueBillsUndoError => 'Could not undo bill payment.';
+
+  @override
   String get economySetGoalTitle => 'Set Savings Goal';
 
   @override
@@ -2305,6 +2394,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingWidgetViewAll => 'View all lists';
 
   @override
+  String get shoppingWidgetLoadError => 'Could not load your shopping lists.';
+
+  @override
   String stockCardSemantics(String title) {
     return '$title, tap to view details';
   }
@@ -2385,6 +2477,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayTasksViewAll => 'View all tasks';
+
+  @override
+  String get todayTasksWidgetLoadError => 'Could not load today\'s tasks.';
 
   @override
   String get commonAll => 'All';
@@ -3780,4 +3875,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncNotificationMemberJoinedBody(String name) {
     return '$name joined your household.';
   }
+
+  @override
+  String get purchaseUpdateStockTitle => 'Update pantry stock';
+
+  @override
+  String get purchaseUpdateStockSubtitle =>
+      'Add linked purchased items to pantry stock after saving.';
+
+  @override
+  String get purchaseStockSyncWarning =>
+      'Purchase saved, but some items could not be updated in stock.';
+
+  @override
+  String get recipeStockReadyToCook =>
+      'Ready to cook! All ingredients are in your pantry.';
+
+  @override
+  String get recipeStockAvailable => 'In stock';
+
+  @override
+  String get recipeStockInsufficient => 'Low stock';
+
+  @override
+  String get recipeStockMissing => 'Missing';
+
+  @override
+  String get recipeSendMissingIngredientsButton => 'Send missing only';
+
+  @override
+  String get shoppingMarketModeTooltip => 'Market mode';
+
+  @override
+  String get shoppingMarketModeOther => 'Other';
 }

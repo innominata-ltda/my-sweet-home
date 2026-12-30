@@ -6,7 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:my_sweet_home/core/notifications/adapters/exact_alarm_permission_adapter.dart';
 import 'package:my_sweet_home/core/notifications/local_notification_scheduler.dart';
 import 'package:my_sweet_home/core/notifications/notification_bootstrap.dart';
-import 'package:my_sweet_home/core/notifications/notification_providers.dart';
+import 'package:my_sweet_home/app/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:timezone/timezone.dart' as tz;

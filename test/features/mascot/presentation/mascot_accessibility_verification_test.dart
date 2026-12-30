@@ -4,7 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_sweet_home/app/dashboard/data/dashboard_layout_repository_provider.dart';
 import 'package:my_sweet_home/app/dashboard_screen.dart';
+import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
+
+import '../../../fakes/fake_dashboard_layout_repository.dart';
+import '../../../fakes/fake_task_from_preset.dart';
+import '../../../fakes/fake_task_preset_catalog.dart';
+
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
@@ -16,10 +23,12 @@ import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart
 import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import '../../../fakes/fake_mascot_repository.dart';
+
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/domain/ports/mascot_asset_resolver.dart';
 import 'package:my_sweet_home/features/mascot/presentation/controllers/mascot_controller.dart';
@@ -175,6 +184,13 @@ void main() {
           billRepositoryProvider.overrideWithValue(fakeBillRepo),
           billPaymentRepositoryProvider.overrideWithValue(fakePaymentRepo),
           shoppingListRepositoryProvider.overrideWithValue(fakeShoppingRepo),
+          dashboardLayoutRepositoryProvider.overrideWithValue(
+            FakeDashboardLayoutRepository(),
+          ),
+          taskPresetCatalogProvider.overrideWithValue(
+            FakeTaskPresetCatalog.defaultFixture(),
+          ),
+          taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
         ],
         child: MaterialApp(
           theme: lightTheme(),
@@ -301,11 +317,11 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          for (var step = 0; step < 7; step++) {
+          for (var step = 0; step < 4; step++) {
             expect(tester.takeException(), isNull);
             expect(find.byType(MascotWidget), findsAtLeastNWidgets(1));
 
-            if (step < 6) {
+            if (step < 3) {
               final nextButton = find.byKey(
                 const Key('onboarding_next_button'),
               );

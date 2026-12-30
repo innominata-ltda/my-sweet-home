@@ -6,7 +6,13 @@ import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
-import 'package:my_sweet_home/features/mascot/data/repositories/fake_mascot_repository.dart';
+
+import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
+
+import '../../fakes/fake_mascot_repository.dart';
+import '../../fakes/fake_task_from_preset.dart';
+import '../../fakes/fake_task_preset_catalog.dart';
+
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/presentation/widgets/mascot_widget.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_page.dart';
@@ -33,7 +39,13 @@ void main() {
       double textScaleFactor = 1.0,
     }) {
       return ProviderScope(
-        overrides: [mascotRepositoryProvider.overrideWithValue(fakeMascotRepo)],
+        overrides: [
+          mascotRepositoryProvider.overrideWithValue(fakeMascotRepo),
+          taskPresetCatalogProvider.overrideWithValue(
+            FakeTaskPresetCatalog.defaultFixture(),
+          ),
+          taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
+        ],
         child: MaterialApp(
           theme: lightTheme(),
           localizationsDelegates: const [
@@ -67,9 +79,9 @@ void main() {
 
         final pageView = tester.widget<PageView>(find.byType(PageView));
         final delegate = pageView.childrenDelegate as SliverChildListDelegate;
-        expect(delegate.children.length, equals(8));
+        expect(delegate.children.length, equals(4));
 
-        // Passo 1: waving
+        // Step 1: waving
         expect(find.text('Oi! Eu sou a Momo 💕'), findsOneWidget);
         expect(
           find.text(
@@ -82,54 +94,12 @@ void main() {
         );
         expect(mascotWidget.expression, equals(MascotExpression.waving));
 
-        // Passo 2: pointing
-        await tester.tap(find.byKey(const Key('onboarding_next_button')));
-        await tester.pumpAndSettle();
-        expect(
-          find.text('Aqui a gente cuida do dinheirinho juntas'),
-          findsOneWidget,
-        );
-        mascotWidget = tester.widget<MascotWidget>(
-          find.byType(MascotWidget).first,
-        );
-        expect(mascotWidget.expression, equals(MascotExpression.pointing));
-
-        // Passo 3: shopping
-        await tester.tap(find.byKey(const Key('onboarding_next_button')));
-        await tester.pumpAndSettle();
-        expect(find.text('E também das comprinhas!'), findsOneWidget);
-        mascotWidget = tester.widget<MascotWidget>(
-          find.byType(MascotWidget).first,
-        );
-        expect(mascotWidget.expression, equals(MascotExpression.shopping));
-
-        // Passo 4: happy
-        await tester.tap(find.byKey(const Key('onboarding_next_button')));
-        await tester.pumpAndSettle();
-        expect(find.text('Não esquece das tarefinhas do dia'), findsOneWidget);
-        mascotWidget = tester.widget<MascotWidget>(
-          find.byType(MascotWidget).first,
-        );
-        expect(mascotWidget.expression, equals(MascotExpression.happy));
-
-        // Passo 5: budget
-        await tester.tap(find.byKey(const Key('onboarding_next_button')));
-        await tester.pumpAndSettle();
-        expect(
-          find.text('Eu te aviso quando algo precisa de atenção'),
-          findsOneWidget,
-        );
-        mascotWidget = tester.widget<MascotWidget>(
-          find.byType(MascotWidget).first,
-        );
-        expect(mascotWidget.expression, equals(MascotExpression.budget));
-
-        // Passo 6: Rotina da casa (SPEC-014)
+        // Step 2: Rotina da casa
         await tester.tap(find.byKey(const Key('onboarding_next_button')));
         await tester.pumpAndSettle();
         expect(find.text('Monte sua rotina da casa'), findsOneWidget);
 
-        // Passo 7: Checklist Primeira Casa (SPEC-015)
+        // Step 3: Checklist Primeira Casa
         await tester.tap(find.byKey(const Key('onboarding_next_button')));
         await tester.pumpAndSettle();
         expect(find.text('Está montando sua casa nova?'), findsOneWidget);
@@ -138,7 +108,7 @@ void main() {
         );
         expect(mascotWidget.expression, equals(MascotExpression.happy));
 
-        // Passo 8: relaxed
+        // Step 4: relaxed
         await tester.tap(find.byKey(const Key('onboarding_next_button')));
         await tester.pumpAndSettle();
         expect(
@@ -158,13 +128,13 @@ void main() {
         var completed = false;
         await tester.pumpWidget(
           buildSubject(
-            initialStep: 2, // Screen 3 (index 2)
+            initialStep: 2, // Step 3 (index 2: checklist)
             onComplete: () => completed = true,
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('E também das comprinhas!'), findsOneWidget);
+        expect(find.text('Está montando sua casa nova?'), findsOneWidget);
 
         final skipButton = find.byKey(const Key('onboarding_skip_button'));
         expect(skipButton, findsOneWidget);
@@ -184,7 +154,7 @@ void main() {
         var completed = false;
         await tester.pumpWidget(
           buildSubject(
-            initialStep: 7, // Tela 8
+            initialStep: 3, // Step 4 (index 3)
             onCustomize: () => customized = true,
             onComplete: () => completed = true,
           ),
@@ -302,14 +272,14 @@ void main() {
         await tester.pumpWidget(buildSubject());
         await tester.pumpAndSettle();
 
-        for (var i = 0; i < 7; i++) {
-          if (i != 5) {
+        for (var i = 0; i < 4; i++) {
+          if (i != 1) {
             expect(find.byType(TextField), findsNothing);
           }
           expect(find.byType(TextFormField), findsNothing);
           expect(find.byType(Form), findsNothing);
 
-          if (i < 6) {
+          if (i < 3) {
             await tester.tap(find.byKey(const Key('onboarding_next_button')));
             await tester.pumpAndSettle();
           }
@@ -343,9 +313,9 @@ void main() {
         await tester.pumpWidget(buildSubject(textScaleFactor: 2.0));
         await tester.pumpAndSettle();
 
-        for (var i = 0; i < 7; i++) {
+        for (var i = 0; i < 4; i++) {
           expect(tester.takeException(), isNull);
-          if (i < 6) {
+          if (i < 3) {
             await tester.tap(find.byKey(const Key('onboarding_next_button')));
             await tester.pumpAndSettle();
           }

@@ -3,7 +3,7 @@ import 'package:my_sweet_home/app/home_widgets/builders/stock_alert_snapshot_bui
 import 'package:my_sweet_home/core/home_widgets/home_widget_snapshot.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/extras/domain/stock_item.dart';
+import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
 import 'package:my_sweet_home/features/products/domain/matcher.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/domain/product_repository.dart';

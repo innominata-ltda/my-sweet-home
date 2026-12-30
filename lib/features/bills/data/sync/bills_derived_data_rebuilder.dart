@@ -35,7 +35,7 @@ final class BillsDerivedDataRebuilder implements DerivedDataRebuilder {
       const quiet = QuietHours();
 
       final query = db.select(db.billPayments).join([
-        innerJoin(db.bills, db.bills.id.equalsExp(db.billPayments.billId)),
+        leftOuterJoin(db.bills, db.bills.id.equalsExp(db.billPayments.billId)),
       ]);
 
       if (touchedRowIds.isNotEmpty) {
@@ -49,12 +49,13 @@ final class BillsDerivedDataRebuilder implements DerivedDataRebuilder {
 
       for (final row in rows) {
         final payment = row.readTable(db.billPayments);
-        final bill = row.readTable(db.bills);
+        final bill = row.readTableOrNull(db.bills);
 
-        // If paid, bill was deactivated or has no billId
+        // If paid, bill was deleted/deactivated or has no billId
         if (payment.status == 'paid' ||
             payment.paidOn != null ||
             payment.billId == null ||
+            bill == null ||
             !bill.isActive) {
           await scheduler.cancel('${payment.id}_advance');
           await scheduler.cancel('${payment.id}_due');

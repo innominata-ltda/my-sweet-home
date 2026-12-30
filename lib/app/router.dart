@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 
 import 'package:my_sweet_home/app/dashboard_screen.dart';
 import 'package:my_sweet_home/app/main_shell_page.dart';
@@ -22,10 +24,18 @@ import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.
 import 'package:my_sweet_home/features/backup/presentation/wipe_all_data_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_screen.dart';
-import 'package:my_sweet_home/features/extras/presentation/stock_screen.dart';
+import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
+import 'package:my_sweet_home/features/stock/domain/sync_purchase_to_stock_usecase.dart';
+import 'package:my_sweet_home/core/quantity/quantity.dart';
+import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
+import 'package:my_sweet_home/features/products/domain/product.dart';
+import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
+import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_layout_providers.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_providers.dart';
 import 'package:my_sweet_home/features/recipes/presentation/recipe_preparation_screen.dart';
 import 'package:my_sweet_home/features/recipes/presentation/recipe_draft_screen.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
@@ -33,20 +43,18 @@ import 'package:my_sweet_home/features/prices/presentation/purchase_registration
 import 'package:my_sweet_home/features/prices/presentation/providers/purchase_registration_state.dart';
 import 'package:my_sweet_home/features/prices/presentation/price_history_page.dart';
 
-import 'package:my_sweet_home/features/bills/presentation/bills_page_container.dart';
+import 'package:my_sweet_home/app/containers/bills_page_container.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
 import 'package:my_sweet_home/features/expenses/presentation/quick_add_expense_container.dart';
 
 import 'package:my_sweet_home/features/backup/presentation/export_backup_screen.dart';
-import 'package:my_sweet_home/features/recipes/presentation/recipe_containers.dart';
-import 'package:my_sweet_home/features/ocr/presentation/ocr_review_container.dart';
+import 'package:my_sweet_home/app/containers/recipe_containers.dart';
+import 'package:my_sweet_home/app/containers/ocr_review_container.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_benchmark_page.dart';
 import 'package:my_sweet_home/features/expenses/presentation/budget_screen.dart';
 import 'package:my_sweet_home/features/prices/presentation/purchases_history_screen.dart';
 import 'package:my_sweet_home/features/mascot/presentation/pages/mascot_customization_page.dart';
 import 'package:my_sweet_home/features/mascot/presentation/pages/splash_screen.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/features/tasks/data/task_repository_provider.dart';
 import 'package:my_sweet_home/features/tasks/presentation/quick_add_task_sheet.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/task_preset_catalog_page.dart';
@@ -104,7 +112,33 @@ GoRouter appRouter(Ref ref) {
                         ),
                       )
                       .toList();
-                  return PurchaseRegistrationPage(initialItems: initialItems);
+                  return Consumer(
+                    builder: (context, ref, _) => PurchaseRegistrationPage(
+                      initialItems: initialItems,
+                      onSyncPurchaseToStock: (items) async {
+                        final deltas = items
+                            .where(
+                              (i) => i.product != null && i.quantity != null,
+                            )
+                            .map(
+                              (i) => PurchasedStockDelta(
+                                productId: i.product!.id,
+                                quantity: i.quantity!,
+                              ),
+                            )
+                            .toList(growable: false);
+                        if (deltas.isEmpty) return false;
+                        final useCase = SyncPurchaseToStockUseCase(
+                          ref.read(stockRepositoryProvider),
+                        );
+                        final report = await useCase(
+                          deltas,
+                          restockedAtUtc: ref.read(clockProvider).nowUtc(),
+                        );
+                        return report.hasWarnings;
+                      },
+                    ),
+                  );
                 },
               ),
               GoRoute(
@@ -343,7 +377,62 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/estoque',
-        builder: (context, state) => const StockScreen(),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => StockScreen(
+            onResolveOrCreateProductId: ({required name, required unit}) async {
+              final productRepo = ref.read(productRepositoryProvider);
+              final searchRes = await productRepo.search(name);
+              final existing = searchRes.valueOrNull
+                  ?.where(
+                    (p) => p.canonicalName.toLowerCase() == name.toLowerCase(),
+                  )
+                  .firstOrNull;
+              if (existing != null) return existing.id;
+              final created = await productRepo.create(
+                NewProduct(
+                  canonicalName: name,
+                  categoryId: 'cat_food',
+                  defaultUnit: unit,
+                ),
+              );
+              return created.valueOrNull?.id ?? name;
+            },
+            onAddToShoppingList:
+                ({
+                  required productId,
+                  required displayName,
+                  required unit,
+                  required defaultListName,
+                }) async {
+                  final now = ref.read(clockProvider).nowUtc();
+                  final repo = ref.read(shoppingListRepositoryProvider);
+                  final listRes = await repo.getById('default');
+                  final currentList =
+                      listRes.valueOrNull ??
+                      ShoppingList(
+                        id: 'default',
+                        name: defaultListName,
+                        items: const [],
+                        createdAt: now,
+                      );
+                  final newItem = ShoppingItem(
+                    id: 'stock-${now.microsecondsSinceEpoch}',
+                    rawText: '1 $displayName',
+                    parsedName: displayName,
+                    parsedQuantity: Quantity(1000, unit),
+                    productId: productId,
+                  );
+                  final saveRes = await repo.save(
+                    currentList.copyWith(
+                      items: [...currentList.items, newItem],
+                    ),
+                  );
+                  return saveRes.isErr
+                      ? Err(saveRes.failureOrNull!)
+                      : Ok(currentList.name);
+                },
+          ),
+        ),
       ),
       GoRoute(
         path: '/busca',

@@ -9,7 +9,7 @@ import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/category_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
@@ -309,7 +309,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('expenses_export_button')));
+      await tester.tap(find.byKey(const Key('expenses_more_menu_button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('expenses_export_csv')));
       await tester.pumpAndSettle();
@@ -317,7 +317,7 @@ void main() {
       expect(exportedFiles, hasLength(1));
       expect(exportedFiles.first, contains('.csv'));
 
-      await tester.tap(find.byKey(const Key('expenses_export_button')));
+      await tester.tap(find.byKey(const Key('expenses_more_menu_button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('expenses_export_pdf')));
       await tester.pumpAndSettle();
@@ -366,12 +366,20 @@ void main() {
       await tester.pumpAndSettle();
 
       final titleRect = tester.getRect(find.text('Novembro de 2026'));
-      final economyRect = tester.getRect(
-        find.byKey(const Key('expenses_economy_button')),
+      final budgetRect = tester.getRect(
+        find.byKey(const Key('expenses_budget_button')),
       );
 
-      expect(titleRect.right, lessThanOrEqualTo(economyRect.left));
+      expect(titleRect.right, lessThanOrEqualTo(budgetRect.left));
       expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const Key('expenses_more_menu_button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('expenses_economy_button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('expenses_purchases_button')),
+        findsOneWidget,
+      );
     },
   );
 }

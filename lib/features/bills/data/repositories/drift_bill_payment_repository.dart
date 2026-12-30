@@ -5,7 +5,7 @@ import 'package:my_sweet_home/data/database/database.dart' as db;
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart';
-import 'package:my_sweet_home/features/expenses/domain/models/year_month.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 
 class DriftBillPaymentRepository implements BillPaymentRepository {
   final db.AppDatabase _db;
@@ -36,9 +36,13 @@ class DriftBillPaymentRepository implements BillPaymentRepository {
         month == 12 ? 1 : month + 1,
       ).toIso8601String();
 
-      final rows = await (_db.select(
-        _db.billPayments,
-      )..where((t) => t.dueOn.isBetweenValues(start, end))).get();
+      final rows =
+          await (_db.select(_db.billPayments)..where(
+                (t) =>
+                    t.dueOn.isBiggerOrEqualValue(start) &
+                    t.dueOn.isSmallerThanValue(end),
+              ))
+              .get();
 
       return Ok(rows.map(_map).toList());
     } catch (e) {

@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/data/database/database.dart';
-import 'package:my_sweet_home/features/extras/data/dashboard_layout_repository_provider.dart';
-import 'package:my_sweet_home/features/extras/data/drift_dashboard_layout_repository.dart';
-import 'package:my_sweet_home/features/extras/domain/dashboard_layout.dart';
-import 'package:my_sweet_home/features/extras/presentation/dashboard_layout_controller.dart';
+import 'package:my_sweet_home/app/dashboard/data/dashboard_layout_repository_provider.dart';
+import 'package:my_sweet_home/app/dashboard/data/drift_dashboard_layout_repository.dart';
+import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
+import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_controller.dart';
 
 import '../../fakes/fake_dashboard_layout_repository.dart';
 
@@ -399,25 +399,14 @@ void main() {
   );
 
   group('dashboardLayoutRepositoryProvider', () {
-    test(
-      'fornece fallback em memória quando databaseProvider não está disponível',
-      () async {
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
-        final repo = container.read(dashboardLayoutRepositoryProvider);
-        final loadRes = await repo.load();
-        expect(loadRes.isOk, isTrue);
-
-        const customConfig = DashboardLayoutConfig(
-          visibleItems: [DashboardItemKind.todayTasks],
-        );
-        final saveRes = await repo.save(customConfig);
-        expect(saveRes.isOk, isTrue);
-
-        final resetRes = await repo.resetToDefault();
-        expect(resetRes.isOk, isTrue);
-      },
-    );
+    test('throws when databaseProvider is not overridden', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(
+        () => container.read(dashboardLayoutRepositoryProvider),
+        throwsA(anything),
+      );
+    });
 
     test('provides DriftDashboardLayoutRepository when databaseProvider is available', () {
       final db = AppDatabase.memory();

@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/settings/settings_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/sync/data/calendar_owner_guard.dart';
@@ -1303,7 +1303,7 @@ void main() {
           expect(tester.widget<SwitchListTile>(remoteSwitch).value, isFalse);
           expect(find.byType(SnackBar), findsOneWidget);
           expect(
-            find.text('Erro inesperado: Bad state: remote sync persist failed'),
+            find.text('Erro inesperado: Tente novamente em instantes.'),
             findsOneWidget,
           );
         },
@@ -1334,7 +1334,7 @@ void main() {
           expect(tester.widget<SwitchListTile>(calendarSwitch).value, isTrue);
           expect(find.byType(SnackBar), findsOneWidget);
           expect(
-            find.text('Erro inesperado: Bad state: release failed'),
+            find.text('Erro inesperado: Tente novamente em instantes.'),
             findsOneWidget,
           );
         },
@@ -1365,7 +1365,7 @@ void main() {
           expect(tester.widget<SwitchListTile>(calendarSwitch).value, isFalse);
           expect(find.byType(SnackBar), findsOneWidget);
           expect(
-            find.text('Erro inesperado: Bad state: claim failed'),
+            find.text('Erro inesperado: Tente novamente em instantes.'),
             findsOneWidget,
           );
         },

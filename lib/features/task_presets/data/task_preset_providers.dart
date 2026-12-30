@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
+import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/features/task_presets/data/asset_task_preset_catalog.dart';
 import 'package:my_sweet_home/features/task_presets/data/drift_task_from_preset.dart';
 import 'package:my_sweet_home/features/task_presets/domain/ports/task_from_preset_port.dart';

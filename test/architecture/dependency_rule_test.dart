@@ -130,6 +130,81 @@ class MyClass {}
       );
     });
 
+    test('core/ does not import features/, data/, or app/', () {
+      final coreFiles = _findDartFiles('$libPath/core').toList();
+
+      final violations = <String>[];
+      for (final file in coreFiles) {
+        final content = file.readAsStringSync();
+        final found = _findForbiddenImports(
+          content: content,
+          filePath: file.path,
+          forbiddenPatterns: _coreForbiddenPatterns,
+        );
+        violations.addAll(found);
+      }
+
+      expect(
+        violations,
+        isEmpty,
+        reason:
+            'Files in core/ violate dependency rule:\n'
+            '${violations.join('\n')}',
+      );
+    });
+
+    test('fixture: core file importing feature, data, or app is detected', () {
+      const fakeCode = '''
+import 'package:my_sweet_home/features/bills/domain/bill.dart';
+import 'package:my_sweet_home/data/database/database.dart';
+import 'package:my_sweet_home/app/providers.dart';
+''';
+      final violations = _findForbiddenImports(
+        content: fakeCode,
+        filePath: 'lib/core/sample.dart',
+        forbiddenPatterns: _coreForbiddenPatterns,
+      );
+      expect(violations.length, 3);
+    });
+
+    test('fixture: cross-feature presentation -> data is detected', () {
+      const fakeCode = '''
+import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
+class MyScreen {}
+''';
+      final violations = _findCrossFeaturePresentationDataImports(
+        content: fakeCode,
+        filePath: 'lib/features/bills/presentation/my_screen.dart',
+      );
+      expect(violations, isNotEmpty);
+    });
+
+    test('presentation/ does not add cross-feature data/ imports', () {
+      final presentationFiles = _findDartFiles('$libPath/features')
+          .where((f) => f.path.replaceAll('\\', '/').contains('/presentation/'))
+          .toList();
+
+      final violations = <String>[];
+      for (final file in presentationFiles) {
+        final content = file.readAsStringSync();
+        violations.addAll(
+          _findCrossFeaturePresentationDataImports(
+            content: content,
+            filePath: file.path,
+            allowlist: _legacyCrossFeaturePresentationDataAllowlist,
+          ),
+        );
+      }
+
+      expect(
+        violations,
+        isEmpty,
+        reason:
+            'New cross-feature presentation/ -> data/ imports detected:\n'
+            '${violations.join('\n')}',
+      );
+    });
+
     test('features do not import internal files of other features', () {
       final featureFiles = _findDartFiles('$libPath/features').toList();
 
@@ -168,6 +243,12 @@ const _domainForbiddenPatterns = [
   r'import "dart:io"',
   r"import 'dart:html'",
   r"import 'package:my_sweet_home/.*/data/",
+];
+
+/// Prohibited imports in `core/` (cannot depend on upper layers).
+const _coreForbiddenPatterns = [
+  r"import 'package:my_sweet_home/(features|data|app)/",
+  r'import "package:my_sweet_home/(features|data|app)/',
 ];
 
 /// Prohibited imports in `presentation/` (cannot access data/ directly).
@@ -224,15 +305,8 @@ List<String> _findCrossFeatureImports({
       'ocr',
       'extras',
     },
-    'extras': {
-      'products',
-      'prices',
-      'shopping',
-      'expenses',
-      'bills',
-      'tasks',
-      'recipes',
-    },
+    'extras': {'expenses', 'shopping'},
+    'stock': {'products', 'shopping'},
     'onboarding': {'mascot', 'task_presets'},
     'mascot': {},
     'task_presets': {},
@@ -264,6 +338,53 @@ List<String> _findCrossFeatureImports({
           '$filePath:${i + 1}: cross-feature import '
           '($currentFeature → $importedFeature): $line',
         );
+      }
+    }
+  }
+  return violations;
+}
+
+/// Legacy cross-feature `presentation/ -> data/` provider imports ratcheted
+/// to prevent regressions while sibling provider tokens live in `data/`.
+const _legacyCrossFeaturePresentationDataAllowlist = <String>{
+  'lib/features/extras/presentation/checklist_providers.dart->shopping',
+  'lib/features/extras/presentation/economy_providers.dart->expenses',
+  'lib/features/ocr/presentation/providers/ocr_providers.dart->products',
+  'lib/features/onboarding/presentation/onboarding_page.dart->task_presets',
+  'lib/features/recipes/presentation/recipe_providers.dart->shopping',
+  'lib/features/shopping/presentation/providers/shopping_providers.dart->prices',
+  'lib/features/shopping/presentation/providers/shopping_providers.dart->products',
+};
+
+List<String> _findCrossFeaturePresentationDataImports({
+  required String content,
+  required String filePath,
+  Set<String> allowlist = const {},
+}) {
+  final normalizedPath = filePath.replaceAll('\\', '/');
+  final featureMatch = RegExp(r'lib/features/([^/]+)/presentation/')
+      .firstMatch(normalizedPath);
+  if (featureMatch == null) return [];
+  final currentFeature = featureMatch.group(1)!;
+
+  final violations = <String>[];
+  final lines = content.split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i].trim();
+    if (!line.startsWith('import ')) continue;
+    final match = RegExp(
+      r'''import ['"]package:my_sweet_home/features/([^/'"]+)/data/''',
+    ).firstMatch(line);
+    if (match != null) {
+      final importedFeature = match.group(1)!;
+      if (importedFeature != currentFeature) {
+        final key = '$normalizedPath->$importedFeature';
+        if (!allowlist.contains(key)) {
+          violations.add(
+            '$filePath:${i + 1}: cross-feature presentation->data '
+            '($currentFeature → $importedFeature): $line',
+          );
+        }
       }
     }
   }
