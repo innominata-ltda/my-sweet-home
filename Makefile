@@ -22,7 +22,7 @@ setup: ## Install dependencies and generate code
 	$(MAKE) gen
 
 gen: ## Regenerate freezed, drift, and riverpod code
-	@$(DART) run build_runner build --delete-conflicting-outputs
+	@$(FLUTTER) pub run build_runner build --delete-conflicting-outputs
 
 check-gen: ## Verify generated code is in sync
 	@$(PY) scripts/check_staged_generated_code.py
