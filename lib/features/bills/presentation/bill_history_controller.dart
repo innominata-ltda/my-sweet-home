@@ -37,11 +37,20 @@ class BillHistoryController extends ValueNotifier<BillHistoryState> {
   final BillId billId;
   final BillRepository _billRepository;
   final BillPaymentRepository _paymentRepository;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Future<void> load() async {
+    if (_disposed) return;
     value = BillHistoryLoading();
 
     final billResult = await _billRepository.byId(billId);
+    if (_disposed) return;
     if (billResult is Err) {
       value = BillHistoryError((billResult as Err).failure);
       return;
@@ -54,6 +63,7 @@ class BillHistoryController extends ValueNotifier<BillHistoryState> {
     }
 
     final historyResult = await _paymentRepository.historyOf(billId);
+    if (_disposed) return;
     if (historyResult is Err) {
       value = BillHistoryError((historyResult as Err).failure);
       return;
