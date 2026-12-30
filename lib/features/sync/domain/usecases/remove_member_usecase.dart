@@ -3,23 +3,27 @@ library;
 import 'dart:math' as math;
 
 import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/features/sync/domain/ports/household_key_distributor.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_key_store.dart';
 import 'package:my_sweet_home/features/sync/domain/ports/household_repository.dart';
 import 'package:my_sweet_home/features/sync/domain/sync_batch.dart';
 
 /// Use case to remove a device member from household and rotate key.
 ///
-/// 1. Remove o aparelho da lista de membros ativos da casa.
-/// 2. Rotaciona a chave AES-256 no armazenamento seguro local.
-/// 3. Ensures new batches cannot be read or forged by removed member.
+/// 1. Removes the device from active household members.
+/// 2. Rotates the AES-256 key in local secure storage.
+/// 3. Distributes the rotated key to remaining active peers when a
+///    [HouseholdKeyDistributor] is provided.
 class RemoveMemberUseCase {
   final HouseholdRepository repository;
   final HouseholdKeyStore keyStore;
+  final HouseholdKeyDistributor? keyDistributor;
   final List<int> Function() _keyGenerator;
 
   RemoveMemberUseCase({
     required this.repository,
     required this.keyStore,
+    this.keyDistributor,
     List<int> Function()? keyGenerator,
   }) : _keyGenerator = keyGenerator ?? _defaultKeyGenerator;
 
@@ -66,12 +70,35 @@ class RemoveMemberUseCase {
       return Err(removeResult.failureOrNull!);
     }
 
-    // 2. Rotaciona a chave AES-256 no armazenamento seguro
+    // 2. Rotate AES-256 key in secure storage
     final newBytes = _keyGenerator();
     final newKey = HouseholdKey(newBytes);
     final keyResult = await keyStore.write(newKey);
     if (keyResult.isErr) {
       return Err(keyResult.failureOrNull!);
+    }
+
+    // 3. Distribute rotated key to remaining active non-local members
+    final distributor = keyDistributor;
+    if (distributor != null) {
+      final remainingActive = members
+          .where(
+            (m) =>
+                m.active &&
+                m.id != memberId &&
+                m.siteId != household.localSiteId,
+          )
+          .toList(growable: false);
+      if (remainingActive.isNotEmpty) {
+        final distResult = await distributor.distribute(
+          householdId: household.id,
+          newKey: newKey,
+          recipients: remainingActive,
+        );
+        if (distResult.isErr) {
+          return Err(distResult.failureOrNull!);
+        }
+      }
     }
 
     return Ok(newKey);
