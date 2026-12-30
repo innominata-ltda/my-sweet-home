@@ -99,7 +99,11 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         setState(() => _householdSyncRemote = previous);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.householdUnexpectedErrorWithDetail('$e')),
+            content: Text(
+              l10n.householdUnexpectedErrorWithDetail(
+                'Tente novamente em instantes.',
+              ),
+            ),
           ),
         );
       }
@@ -122,7 +126,11 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         setState(() => _calendarOwner = previous);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.householdUnexpectedErrorWithDetail('$e')),
+            content: Text(
+              l10n.householdUnexpectedErrorWithDetail(
+                'Tente novamente em instantes.',
+              ),
+            ),
           ),
         );
       }
@@ -199,7 +207,13 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.householdSyncUnexpectedError('$e'))),
+          SnackBar(
+            content: Text(
+              l10n.householdSyncUnexpectedError(
+                'Tente novamente em instantes.',
+              ),
+            ),
+          ),
         );
       }
     }

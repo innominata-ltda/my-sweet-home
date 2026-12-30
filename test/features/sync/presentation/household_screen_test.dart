@@ -1303,7 +1303,7 @@ void main() {
           expect(tester.widget<SwitchListTile>(remoteSwitch).value, isFalse);
           expect(find.byType(SnackBar), findsOneWidget);
           expect(
-            find.text('Erro inesperado: Bad state: remote sync persist failed'),
+            find.text('Erro inesperado: Tente novamente em instantes.'),
             findsOneWidget,
           );
         },
@@ -1334,7 +1334,7 @@ void main() {
           expect(tester.widget<SwitchListTile>(calendarSwitch).value, isTrue);
           expect(find.byType(SnackBar), findsOneWidget);
           expect(
-            find.text('Erro inesperado: Bad state: release failed'),
+            find.text('Erro inesperado: Tente novamente em instantes.'),
             findsOneWidget,
           );
         },
@@ -1365,7 +1365,7 @@ void main() {
           expect(tester.widget<SwitchListTile>(calendarSwitch).value, isFalse);
           expect(find.byType(SnackBar), findsOneWidget);
           expect(
-            find.text('Erro inesperado: Bad state: claim failed'),
+            find.text('Erro inesperado: Tente novamente em instantes.'),
             findsOneWidget,
           );
         },

@@ -159,7 +159,7 @@ class OcrReviewContainer extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  error.toString(),
+                  'Não foi possível salvar o comprovante. Tente novamente.',
                   style: const TextStyle(color: Colors.white70),
                   textAlign: TextAlign.center,
                 ),

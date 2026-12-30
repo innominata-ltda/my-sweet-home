@@ -8,8 +8,16 @@ void main() {
       final forbiddenPatterns = <RegExp>[
         RegExp(r'\bfailure\.detail\b'),
         RegExp(r'\bfailure\.cause\b'),
+        RegExp(r'\bfailure\.message\b'),
         RegExp(r'\bfailure\.toString\(\)'),
         RegExp(r'\bfailureOrNull\.toString\(\)'),
+        RegExp(r'\b_previewFailure\.toString\(\)'),
+        RegExp(r'\berr\.toString\(\)'),
+        RegExp(r'\berror\.toString\(\)'),
+        RegExp(r'\be\.toString\(\)'),
+        RegExp(r'\$failure\b|\$\{failure\b'),
+        RegExp(r'\$e\b|\$\{e\b(?!\.)'),
+        RegExp(r'\bsnapshot\.error\b'),
         RegExp(r'StorageFailure\([^\)]*\)\s*:\s*final\s+detail'),
       ];
 
@@ -20,7 +28,12 @@ void main() {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
         final normalizedPath = entity.path.replaceAll('\\', '/');
 
-        if (!normalizedPath.contains('/presentation/')) continue;
+        final isPresentation = normalizedPath.contains('/presentation/');
+        final isAppUi =
+            normalizedPath.startsWith('lib/app/') &&
+            !normalizedPath.contains('/l10n/') &&
+            !normalizedPath.contains('/data/');
+        if (!isPresentation && !isAppUi) continue;
         if (normalizedPath.endsWith('.g.dart')) continue;
 
         final lines = entity.readAsLinesSync();

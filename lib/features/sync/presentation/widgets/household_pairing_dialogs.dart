@@ -102,7 +102,9 @@ class _CreateHouseholdDialogState extends ConsumerState<CreateHouseholdDialog> {
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = loc.householdUnexpectedErrorWithDetail('$e');
+          _errorMessage = loc.householdUnexpectedErrorWithDetail(
+            'Tente novamente em instantes.',
+          );
         });
       }
     }

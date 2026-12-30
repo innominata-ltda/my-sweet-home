@@ -136,7 +136,11 @@ void confirmRemoveMemberDialog(
                 if (!context.mounted) return;
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text(loc.householdUnexpectedErrorWithDetail('$e')),
+                    content: Text(
+                      loc.householdUnexpectedErrorWithDetail(
+                        'Tente novamente em instantes.',
+                      ),
+                    ),
                   ),
                 );
               }
