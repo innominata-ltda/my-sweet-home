@@ -6,7 +6,6 @@ import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/features/products/data/product_dao.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
-import 'package:my_sweet_home/features/products/domain/product_repository.dart';
 
 void main() {
   late AppDatabase db;
