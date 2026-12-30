@@ -185,12 +185,12 @@ class ShoppingListDetailNotifier
     );
   }
 
-  Future<void> toggleItem({
+  Future<bool> toggleItem({
     required String itemId,
     required bool isBought,
   }) async {
     final currentList = value.list;
-    if (currentList == null) return;
+    if (currentList == null) return false;
 
     // Optimistic local mark
     final now = ref.read(clockProvider).nowUtc();
@@ -220,8 +220,13 @@ class ShoppingListDetailNotifier
             ? const Locale('en')
             : const Locale('pt'),
       );
-      value = value.copyWith(errorMessage: l10n.shoppingErrorSaveChange);
+      value = value.copyWith(
+        list: currentList,
+        errorMessage: l10n.shoppingErrorSaveChange,
+      );
+      return false;
     }
+    return true;
   }
 
   Future<void> addItem(String rawText, {String? productId}) async {
@@ -366,5 +371,8 @@ final allShoppingListsProvider = FutureProvider<List<ShoppingList>>((
   });
   final repo = ref.watch(shoppingListRepositoryProvider);
   final result = await repo.getAll();
-  return result.valueOrNull ?? [];
+  return switch (result) {
+    Ok(:final value) => value,
+    Err(:final failure) => throw failure,
+  };
 });

@@ -6,10 +6,20 @@ import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_page.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_step.dart';
+import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
 import 'package:my_sweet_home/features/task_presets/presentation/onboarding_routine_step.dart';
+
+import '../../fakes/fake_task_from_preset.dart';
+import '../../fakes/fake_task_preset_catalog.dart';
 
 Widget _buildSubject({VoidCallback? onComplete}) {
   return ProviderScope(
+    overrides: [
+      taskPresetCatalogProvider.overrideWithValue(
+        FakeTaskPresetCatalog.defaultFixture(),
+      ),
+      taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
+    ],
     child: MaterialApp(home: OnboardingPage(onComplete: onComplete)),
   );
 }
@@ -298,7 +308,15 @@ void main() {
       );
 
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+        ProviderScope(
+          overrides: [
+            taskPresetCatalogProvider.overrideWithValue(
+              FakeTaskPresetCatalog.defaultFixture(),
+            ),
+            taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
+          ],
+          child: MaterialApp.router(routerConfig: router),
+        ),
       );
       await tester.pumpAndSettle();
 

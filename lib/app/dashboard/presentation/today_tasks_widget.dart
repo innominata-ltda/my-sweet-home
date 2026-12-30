@@ -181,26 +181,31 @@ class TodayTasksWidget extends StatelessWidget {
                                 key: Key('today_task_check_${task.id}'),
                                 value: isDone,
                                 excludeSemantics: true,
-                                onChanged: (val) {
-                                  if (val) {
-                                    final remainingPending = successState.tasks
-                                        .where(
-                                          (t) =>
-                                              t.id != task.id && !t.isCompleted,
-                                        )
-                                        .length;
-                                    if (remainingPending == 0 &&
-                                        successState.tasks.isNotEmpty) {
-                                      CelebrationOverlay.show(
-                                        context,
-                                        message: l10n.todayTasksAllDoneMessage,
-                                      );
-                                    }
-                                  }
+                                onChanged: (val) async {
+                                  final shouldCelebrate =
+                                      val &&
+                                      successState.tasks.isNotEmpty &&
+                                      successState.tasks
+                                          .where(
+                                            (t) =>
+                                                t.id != task.id &&
+                                                !t.isCompleted,
+                                          )
+                                          .isEmpty;
                                   if (onToggleTask != null) {
                                     onToggleTask!(task);
-                                  } else {
-                                    controller.toggleComplete(task.id);
+                                    return;
+                                  }
+                                  final ok = await controller.toggleComplete(
+                                    task.id,
+                                  );
+                                  if (ok &&
+                                      shouldCelebrate &&
+                                      context.mounted) {
+                                    CelebrationOverlay.show(
+                                      context,
+                                      message: l10n.todayTasksAllDoneMessage,
+                                    );
                                   }
                                 },
                               ),

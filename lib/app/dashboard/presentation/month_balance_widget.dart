@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
@@ -39,7 +40,7 @@ class MonthBalanceWidget extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(12.0),
               child: Text(
-                l10n.monthBalanceLoadError('${state.failure}'),
+                l10n.monthBalanceLoadError(userMessageFor(state.failure)),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),

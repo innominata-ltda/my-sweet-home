@@ -208,7 +208,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     }
   }
 
-  void _onToggleItem(ShoppingItem item, bool isBought) {
+  Future<void> _onToggleItem(ShoppingItem item, bool isBought) async {
     final detailController = ref.read(
       shoppingListDetailProvider(widget.listId),
     );
@@ -218,7 +218,11 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
         currentList.items.isNotEmpty &&
         currentList.items.every((i) => i.isBought);
 
-    detailController.toggleItem(itemId: item.id, isBought: isBought);
+    final succeeded = await detailController.toggleItem(
+      itemId: item.id,
+      isBought: isBought,
+    );
+    if (!succeeded || !mounted) return;
 
     final updatedList = detailController.value.list;
     final isNowAllBought =

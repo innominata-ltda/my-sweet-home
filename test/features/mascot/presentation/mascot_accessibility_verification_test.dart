@@ -4,7 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_sweet_home/app/dashboard/data/dashboard_layout_repository_provider.dart';
 import 'package:my_sweet_home/app/dashboard_screen.dart';
+import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
+
+import '../../../fakes/fake_dashboard_layout_repository.dart';
+import '../../../fakes/fake_task_from_preset.dart';
+import '../../../fakes/fake_task_preset_catalog.dart';
+
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
@@ -177,6 +184,13 @@ void main() {
           billRepositoryProvider.overrideWithValue(fakeBillRepo),
           billPaymentRepositoryProvider.overrideWithValue(fakePaymentRepo),
           shoppingListRepositoryProvider.overrideWithValue(fakeShoppingRepo),
+          dashboardLayoutRepositoryProvider.overrideWithValue(
+            FakeDashboardLayoutRepository(),
+          ),
+          taskPresetCatalogProvider.overrideWithValue(
+            FakeTaskPresetCatalog.defaultFixture(),
+          ),
+          taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
         ],
         child: MaterialApp(
           theme: lightTheme(),

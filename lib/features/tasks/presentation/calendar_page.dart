@@ -444,12 +444,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                     },
                     onToggleComplete: (task, completed) async {
                       final repo = ref.read(taskRepositoryProvider);
-                      if (completed) {
-                        await repo.complete(task.id);
-                      } else {
-                        await repo.uncomplete(task.id);
+                      final res = completed
+                          ? await repo.complete(task.id)
+                          : await repo.uncomplete(task.id);
+                      if (res.isOk) {
+                        ref.invalidate(calendarTasksProvider);
+                        return true;
                       }
-                      ref.invalidate(calendarTasksProvider);
+                      return false;
                     },
                     onDeleteTask: (task) async {
                       final repo = ref.read(taskRepositoryProvider);
