@@ -9,7 +9,9 @@ import 'package:my_sweet_home/core/storage/io_file_store_adapter.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/data/database/database.dart';
+import 'package:my_sweet_home/data/sync/change_capture.dart';
 import 'package:my_sweet_home/features/backup/data/backup_encryption_service.dart';
+import 'package:my_sweet_home/features/backup/data/backup_restore_guards.dart';
 import 'package:my_sweet_home/features/backup/domain/backup_bundle.dart';
 import 'package:my_sweet_home/features/backup/domain/backup_service.dart';
 
@@ -21,6 +23,9 @@ class DriftBackupService implements BackupService {
   final FileStorePort fileStore;
   final SecurityLimits limits;
   final BackgroundRunnerPort runner;
+  final ChangeCapture? changeCapture;
+  final String? photosBaseDir;
+  final Future<String> Function()? photosBaseDirLoader;
 
   DriftBackupService(
     this.db, {
@@ -29,6 +34,9 @@ class DriftBackupService implements BackupService {
     FileStorePort? fileStore,
     SecurityLimits? limits,
     BackgroundRunnerPort? runner,
+    this.changeCapture,
+    this.photosBaseDir,
+    this.photosBaseDirLoader,
   }) : limits = limits ?? const SecurityLimits(),
        runner = runner ?? const IsolateBackgroundRunnerAdapter(),
        encryptionService =
@@ -128,25 +136,30 @@ class DriftBackupService implements BackupService {
     try {
       final tablesMap = <String, List<Map<String, dynamic>>>{};
 
-      for (final tableName in _tableInsertionOrder) {
-        final rows = await db.customSelect('SELECT * FROM $tableName;').get();
-        final rawList = rows
-            .map((r) => Map<String, dynamic>.from(r.data))
-            .toList();
+      await db.transaction(() async {
+        for (final tableName in _tableInsertionOrder) {
+          final quotedTable = quoteSqlIdentifier(tableName);
+          final rows = await db
+              .customSelect('SELECT * FROM $quotedTable;')
+              .get();
+          final rawList = rows
+              .map((r) => Map<String, dynamic>.from(r.data))
+              .toList();
 
-        final sanitizedList = rawList.where((row) {
-          if (tableName == 'settings' || tableName == 'consents') {
-            final key = row['key']?.toString() ?? '';
-            final val = row['value']?.toString();
-            if (isSensitiveSettingKey(key) || isSensitiveSettingValue(val)) {
-              return false;
+          final sanitizedList = rawList.where((row) {
+            if (tableName == 'settings' || tableName == 'consents') {
+              final key = row['key']?.toString() ?? '';
+              final val = row['value']?.toString();
+              if (isSensitiveSettingKey(key) || isSensitiveSettingValue(val)) {
+                return false;
+              }
             }
-          }
-          return true;
-        }).toList();
+            return true;
+          }).toList();
 
-        tablesMap[tableName] = sanitizedList;
-      }
+          tablesMap[tableName] = sanitizedList;
+        }
+      });
 
       final photosMap = <String, String>{};
       if (includePhotos) {
@@ -165,7 +178,10 @@ class DriftBackupService implements BackupService {
       final purchasesCsvRes = await exportPurchasesCsv();
       final purchasesCsv = purchasesCsvRes.valueOrNull ?? '';
 
-      final checksum = await BackupBundle.computeChecksum(tablesMap);
+      final checksum = await BackupBundle.computeChecksum(
+        tablesMap,
+        photos: photosMap,
+      );
 
       final bundle = BackupBundle(
         schemaVersion: db.schemaVersion,
@@ -326,49 +342,108 @@ class DriftBackupService implements BackupService {
         );
       }
 
-      await db.customStatement('PRAGMA foreign_keys = OFF;');
-      try {
-        await db.transaction(() async {
-          if (mode == ImportMode.replace) {
-            for (final tableName in _tableDeletionOrder) {
-              await db.customStatement('DELETE FROM $tableName;');
-            }
-          }
+      // Pre-validate and decode photos before modifying database or disk.
+      final resolvedBaseDir =
+          photosBaseDir ??
+          (bundle.photos.isNotEmpty && photosBaseDirLoader != null
+              ? await photosBaseDirLoader!()
+              : null);
+      final photoRes = validateBackupPhotos(bundle.photos, resolvedBaseDir);
+      if (photoRes.isErr) {
+        return Err(photoRes.failureOrNull!);
+      }
+      final validatedPhotos = photoRes.valueOrNull!;
 
-          for (final tableName in _tableInsertionOrder) {
-            final rows = bundle.tables[tableName];
-            if (rows == null || rows.isEmpty) continue;
+      final touchedTables = <String>{};
 
-            for (final row in rows) {
-              if (row.isEmpty) continue;
-
-              final columns = row.keys.toList();
-              final placeholders = List.filled(columns.length, '?').join(', ');
-              final sql = mode == ImportMode.replace
-                  ? 'INSERT INTO $tableName (${columns.join(', ')}) VALUES ($placeholders);'
-                  : 'INSERT OR REPLACE INTO $tableName (${columns.join(', ')}) VALUES ($placeholders);';
-
-              final variables = row.values.map(_toVariable).toList();
-              await db.customInsert(sql, variables: variables);
-            }
-          }
-
-          if (bundle.photos.isNotEmpty) {
-            for (final entry in bundle.photos.entries) {
-              if (entry.value.isNotEmpty) {
-                try {
-                  final bytes = base64Decode(entry.value);
-                  await fileStore.save(bytes, name: entry.key);
-                } catch (_) {}
+      Future<void> runRestore() async {
+        await db.customStatement('PRAGMA foreign_keys = OFF;');
+        try {
+          await db.transaction(() async {
+            if (mode == ImportMode.replace) {
+              for (final tableName in _tableDeletionOrder) {
+                final quotedTable = quoteSqlIdentifier(tableName);
+                await db.customStatement('DELETE FROM $quotedTable;');
+                touchedTables.add(tableName);
               }
             }
-          }
-        });
-      } finally {
-        await db.customStatement('PRAGMA foreign_keys = ON;');
+
+            for (final tableName in _tableInsertionOrder) {
+              final rows = bundle.tables[tableName];
+              if (rows == null || rows.isEmpty) continue;
+
+              final allowedColumns = await loadTableColumnAllowlist(
+                db,
+                tableName,
+              );
+              final quotedTable = quoteSqlIdentifier(tableName);
+
+              for (final row in rows) {
+                if (row.isEmpty) continue;
+
+                final columns = row.keys.toList();
+                for (final col in columns) {
+                  if (!allowedColumns.contains(col)) {
+                    throw BackupValidationException(
+                      ValidationFailure(
+                        fields: {
+                          'column': 'Unknown column "$col" for "$tableName".',
+                        },
+                      ),
+                    );
+                  }
+                }
+
+                final quotedCols = columns.map(quoteSqlIdentifier).join(', ');
+                final placeholders = List.filled(columns.length, '?').join(', ');
+                final sql = mode == ImportMode.replace
+                    ? 'INSERT INTO $quotedTable ($quotedCols) VALUES ($placeholders);'
+                    : 'INSERT OR REPLACE INTO $quotedTable ($quotedCols) VALUES ($placeholders);';
+
+                final variables = row.values.map(_toVariable).toList();
+                await db.customInsert(sql, variables: variables);
+                touchedTables.add(tableName);
+              }
+            }
+
+            final fkIssues = await db
+                .customSelect('PRAGMA foreign_key_check;')
+                .get();
+            if (fkIssues.isNotEmpty) {
+              throw const BackupValidationException(
+                ValidationFailure(
+                  fields: {
+                    'foreign_keys':
+                        'Backup violates foreign key integrity constraints.',
+                  },
+                ),
+              );
+            }
+
+            for (final entry in validatedPhotos.entries) {
+              await fileStore.save(entry.value, name: entry.key);
+            }
+          });
+        } finally {
+          await db.customStatement('PRAGMA foreign_keys = ON;');
+        }
+      }
+
+      if (changeCapture != null) {
+        await changeCapture!.runAsRemote(runRestore);
+      } else {
+        await runRestore();
+      }
+
+      if (touchedTables.isNotEmpty) {
+        db.markTablesUpdated(
+          db.allTables.where((t) => touchedTables.contains(t.actualTableName)),
+        );
       }
 
       return const Ok(null);
+    } on BackupValidationException catch (e) {
+      return Err(e.failure);
     } catch (e) {
       return Err(
         StorageFailure(detail: 'Erro ao importar backup: $e', cause: e),
