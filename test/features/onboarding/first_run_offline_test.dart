@@ -19,6 +19,9 @@ import 'package:my_sweet_home/features/bills/domain/bill_materializer.dart';
 import 'package:my_sweet_home/features/bills/domain/due_date_policy.dart';
 import 'package:my_sweet_home/features/expenses/data/recurrence/expense_materializer.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_page.dart';
+import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
+
+import '../../fakes/fake_task_preset_catalog.dart';
 
 /// Deterministic HttpOverrides that blocks any network connection attempt,
 /// simulating a device in airplane mode (CA-6.1).
@@ -80,7 +83,12 @@ void main() {
         final originalBuilder = ErrorWidget.builder;
         final db = AppDatabase.memory();
         final container = ProviderContainer(
-          overrides: [databaseProvider.overrideWithValue(db)],
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            taskPresetCatalogProvider.overrideWithValue(
+              FakeTaskPresetCatalog(),
+            ),
+          ],
         );
         addTearDown(() async {
           container.dispose();
@@ -141,7 +149,12 @@ void main() {
         final originalBuilder = ErrorWidget.builder;
         final db = AppDatabase.memory();
         final container = ProviderContainer(
-          overrides: [databaseProvider.overrideWithValue(db)],
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            taskPresetCatalogProvider.overrideWithValue(
+              FakeTaskPresetCatalog(),
+            ),
+          ],
         );
         addTearDown(() async {
           container.dispose();
@@ -210,7 +223,12 @@ void main() {
         final originalBuilder = ErrorWidget.builder;
         final db = AppDatabase.memory();
         final container = ProviderContainer(
-          overrides: [databaseProvider.overrideWithValue(db)],
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            taskPresetCatalogProvider.overrideWithValue(
+              FakeTaskPresetCatalog(),
+            ),
+          ],
         );
         addTearDown(() async {
           container.dispose();
