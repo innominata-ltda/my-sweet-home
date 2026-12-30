@@ -8,6 +8,7 @@ import 'package:my_sweet_home/data/trash/drift_trash_policy.dart';
 import 'package:my_sweet_home/data/database/adapters/secure_database_key_store.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/data/database/database_key_store.dart';
+import 'package:my_sweet_home/data/database/database_vault.dart';
 import 'package:my_sweet_home/data/storage/google_drive_storage_adapter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -31,6 +32,11 @@ final secureStorageProvider = Provider<FlutterSecureStorage>(
 /// Database encryption key store backed by [secureStorageProvider].
 final databaseKeyStoreProvider = Provider<DatabaseKeyStorePort>((ref) {
   return SecureDatabaseKeyStore(storage: ref.watch(secureStorageProvider));
+});
+
+/// Shared encrypted database vault instance scoped to the app container.
+final databaseVaultProvider = Provider<DatabaseVaultPort>((ref) {
+  return DefaultDatabaseVault(keyStore: ref.watch(databaseKeyStoreProvider));
 });
 
 final cloudStoragePortProvider = Provider<CloudStoragePort>((ref) {

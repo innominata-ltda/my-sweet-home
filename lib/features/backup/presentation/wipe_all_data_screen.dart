@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/backup/data/wipe_all_data_provider.dart';
 import 'package:my_sweet_home/features/backup/domain/wipe_all_data_use_case.dart';
@@ -15,10 +16,12 @@ class WipeAllDataScreen extends ConsumerStatefulWidget {
     super.key,
     this.wipeAllDataUseCase,
     this.controller,
+    this.onWipeCompleted,
   });
 
   final WipeAllDataUseCase? wipeAllDataUseCase;
   final WipeAllDataController? controller;
+  final Future<void> Function()? onWipeCompleted;
 
   @override
   ConsumerState<WipeAllDataScreen> createState() => _WipeAllDataScreenState();
@@ -35,7 +38,16 @@ class _WipeAllDataScreenState extends ConsumerState<WipeAllDataScreen> {
     } else {
       final WipeAllDataUseCase useCase =
           widget.wipeAllDataUseCase ?? ref.read(wipeAllDataUseCaseProvider);
-      _controller = WipeAllDataController(wipeAllDataUseCase: useCase);
+      _controller = WipeAllDataController(
+        wipeAllDataUseCase: useCase,
+        onWipeCompleted:
+            widget.onWipeCompleted ??
+            () async {
+              if (mounted) {
+                ref.invalidate(databaseProvider);
+              }
+            },
+      );
     }
   }
 
