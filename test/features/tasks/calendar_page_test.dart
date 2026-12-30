@@ -97,7 +97,7 @@ class FakeTaskRepository implements TaskRepository {
   }
 }
 
-class FakeClock implements Clock {
+class FakeClock extends Clock {
   final DateTime _now;
   FakeClock(this._now);
 

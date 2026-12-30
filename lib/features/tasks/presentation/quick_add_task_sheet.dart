@@ -48,12 +48,19 @@ class _QuickAddTaskSheetState extends State<QuickAddTaskSheet> {
       _parseRecurrence(draft.rrule);
     } else if (task != null) {
       _titleController.text = task.title;
-      _selectedDate = task.dueAt ?? widget.initialDate;
-      if (task.dueAt != null) {
-        final local = task.dueAt!.toLocal();
-        _selectedTime = TimeOfDay(hour: local.hour, minute: local.minute);
-      }
       _allDay = task.allDay;
+      if (task.dueAt != null) {
+        if (task.allDay) {
+          final due = task.dueAt!;
+          _selectedDate = DateTime(due.year, due.month, due.day);
+        } else {
+          final local = task.dueAt!.toLocal();
+          _selectedDate = DateTime(local.year, local.month, local.day);
+          _selectedTime = TimeOfDay(hour: local.hour, minute: local.minute);
+        }
+      } else {
+        _selectedDate = widget.initialDate;
+      }
       _parseRecurrence(task.recurringRuleId);
     } else {
       _selectedDate = widget.initialDate;

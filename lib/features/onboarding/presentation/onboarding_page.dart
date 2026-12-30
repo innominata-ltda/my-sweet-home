@@ -135,7 +135,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       }
 
       final drafts = _selectedRoutinePresets.map((p) {
-        final date = startDates[p.id] ?? clock.todayUtc();
+        final date = startDates[p.id] ?? clock.todayLocal();
         return TaskDraft(
           title: p.title,
           firstOccurrence: date,

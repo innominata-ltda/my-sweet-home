@@ -37,7 +37,7 @@ class FakeIdGenerator implements IdGenerator {
   String newId() => 'id-${++_counter}';
 }
 
-class FakeClock implements Clock {
+class FakeClock extends Clock {
   final DateTime _now = DateTime.utc(2026, 9, 25, 12, 0, 0);
 
   @override

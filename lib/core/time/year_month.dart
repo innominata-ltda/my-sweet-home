@@ -1,3 +1,4 @@
+import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/time/date_range.dart';
 
 /// Accounting month. Value object representing a year-month period without
@@ -9,6 +10,9 @@ extension type const YearMonth(String iso) {
     final m = local.month.toString().padLeft(2, '0');
     return YearMonth('$y-$m');
   }
+
+  /// Current accounting month derived from [clock]'s local date.
+  factory YearMonth.fromLocal(Clock clock) => YearMonth.of(clock.nowLocal());
 
   YearMonth get previous {
     final parts = iso.split('-');

@@ -77,7 +77,7 @@ class TestTaskRepository implements TaskRepository {
   }
 }
 
-class TestClock implements Clock {
+class TestClock extends Clock {
   final DateTime fixed;
   TestClock(this.fixed);
 

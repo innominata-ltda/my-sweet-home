@@ -90,8 +90,8 @@ class BillsListController extends ValueNotifier<BillsListState> {
     if (_disposed) return;
     value = BillsListLoading();
 
-    final now = _clock.nowUtc();
-    final yearMonth = YearMonth.of(now);
+    final now = _clock.nowLocal();
+    final yearMonth = YearMonth.fromLocal(_clock);
 
     final billsResult = await _billRepository.active();
     if (_disposed) return;
