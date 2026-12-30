@@ -7,7 +7,7 @@ import 'package:my_sweet_home/features/extras/domain/models/checklist_item.dart'
 import 'package:my_sweet_home/features/extras/domain/repositories/checklist_repository.dart';
 import 'package:my_sweet_home/features/extras/domain/usecases/convert_checklist_to_shopping_list_usecase.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
-import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
+import 'package:my_sweet_home/app/di/cross_feature_providers.dart';
 
 final convertChecklistToShoppingListUseCaseProvider =
     Provider<ConvertChecklistToShoppingListUseCase>((ref) {
