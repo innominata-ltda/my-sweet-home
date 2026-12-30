@@ -88,9 +88,11 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
           db.Store? existingStore;
 
           if (cnpjToSave != null) {
-            existingStore = await (_db.select(
-              _db.stores,
-            )..where((s) => s.cnpj.equals(cnpjToSave))).getSingleOrNull();
+            existingStore =
+                await (_db.select(_db.stores)
+                      ..where((s) => s.cnpj.equals(cnpjToSave))
+                      ..limit(1))
+                    .getSingleOrNull();
           }
 
           if (existingStore == null &&
@@ -98,7 +100,8 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
               draft.store.name!.trim().isNotEmpty) {
             existingStore =
                 await (_db.select(_db.stores)
-                      ..where((s) => s.name.equals(draft.store.name!.trim())))
+                      ..where((s) => s.name.equals(draft.store.name!.trim()))
+                      ..limit(1))
                     .getSingleOrNull();
           }
 
@@ -237,18 +240,22 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
             final normalizedAlias = normalizeProductName(rawAlias);
             if (normalizedAlias.isNotEmpty) {
               final aliasExistsForProduct =
-                  await (_db.select(_db.productAliases)..where(
-                        (a) =>
-                            a.productId.equals(productId) &
-                            a.normalizedAlias.equals(normalizedAlias),
-                      ))
+                  await (_db.select(_db.productAliases)
+                        ..where(
+                          (a) =>
+                              a.productId.equals(productId) &
+                              a.normalizedAlias.equals(normalizedAlias),
+                        )
+                        ..limit(1))
                       .getSingleOrNull();
 
               if (aliasExistsForProduct == null) {
                 final aliasConflict =
-                    await (_db.select(_db.productAliases)..where(
-                          (a) => a.normalizedAlias.equals(normalizedAlias),
-                        ))
+                    await (_db.select(_db.productAliases)
+                          ..where(
+                            (a) => a.normalizedAlias.equals(normalizedAlias),
+                          )
+                          ..limit(1))
                         .getSingleOrNull();
 
                 if (aliasConflict == null) {

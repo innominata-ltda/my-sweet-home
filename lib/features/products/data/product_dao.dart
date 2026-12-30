@@ -42,7 +42,8 @@ class ProductDao implements ProductRepository {
 
         final existingAlias =
             await (_db.select(_db.productAliases)
-                  ..where((tbl) => tbl.normalizedAlias.equals(normalized)))
+                  ..where((tbl) => tbl.normalizedAlias.equals(normalized))
+                  ..limit(1))
                 .getSingleOrNull();
         if (existingAlias != null) {
           return const Err(
@@ -197,7 +198,8 @@ class ProductDao implements ProductRepository {
 
         final existingAlias =
             await (_db.select(_db.productAliases)
-                  ..where((tbl) => tbl.normalizedAlias.equals(normalized)))
+                  ..where((tbl) => tbl.normalizedAlias.equals(normalized))
+                  ..limit(1))
                 .getSingleOrNull();
 
         if (existingAlias != null && existingAlias.productId != id) {
@@ -295,14 +297,16 @@ class ProductDao implements ProductRepository {
     try {
       final row =
           await (_db.select(_db.productAliases).join([
-                innerJoin(
-                  _db.products,
-                  _db.products.id.equalsExp(_db.productAliases.productId),
-                ),
-              ])..where(
-                _db.productAliases.normalizedAlias.equals(normalized) &
-                    _db.products.isArchived.equals(false),
-              ))
+                  innerJoin(
+                    _db.products,
+                    _db.products.id.equalsExp(_db.productAliases.productId),
+                  ),
+                ])
+                ..where(
+                  _db.productAliases.normalizedAlias.equals(normalized) &
+                      _db.products.isArchived.equals(false),
+                )
+                ..limit(1))
               .getSingleOrNull();
       if (row != null) {
         final existing = row.readTable(_db.productAliases);

@@ -601,11 +601,13 @@ class DriftHouseholdRepository implements HouseholdRepository {
       final nowIso = (lastSeenAt ?? nowUtc).toUtc().toIso8601String();
 
       final existing =
-          await (_db.select(_db.syncMembers)..where(
-                (tbl) =>
-                    tbl.householdId.equals(household.id) &
-                    tbl.siteId.equals(siteId),
-              ))
+          await (_db.select(_db.syncMembers)
+                ..where(
+                  (tbl) =>
+                      tbl.householdId.equals(household.id) &
+                      tbl.siteId.equals(siteId),
+                )
+                ..limit(1))
               .getSingleOrNull();
 
       if (existing == null) {

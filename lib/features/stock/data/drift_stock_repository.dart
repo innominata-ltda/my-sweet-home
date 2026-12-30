@@ -35,9 +35,11 @@ class DriftStockRepository implements StockRepository {
         final now = _clock.nowUtc().toIso8601String();
 
         // Check if item already exists for this productId if ID was not provided
-        final existing = await (_db.select(
-          _db.stockItems,
-        )..where((tbl) => tbl.productId.equals(productId))).getSingleOrNull();
+        final existing =
+            await (_db.select(_db.stockItems)
+                  ..where((tbl) => tbl.productId.equals(productId))
+                  ..limit(1))
+                .getSingleOrNull();
 
         final itemId = id ?? existing?.id ?? _idGen.newId();
         final restockedStr =
@@ -88,9 +90,11 @@ class DriftStockRepository implements StockRepository {
     String productId,
   ) async {
     try {
-      final row = await (_db.select(
-        _db.stockItems,
-      )..where((tbl) => tbl.productId.equals(productId))).getSingleOrNull();
+      final row =
+          await (_db.select(_db.stockItems)
+                ..where((tbl) => tbl.productId.equals(productId))
+                ..limit(1))
+              .getSingleOrNull();
 
       if (row == null) return const Ok(null);
 
