@@ -387,7 +387,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                 await SharePlus.instance.share(
                   ShareParams(
                     files: [XFile(file.path)],
-                    text: l10n.householdBundleShareTitle,
+                    text: l10n?.householdBundleShareTitle,
                   ),
                 );
               },
