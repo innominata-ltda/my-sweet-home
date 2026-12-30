@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.9.1](https://github.com/innominata-ltda/my-sweet-home/compare/v0.9.0...v0.9.1) - 2026-12-30
+
+### Changed
+- **infra:** raise RNF-004 split-APK size limit from 60 MB to 85 MB and validate `android-x64` alongside `android-arm64` in CI [#396] (701fd5b)
+
 ## [0.9.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.8.0...v0.9.0) - 2026-12-30
 
 ### Added

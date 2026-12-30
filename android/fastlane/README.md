@@ -69,7 +69,7 @@ Builds signed Release Android App Bundle (AAB) with release keystore
 [bundle exec] fastlane android build_apk
 ```
 
-Builds Release split APKs and validates that each APK does not exceed 60 MB (RNF-004)
+Builds Release split APKs and validates that each APK does not exceed 85 MB (RNF-004)
 
 ### android validate_apk_size
 
@@ -77,7 +77,7 @@ Builds Release split APKs and validates that each APK does not exceed 60 MB (RNF
 [bundle exec] fastlane android validate_apk_size
 ```
 
-Validates that each release split APK does not exceed the 60 MB limit (RNF-004)
+Validates that each release split APK does not exceed the 85 MB limit (RNF-004)
 
 ### android deploy_internal
 

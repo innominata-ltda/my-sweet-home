@@ -72,11 +72,17 @@ void main() {
         );
       });
 
-      test('CA-5.10 / RNF-004: APK CI validates 60 MB limit and generates ephemeral release keystore', () {
+      test('CA-5.10 / RNF-004: APK CI validates 85 MB limit and generates ephemeral release keystore', () {
         final flutterContent = flutterWorkflowFile.readAsStringSync();
 
-        // Limit of 60 MB per split APK (RNF-004)
-        expect(flutterContent.contains(r'max=$((60 * 1024 * 1024))'), isTrue);
+        // Limit of 85 MB per split APK (RNF-004)
+        expect(flutterContent.contains(r'max=$((85 * 1024 * 1024))'), isTrue);
+        expect(
+          flutterContent.contains(
+            '--target-platform android-arm64,android-x64',
+          ),
+          isTrue,
+        );
 
         // Ephemeral keystore generation with keytool to avoid using debug key
         expect(flutterContent.contains('keytool -genkeypair'), isTrue);

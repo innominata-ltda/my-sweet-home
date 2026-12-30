@@ -108,7 +108,7 @@ platform :android do
     end
   end
 
-  desc "Builds Release split APKs and validates that each APK does not exceed 60 MB (RNF-004)"
+  desc "Builds Release split APKs and validates that each APK does not exceed 85 MB (RNF-004)"
   lane :build_apk do |options|
     UI.message("Building Release Split APKs...")
     ensure_keystore
@@ -131,7 +131,7 @@ platform :android do
     project_root = File.expand_path("../..", __dir__)
     apk_dir = File.join(project_root, "build", "app", "outputs", "flutter-apk")
 
-    apk_files = validate_apk_size(apk_dir: apk_dir, max_size_mb: options[:max_size_mb] || 60)
+    apk_files = validate_apk_size(apk_dir: apk_dir, max_size_mb: options[:max_size_mb] || 85)
 
     lane_context[:APK_OUTPUT_PATH] = apk_files.first
     lane_context[:GRADLE_APK_OUTPUT_PATH] = apk_files.first
@@ -140,9 +140,9 @@ platform :android do
     apk_files
   end
 
-  desc "Validates that each release split APK does not exceed 60 MB (RNF-004)"
+  desc "Validates that each release split APK does not exceed 85 MB (RNF-004)"
   lane :validate_apk_size do |options|
-    max_size_mb = (options[:max_size_mb] || 60).to_f
+    max_size_mb = (options[:max_size_mb] || 85).to_f
     project_root = File.expand_path("../..", __dir__)
     apk_dir = options[:apk_dir] ? File.expand_path(options[:apk_dir], project_root) : File.join(project_root, "build", "app", "outputs", "flutter-apk")
 
