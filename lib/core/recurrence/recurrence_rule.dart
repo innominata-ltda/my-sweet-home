@@ -419,5 +419,20 @@ final class RecurrenceRule {
   int get hashCode => toRrule().hashCode;
 
   @override
-  String toString() => 'RecurrenceRule(${toRrule()})';
+  String toString() {
+    final buf = StringBuffer('RecurrenceRule(FREQ=${_freq.name.toUpperCase()}');
+    if (_interval != 1) buf.write(';INTERVAL=$_interval');
+    final count = _count;
+    if (count != null) buf.write(';COUNT=$count');
+    final until = _until;
+    if (until != null) buf.write(';UNTIL=$until');
+    final byDay = _byDay;
+    if (byDay != null) {
+      buf.write(';BYDAY=${byDay.map((d) => d.name.toUpperCase()).join(',')}');
+    }
+    final byMonthDay = _byMonthDay;
+    if (byMonthDay != null) buf.write(';BYMONTHDAY=$byMonthDay');
+    buf.write(')');
+    return buf.toString();
+  }
 }
