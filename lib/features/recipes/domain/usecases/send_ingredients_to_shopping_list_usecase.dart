@@ -79,11 +79,18 @@ class SendIngredientsToShoppingListUseCase {
 
         Quantity? newQuantity;
         if (existingItem.parsedQuantity != null && scaledQuantity != null) {
-          try {
-            newQuantity = existingItem.parsedQuantity! + scaledQuantity;
-          } catch (_) {
-            newQuantity = existingItem.parsedQuantity;
+          if (existingItem.parsedQuantity!.unit.dimension !=
+              scaledQuantity.unit.dimension) {
+            return Err(
+              ValidationFailure(
+                fields: {
+                  'unit':
+                      'Incompatible units for ${existingItem.parsedName}: ${existingItem.parsedQuantity!.unit.name} vs ${scaledQuantity.unit.name}',
+                },
+              ),
+            );
           }
+          newQuantity = existingItem.parsedQuantity! + scaledQuantity;
         } else if (existingItem.parsedQuantity == null &&
             scaledQuantity != null) {
           newQuantity = scaledQuantity;
@@ -105,7 +112,6 @@ class SendIngredientsToShoppingListUseCase {
           parsedName: existingItem.parsedName,
           parsedQuantity: newQuantity,
           productId: existingItem.productId,
-          boughtAt: existingItem.boughtAt,
         );
       } else {
         updatedItems.add(
