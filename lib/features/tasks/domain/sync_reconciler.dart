@@ -5,6 +5,7 @@ abstract interface class SyncReconciler {
     required List<Task> local,
     required RemoteSnapshot remote,
     required DateTime? lastSyncAt,
+    DateTimeRange? window,
   });
 }
 
@@ -16,6 +17,7 @@ class DefaultSyncReconciler implements SyncReconciler {
     required List<Task> local,
     required RemoteSnapshot remote,
     required DateTime? lastSyncAt,
+    DateTimeRange? window,
   }) {
     final toPush = <Task>[];
     final toPull = <RemoteEvent>[];
@@ -35,7 +37,8 @@ class DefaultSyncReconciler implements SyncReconciler {
         if (!task.isDeleted) {
           toPush.add(task);
         } else {
-          toDeleteLocal.add(task.id);
+          // Soft-deleted local-only tasks remain in Trash under TrashPolicy.
+          unchanged.add(task.id);
         }
         continue;
       }
@@ -43,6 +46,22 @@ class DefaultSyncReconciler implements SyncReconciler {
       final remoteId = task.remoteEventId!;
       processedRemoteIds.add(remoteId);
       final remoteEvent = remoteMap[remoteId];
+
+      // Preserve unresolved conflicts until explicitly resolved.
+      if (task.syncState == SyncState.conflict) {
+        if (remoteEvent != null && remoteEvent.status != 'cancelled') {
+          conflicts.add(Conflict(task, remoteEvent));
+        } else {
+          unchanged.add(task.id);
+        }
+        continue;
+      }
+
+      // Soft-deleted tasks with alsoRemote: false stay in Trash untouched.
+      if (task.isDeleted && task.syncState != SyncState.dirty) {
+        unchanged.add(task.id);
+        continue;
+      }
 
       if (remoteEvent == null) {
         // When remoteEvent is null, during incremental sync (lastSyncAt != null)
@@ -59,7 +78,17 @@ class DefaultSyncReconciler implements SyncReconciler {
         } else {
           // Full sync (lastSyncAt == null)
           if (task.isDeleted) {
-            toDeleteLocal.add(task.id);
+            // Keep Trash tasks; only push remote deletion when dirty.
+            if (task.syncState == SyncState.dirty) {
+              toPush.add(task);
+            } else {
+              unchanged.add(task.id);
+            }
+          } else if (window != null &&
+              task.dueAt != null &&
+              (task.dueAt!.isBefore(window.start) ||
+                  task.dueAt!.isAfter(window.end))) {
+            unchanged.add(task.id);
           } else if (_wasLocalModified(task, null)) {
             conflicts.add(
               Conflict(
