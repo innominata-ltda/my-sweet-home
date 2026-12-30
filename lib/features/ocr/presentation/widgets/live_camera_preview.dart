@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 
 class LiveCameraPreview extends StatefulWidget {
   const LiveCameraPreview({super.key});
@@ -8,74 +11,161 @@ class LiveCameraPreview extends StatefulWidget {
   State<LiveCameraPreview> createState() => LiveCameraPreviewState();
 }
 
-class LiveCameraPreviewState extends State<LiveCameraPreview> {
+class LiveCameraPreviewState extends State<LiveCameraPreview>
+    with WidgetsBindingObserver {
   CameraController? _controller;
+  String? _errorMessage;
+  int _cameraGeneration = 0;
 
   @override
   void initState() {
     super.initState();
-    _initCamera();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_initCamera());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
+      unawaited(_disposeController());
+    } else if (state == AppLifecycleState.resumed) {
+      unawaited(_initCamera());
+    }
+  }
+
+  Future<void> _disposeController() async {
+    _cameraGeneration++;
+    final controller = _controller;
+    _controller = null;
+    if (controller != null) {
+      await controller.dispose();
+    }
   }
 
   Future<void> _initCamera() async {
+    final generation = ++_cameraGeneration;
+    final previous = _controller;
+    _controller = null;
+    if (previous != null) {
+      await previous.dispose();
+    }
+
     try {
       final cameras = await availableCameras();
-      if (cameras.isEmpty) return;
+      if (!mounted || generation != _cameraGeneration) return;
+      if (cameras.isEmpty) {
+        setState(() => _errorMessage = 'No camera available on this device.');
+        return;
+      }
       final camera = cameras.firstWhere(
         (c) => c.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
       );
-      _controller = CameraController(
+      final controller = CameraController(
         camera,
         ResolutionPreset.veryHigh,
         enableAudio: false,
       );
-      await _controller!.initialize();
-      try {
-        await _controller!.setFocusMode(FocusMode.auto);
-        await _controller!.setExposureMode(ExposureMode.auto);
-      } catch (_) {
-        // Some devices do not support manual focus/exposure mode adjustment
+      await controller.initialize();
+      if (!mounted || generation != _cameraGeneration) {
+        await controller.dispose();
+        return;
       }
-      if (mounted) setState(() {});
-    } catch (e) {
-      // Ignore camera initialization errors in production.
+      try {
+        await controller.setFocusMode(FocusMode.auto);
+        await controller.setExposureMode(ExposureMode.auto);
+      } catch (_) {
+        // Some devices do not support manual focus/exposure mode adjustment.
+      }
+      if (!mounted || generation != _cameraGeneration) {
+        await controller.dispose();
+        return;
+      }
+      setState(() {
+        _controller = controller;
+        _errorMessage = null;
+      });
+    } on CameraException catch (e) {
+      if (!mounted || generation != _cameraGeneration) return;
+      setState(() {
+        _errorMessage =
+            e.description ?? 'Camera permission denied or unavailable.';
+      });
+    } catch (_) {
+      if (!mounted || generation != _cameraGeneration) return;
+      setState(() {
+        _errorMessage = 'Could not initialize camera.';
+      });
     }
   }
 
   Future<void> setFlashMode(bool enabled) async {
-    if (_controller == null || !_controller!.value.isInitialized) return;
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
     try {
-      await _controller!.setFlashMode(
-        enabled ? FlashMode.torch : FlashMode.off,
-      );
+      await controller.setFlashMode(enabled ? FlashMode.torch : FlashMode.off);
     } catch (_) {
-      // Ignore if device does not have flash
+      // Ignore if device does not have flash.
     }
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _cameraGeneration++;
+    final controller = _controller;
+    _controller = null;
+    controller?.dispose();
     super.dispose();
   }
 
   Future<String?> takePicture() async {
-    if (_controller == null || !_controller!.value.isInitialized) return null;
-    if (_controller!.value.isTakingPicture) return null;
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return null;
+    if (controller.value.isTakingPicture) return null;
     try {
-      final file = await _controller!.takePicture();
+      final file = await controller.takePicture();
       return file.path;
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_controller == null || !_controller!.value.isInitialized) {
-      return Container(color: Colors.black);
+    final error = _errorMessage;
+    if (error != null) {
+      return ColoredBox(
+        color: Colors.black,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(AppIcons.camera, color: Colors.white70, size: 48),
+                const SizedBox(height: 12),
+                Text(
+                  error,
+                  style: const TextStyle(color: Colors.white70),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => unawaited(_initCamera()),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
-    return CameraPreview(_controller!);
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) {
+      return const ColoredBox(color: Colors.black);
+    }
+    return CameraPreview(controller);
   }
 }

@@ -26,8 +26,8 @@ final class ReceiptItemMatcher {
       AmbiguousMatch(:final candidates) =>
         candidates.isNotEmpty
             ? item.copyWith(match: candidates.first)
-            : item.copyWith(),
-      NoMatch() => item.copyWith(),
+            : item.copyWith(clearMatch: true),
+      NoMatch() => item.copyWith(clearMatch: true),
     };
   }
 

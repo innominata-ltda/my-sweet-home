@@ -79,6 +79,7 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
                     id: storeId,
                     name: storeName,
                     cnpj: Value(cnpjToSave),
+                    address: Value(draft.store.address),
                     createdAt: Value(nowIso),
                     updatedAt: Value(nowIso),
                   ),
@@ -119,6 +120,7 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
                     id: storeId,
                     name: storeName,
                     cnpj: Value(cnpjToSave),
+                    address: Value(draft.store.address),
                     createdAt: Value(nowIso),
                     updatedAt: Value(nowIso),
                   ),
@@ -148,6 +150,7 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
                 discountCents: Value(discountAmount.cents),
                 paymentMethod: Value(draft.paymentMethod),
                 receiptKey: Value(draft.accessKey),
+                receiptImagePath: Value(options.receiptImagePath),
                 source: 'ocr',
                 expenseId: const Value(null),
                 createdAt: Value(nowIso),
@@ -372,6 +375,7 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
                   description: Value(desc),
                   purchaseId: Value(purchaseId),
                   createdAt: Value(nowIso),
+                  updatedAt: Value(nowIso),
                 ),
               );
 
