@@ -14,7 +14,10 @@ class ConvertPurchaseToExpenseUseCase {
     this._storeRepository,
   );
 
-  Future<Result<Expense, Failure>> call(Purchase purchase) async {
+  Future<Result<Expense, Failure>> call(
+    Purchase purchase, {
+    CategoryId categoryId = const CategoryId('cat_food'),
+  }) async {
     final storeResult = await _storeRepository.findById(purchase.storeId);
     if (storeResult.isErr) {
       return Err(storeResult.failureOrNull!);
@@ -25,7 +28,7 @@ class ConvertPurchaseToExpenseUseCase {
       amount: purchase.totalAmount,
       occurredOn: purchase.date,
       description: store.name,
-      categoryId: const CategoryId('cat_market'),
+      categoryId: categoryId,
       purchaseId: purchase.id,
     );
 

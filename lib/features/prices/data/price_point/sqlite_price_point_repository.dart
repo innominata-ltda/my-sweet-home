@@ -46,6 +46,7 @@ class SqlitePricePointRepository implements PricePointRepository {
                   normalizedPriceCents: Value(p.normalizedPrice.cents),
                   quantityMilli: const Value(0),
                   unit: Value(p.unit.name),
+                  purchaseItemId: Value(p.purchaseItemId),
                   source: Value(p.source.name),
                 ),
               );

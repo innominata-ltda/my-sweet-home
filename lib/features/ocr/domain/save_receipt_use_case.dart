@@ -18,7 +18,7 @@ final class SaveOptions {
   /// Desconto total da compra (sobrescreve desconto da nota se informado).
   final Money? discountOverride;
 
-  /// Category of generated expense (default: 'cat_market').
+  /// Category of generated expense (default: 'cat_food').
   final CategoryId? categoryId;
 
   /// If true, generates corresponding expense in wallet/budget (RN-200).

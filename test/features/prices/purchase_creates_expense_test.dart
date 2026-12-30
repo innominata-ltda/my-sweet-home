@@ -83,7 +83,7 @@ void main() {
 
       expect(expense.amount.cents, 8740);
       expect(expense.description, 'Mercado do Zé');
-      expect(expense.categoryId, const CategoryId('cat_market'));
+      expect(expense.categoryId, const CategoryId('cat_food'));
       expect(expense.occurredOn, purchaseDate);
       expect(expense.purchaseId, 'purchase-1');
     });

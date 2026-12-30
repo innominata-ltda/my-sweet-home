@@ -140,7 +140,7 @@ void main() {
 
       // Verification of point 1
       final p1 = points[0];
-      expect(p1.id, 'p1_i1');
+      expect(p1.id, 'pp_p1_i1');
       expect(p1.productId, 'prod1');
       expect(p1.storeId, 's1');
       expect(p1.unit, Unit.kg);
@@ -148,7 +148,7 @@ void main() {
 
       // Verification of point 2
       final p2 = points[1];
-      expect(p2.id, 'p1_i2');
+      expect(p2.id, 'pp_p1_i2');
       expect(p2.productId, 'prod2');
       expect(p2.unit, Unit.l);
       expect(p2.normalizedPrice.cents, 400); // R$ 4,00/L (200 / 0.5)

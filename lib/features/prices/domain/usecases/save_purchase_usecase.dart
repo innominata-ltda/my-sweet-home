@@ -24,7 +24,7 @@ class SavePurchaseUseCase {
     // 2. Generate price points from purchase items (RN-052, RN-053)
     final points = purchase.items.map((item) {
       return PricePoint.fromPurchaseItem(
-        id: '${purchase.id}_${item.id}',
+        id: PricePoint.deterministicId(purchase.id, item.id),
         storeId: purchase.storeId,
         date: purchase.date,
         item: item,
