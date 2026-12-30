@@ -395,7 +395,10 @@ class DriftBackupService implements BackupService {
                 }
 
                 final quotedCols = columns.map(quoteSqlIdentifier).join(', ');
-                final placeholders = List.filled(columns.length, '?').join(', ');
+                final placeholders = List.filled(
+                  columns.length,
+                  '?',
+                ).join(', ');
                 final sql = mode == ImportMode.replace
                     ? 'INSERT INTO $quotedTable ($quotedCols) VALUES ($placeholders);'
                     : 'INSERT OR REPLACE INTO $quotedTable ($quotedCols) VALUES ($placeholders);';
