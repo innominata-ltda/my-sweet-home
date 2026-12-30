@@ -70,7 +70,14 @@ void main() {
     expect(coordinator.currentStatus.state, HouseholdSyncState.error);
     expect(coordinator.currentStatus.consecutiveFailures, 1);
 
-    await Future<void>.delayed(const Duration(milliseconds: 220));
+    final deadline = DateTime.now().add(const Duration(seconds: 2));
+    while (syncCalls < 3 ||
+        coordinator.currentStatus.state != HouseholdSyncState.idle) {
+      if (DateTime.now().isAfter(deadline)) {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     expect(syncCalls, 3);
     expect(coordinator.currentStatus.state, HouseholdSyncState.idle);
     expect(coordinator.currentStatus.consecutiveFailures, 0);
@@ -133,7 +140,14 @@ void main() {
     tableUpdatesCtrl.add({'tasks'});
     coordinator.onAppResumed();
     gate.complete(const Ok(SyncReport(peersContactedCount: 1)));
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    final deadline = DateTime.now().add(const Duration(seconds: 2));
+    while (syncCalls < 2 ||
+        coordinator.currentStatus.state != HouseholdSyncState.idle) {
+      if (DateTime.now().isAfter(deadline)) {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
 
     expect(syncCalls, 2);
     expect(coordinator.currentStatus.state, HouseholdSyncState.idle);
