@@ -7,6 +7,8 @@ import 'package:my_sweet_home/features/backup/domain/backup_service.dart';
 import 'package:my_sweet_home/features/backup/presentation/export_backup_screen.dart';
 import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.dart';
 
+import '../../fakes/recording_background_runner.dart';
+
 class _MockBackupService extends Mock implements BackupService {}
 
 void main() {
@@ -112,6 +114,7 @@ void main() {
           child: MaterialApp(
             home: ImportBackupScreen(
               backupService: service,
+              runner: RecordingBackgroundRunner(),
               pickBackupContent: () async => '{"tables":{}}',
             ),
           ),
@@ -143,6 +146,7 @@ void main() {
           child: MaterialApp(
             home: ImportBackupScreen(
               backupService: service,
+              runner: RecordingBackgroundRunner(),
               pickBackupContent: () async => envelope,
             ),
           ),
