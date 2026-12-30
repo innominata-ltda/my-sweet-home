@@ -7,7 +7,11 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
 
+import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
+
 import '../../fakes/fake_mascot_repository.dart';
+import '../../fakes/fake_task_from_preset.dart';
+import '../../fakes/fake_task_preset_catalog.dart';
 
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/presentation/widgets/mascot_widget.dart';
@@ -35,7 +39,13 @@ void main() {
       double textScaleFactor = 1.0,
     }) {
       return ProviderScope(
-        overrides: [mascotRepositoryProvider.overrideWithValue(fakeMascotRepo)],
+        overrides: [
+          mascotRepositoryProvider.overrideWithValue(fakeMascotRepo),
+          taskPresetCatalogProvider.overrideWithValue(
+            FakeTaskPresetCatalog.defaultFixture(),
+          ),
+          taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
+        ],
         child: MaterialApp(
           theme: lightTheme(),
           localizationsDelegates: const [
