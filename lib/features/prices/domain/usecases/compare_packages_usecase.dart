@@ -82,10 +82,12 @@ final class ComparePackagesUseCase {
     final normalizedPrices = packages.map((p) {
       final baseValueMilli =
           p.quantity.valueMilli * p.quantity.unit.milliPerUnit;
-      if (baseValueMilli == 0) return Money.zero;
+      if (baseValueMilli <= 0) return Money.zero;
 
       final normalizedUnitMilli = normalizedUnit.milliPerUnit * 1000;
-      return Money((p.price.cents * normalizedUnitMilli) ~/ baseValueMilli);
+      return Money(
+        ((p.price.cents * normalizedUnitMilli) / baseValueMilli).round(),
+      );
     }).toList();
 
     // Finds lowest normalized price (ignoring zeroes from packages without quantity)

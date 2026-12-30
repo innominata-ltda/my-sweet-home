@@ -48,7 +48,8 @@ final class ItemsParser {
           final last = result.last;
           final newUnit =
               (last.quantity.unit == Unit.un &&
-                  last.quantity.valueMilli == 1000)
+                      last.quantity.valueMilli == 1000) ||
+                  last.quantity.valueMilli <= 0
               ? itemNetPrice
               : Money(
                   ((itemNetPrice.cents * 1000) / last.quantity.valueMilli)

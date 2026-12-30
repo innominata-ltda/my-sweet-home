@@ -39,7 +39,7 @@ void main() {
 
     expect(find.textContaining('Contas a vencer hoje (1):'), findsOneWidget);
     expect(find.textContaining('Internet Fibra'), findsOneWidget);
-    expect(find.textContaining('R\$ 120.00'), findsOneWidget);
+    expect(find.textContaining('R\$ 120,00'), findsOneWidget);
     expect(find.textContaining('(Pendente)'), findsOneWidget);
   });
 

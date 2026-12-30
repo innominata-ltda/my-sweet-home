@@ -127,8 +127,10 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return l10n.commonEnterAmount;
-              final parsed = double.tryParse(v.trim().replaceAll(',', '.'));
-              if (parsed == null || parsed < 0) return l10n.commonInvalidValue;
+              final parsed = Money.tryParseFlexible(v);
+              if (parsed == null || parsed.cents < 0) {
+                return l10n.commonInvalidValue;
+              }
               return null;
             },
           ),
@@ -151,11 +153,11 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     );
 
     if (confirmed == true && mounted) {
-      final val = double.parse(textController.text.trim().replaceAll(',', '.'));
-      final cents = (val * 100).round();
+      final parsedLimit = Money.tryParseFlexible(textController.text);
+      if (parsedLimit == null || parsedLimit.cents < 0) return;
       final repo = ref.read(budgetRepositoryProvider);
 
-      await repo.setLimit(_selectedMonth, categoryId, Money(cents));
+      await repo.setLimit(_selectedMonth, categoryId, parsedLimit);
       ref.invalidate(budgetsForMonthProvider(_selectedMonth));
       ref.invalidate(dashboardSummaryProvider(_selectedMonth));
     }
@@ -212,18 +214,11 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
-          final baseVal =
-              double.tryParse(
-                baseController.text.trim().replaceAll(',', '.'),
-              ) ??
-              0.0;
-          final extraVal =
-              double.tryParse(
-                extraController.text.trim().replaceAll(',', '.'),
-              ) ??
-              0.0;
-          final totalCents = ((baseVal + extraVal) * 100).round();
-          final totalMoney = Money(totalCents);
+          final baseMoney =
+              Money.tryParseFlexible(baseController.text) ?? Money.zero;
+          final extraMoney =
+              Money.tryParseFlexible(extraController.text) ?? Money.zero;
+          final totalMoney = baseMoney + extraMoney;
 
           final l10n =
               Localizations.of<AppLocalizations>(ctx, AppLocalizations) ??
@@ -255,10 +250,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                           return l10n.budgetIncomeRequired;
                         }
                         if (v != null && v.trim().isNotEmpty) {
-                          final parsed = double.tryParse(
-                            v.trim().replaceAll(',', '.'),
-                          );
-                          if (parsed == null || parsed < 0) {
+                          final parsed = Money.tryParseFlexible(v);
+                          if (parsed == null || parsed.cents < 0) {
                             return l10n.commonInvalidValue;
                           }
                         }
@@ -280,10 +273,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                       onChanged: (_) => setDialogState(() {}),
                       validator: (v) {
                         if (v != null && v.trim().isNotEmpty) {
-                          final parsed = double.tryParse(
-                            v.trim().replaceAll(',', '.'),
-                          );
-                          if (parsed == null || parsed < 0) {
+                          final parsed = Money.tryParseFlexible(v);
+                          if (parsed == null || parsed.cents < 0) {
                             return l10n.commonInvalidValue;
                           }
                         }
@@ -344,14 +335,10 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     );
 
     if (confirmed == true && mounted) {
-      final baseVal =
-          double.tryParse(baseController.text.trim().replaceAll(',', '.')) ??
-          0.0;
-      final extraVal =
-          double.tryParse(extraController.text.trim().replaceAll(',', '.')) ??
-          0.0;
-      final baseCents = (baseVal * 100).round();
-      final extraCents = (extraVal * 100).round();
+      final baseCents =
+          (Money.tryParseFlexible(baseController.text) ?? Money.zero).cents;
+      final extraCents =
+          (Money.tryParseFlexible(extraController.text) ?? Money.zero).cents;
 
       var savedViaIncome = false;
       try {
