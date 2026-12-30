@@ -60,8 +60,9 @@ void main() {
       expect(invite.householdId, equals('h-1'));
       expect(invite.publicKey.length, equals(32));
 
-      // Test QR serialization
+      // Test QR serialization contains no embedded sealedKey ("sk")
       final qrString = invite.toQrString();
+      expect(qrString, isNot(contains('"sk"')));
       final decodedInvite = Invite.fromQrString(qrString);
       expect(decodedInvite.householdId, equals(invite.householdId));
       expect(decodedInvite.publicKey, equals(invite.publicKey));
@@ -80,13 +81,40 @@ void main() {
       final guestSession = joinResult.valueOrNull!;
       expect(guestSession.sasCode.length, equals(7)); // "123 456"
 
-      // 3. Confirming acceptance delivers symmetric household key
+      // 3. Host seals key with real X25519 ECDH shared secret; guest unseals
+      final sealedResult = await channelHost.sealForSession(guestSession);
+      expect(sealedResult.isOk, isTrue);
+      final sealedBytes = sealedResult.valueOrNull!;
+
+      final unsealedResult = await channelGuest.unsealForSession(
+        guestSession,
+        sealedBytes,
+      );
+      expect(unsealedResult.isOk, isTrue);
+      expect(unsealedResult.valueOrNull, equals(sharedKey));
+
+      // A third party with a different ephemeral keypair cannot decrypt
+      final attackerChannel = X25519PairingChannel(
+        householdRepository: FakeHouseholdRepository(),
+        keyStore: FakeHouseholdKeyStore(),
+        clock: clock,
+      );
+      await attackerChannel.join(decodedInvite);
+      final attackerResult = await attackerChannel.unsealForSession(
+        guestSession,
+        sealedBytes,
+      );
+      expect(attackerResult.isErr, isTrue);
+
+      // 4. Confirming acceptance clears ephemeral keypairs
       final confirmResult = await channelHost.confirm(
         guestSession,
         accepted: true,
       );
       expect(confirmResult.isOk, isTrue);
       expect(confirmResult.valueOrNull, equals(sharedKey));
+      final afterClear = await channelHost.sealForSession(guestSession);
+      expect(afterClear.isErr, isTrue);
     });
 
     test('CA-1.2: FakeClock advances 11 minutes; join fails with InviteExpiredFailure', () async {

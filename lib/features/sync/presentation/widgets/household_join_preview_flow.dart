@@ -58,21 +58,7 @@ Future<void> openHouseholdJoinPreview({
       return;
     }
     sasCode = session.sasCode;
-    if (invite.sealedKey != null) {
-      final confirmRes = await channel.confirm(session, accepted: true);
-      if (confirmRes.isErr || confirmRes.valueOrNull == null) {
-        if (context.mounted) {
-          _showSnackBar(
-            messenger,
-            _formatJoinFailure(confirmRes.failureOrNull, loc),
-          );
-        }
-        return;
-      }
-      householdKey = confirmRes.valueOrNull!;
-    } else if (invite.publicKey.length == 32) {
-      householdKey = HouseholdKey(invite.publicKey);
-    } else {
+    if (invite.publicKey.length != 32) {
       final failure = ValidationFailure(
         fields: {'publicKey': loc.householdInvalidInviteError},
       );
@@ -81,6 +67,17 @@ Future<void> openHouseholdJoinPreview({
       }
       return;
     }
+    final confirmRes = await channel.confirm(session, accepted: true);
+    if (confirmRes.isErr || confirmRes.valueOrNull == null) {
+      if (context.mounted) {
+        _showSnackBar(
+          messenger,
+          _formatJoinFailure(confirmRes.failureOrNull, loc),
+        );
+      }
+      return;
+    }
+    householdKey = confirmRes.valueOrNull!;
   } catch (_) {
     if (context.mounted) {
       _showSnackBar(messenger, loc.householdErrorGeneric);

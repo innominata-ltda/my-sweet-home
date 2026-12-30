@@ -21,6 +21,7 @@ class X25519PairingChannel implements PairingChannel {
   final AesGcm _aesGcm = AesGcm.with256bits();
 
   SimpleKeyPair? _hostKeyPair;
+  SimpleKeyPair? _guestKeyPair;
 
   X25519PairingChannel({
     required this.householdRepository,
@@ -57,17 +58,6 @@ class X25519PairingChannel implements PairingChannel {
       _hostKeyPair = await _x25519.newKeyPair();
       final hostPublicKey = await _hostKeyPair!.extractPublicKey();
       final pubKeyBytes = hostPublicKey.bytes;
-      final sasCode = Invite.deriveSasFromPublicKey(pubKeyBytes);
-
-      List<int>? sealedKeyBytes;
-      final householdKey = (await keyStore.read()).valueOrNull;
-      if (householdKey != null) {
-        sealedKeyBytes = await sealHouseholdKey(
-          householdKey: householdKey,
-          publicKey: pubKeyBytes,
-          sasCode: sasCode,
-        );
-      }
 
       final selfMember = activeMembers
           .where((m) => m.siteId == household.localSiteId)
@@ -78,7 +68,6 @@ class X25519PairingChannel implements PairingChannel {
         householdName: household.name,
         publicKey: pubKeyBytes,
         expiresAt: clock.nowUtc().add(ttl),
-        sealedKey: sealedKeyBytes,
         sharedAreas: household.sharedAreas.map((a) => a.name).toList(),
         hostSiteId: household.localSiteId,
         hostDeviceName: selfMember?.name ?? household.name,
@@ -104,7 +93,7 @@ class X25519PairingChannel implements PairingChannel {
       final guestKeyPair = await _x25519.newKeyPair();
       final guestPublicKey = await guestKeyPair.extractPublicKey();
 
-      // Validates that host public key is a valid X25519 key
+      // Validates that host public key is a valid X25519 key and retains pair
       final hostPubKey = SimplePublicKey(
         invite.publicKey,
         type: KeyPairType.x25519,
@@ -113,6 +102,7 @@ class X25519PairingChannel implements PairingChannel {
         keyPair: guestKeyPair,
         remotePublicKey: hostPubKey,
       );
+      _guestKeyPair = guestKeyPair;
 
       final sasCode = Invite.deriveSasFromPublicKey(invite.publicKey);
 
@@ -134,22 +124,13 @@ class X25519PairingChannel implements PairingChannel {
     PairingSession session, {
     required bool accepted,
   }) async {
-    if (!accepted) {
-      return const Err(PairingFailure('Pareamento cancelado pelo usuário.'));
-    }
-
     try {
-      if (session.invite.isExpired(clock.nowUtc())) {
-        return const Err(InviteExpiredFailure());
+      if (!accepted) {
+        return const Err(PairingFailure('Pareamento cancelado pelo usuário.'));
       }
 
-      if (session.invite.sealedKey != null) {
-        final unsealed = await _unsealHouseholdKey(
-          sealedBytes: session.invite.sealedKey!,
-          publicKey: session.invite.publicKey,
-          sasCode: session.sasCode,
-        );
-        return Ok(unsealed);
+      if (session.invite.isExpired(clock.nowUtc())) {
+        return const Err(InviteExpiredFailure());
       }
 
       final key = (await keyStore.read()).valueOrNull;
@@ -160,47 +141,100 @@ class X25519PairingChannel implements PairingChannel {
       return Ok(key);
     } catch (e) {
       return Err(PairingFailure('Falha ao confirmar pareamento', e));
+    } finally {
+      _hostKeyPair = null;
+      _guestKeyPair = null;
     }
   }
 
-  Future<SecretKey> _deriveTransportKey(
-    List<int> publicKey,
-    String sasCode,
+  /// Seals the local [HouseholdKey] for [session]'s guest using the ephemeral
+  /// X25519 ECDH shared secret derived from the host private key and guest
+  /// public key.
+  Future<Result<List<int>, Failure>> sealForSession(
+    PairingSession session,
   ) async {
-    final normalizedSas = sasCode.replaceAll(RegExp(r'\s+'), '');
-    final input = <int>[...publicKey, ...utf8.encode(normalizedSas)];
+    final hostPair = _hostKeyPair;
+    if (hostPair == null) {
+      return const Err(
+        PairingFailure('No active host pairing session keypair.'),
+      );
+    }
+    try {
+      final key = (await keyStore.read()).valueOrNull;
+      if (key == null) {
+        return const Err(HouseholdFailure('Household key not found.'));
+      }
+      final transportKey = await _deriveEcdhTransportKey(
+        localKeyPair: hostPair,
+        remotePublicKey: session.guestPublicKey,
+        hostPublicKey: session.invite.publicKey,
+        guestPublicKey: session.guestPublicKey,
+      );
+      final secretBox = await _aesGcm.encrypt(
+        key.bytes,
+        secretKey: transportKey,
+      );
+      return Ok(secretBox.concatenation());
+    } catch (e) {
+      return Err(PairingFailure('Failed to seal household key.', e));
+    }
+  }
+
+  /// Unseals [sealedBytes] received from the host using the ephemeral X25519
+  /// ECDH shared secret derived from the guest private key and host public key.
+  Future<Result<HouseholdKey, Failure>> unsealForSession(
+    PairingSession session,
+    List<int> sealedBytes,
+  ) async {
+    final guestPair = _guestKeyPair;
+    if (guestPair == null) {
+      return const Err(
+        PairingFailure('No active guest pairing session keypair.'),
+      );
+    }
+    try {
+      final transportKey = await _deriveEcdhTransportKey(
+        localKeyPair: guestPair,
+        remotePublicKey: session.invite.publicKey,
+        hostPublicKey: session.invite.publicKey,
+        guestPublicKey: session.guestPublicKey,
+      );
+      final secretBox = SecretBox.fromConcatenation(
+        Uint8List.fromList(sealedBytes),
+        nonceLength: _aesGcm.nonceLength,
+        macLength: _aesGcm.macAlgorithm.macLength,
+      );
+      final clearBytes = await _aesGcm.decrypt(
+        secretBox,
+        secretKey: transportKey,
+      );
+      return Ok(HouseholdKey(clearBytes));
+    } catch (e) {
+      return Err(PairingFailure('Failed to unseal household key.', e));
+    }
+  }
+
+  Future<SecretKey> _deriveEcdhTransportKey({
+    required SimpleKeyPair localKeyPair,
+    required List<int> remotePublicKey,
+    required List<int> hostPublicKey,
+    required List<int> guestPublicKey,
+  }) async {
+    final sharedSecret = await _x25519.sharedSecretKey(
+      keyPair: localKeyPair,
+      remotePublicKey: SimplePublicKey(
+        remotePublicKey,
+        type: KeyPairType.x25519,
+      ),
+    );
+    final secretBytes = await sharedSecret.extractBytes();
+    final input = <int>[
+      ...utf8.encode('msh-pairing-v2'),
+      ...secretBytes,
+      ...hostPublicKey,
+      ...guestPublicKey,
+    ];
     final hash = await _sha256.hash(input);
     return SecretKey(hash.bytes);
-  }
-
-  Future<List<int>> sealHouseholdKey({
-    required HouseholdKey householdKey,
-    required List<int> publicKey,
-    required String sasCode,
-  }) async {
-    final transportKey = await _deriveTransportKey(publicKey, sasCode);
-    final secretBox = await _aesGcm.encrypt(
-      householdKey.bytes,
-      secretKey: transportKey,
-    );
-    return secretBox.concatenation();
-  }
-
-  Future<HouseholdKey> _unsealHouseholdKey({
-    required List<int> sealedBytes,
-    required List<int> publicKey,
-    required String sasCode,
-  }) async {
-    final transportKey = await _deriveTransportKey(publicKey, sasCode);
-    final secretBox = SecretBox.fromConcatenation(
-      Uint8List.fromList(sealedBytes),
-      nonceLength: _aesGcm.nonceLength,
-      macLength: _aesGcm.macAlgorithm.macLength,
-    );
-    final clearBytes = await _aesGcm.decrypt(
-      secretBox,
-      secretKey: transportKey,
-    );
-    return HouseholdKey(clearBytes);
   }
 }
