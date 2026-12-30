@@ -16,7 +16,8 @@ final dueBillsWidgetControllerProvider =
       ref,
       params,
     ) {
-      final clock = params.clock ?? ref.watch(clockProvider);
+      final clock =
+          params.clock ?? ref.watch(clockProvider) ?? const SystemClock();
       final expenseRepo = ref.watch(expenseRepositoryProvider);
       final scheduler = ref.watch(notificationSchedulerProvider);
       final payBillUseCase = DefaultPayBillUseCase(
