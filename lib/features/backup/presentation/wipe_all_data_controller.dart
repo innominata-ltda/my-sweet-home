@@ -16,14 +16,18 @@ final class WipeAllDataError extends WipeAllDataState {
 
 class WipeAllDataController extends ValueNotifier<WipeAllDataState> {
   final WipeAllDataUseCase wipeAllDataUseCase;
+  final Future<void> Function()? onWipeCompleted;
 
-  WipeAllDataController({required this.wipeAllDataUseCase})
-    : super(WipeAllDataInitial());
+  WipeAllDataController({
+    required this.wipeAllDataUseCase,
+    this.onWipeCompleted,
+  }) : super(WipeAllDataInitial());
 
   Future<void> executeWipe() async {
     value = WipeAllDataLoading();
     try {
       await wipeAllDataUseCase();
+      await onWipeCompleted?.call();
       value = WipeAllDataSuccess();
     } catch (_) {
       // CA-4.3 / RN-421: Friendly UI message without exposing raw exception
