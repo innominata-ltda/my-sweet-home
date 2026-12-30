@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
+import 'package:my_sweet_home/features/ocr/domain/models/receipt_draft.dart';
 import 'package:my_sweet_home/features/ocr/domain/save_receipt_use_case.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_review_screen.dart';
 import 'package:my_sweet_home/features/ocr/presentation/providers/ocr_providers.dart';
@@ -29,6 +31,47 @@ class OcrReviewContainer extends ConsumerWidget {
 
   const OcrReviewContainer({super.key, required this.imagePath});
 
+  Future<void> _saveReceipt(
+    BuildContext context,
+    WidgetRef ref,
+    ReceiptDraft finalDraft,
+    SaveOptions options,
+  ) async {
+    final saveUseCase = ref.read(saveReceiptUseCaseProvider);
+    final result = await saveUseCase(finalDraft, options);
+
+    if (!context.mounted) return;
+
+    final l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        lookupAppLocalizations(const Locale('pt'));
+    if (result.isOk) {
+      await ref.read(receiptPhotoCleanerProvider).cleanUpPhoto(imagePath);
+      if (!context.mounted) return;
+      final purchase = result.valueOrNull!;
+      final purchaseMonth = YearMonth.of(purchase.date.toLocal());
+
+      ref.invalidate(expenseListProvider);
+      ref.invalidate(dashboardSummaryProvider);
+      ref.invalidate(purchasesListProvider);
+      ref.invalidate(expenseCategoriesProvider);
+
+      ref.read(selectedYearMonthProvider.notifier).setMonth(purchaseMonth);
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.ocrReceiptSavedSuccess)));
+      context.go('/despesas');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.ocrReceiptSaveError(userMessageFor(result.failureOrNull!)),
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draftAsync = ref.watch(parseReceiptProvider(imagePath));
@@ -39,89 +82,10 @@ class OcrReviewContainer extends ConsumerWidget {
         return OcrReviewScreen(
           draft: draft,
           availableProducts: productsAsync.asData?.value ?? const [],
-          onSaveWithOptions: (finalDraft, options) async {
-            final saveUseCase = ref.read(saveReceiptUseCaseProvider);
-            final result = await saveUseCase(finalDraft, options);
-
-            if (!context.mounted) return;
-
-            if (result.isOk) {
-              final purchase = result.valueOrNull!;
-              final purchaseMonth = YearMonth.of(purchase.date.toLocal());
-
-              // Invalida os caches do Riverpod
-              ref.invalidate(expenseListProvider);
-              ref.invalidate(dashboardSummaryProvider);
-              ref.invalidate(purchasesListProvider);
-              ref.invalidate(expenseCategoriesProvider);
-
-              // Updates expenses screen for month of saved receipt
-              ref
-                  .read(selectedYearMonthProvider.notifier)
-                  .setMonth(purchaseMonth);
-
-              final l10n =
-                  Localizations.of<AppLocalizations>(
-                    context,
-                    AppLocalizations,
-                  ) ??
-                  lookupAppLocalizations(const Locale('pt'));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.ocrReceiptSavedSuccess)),
-              );
-              context.go('/despesas');
-            } else {
-              final l10n =
-                  Localizations.of<AppLocalizations>(
-                    context,
-                    AppLocalizations,
-                  ) ??
-                  lookupAppLocalizations(const Locale('pt'));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    l10n.ocrReceiptSaveError('${result.failureOrNull}'),
-                  ),
-                ),
-              );
-            }
-          },
-          onSave: (finalDraft) async {
-            final saveUseCase = ref.read(saveReceiptUseCaseProvider);
-            final result = await saveUseCase(finalDraft, const SaveOptions());
-
-            if (!context.mounted) return;
-
-            final l10n =
-                Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                lookupAppLocalizations(const Locale('pt'));
-            if (result.isOk) {
-              final purchase = result.valueOrNull!;
-              final purchaseMonth = YearMonth.of(purchase.date.toLocal());
-
-              ref.invalidate(expenseListProvider);
-              ref.invalidate(dashboardSummaryProvider);
-              ref.invalidate(purchasesListProvider);
-              ref.invalidate(expenseCategoriesProvider);
-
-              ref
-                  .read(selectedYearMonthProvider.notifier)
-                  .setMonth(purchaseMonth);
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.ocrReceiptSavedSuccess)),
-              );
-              context.go('/despesas');
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    l10n.ocrReceiptSaveError('${result.failureOrNull}'),
-                  ),
-                ),
-              );
-            }
-          },
+          onSaveWithOptions: (finalDraft, options) =>
+              _saveReceipt(context, ref, finalDraft, options),
+          onSave: (finalDraft) =>
+              _saveReceipt(context, ref, finalDraft, const SaveOptions()),
           onCancel: () {
             context.pop();
           },

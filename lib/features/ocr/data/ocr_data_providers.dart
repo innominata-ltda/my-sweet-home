@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
+import 'package:my_sweet_home/core/storage/io_file_store_adapter.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
+import 'package:my_sweet_home/features/ocr/domain/receipt_photo_cleaner.dart';
 import 'package:my_sweet_home/features/ocr/data/adapters/image_picker_adapter.dart';
 import 'package:my_sweet_home/features/ocr/data/adapters/image_preprocessor_adapter.dart';
 import 'package:my_sweet_home/features/ocr/data/adapters/image_quality_checker.dart';
@@ -35,4 +38,11 @@ final saveReceiptUseCaseProvider = Provider<SaveReceiptUseCase>((ref) {
   final clock = ref.watch(clockProvider);
   final idGen = ref.watch(idGeneratorProvider);
   return SqliteSaveReceiptUseCase(db, clock: clock, idGenerator: idGen);
+});
+
+final receiptPhotoCleanerProvider = Provider<ReceiptPhotoCleaner>((ref) {
+  return ReceiptPhotoCleaner(
+    fileStorePort: const IoFileStoreAdapter(),
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+  );
 });
