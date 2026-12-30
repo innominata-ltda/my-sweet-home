@@ -293,11 +293,19 @@ class ProductDao implements ProductRepository {
     if (normalized.isEmpty) return const Ok(null);
 
     try {
-      final existing =
-          await (_db.select(_db.productAliases)
-                ..where((tbl) => tbl.normalizedAlias.equals(normalized)))
+      final row =
+          await (_db.select(_db.productAliases).join([
+                innerJoin(
+                  _db.products,
+                  _db.products.id.equalsExp(_db.productAliases.productId),
+                ),
+              ])..where(
+                _db.productAliases.normalizedAlias.equals(normalized) &
+                    _db.products.isArchived.equals(false),
+              ))
               .getSingleOrNull();
-      if (existing != null) {
+      if (row != null) {
+        final existing = row.readTable(_db.productAliases);
         return Ok(
           AliasConflict(alias: alias, existingProductId: existing.productId),
         );

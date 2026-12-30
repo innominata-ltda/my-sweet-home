@@ -99,8 +99,17 @@ Future<Result<ProductIndex, Failure>> buildProductIndex(
     final productRows = await (db.select(
       db.products,
     )..where((tbl) => tbl.isArchived.equals(false))).get();
-    final aliasRows = await db.select(db.productAliases).get();
-    final denialRows = await db.select(db.productDenials).get();
+    final activeProductIds = productRows.map((row) => row.id).toSet();
+    final aliasRows = activeProductIds.isEmpty
+        ? const <ProductAliase>[]
+        : await (db.select(
+            db.productAliases,
+          )..where((tbl) => tbl.productId.isIn(activeProductIds))).get();
+    final denialRows = activeProductIds.isEmpty
+        ? const <ProductDenial>[]
+        : await (db.select(
+            db.productDenials,
+          )..where((tbl) => tbl.productId.isIn(activeProductIds))).get();
 
     final products = productRows
         .map(
@@ -159,10 +168,18 @@ Future<Result<bool, Failure>> productHasHistory(
   ProductId id,
 ) async {
   try {
-    final purchaseCount = await (db.select(
-      db.purchaseItems,
-    )..where((tbl) => tbl.productId.equals(id))).get().then((r) => r.length);
-    if (purchaseCount > 0) return const Ok(true);
+    final purchaseRows =
+        await (db.select(db.purchaseItems).join([
+              leftOuterJoin(
+                db.purchases,
+                db.purchases.id.equalsExp(db.purchaseItems.purchaseId),
+              ),
+            ])..where(
+              db.purchaseItems.productId.equals(id) &
+                  (db.purchases.id.isNull() | db.purchases.deletedAt.isNull()),
+            ))
+            .get();
+    if (purchaseRows.isNotEmpty) return const Ok(true);
 
     final priceCount = await (db.select(
       db.pricePoints,
@@ -178,6 +195,16 @@ Future<Result<bool, Failure>> productHasHistory(
       db.shoppingItems,
     )..where((tbl) => tbl.productId.equals(id))).get().then((r) => r.length);
     if (shoppingCount > 0) return const Ok(true);
+
+    final stockCount = await (db.select(
+      db.stockItems,
+    )..where((tbl) => tbl.productId.equals(id))).get().then((r) => r.length);
+    if (stockCount > 0) return const Ok(true);
+
+    final denialCount = await (db.select(
+      db.productDenials,
+    )..where((tbl) => tbl.productId.equals(id))).get().then((r) => r.length);
+    if (denialCount > 0) return const Ok(true);
 
     return const Ok(false);
   } catch (e) {
