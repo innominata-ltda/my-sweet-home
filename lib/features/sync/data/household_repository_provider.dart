@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
+import 'package:my_sweet_home/core/sync/domain/derived_data_rebuilder.dart';
+import 'package:my_sweet_home/features/sync/domain/ports/household_backup_port.dart';
 import 'package:my_sweet_home/core/config/security_limits.dart';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/diagnostics/file_diagnostic_log.dart';
@@ -65,6 +67,10 @@ final householdRepositoryProvider = Provider<HouseholdRepository>((ref) {
   );
 });
 
+final derivedDataRebuildersProvider = Provider<List<DerivedDataRebuilder>>(
+  (ref) => const [],
+);
+
 final batchApplierProvider = Provider<BatchApplier>((ref) {
   final db = ref.watch(databaseProvider);
   final clock = ref.watch(clockProvider);
@@ -74,6 +80,7 @@ final batchApplierProvider = Provider<BatchApplier>((ref) {
     db: db,
     registry: registry,
     changeCapture: ChangeCapture(db: db, clock: clock),
+    rebuilders: ref.watch(derivedDataRebuildersProvider),
     clock: clock,
   );
 });
@@ -107,6 +114,7 @@ final bundleSyncTransportProvider = Provider<BundleSyncTransport>((ref) {
     tombstoneStore: TombstoneStore(db: db, clock: clock),
     codec: codec,
     batchApplier: ref.watch(batchApplierProvider),
+    batchFactory: ref.watch(syncBatchFactoryProvider),
     appliedBundleLedger: ref.watch(appliedBundleLedgerProvider),
     clock: clock,
   );
@@ -194,9 +202,14 @@ final setAreasUseCaseProvider = Provider<SetAreasUseCase>((ref) {
   return SetAreasUseCase(repo);
 });
 
+final householdBackupPortProvider = Provider<HouseholdBackupPort?>(
+  (ref) => null,
+);
+
 final joinHouseholdUseCaseProvider = Provider<JoinHouseholdUseCase>((ref) {
   final repo = ref.watch(householdRepositoryProvider);
-  return JoinHouseholdUseCase(repository: repo);
+  final backupPort = ref.watch(householdBackupPortProvider);
+  return JoinHouseholdUseCase(repository: repo, backupPort: backupPort);
 });
 
 final lanPeerDiscoveryProvider = Provider<LanPeerDiscoveryPort>((ref) {
