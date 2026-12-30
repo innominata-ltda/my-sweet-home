@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:my_sweet_home/app/notifications/notification_providers.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
+import 'package:my_sweet_home/features/bills/domain/pay_bill_use_case.dart';
+import 'package:my_sweet_home/features/bills/domain/reminder_planner.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
+import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget_controller.dart';
 
 final dueBillsWidgetControllerProvider =
@@ -12,11 +16,30 @@ final dueBillsWidgetControllerProvider =
       ref,
       params,
     ) {
+      final clock = params.clock ?? ref.watch(clockProvider);
+      final expenseRepo = ref.watch(expenseRepositoryProvider);
+      final scheduler = ref.watch(notificationSchedulerProvider);
+      final payBillUseCase = DefaultPayBillUseCase(
+        params.paymentRepository,
+        params.billRepository,
+        expenseRepo,
+        scheduler,
+      );
+      final unpayBillUseCase = DefaultUnpayBillUseCase(
+        params.paymentRepository,
+        params.billRepository,
+        expenseRepo,
+        const DefaultReminderPlanner(),
+        scheduler,
+        clock,
+      );
       final controller = DueBillsWidgetController(
         billRepository: params.billRepository,
         paymentRepository: params.paymentRepository,
+        payBillUseCase: payBillUseCase,
+        unpayBillUseCase: unpayBillUseCase,
         statusPolicy: params.statusPolicy,
-        clock: params.clock ?? ref.watch(clockProvider),
+        clock: clock,
         hideValues: params.hideValues,
       );
 
