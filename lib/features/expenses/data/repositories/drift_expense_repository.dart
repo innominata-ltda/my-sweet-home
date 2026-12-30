@@ -30,28 +30,48 @@ class DriftExpenseRepository implements ExpenseRepository {
 
       if (rrule != null && rrule.isNotEmpty) {
         final ruleId = idGenerator.newId();
-        await db
-            .into(db.recurringRules)
-            .insert(
-              db_pkg.RecurringRulesCompanion.insert(
-                id: ruleId,
-                kind: 'expense',
-                rrule: rrule,
-                startsOn: e.occurredOn.toIso8601String().substring(0, 10),
-                amountCents: Value(e.amount.cents),
-                categoryId: Value(e.categoryId?.value),
-                title: e.description ?? '',
-                lastMaterializedOn: const Value(null),
-              ),
-            );
+        final id = idGenerator.newId();
+        final occurredIso = e.occurredOn.toIso8601String().substring(0, 10);
+
+        await db.transaction(() async {
+          await db
+              .into(db.recurringRules)
+              .insert(
+                db_pkg.RecurringRulesCompanion.insert(
+                  id: ruleId,
+                  kind: 'expense',
+                  rrule: rrule,
+                  startsOn: occurredIso,
+                  amountCents: Value(e.amount.cents),
+                  categoryId: Value(e.categoryId?.value),
+                  title: e.description ?? '',
+                  lastMaterializedOn: Value(occurredIso),
+                ),
+              );
+
+          await db
+              .into(db.expenses)
+              .insert(
+                db_pkg.ExpensesCompanion.insert(
+                  id: id,
+                  amountCents: e.amount.cents,
+                  occurredOn: occurredIso,
+                  categoryId: Value(e.categoryId?.value),
+                  description: Value(e.description),
+                  notes: Value(e.notes),
+                  recurringRuleId: Value(ruleId),
+                  billId: Value(e.billId),
+                  purchaseId: Value(e.purchaseId),
+                  createdAt: Value(now.toIso8601String()),
+                ),
+              );
+        });
 
         return Ok(
           Expense(
-            id: ExpenseId(ruleId),
+            id: ExpenseId(id),
             amount: e.amount,
-            occurredOn: DateTime.parse(
-              '${e.occurredOn.toIso8601String().substring(0, 10)}T00:00:00Z',
-            ),
+            occurredOn: DateTime.parse('${occurredIso}T00:00:00Z'),
             description: e.description,
             notes: e.notes,
             categoryId: e.categoryId,
