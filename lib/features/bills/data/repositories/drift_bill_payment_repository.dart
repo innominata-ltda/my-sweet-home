@@ -36,9 +36,13 @@ class DriftBillPaymentRepository implements BillPaymentRepository {
         month == 12 ? 1 : month + 1,
       ).toIso8601String();
 
-      final rows = await (_db.select(
-        _db.billPayments,
-      )..where((t) => t.dueOn.isBetweenValues(start, end))).get();
+      final rows =
+          await (_db.select(_db.billPayments)..where(
+                (t) =>
+                    t.dueOn.isBiggerOrEqualValue(start) &
+                    t.dueOn.isSmallerThanValue(end),
+              ))
+              .get();
 
       return Ok(rows.map(_map).toList());
     } catch (e) {
