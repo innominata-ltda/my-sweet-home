@@ -92,7 +92,7 @@ class TodayTasksWidgetController extends ValueNotifier<TodayTasksWidgetState> {
     value = TodayTasksWidgetSuccess(tasks: activeTasks);
   }
 
-  Future<void> toggleComplete(TaskId id) async {
+  Future<bool> toggleComplete(TaskId id) async {
     final currentTasks = (value is TodayTasksWidgetSuccess)
         ? (value as TodayTasksWidgetSuccess).tasks
         : <Task>[];
@@ -105,6 +105,8 @@ class TodayTasksWidgetController extends ValueNotifier<TodayTasksWidgetState> {
 
     if (result is Ok) {
       await load();
+      return true;
     }
+    return false;
   }
 }

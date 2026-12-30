@@ -11,7 +11,7 @@ class DayView extends StatelessWidget {
   final DateTime date;
   final List<Task> tasks;
   final List<CalendarBill> bills;
-  final void Function(Task task, bool completed)? onToggleComplete;
+  final Future<bool> Function(Task task, bool completed)? onToggleComplete;
   final void Function(Task task)? onEditTask;
   final void Function(Task task)? onDeleteTask;
   final void Function(CalendarBill bill)? onTapBill;
@@ -198,31 +198,33 @@ class DayView extends StatelessWidget {
                             leading: CuteCheckbox(
                               value: task.isCompleted,
                               semanticLabel: task.title,
-                              onChanged: (val) {
-                                if (val) {
-                                  final remainingPending = tasksForDay
-                                      .where(
-                                        (t) =>
-                                            t.id != task.id && !t.isCompleted,
-                                      )
-                                      .length;
-                                  if (remainingPending == 0 &&
-                                      tasksForDay.isNotEmpty) {
-                                    final l10n =
-                                        Localizations.of<AppLocalizations>(
-                                          context,
-                                          AppLocalizations,
-                                        ) ??
-                                        lookupAppLocalizations(
-                                          const Locale('pt'),
-                                        );
-                                    CelebrationOverlay.show(
-                                      context,
-                                      message: l10n.todayTasksAllDoneMessage,
-                                    );
-                                  }
+                              onChanged: (val) async {
+                                final shouldCelebrate =
+                                    val &&
+                                    tasksForDay.isNotEmpty &&
+                                    tasksForDay
+                                        .where(
+                                          (t) =>
+                                              t.id != task.id && !t.isCompleted,
+                                        )
+                                        .isEmpty;
+                                final ok =
+                                    await onToggleComplete?.call(task, val) ??
+                                    false;
+                                if (ok && shouldCelebrate && context.mounted) {
+                                  final l10n =
+                                      Localizations.of<AppLocalizations>(
+                                        context,
+                                        AppLocalizations,
+                                      ) ??
+                                      lookupAppLocalizations(
+                                        const Locale('pt'),
+                                      );
+                                  CelebrationOverlay.show(
+                                    context,
+                                    message: l10n.todayTasksAllDoneMessage,
+                                  );
                                 }
-                                onToggleComplete?.call(task, val);
                               },
                             ),
                             title: Text(
