@@ -57,25 +57,52 @@ class DriftRecipeRepository implements RecipeRepository {
           )..where((t) => t.recipeId.equals(id))).go();
         }
 
-        // Update ingredients
-        await (_db.delete(
-          _db.recipeIngredients,
-        )..where((t) => t.recipeId.equals(id))).go();
-        if (r.ingredients.isNotEmpty) {
-          await _db.batch((batch) {
-            batch.insertAll(_db.recipeIngredients, [
-              for (var i = 0; i < r.ingredients.length; i++)
-                db.RecipeIngredientsCompanion.insert(
-                  id: const Uuid().v7(),
-                  recipeId: Value(id),
-                  productId: Value(r.ingredients[i].productId),
-                  rawText: r.ingredients[i].name,
-                  quantityMilli: Value(r.ingredients[i].quantity?.valueMilli),
-                  unit: Value(r.ingredients[i].quantity?.unit.name),
-                  position: i,
-                ),
-            ]);
-          });
+        // Update ingredients in place by position to avoid CRDT tombstone churn
+        final existingIngs =
+            await (_db.select(_db.recipeIngredients)
+                  ..where((t) => t.recipeId.equals(id))
+                  ..orderBy([(t) => OrderingTerm(expression: t.position)]))
+                .get();
+
+        for (var i = 0; i < r.ingredients.length; i++) {
+          final ing = r.ingredients[i];
+          if (i < existingIngs.length) {
+            await (_db.update(
+              _db.recipeIngredients,
+            )..where((t) => t.id.equals(existingIngs[i].id))).write(
+              db.RecipeIngredientsCompanion(
+                productId: Value(ing.productId),
+                rawText: Value(ing.name),
+                quantityMilli: Value(ing.quantity?.valueMilli),
+                unit: Value(ing.quantity?.unit.name),
+                position: Value(i),
+              ),
+            );
+          } else {
+            await _db
+                .into(_db.recipeIngredients)
+                .insert(
+                  db.RecipeIngredientsCompanion.insert(
+                    id: const Uuid().v7(),
+                    recipeId: Value(id),
+                    productId: Value(ing.productId),
+                    rawText: ing.name,
+                    quantityMilli: Value(ing.quantity?.valueMilli),
+                    unit: Value(ing.quantity?.unit.name),
+                    position: i,
+                  ),
+                );
+          }
+        }
+
+        if (existingIngs.length > r.ingredients.length) {
+          final removedIds = existingIngs
+              .sublist(r.ingredients.length)
+              .map((e) => e.id)
+              .toList();
+          await (_db.delete(
+            _db.recipeIngredients,
+          )..where((t) => t.id.isIn(removedIds))).go();
         }
       });
 

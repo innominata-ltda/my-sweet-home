@@ -22,6 +22,8 @@ final class CreatedTask {
 /// Port for saving regular tasks created from presets (SPEC-014).
 /// Does not import `features/tasks`.
 abstract interface class TaskFromPresetPort {
+  static const String taskTableName = 'tasks';
+
   Future<Result<CreatedTask, Failure>> create(TaskDraft draft);
   Future<Result<List<CreatedTask>, Failure>> createBatch(
     List<TaskDraft> drafts,

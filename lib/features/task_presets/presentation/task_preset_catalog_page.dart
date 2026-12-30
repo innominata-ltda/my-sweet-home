@@ -210,7 +210,7 @@ class _TaskPresetCatalogPageState extends ConsumerState<TaskPresetCatalogPage> {
                     .map(
                       (t) => TrashTicket(
                         id: t.id,
-                        table: 'tasks',
+                        table: TaskFromPresetPort.taskTableName,
                         deletedAt: _clock.nowUtc(),
                       ),
                     )
