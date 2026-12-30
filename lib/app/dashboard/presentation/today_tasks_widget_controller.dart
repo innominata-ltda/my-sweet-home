@@ -83,10 +83,19 @@ class TodayTasksWidgetController extends ValueNotifier<TodayTasksWidgetState> {
       if (a.isCompleted != b.isCompleted) {
         return a.isCompleted ? 1 : -1;
       }
-      if (a.dueAt != null && b.dueAt != null) {
-        return a.dueAt!.compareTo(b.dueAt!);
+      final aDue = a.dueAt;
+      final bDue = b.dueAt;
+      if (aDue != null && bDue != null) {
+        final dueCmp = aDue.compareTo(bDue);
+        if (dueCmp != 0) return dueCmp;
+      } else if (aDue != null) {
+        return -1;
+      } else if (bDue != null) {
+        return 1;
       }
-      return a.createdAt.compareTo(b.createdAt);
+      final createdCmp = a.createdAt.compareTo(b.createdAt);
+      if (createdCmp != 0) return createdCmp;
+      return a.id.compareTo(b.id);
     });
 
     value = TodayTasksWidgetSuccess(tasks: activeTasks);

@@ -47,6 +47,7 @@ class CelebrationOverlay extends StatefulWidget {
   final String? lottieAsset;
 
   static OverlayEntry? _activeEntry;
+  static VoidCallback? _activeDismiss;
 
   /// Displays celebration overlay by inserting an [OverlayEntry] into given context.
   /// If an active overlay is already showing, discards previous to avoid overlap.
@@ -60,9 +61,18 @@ class CelebrationOverlay extends StatefulWidget {
     MascotConfig? config,
     String? lottieAsset,
   }) {
-    if (_activeEntry != null && _activeEntry!.mounted) {
-      _activeEntry!.remove();
+    if (_activeDismiss != null) {
+      final previousDismiss = _activeDismiss!;
+      _activeDismiss = null;
       _activeEntry = null;
+      previousDismiss();
+    } else if (_activeEntry != null) {
+      final previous = _activeEntry!;
+      _activeEntry = null;
+      if (previous.mounted) {
+        previous.remove();
+      }
+      previous.dispose();
     }
 
     final overlay =
@@ -75,10 +85,12 @@ class CelebrationOverlay extends StatefulWidget {
       isDismissed = true;
       if (_activeEntry == entry) {
         _activeEntry = null;
+        _activeDismiss = null;
       }
       if (entry.mounted) {
         entry.remove();
       }
+      entry.dispose();
       onDismiss?.call();
     }
 
@@ -95,6 +107,7 @@ class CelebrationOverlay extends StatefulWidget {
     );
 
     _activeEntry = entry;
+    _activeDismiss = dismiss;
     overlay.insert(entry);
     return entry;
   }
@@ -108,24 +121,31 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
   late final AnimationController _confettiController;
   Timer? _dismissTimer;
   bool _dismissed = false;
+  ProviderContainer? _providerContainer;
+  ProviderSubscription<bool>? _visualEffectsSub;
+  bool _visualEffectsEnabled = true;
 
   /// Animation controller for confetti.
   AnimationController get animationController => _confettiController;
 
   /// Evaluates whether animations should run per accessibility (CA-112.3, RN-290, RN-388).
   bool get shouldAnimate {
-    bool visualEffects = true;
-    try {
-      visualEffects = ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(visualEffectsEnabledProvider);
-    } catch (_) {}
-    if (!visualEffects) return false;
+    if (!_visualEffectsEnabled) return false;
     final disableSystem =
         widget.disableAnimations ??
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     return !disableSystem;
+  }
+
+  void _syncAnimationState() {
+    if (shouldAnimate) {
+      if (!_confettiController.isAnimating) {
+        _confettiController.repeat();
+      }
+    } else if (_confettiController.isAnimating) {
+      _confettiController.stop();
+      _confettiController.value = 0.0;
+    }
   }
 
   @override
@@ -144,33 +164,46 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (shouldAnimate) {
-      if (!_confettiController.isAnimating) {
-        _confettiController.repeat();
-      }
-    } else {
-      if (_confettiController.isAnimating) {
-        _confettiController.stop();
-        _confettiController.value = 0.0;
+    final scope = context
+        .findAncestorWidgetOfExactType<UncontrolledProviderScope>();
+    final nextContainer = scope?.container;
+    if (!identical(nextContainer, _providerContainer)) {
+      _visualEffectsSub?.close();
+      _visualEffectsSub = null;
+      _providerContainer = nextContainer;
+      if (nextContainer != null) {
+        _visualEffectsEnabled = nextContainer.read(
+          visualEffectsEnabledProvider,
+        );
+        _visualEffectsSub = nextContainer.listen<bool>(
+          visualEffectsEnabledProvider,
+          (prev, next) {
+            if (!mounted || next == _visualEffectsEnabled) return;
+            setState(() {
+              _visualEffectsEnabled = next;
+              _syncAnimationState();
+            });
+          },
+        );
+      } else {
+        _visualEffectsEnabled = true;
       }
     }
+    _syncAnimationState();
   }
 
   @override
   void didUpdateWidget(covariant CelebrationOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.disableAnimations != widget.disableAnimations) {
-      if (!shouldAnimate) {
-        _confettiController.stop();
-        _confettiController.value = 0.0;
-      } else if (!_confettiController.isAnimating) {
-        _confettiController.repeat();
-      }
+      _syncAnimationState();
     }
   }
 
   @override
   void dispose() {
+    _visualEffectsSub?.close();
+    _visualEffectsSub = null;
     _dismissTimer?.cancel();
     _confettiController.dispose();
     super.dispose();
