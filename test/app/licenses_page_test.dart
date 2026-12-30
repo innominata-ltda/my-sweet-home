@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/settings/presentation/about_page.dart';
 import 'package:my_sweet_home/features/settings/presentation/settings_page.dart';
+
+class _FakeAttributionsBundle extends AssetBundle {
+  @override
+  Future<ByteData> load(String key) async => ByteData(0);
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async =>
+      'Fake attributions';
+}
 
 void main() {
   group('T-18 / RF-008 / RN-013 / CA-6.2 — Settings, About, and Licenses', () {
@@ -138,13 +148,17 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(theme: lightTheme(), home: const AboutPage()),
+        DefaultAssetBundle(
+          bundle: _FakeAttributionsBundle(),
+          child: MaterialApp(theme: lightTheme(), home: const AboutPage()),
+        ),
       );
 
       await tester.tap(find.text('Atribuições'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AttributionsPage), findsOneWidget);
+      expect(find.text('Fake attributions'), findsOneWidget);
     });
 
     testWidgets(
