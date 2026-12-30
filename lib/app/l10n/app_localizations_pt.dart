@@ -3940,6 +3940,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recipeStockMissing => 'Faltando';
 
   @override
+  String get recipeStockUnknown => 'Desconhecido';
+
+  @override
   String get recipeSendMissingIngredientsButton => 'Enviar só o que falta';
 
   @override

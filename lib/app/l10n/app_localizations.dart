@@ -6863,6 +6863,12 @@ abstract class AppLocalizations {
   /// **'Faltando'**
   String get recipeStockMissing;
 
+  /// No description provided for @recipeStockUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desconhecido'**
+  String get recipeStockUnknown;
+
   /// No description provided for @recipeSendMissingIngredientsButton.
   ///
   /// In pt, this message translates to:
