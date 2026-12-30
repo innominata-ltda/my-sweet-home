@@ -2,6 +2,74 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.8.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.7.1...v0.8.0) - 2026-12-30
+
+### Added
+- **ds:** add AppMaskedMoney privacy masking helper [#316] (4fb6505)
+- **sync:** add HouseholdKeyDistributor port on member removal [#308] (aef1e8c)
+- **backup:** add restore path and SQL identifier guards [#306] (3d8afba)
+- **shopping:** wire Market Mode toggle and grouping [#275] (3656fcd)
+- **recipes:** wire stock badges and send missing only [#274] (fb896bf)
+- **prices:** wire opt-in purchase stock sync toggle [#273] (43d65ed)
+- **l10n:** add expensesMoreOptionsTooltip key [#272] (6bbf918)
+- **l10n:** add stock quick control strings and errors [#271] (1287467)
+- **l10n:** add mascot greeting urgent bills templates [#270] (a363cf6)
+- **extras:** add quick stock controls and list shortcut [#241] (70c6f6b)
+- **app:** streamline onboarding flow to four interactive steps [#240] (87d7f79)
+- **app:** make Momo Dashboard greeting reactive to due bills [#239] (e82b6a2)
+- **recipes:** add RecipeStockMatcher domain helper [#243] (e9a4e19)
+- **prices:** add SyncPurchaseToStockUseCase [#242] (f77c576)
+- **shopping:** add category grouping helper for Market Mode [#244] (eb373da)
+- **app:** add Your Home modules hub trigger in Dashboard [#237] (7bf21ba)
+- **expenses:** group AppBar actions into labeled overflow menu [#238] (3a1c335)
+- **extras:** add one-tap pay with undo on due bills card [#234] (f6f85fa)
+- **app:** wire QuickActionFab into MainShellPage [#233] (a3389f6)
+- **app:** add explicit light, dark, and system theme mode selector [#236] (ffd8b74)
+
+### Fixed
+- **tasks:** enforce transitive sort and dispose celebration overlays [#320] (f930387)
+- **app:** remove unused result import in onboarding routine step [#319] (47ab590)
+- **recipes:** enforce path containment and isolate photo encoding [#318] (aa4b463)
+- **bills:** guard ValueNotifier controllers after dispose [#317] (fc08022)
+- **app:** enforce hideValues on dashboard cards and home widgets [#316] (e585ebf)
+- **sync:** stop leaking raw errors in sync, tasks, and OCR UI [#315] (f0e7191)
+- **tasks:** flatten createBatch transaction to preserve failures [#314] (cbde615)
+- **db:** add limit(1) to non-unique getSingleOrNull queries [#313] (54d82c1)
+- **tasks:** soft-delete undo batch via TrashPolicy [#312] (f557c4e)
+- **products:** filter soft-deletes, archived rows, and alias match [#311] (f119c88)
+- **tasks:** paginate calendar pull and harden adapter lifecycle [#310] (ccdba4a)
+- **sync:** filter fallback tombstones and propagate transport errors [#309] (61ef2ba)
+- **sync:** derive pairing key from real X25519 ECDH secret [#308] (df85dea)
+- **backup:** reset Riverpod state after wipe completes [#307] (ef9c108)
+- **backup:** check file size pre-read and offload envelope check [#306] (5c7a64b)
+- **products:** remove unused imports in dao helpers [#301] (c10067c)
+- **ocr:** remove duplicate column_detector import [#289] (53461b4)
+- **db:** remove unused trash_policy import in sweep [#285] (66c51b2)
+- **shopping:** use distinct icon for Market Mode toggle [#275] (e9f3f85)
+- **app:** remove duplicate imports in router.dart [#273] (e888904)
+- **app:** add speed dial scrim and Back dismissal in shell [#269] (6ec844b)
+- **extras:** localize StockScreen controls and handle errors [#271] (6c8d730)
+- **app:** replace dueLabel check with isDueToday flag [#270] (831bbbc)
+- **extras:** use clockProvider instead of DateTime.now in StockScreen [#241] (dcdaf86)
+- **extras:** localize widget errors and distinct settings icons [#235] (0a21196)
+
+### Changed
+- **backup:** share databaseVaultProvider and wire wipe clearers [#307] (eefb072)
+- **products:** wire ProductDao to extracted helpers [#301] (14379dd)
+- **app:** wire StockScreen callbacks in router.dart [#300] (467529d)
+- **repo:** move stock tests to test/features/stock [#299] (b8052a3)
+- **repo:** move last 4 fakes to test/fakes and guard lib [#298] (bbb06db)
+- **ocr:** wire ItemsParser to extracted helpers [#289] (330a50f)
+- **app:** move 3 cross-feature containers to lib/app [#288] (17fe67a)
+- **app:** update imports for stock and dashboard moves [#287] (e7d681b)
+- **app:** import pure providers from core_providers [#286] (12a84cc)
+- **app:** update imports for pure core layer [#285] (cb0d28d)
+- **expenses:** import YearMonth from core/time [#284] (5afc966)
+- **extras:** move fake repositories to test/fakes [#283] (0e1f0de)
+- **extras:** extract _runPaymentAction guard helper [#272] (6f2f6c9)
+- **recipes:** remove cross-feature import via PantryStockSnapshot [#243] (757f135)
+- **extras:** move SyncPurchaseToStockUseCase to extras domain [#242] (4469916)
+
 ## [0.7.1](https://github.com/innominata-ltda/my-sweet-home/compare/v0.7.0...v0.7.1) - 2026-12-20
 
 ### Fixed
