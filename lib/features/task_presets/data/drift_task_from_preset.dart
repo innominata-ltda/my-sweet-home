@@ -133,23 +133,15 @@ class DriftTaskFromPreset implements TaskFromPresetPort {
   @override
   Future<Result<void, Failure>> undoBatch(List<TrashTicket> tickets) async {
     try {
-      await db.transaction(() async {
-        for (final ticket in tickets) {
-          final task = await (db.select(
-            db.tasks,
-          )..where((t) => t.id.equals(ticket.id))).getSingleOrNull();
-          if (task != null) {
-            await (db.delete(
-              db.tasks,
-            )..where((t) => t.id.equals(ticket.id))).go();
-            if (task.recurringRuleId != null) {
-              await (db.delete(
-                db.recurringRules,
-              )..where((r) => r.id.equals(task.recurringRuleId!))).go();
-            }
-          }
+      for (final ticket in tickets) {
+        final res = await trashPolicy.softDelete(
+          TaskFromPresetPort.taskTableName,
+          ticket.id,
+        );
+        if (res.isErr && res.failureOrNull is! NotFoundFailure) {
+          return Err(res.failureOrNull!);
         }
-      });
+      }
       return const Ok(null);
     } catch (e) {
       return Err(

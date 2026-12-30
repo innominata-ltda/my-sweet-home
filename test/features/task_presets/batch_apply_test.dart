@@ -93,10 +93,8 @@ void main() {
         expect(undoRes.isOk, isTrue);
 
         final rowsAfterUndo = await (db.select(db.tasks)).get();
-        expect(rowsAfterUndo, isEmpty);
-
-        final rulesAfterUndo = await (db.select(db.recurringRules)).get();
-        expect(rulesAfterUndo, isEmpty);
+        expect(rowsAfterUndo, hasLength(5));
+        expect(rowsAfterUndo.every((t) => t.deletedAt != null), isTrue);
       },
     );
   });
