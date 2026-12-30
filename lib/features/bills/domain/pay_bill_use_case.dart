@@ -46,6 +46,7 @@ class DefaultPayBillUseCase implements PayBillUseCase {
     if (paymentRes.isErr) return Err(paymentRes.failureOrNull!);
     final payment = paymentRes.valueOrNull;
     if (payment == null) return Err(NotFoundFailure(what: 'BillPayment $id'));
+    if (payment.paidOn != null) return Ok(payment);
 
     // 2. Fetch bill
     final billRes = await billRepo.byId(payment.billId);
@@ -64,7 +65,7 @@ class DefaultPayBillUseCase implements PayBillUseCase {
     if (markRes.isErr) return Err(markRes.failureOrNull!);
     final updatedPayment = markRes.valueOrNull!;
 
-    // 4. Create expense
+    // 4. Create expense; compensate by unmarking payment if creation fails
     final expenseRes = await expenseRepo.add(
       NewExpense(
         amount: amount,
@@ -74,7 +75,10 @@ class DefaultPayBillUseCase implements PayBillUseCase {
         billId: bill.id,
       ),
     );
-    if (expenseRes.isErr) return Err(expenseRes.failureOrNull!);
+    if (expenseRes.isErr) {
+      await paymentRepo.unmarkPaid(id);
+      return Err(expenseRes.failureOrNull!);
+    }
 
     // 5. Cancel notifications
     await scheduler.cancel('${id}_advance');
