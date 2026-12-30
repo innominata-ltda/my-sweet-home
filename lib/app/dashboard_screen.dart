@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/app/widgets/home_modules_hub_sheet.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
@@ -79,10 +80,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final mascotConfig =
         mascotConfigAsync.asData?.value ?? MascotConfig.defaultMomo;
 
+    final hideValues = ref.watch(hideValuesEnabledProvider);
+
     final monthController = ref.watch(
       monthBalanceWidgetControllerProvider(
         MonthBalanceWidgetParams(
           monthSummaryRepository: ref.watch(monthSummaryRepositoryProvider),
+          hideValues: hideValues,
         ),
       ),
     );
@@ -92,6 +96,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         DueBillsWidgetParams(
           billRepository: ref.watch(billRepositoryProvider),
           paymentRepository: ref.watch(billPaymentRepositoryProvider),
+          hideValues: hideValues,
         ),
       ),
     );

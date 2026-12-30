@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
+import 'package:my_sweet_home/design_system/components/app_masked_money.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_providers.dart';
@@ -24,20 +26,28 @@ class EconomyDashboardCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final title = l10n.dashboardCardEconomyGoal;
 
+    final hideValues = ref.watch(hideValuesEnabledProvider);
+
     return ValueListenableBuilder<EconomyState>(
       valueListenable: effectiveController,
       builder: (context, state, child) {
         final goal = state.goal;
         final hasGoal = goal != null && goal.target.cents > 0;
-        final goalText = hasGoal
+        final rawGoalText = hasGoal
             ? goal.target.formatPtBr()
             : l10n.economySetGoalFallback;
+        final goalText = hasGoal
+            ? AppMaskedMoney.format(rawGoalText, hideValues: hideValues)
+            : rawGoalText;
+        final goalSemantic = hasGoal
+            ? AppMaskedMoney.semanticLabel(rawGoalText, hideValues: hideValues)
+            : rawGoalText;
         final message = state.assessment?.statusMessage;
 
         return Semantics(
           container: true,
           button: true,
-          label: l10n.economyCardSemantics(title, goalText),
+          label: l10n.economyCardSemantics(title, goalSemantic),
           child: AppCard(
             key: const Key('economy_dashboard_card'),
             onTap: onTap,
