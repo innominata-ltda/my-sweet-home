@@ -69,9 +69,7 @@ void main() {
 
         expect(_contrastRatio(fg, bg), greaterThanOrEqualTo(4.5));
         expect(
-          find.byWidgetPredicate(
-            (w) => w is Semantics && w.properties.label == 'Momo (cat, happy)',
-          ),
+          find.byKey(const Key('mascot_placeholder_cat_happy')),
           findsOneWidget,
         );
       }

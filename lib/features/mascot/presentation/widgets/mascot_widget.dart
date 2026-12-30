@@ -404,57 +404,56 @@ class MascotPlaceholder extends StatelessWidget {
             config.accessory != MascotAccessory.none &&
             resolvedDimension >= 48.0;
 
-        return Semantics(
-          label: '${config.name} (${config.animal.name}, ${expression.name})',
-          image: true,
-          child: Container(
-            width: width,
-            height: height,
-            decoration: BoxDecoration(
-              color: containerColor,
-              borderRadius: BorderRadius.circular(Radius.card),
-              border: Border.all(color: borderColor, width: isTiny ? 1.0 : 1.5),
-              boxShadow: isTiny ? null : AppShadows.softGlow(paletteColor),
-            ),
-            child: Center(
-              child: FittedBox(
-                fit: fit,
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.xs),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        AppIcons.catPets,
-                        size: iconSize,
-                        color: foregroundColor,
-                      ),
-                      if (showAccessory) ...[
-                        const SizedBox(height: Spacing.xs),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Spacing.xs,
-                            vertical: 2.0,
-                          ),
-                          decoration: BoxDecoration(
-                            color: seededScheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(Radius.chip),
-                          ),
-                          child: Text(
-                            config.accessory.label,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: seededScheme.onSecondaryContainer,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+        return Container(
+          key: Key(
+            'mascot_placeholder_${config.animal.name}_${expression.name}',
+          ),
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: containerColor,
+            borderRadius: BorderRadius.circular(Radius.card),
+            border: Border.all(color: borderColor, width: isTiny ? 1.0 : 1.5),
+            boxShadow: isTiny ? null : AppShadows.softGlow(paletteColor),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: fit,
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.xs),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      AppIcons.catPets,
+                      size: iconSize,
+                      color: foregroundColor,
+                    ),
+                    if (showAccessory) ...[
+                      const SizedBox(height: Spacing.xs),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Spacing.xs,
+                          vertical: 2.0,
                         ),
-                      ],
+                        decoration: BoxDecoration(
+                          color: seededScheme.secondaryContainer,
+                          borderRadius: BorderRadius.circular(Radius.chip),
+                        ),
+                        child: Text(
+                          config.accessory.label,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: seededScheme.onSecondaryContainer,
+                                fontWeight: FontWeight.bold,
+                              ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),

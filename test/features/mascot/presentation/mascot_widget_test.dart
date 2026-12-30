@@ -81,7 +81,10 @@ void main() {
       (tester) async {
         for (final palette in MascotPalette.values) {
           final config = MascotConfig.defaultMomo.copyWith(palette: palette);
-          final expectedColor = AppPalette.fromId(palette.name).seedColor;
+          final expectedColor = ColorScheme.fromSeed(
+            seedColor: AppPalette.fromId(palette.name).seedColor,
+            brightness: Brightness.light,
+          ).onPrimaryContainer;
 
           await tester.pumpWidget(
             buildTestHarness(
