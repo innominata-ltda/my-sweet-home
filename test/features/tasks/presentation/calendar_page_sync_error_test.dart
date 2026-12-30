@@ -109,6 +109,10 @@ void main() {
 
       expect(
         find.textContaining('serverClientId must be provided on Android'),
+        findsNothing,
+      );
+      expect(
+        find.textContaining('Falha na integração com o calendário.'),
         findsOneWidget,
       );
       expect(find.textContaining('Instance of'), findsNothing);
