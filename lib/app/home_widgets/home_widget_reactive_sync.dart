@@ -79,6 +79,9 @@ class HomeWidgetReactiveSync {
         'recipe_tags': <HomeWidgetKind>{HomeWidgetKind.favoriteRecipes},
         'checklist_items': <HomeWidgetKind>{HomeWidgetKind.firstHomeChecklist},
         'settings': <HomeWidgetKind>{
+          HomeWidgetKind.monthBalance,
+          HomeWidgetKind.dueBills,
+          HomeWidgetKind.shoppingList,
           HomeWidgetKind.mascotMomo,
           HomeWidgetKind.economyGoal,
         },
