@@ -379,11 +379,14 @@ class MascotPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final appPalette = AppPalette.fromId(config.palette.name);
     final paletteColor = appPalette.seedColor;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final containerColor = isDark
-        ? paletteColor.withValues(alpha: 0.22)
-        : paletteColor.withValues(alpha: 0.14);
-    final borderColor = paletteColor.withValues(alpha: 0.45);
+    final brightness = Theme.of(context).brightness;
+    final seededScheme = ColorScheme.fromSeed(
+      seedColor: paletteColor,
+      brightness: brightness,
+    );
+    final containerColor = seededScheme.primaryContainer;
+    final foregroundColor = seededScheme.onPrimaryContainer;
+    final borderColor = seededScheme.outlineVariant;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -402,6 +405,9 @@ class MascotPlaceholder extends StatelessWidget {
             resolvedDimension >= 48.0;
 
         return Container(
+          key: Key(
+            'mascot_placeholder_${config.animal.name}_${expression.name}',
+          ),
           width: width,
           height: height,
           decoration: BoxDecoration(
@@ -419,7 +425,11 @@ class MascotPlaceholder extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(AppIcons.catPets, size: iconSize, color: paletteColor),
+                    Icon(
+                      AppIcons.catPets,
+                      size: iconSize,
+                      color: foregroundColor,
+                    ),
                     if (showAccessory) ...[
                       const SizedBox(height: Spacing.xs),
                       Container(
@@ -428,14 +438,14 @@ class MascotPlaceholder extends StatelessWidget {
                           vertical: 2.0,
                         ),
                         decoration: BoxDecoration(
-                          color: paletteColor.withValues(alpha: 0.25),
+                          color: seededScheme.secondaryContainer,
                           borderRadius: BorderRadius.circular(Radius.chip),
                         ),
                         child: Text(
                           config.accessory.label,
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
-                                color: paletteColor,
+                                color: seededScheme.onSecondaryContainer,
                                 fontWeight: FontWeight.bold,
                               ),
                           maxLines: 1,
