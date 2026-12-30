@@ -23,13 +23,24 @@ class WipeAllDataController extends ValueNotifier<WipeAllDataState> {
     this.onWipeCompleted,
   }) : super(WipeAllDataInitial());
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   Future<void> executeWipe() async {
+    if (_disposed) return;
     value = WipeAllDataLoading();
     try {
       await wipeAllDataUseCase();
       await onWipeCompleted?.call();
+      if (_disposed) return;
       value = WipeAllDataSuccess();
     } catch (_) {
+      if (_disposed) return;
       // CA-4.3 / RN-421: Friendly UI message without exposing raw exception
       value = WipeAllDataError(
         'Failed to wipe application data. Please try again.',

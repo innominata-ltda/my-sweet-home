@@ -57,10 +57,20 @@ class ImportBackupController extends ValueNotifier<ImportBackupState> {
   ImportBackupController({required this.backupService, this.onImportCompleted})
     : super(ImportBackupInitial());
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   /// Generates preview from JSON backup content.
   Future<void> loadPreview(String jsonContent) async {
+    if (_disposed) return;
     value = ImportBackupLoading();
     final result = await backupService.previewBackup(jsonContent);
+    if (_disposed) return;
 
     result.fold(
       (preview) {
@@ -93,6 +103,7 @@ class ImportBackupController extends ValueNotifier<ImportBackupState> {
 
     value = ImportBackupLoading();
     final result = await backupService.importBackup(jsonContent, mode: mode);
+    if (_disposed) return;
 
     result.fold(
       (_) {

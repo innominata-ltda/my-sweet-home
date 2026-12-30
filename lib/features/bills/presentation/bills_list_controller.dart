@@ -78,20 +78,30 @@ class BillsListController extends ValueNotifier<BillsListState> {
   final BillStatusPolicy _statusPolicy;
   final BatteryWarningService _batteryWarningService;
   final Clock _clock;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Future<void> load() async {
+    if (_disposed) return;
     value = BillsListLoading();
 
     final now = _clock.nowUtc();
     final yearMonth = YearMonth.of(now);
 
     final billsResult = await _billRepository.active();
+    if (_disposed) return;
     if (billsResult is Err) {
       value = BillsListError((billsResult as Err).failure);
       return;
     }
 
     final paymentsResult = await _paymentRepository.ofMonth(yearMonth);
+    if (_disposed) return;
     if (paymentsResult is Err) {
       value = BillsListError((paymentsResult as Err).failure);
       return;
@@ -102,6 +112,7 @@ class BillsListController extends ValueNotifier<BillsListState> {
         await _preferences.hasDismissedPermissionWarning;
     final showBatteryHint = await _batteryWarningService
         .shouldShowPersistentHint();
+    if (_disposed) return;
 
     final bills = (billsResult as Ok<List<Bill>, Failure>).value;
     final payments = (paymentsResult as Ok<List<BillPayment>, Failure>).value;
