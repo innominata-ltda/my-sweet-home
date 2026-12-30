@@ -32,12 +32,13 @@ class BackupBundle {
     this.checksum,
   });
 
-  /// Computes SHA-256 checksum for table data.
-  /// Table keys and record fields are sorted alphabetically
+  /// Computes SHA-256 checksum for table data and photo payloads.
+  /// Table keys, record fields, and photo keys are sorted alphabetically
   /// to guarantee deterministic hash consistency.
   static Future<String> computeChecksum(
-    Map<String, List<Map<String, dynamic>>> tables,
-  ) async {
+    Map<String, List<Map<String, dynamic>>> tables, {
+    Map<String, String> photos = const {},
+  }) async {
     final sortedTables = <String, List<Map<String, dynamic>>>{};
     final sortedTableNames = tables.keys.toList()..sort();
 
@@ -50,18 +51,28 @@ class BackupBundle {
       sortedTables[tableName] = sortedRows;
     }
 
-    final jsonString = jsonEncode(sortedTables);
+    final sortedPhotoKeys = photos.keys.toList()..sort();
+    final sortedPhotos = <String, String>{
+      for (final key in sortedPhotoKeys) key: photos[key]!,
+    };
+
+    final payload = <String, dynamic>{
+      'tables': sortedTables,
+      'photos': sortedPhotos,
+    };
+
+    final jsonString = jsonEncode(payload);
     final bytes = utf8.encode(jsonString);
     final hash = await Sha256().hash(bytes);
     return hash.bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 
-  /// Validates if bundle integrity checksum matches current data.
+  /// Validates if bundle integrity checksum matches current data and photos.
   Future<bool> verifyIntegrity() async {
     if (checksum == null || checksum!.isEmpty) {
       return false;
     }
-    final calculated = await computeChecksum(tables);
+    final calculated = await computeChecksum(tables, photos: photos);
     return calculated == checksum;
   }
 
@@ -156,16 +167,24 @@ class BackupCsvFormatter {
     return '$sign$units,$decimals';
   }
 
-  /// Escapes a field for CSV (adds quotes if it contains semicolons, quotes or line breaks).
+  /// Escapes a field for CSV (neutralizes leading formula prefixes and quotes
+  /// fields containing semicolons, quotes, or line breaks).
   static String escapeCsvField(String? field) {
     if (field == null) return '';
-    if (field.contains(';') ||
-        field.contains('"') ||
-        field.contains('\n') ||
-        field.contains('\r')) {
-      return '"${field.replaceAll('"', '""')}"';
+    var sanitized = field;
+    if (sanitized.isNotEmpty) {
+      final first = sanitized[0];
+      if (first == '=' || first == '+' || first == '-' || first == '@') {
+        sanitized = "'$sanitized";
+      }
     }
-    return field;
+    if (sanitized.contains(';') ||
+        sanitized.contains('"') ||
+        sanitized.contains('\n') ||
+        sanitized.contains('\r')) {
+      return '"${sanitized.replaceAll('"', '""')}"';
+    }
+    return sanitized;
   }
 
   /// Formata data ISO (ex: 2026-09-15T...) ou data simples em dd/MM/yyyy.
