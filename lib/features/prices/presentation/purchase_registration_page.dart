@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/core/money/money.dart';
-import 'package:my_sweet_home/core/time/clock.dart';
+import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/purchase_registration_provider.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/store_list_provider.dart';
@@ -143,13 +143,13 @@ class _PurchaseRegistrationPageState
               subtitle: Text(state.date.toLocal().toString().split(' ')[0]),
               trailing: const Icon(AppIcons.calendar),
               onTap: () async {
+                final today = ref.read(clockProvider).todayLocal();
                 final date = await showDatePicker(
                   context: context,
-                  initialDate: state.date,
+                  initialDate: state.date.toLocal(),
+                  currentDate: today,
                   firstDate: DateTime(2000),
-                  lastDate: const SystemClock().nowLocal().add(
-                    const Duration(days: 365),
-                  ),
+                  lastDate: today.add(const Duration(days: 365)),
                 );
                 if (date != null) {
                   ref.read(purchaseRegistrationProvider.notifier).setDate(date);

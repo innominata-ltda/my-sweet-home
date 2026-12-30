@@ -143,6 +143,7 @@ final retentionNotificationCoordinatorProvider =
       return RetentionNotificationCoordinator(
         scheduler: ref.watch(notificationSchedulerProvider),
         settings: ref.watch(settingsRepositoryProvider),
+        clock: ref.watch(clockProvider),
         messageBuilder: retentionMessageBuilderFor(l10n),
       );
     });

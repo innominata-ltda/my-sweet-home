@@ -25,7 +25,7 @@ class FakeTaskRepository implements TaskRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class FakeClock implements Clock {
+class FakeClock extends Clock {
   final DateTime _now;
   FakeClock(this._now);
 
