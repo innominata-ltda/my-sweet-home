@@ -18,6 +18,20 @@ class TaskCategory {
     this.colorHex,
     required this.isSystem,
   });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TaskCategory &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          iconKey == other.iconKey &&
+          colorHex == other.colorHex &&
+          isSystem == other.isSystem;
+
+  @override
+  int get hashCode => Object.hash(id, name, iconKey, colorHex, isSystem);
 }
 
 class Task {
@@ -64,38 +78,95 @@ class Task {
   Task copyWith({
     String? title,
     String? notes,
+    bool clearNotes = false,
     TaskCategory? category,
+    bool clearCategory = false,
     DateTime? dueAt,
+    bool clearDueAt = false,
     bool? allDay,
     bool? isCompleted,
     DateTime? completedAt,
+    bool clearCompletedAt = false,
     String? recurringRuleId,
+    bool clearRecurringRuleId = false,
     String? remoteEventId,
+    bool clearRemoteEventId = false,
     String? remoteEtag,
+    bool clearRemoteEtag = false,
     SyncState? syncState,
     String? sourcePresetId,
+    bool clearSourcePresetId = false,
     DateTime? updatedAt,
     DateTime? deletedAt,
+    bool clearDeletedAt = false,
   }) {
     return Task(
       id: id,
       title: title ?? this.title,
-      notes: notes ?? this.notes,
-      category: category ?? this.category,
-      dueAt: dueAt ?? this.dueAt,
+      notes: clearNotes ? null : (notes ?? this.notes),
+      category: clearCategory ? null : (category ?? this.category),
+      dueAt: clearDueAt ? null : (dueAt ?? this.dueAt),
       allDay: allDay ?? this.allDay,
       isCompleted: isCompleted ?? this.isCompleted,
-      completedAt: completedAt ?? this.completedAt,
-      recurringRuleId: recurringRuleId ?? this.recurringRuleId,
-      remoteEventId: remoteEventId ?? this.remoteEventId,
-      remoteEtag: remoteEtag ?? this.remoteEtag,
+      completedAt: clearCompletedAt ? null : (completedAt ?? this.completedAt),
+      recurringRuleId: clearRecurringRuleId
+          ? null
+          : (recurringRuleId ?? this.recurringRuleId),
+      remoteEventId: clearRemoteEventId
+          ? null
+          : (remoteEventId ?? this.remoteEventId),
+      remoteEtag: clearRemoteEtag ? null : (remoteEtag ?? this.remoteEtag),
       syncState: syncState ?? this.syncState,
-      sourcePresetId: sourcePresetId ?? this.sourcePresetId,
+      sourcePresetId: clearSourcePresetId
+          ? null
+          : (sourcePresetId ?? this.sourcePresetId),
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Task &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          notes == other.notes &&
+          category == other.category &&
+          dueAt == other.dueAt &&
+          allDay == other.allDay &&
+          isCompleted == other.isCompleted &&
+          completedAt == other.completedAt &&
+          recurringRuleId == other.recurringRuleId &&
+          remoteEventId == other.remoteEventId &&
+          remoteEtag == other.remoteEtag &&
+          syncState == other.syncState &&
+          sourcePresetId == other.sourcePresetId &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          deletedAt == other.deletedAt;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    notes,
+    category,
+    dueAt,
+    allDay,
+    isCompleted,
+    completedAt,
+    recurringRuleId,
+    remoteEventId,
+    remoteEtag,
+    syncState,
+    sourcePresetId,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
 }
 
 class NewTask {
