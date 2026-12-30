@@ -34,6 +34,10 @@ Future<Result<void, Failure>> undoProductMerge(
           (data['recipeIngredients'] as List<dynamic>?)?.cast<String>() ?? [];
       final List<String> shoppingItemIds =
           (data['shoppingItems'] as List<dynamic>?)?.cast<String>() ?? [];
+      final List<String> stockItemIds =
+          (data['stockItems'] as List<dynamic>?)?.cast<String>() ?? [];
+      final List<String> productDenialIds =
+          (data['productDenials'] as List<dynamic>?)?.cast<String>() ?? [];
 
       if (aliasIds.isNotEmpty) {
         await (db.update(db.productAliases)
@@ -59,6 +63,16 @@ Future<Result<void, Failure>> undoProductMerge(
         await (db.update(db.shoppingItems)
               ..where((tbl) => tbl.id.isIn(shoppingItemIds)))
             .write(ShoppingItemsCompanion(productId: Value(from)));
+      }
+      if (stockItemIds.isNotEmpty) {
+        await (db.update(db.stockItems)
+              ..where((tbl) => tbl.id.isIn(stockItemIds)))
+            .write(StockItemsCompanion(productId: Value(from)));
+      }
+      if (productDenialIds.isNotEmpty) {
+        await (db.update(db.productDenials)
+              ..where((tbl) => tbl.id.isIn(productDenialIds)))
+            .write(ProductDenialsCompanion(productId: Value(from)));
       }
 
       final now = clock.nowUtc().toIso8601String();
