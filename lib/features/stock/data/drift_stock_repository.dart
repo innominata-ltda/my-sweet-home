@@ -17,10 +17,10 @@ class DriftStockRepository implements StockRepository {
   final db.AppDatabase _db;
   final IdGenerator _idGen;
   final Clock _clock;
-  static final Map<String, DateTime> _lastAlertedDateByProductId = {};
+  final Map<String, DateTime> _lastAlertedDateByProductId = {};
 
   @visibleForTesting
-  static void clearAlertHistory() => _lastAlertedDateByProductId.clear();
+  void clearAlertHistory() => _lastAlertedDateByProductId.clear();
 
   @override
   Future<Result<StockItem, Failure>> upsertStockItem({
