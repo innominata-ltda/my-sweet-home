@@ -196,7 +196,7 @@ class DueBillsWidget extends StatelessWidget {
                               ),
                         button: onTapBill != null,
                         child: Container(
-                          key: Key('due_bill_item_${item.bill.id}'),
+                          key: Key('due_bill_item_${item.payment.id}'),
                           margin: const EdgeInsets.only(bottom: 8.0),
                           padding: const EdgeInsets.all(10.0),
                           decoration: BoxDecoration(
@@ -248,14 +248,16 @@ class DueBillsWidget extends StatelessWidget {
                                 ),
                                 Text(
                                   amountText,
-                                  key: Key('due_bill_amount_${item.bill.id}'),
+                                  key: Key(
+                                    'due_bill_amount_${item.payment.id}',
+                                  ),
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
                                 IconButton(
-                                  key: Key('due_bill_pay_${item.bill.id}'),
+                                  key: Key('due_bill_pay_${item.payment.id}'),
                                   tooltip: l10n.dueBillsPayAction,
                                   icon: Icon(
                                     AppIcons.check,

@@ -228,11 +228,11 @@ void main() {
     late DriftStockRepository driftRepo;
 
     setUp(() {
-      DriftStockRepository.clearAlertHistory();
       db = AppDatabase(NativeDatabase.memory());
       idGen = SequentialIdGenerator();
       clock = FakeClock(DateTime.utc(2026, 10, 1, 10, 0));
       driftRepo = DriftStockRepository(db, idGen, clock);
+      driftRepo.clearAlertHistory();
     });
 
     tearDown(() async {

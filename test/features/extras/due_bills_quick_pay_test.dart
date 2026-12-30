@@ -96,19 +96,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(Key('due_bill_item_$billId')), findsOneWidget);
-    await tester.tap(find.byKey(Key('due_bill_pay_$billId')));
+    expect(find.byKey(const Key('due_bill_item_p1')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('due_bill_pay_p1')));
     await tester.pumpAndSettle();
 
     expect(paidCallbacks, 1);
-    expect(find.byKey(Key('due_bill_item_$billId')), findsNothing);
+    expect(find.byKey(const Key('due_bill_item_p1')), findsNothing);
     expect(find.text('Bill "Internet" marked as paid.'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
 
     expect(paidCallbacks, 2);
-    expect(find.byKey(Key('due_bill_item_$billId')), findsOneWidget);
+    expect(find.byKey(const Key('due_bill_item_p1')), findsOneWidget);
   });
 
   testWidgets('shows localized error snackbar when markPaid fails', (
@@ -118,10 +118,10 @@ void main() {
     await tester.pumpWidget(_wrap(DueBillsWidget(controller: controller)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(Key('due_bill_pay_$billId')));
+    await tester.tap(find.byKey(const Key('due_bill_pay_p1')));
     await tester.pumpAndSettle();
 
     expect(find.text('Could not mark bill as paid.'), findsOneWidget);
-    expect(find.byKey(Key('due_bill_item_$billId')), findsOneWidget);
+    expect(find.byKey(const Key('due_bill_item_p1')), findsOneWidget);
   });
 }
