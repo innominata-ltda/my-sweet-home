@@ -124,9 +124,9 @@ void main() {
       expect(rule.rrule, 'FREQ=DAILY;INTERVAL=4');
       expect(rule.startsOn, '2026-03-01');
 
-      // Materialization generates occurrences on 01/03, 05/03 and 09/03
+      // Initial occurrence (01/03) was materialized on add; materializer adds 05/03 and 09/03
       final countResult = await materializer.materializeUpTo(clock.nowUtc());
-      expect(countResult.valueOrNull, 3);
+      expect(countResult.valueOrNull, 2);
 
       final expenses = await db.select(db.expenses).get();
       expect(expenses.length, 3);

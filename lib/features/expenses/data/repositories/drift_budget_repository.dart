@@ -46,7 +46,7 @@ class DriftBudgetRepository implements BudgetRepository {
 
       final hasOverall = budgets.any((b) => b.category == null);
       if (!hasOverall) {
-        final baseResult = await getBaseRecurringIncome();
+        final baseResult = await getBaseRecurringIncome(upTo: m);
         final baseIncome = baseResult.valueOrNull ?? const Money(0);
         if (baseIncome.cents > 0) {
           budgets.insert(
@@ -66,13 +66,19 @@ class DriftBudgetRepository implements BudgetRepository {
     }
   }
 
-  /// Retorna a receita base recorrente mais recente configurada
-  Future<Result<Money, Failure>> getBaseRecurringIncome() async {
+  /// Returns the most recent recurring base income configured up to [upTo].
+  Future<Result<Money, Failure>> getBaseRecurringIncome({
+    YearMonth? upTo,
+  }) async {
     try {
       final query = db.select(db.budgets)
-        ..where(
-          (t) => t.categoryId.isNull() & t.baseIncomeCents.isBiggerThanValue(0),
-        )
+        ..where((t) {
+          final baseFilter =
+              t.categoryId.isNull() & t.baseIncomeCents.isBiggerThanValue(0);
+          return upTo == null
+              ? baseFilter
+              : baseFilter & t.yearMonth.isSmallerOrEqualValue(upTo.iso);
+        })
         ..orderBy([(t) => OrderingTerm.desc(t.yearMonth)])
         ..limit(1);
 
@@ -108,7 +114,7 @@ class DriftBudgetRepository implements BudgetRepository {
       }
 
       // If month has no income configured yet, inherits recurring base income
-      final baseResult = await getBaseRecurringIncome();
+      final baseResult = await getBaseRecurringIncome(upTo: m);
       final recurringBase = baseResult.valueOrNull ?? const Money(0);
       return Ok(MonthBudgetIncome(baseIncome: recurringBase));
     } catch (e) {

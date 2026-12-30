@@ -6,6 +6,8 @@ import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
+import 'package:my_sweet_home/features/expenses/domain/policies/budget_alert_policy.dart';
+import 'package:my_sweet_home/features/expenses/domain/policies/forecast_policy.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/current_month_provider.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard_provider.dart';
 
@@ -194,22 +196,62 @@ class ExpensesDashboard extends ConsumerWidget {
 
                 const SizedBox(height: 16),
 
-                if (summary.monthsOfHistory < 2) ...[
-                  Text(
-                    loc.expensesForecastNoHistory,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  Text(
-                    loc.expensesForecastExplanation,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ] else ...[
-                  Text(
-                    loc.expensesForecastTitle,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  Text(loc.expensesForecastAmount(actual.formatPtBr())),
-                ],
+                ...() {
+                  final alert = const DefaultBudgetAlertPolicy().evaluate(
+                    summary: summary,
+                    category: null,
+                    alreadyFiredThresholds: const {},
+                  );
+                  if (alert == null) return const <Widget>[];
+                  return <Widget>[
+                    Container(
+                      key: Key('budget_alert_${alert.threshold}'),
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: alert.threshold >= 100
+                            ? Theme.of(context).colorScheme.errorContainer
+                            : Theme.of(context).colorScheme.tertiaryContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${alert.threshold}% do orçamento atingido',
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ];
+                }(),
+
+                ...() {
+                  final forecast = const DefaultForecastPolicy().project(
+                    summary: summary,
+                    pendingRecurring: Money.zero,
+                    historicAverage: const {},
+                  );
+                  return switch (forecast) {
+                    NoBasis() => <Widget>[
+                      Text(
+                        loc.expensesForecastNoHistory,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      Text(
+                        loc.expensesForecastExplanation,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                    Projected(:final total) => <Widget>[
+                      Text(
+                        loc.expensesForecastTitle,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      Text(loc.expensesForecastAmount(total.formatPtBr())),
+                    ],
+                  };
+                }(),
               ],
             ),
           ),
