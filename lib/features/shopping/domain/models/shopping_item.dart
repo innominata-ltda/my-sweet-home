@@ -24,7 +24,9 @@ class ShoppingItem {
     String? rawText,
     String? parsedName,
     Quantity? parsedQuantity,
+    bool clearParsedQuantity = false,
     String? productId,
+    bool clearProductId = false,
     DateTime? boughtAt,
     bool clearBoughtAt = false,
   }) {
@@ -32,8 +34,10 @@ class ShoppingItem {
       id: id ?? this.id,
       rawText: rawText ?? this.rawText,
       parsedName: parsedName ?? this.parsedName,
-      parsedQuantity: parsedQuantity ?? this.parsedQuantity,
-      productId: productId ?? this.productId,
+      parsedQuantity: clearParsedQuantity
+          ? null
+          : (parsedQuantity ?? this.parsedQuantity),
+      productId: clearProductId ? null : (productId ?? this.productId),
       boughtAt: clearBoughtAt ? null : (boughtAt ?? this.boughtAt),
     );
   }

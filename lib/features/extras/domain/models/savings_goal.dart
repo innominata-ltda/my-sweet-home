@@ -14,4 +14,15 @@ class SavingsGoal {
       target: target ?? this.target,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SavingsGoal &&
+          runtimeType == other.runtimeType &&
+          month == other.month &&
+          target == other.target;
+
+  @override
+  int get hashCode => Object.hash(month, target);
 }

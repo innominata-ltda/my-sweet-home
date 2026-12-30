@@ -25,18 +25,22 @@ class Store {
   Store copyWith({
     String? name,
     Cnpj? cnpj,
+    bool clearCnpj = false,
     String? address,
+    bool clearAddress = false,
     double? latitude,
+    bool clearLatitude = false,
     double? longitude,
+    bool clearLongitude = false,
     DateTime? updatedAt,
   }) {
     return Store(
       id: id,
       name: name ?? this.name,
-      cnpj: cnpj ?? this.cnpj,
-      address: address ?? this.address,
-      latitude: latitude ?? this.latitude,
-      longitude: longitude ?? this.longitude,
+      cnpj: clearCnpj ? null : (cnpj ?? this.cnpj),
+      address: clearAddress ? null : (address ?? this.address),
+      latitude: clearLatitude ? null : (latitude ?? this.latitude),
+      longitude: clearLongitude ? null : (longitude ?? this.longitude),
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
