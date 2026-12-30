@@ -26,6 +26,32 @@ class Product {
   final bool isArchived;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Product &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          canonicalName == other.canonicalName &&
+          categoryId == other.categoryId &&
+          defaultUnit == other.defaultUnit &&
+          packageSizeMilli == other.packageSizeMilli &&
+          isArchived == other.isArchived &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    canonicalName,
+    categoryId,
+    defaultUnit,
+    packageSizeMilli,
+    isArchived,
+    createdAt,
+    updatedAt,
+  );
 }
 
 class NewProduct {
@@ -60,6 +86,22 @@ class ProductAlias {
   final String normalizedAlias;
   final AliasSource source;
   final DateTime createdAt;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProductAlias &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          productId == other.productId &&
+          alias == other.alias &&
+          normalizedAlias == other.normalizedAlias &&
+          source == other.source &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, productId, alias, normalizedAlias, source, createdAt);
 }
 
 class AliasConflict {

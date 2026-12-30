@@ -57,18 +57,19 @@ final class PriceAlert {
           productId == other.productId &&
           observedPrice == other.observedPrice &&
           averagePrice == other.averagePrice &&
-          (percentageChange - other.percentageChange).abs() < 0.001 &&
+          percentageChange == other.percentageChange &&
           direction == other.direction &&
           windowDays == other.windowDays &&
-          (thresholdPercent - other.thresholdPercent).abs() < 0.001;
+          thresholdPercent == other.thresholdPercent;
 
   @override
-  int get hashCode =>
-      productId.hashCode ^
-      observedPrice.hashCode ^
-      averagePrice.hashCode ^
-      percentageChange.hashCode ^
-      direction.hashCode ^
-      windowDays.hashCode ^
-      thresholdPercent.hashCode;
+  int get hashCode => Object.hash(
+    productId,
+    observedPrice,
+    averagePrice,
+    percentageChange,
+    direction,
+    windowDays,
+    thresholdPercent,
+  );
 }
