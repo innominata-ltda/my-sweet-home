@@ -232,7 +232,7 @@ void main() {
       },
     );
 
-    test('irrelevant, own or corrupted files in cloud are ignored', () async {
+    test('irrelevant and own files are ignored while corrupted remote batch returns Err', () async {
       final houseA = (await repoA.getHousehold()).valueOrNull!;
       // 1. File from another household or invalid extension
       cloudMailbox.remoteFiles['sync_outra-casa_site1_123.syncbatch'] = 'blob';
@@ -241,14 +241,17 @@ void main() {
       cloudMailbox
               .remoteFiles['sync_${houseA.id}_${houseA.localSiteId}_123.syncbatch'] =
           'ignorado';
+      final okReport = await transportA.syncNow();
+      expect(okReport.isOk, isTrue);
+      expect(okReport.valueOrNull!.appliedChangesCount, 0);
+
       // 3. Other device file with invalid content (non-base64)
       cloudMailbox
               .remoteFiles['sync_${houseA.id}_site-device-outro_123.syncbatch'] =
           'invalid-base64!';
 
-      final report = await transportA.syncNow();
-      expect(report.isOk, isTrue);
-      expect(report.valueOrNull!.appliedChangesCount, 0);
+      final errReport = await transportA.syncNow();
+      expect(errReport.isErr, isTrue);
     });
 
     test('CA-8.2: A modifies data offline and uploads; 1h later B opens and receives all asynchronously', () async {
@@ -481,7 +484,7 @@ void main() {
           );
 
       final res = await wiredA.syncNow();
-      expect(res.isOk, isTrue);
+      expect(res.isErr, isTrue);
       expect(
         diagA.recorded.map((e) => e.origin),
         contains('sync.remote.prune'),

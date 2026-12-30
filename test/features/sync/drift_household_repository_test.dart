@@ -420,7 +420,7 @@ void main() {
       },
     );
 
-    test('when there are other members, verifies sync_peer_vectors covering local versions', () async {
+    test('when there are other members, verifies sync_member_acks covering local versions', () async {
       await repository.createHousehold(
         name: 'Casa Com Pares',
         deviceName: 'Tel 1',
@@ -444,25 +444,26 @@ void main() {
               tableNameCol: 'tasks',
               rowId: 't1',
               columnName: 'title',
-              hlc: '0000000000100:0000:site-1',
+              hlc: '2026-10-15T12:00:00.000Z:00001:${household.localSiteId}',
               siteId: household.localSiteId,
               updatedAt: '2026-10-15T12:00:00.000Z',
             ),
           );
 
-      // Without peer vector covering -> has pending changes
+      // Without active member ack covering -> has pending changes
       final pendingRes1 = await repository.hasPendingLocalChanges();
       expect(pendingRes1.isOk, isTrue);
       expect(pendingRes1.valueOrNull, isTrue);
 
-      // Insert peer vector covering local version
+      // Insert active member ack covering local version
       await db
-          .into(db.syncPeerVectors)
+          .into(db.syncMemberAcks)
           .insert(
-            SyncPeerVectorsCompanion.insert(
+            SyncMemberAcksCompanion.insert(
               householdId: household.id,
-              siteId: household.localSiteId,
-              hlc: '0000000000200:0000:site-1',
+              memberSiteId: 'site-remote-2',
+              originSiteId: household.localSiteId,
+              hlc: '2026-10-15T12:00:00.000Z:00002:${household.localSiteId}',
               updatedAt: '2026-10-15T12:00:00.000Z',
             ),
           );

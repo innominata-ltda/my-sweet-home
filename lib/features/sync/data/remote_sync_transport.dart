@@ -7,11 +7,13 @@ import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/core/storage/cloud_storage_port.dart';
+import 'package:my_sweet_home/core/sync/domain/sync_table_registry.dart';
 import 'package:my_sweet_home/core/sync/domain/version_vector.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/sync/batch_applier.dart';
 import 'package:my_sweet_home/data/sync/change_source.dart';
 import 'package:my_sweet_home/data/sync/sync_batch_factory.dart';
+import 'package:my_sweet_home/data/sync/sync_table_registry_impl.dart';
 import 'package:my_sweet_home/data/sync/tombstones.dart';
 import 'package:my_sweet_home/features/sync/data/applied_bundle_ledger.dart';
 import 'package:my_sweet_home/features/sync/domain/models/household.dart';
@@ -60,7 +62,29 @@ class RemoteSyncTransport implements SyncTransportPort {
     required this.clock,
   });
 
+  final SyncTableRegistry _registry = SyncTableRegistryImpl();
+
   static String _ledgerKey(String fileName) => 'remote:$fileName';
+
+  Future<List<RowTombstone>> _sharedTombstones(
+    Household household, [
+    VersionVector? peerVector,
+  ]) async {
+    final effectiveAreas = SyncTableRegistryImpl.effectiveAreas(
+      household.sharedAreas,
+    );
+    final all = await tombstoneStore.getAllTombstones();
+    return all.where((t) {
+      if (!SyncTableRegistryImpl.isTableInAreas(
+        _registry,
+        t.table,
+        effectiveAreas,
+      )) {
+        return false;
+      }
+      return peerVector == null || !peerVector.covers(t.hlc);
+    }).toList();
+  }
 
   Future<String?> _resolveLocalMemberName(Household household) async {
     final membersRes = await householdRepository.getMembers();
@@ -190,7 +214,7 @@ class RemoteSyncTransport implements SyncTransportPort {
                     household.sharedAreas,
                   )).valueOrNull ??
                   [],
-              purged: await tombstoneStore.getAllTombstones(),
+              purged: await _sharedTombstones(household),
             );
       } else {
         final changesRes = await changeSource.changesNotCoveredBy(
@@ -198,7 +222,7 @@ class RemoteSyncTransport implements SyncTransportPort {
           household.sharedAreas,
         );
         final changes = changesRes.valueOrNull ?? [];
-        final tombstones = await tombstoneStore.getAllTombstones();
+        final tombstones = await _sharedTombstones(household);
 
         final localVector = await changeSource.localVector();
         localBatch = SyncBatch(
@@ -259,6 +283,7 @@ class RemoteSyncTransport implements SyncTransportPort {
     // 5. Download and apply changes from other household devices (CA-8.2)
     onPhaseChanged?.call(HouseholdSyncPhase.receiving);
     final contactedPeers = <String>{};
+    Failure? firstFailure;
     try {
       final listRes = await cloudStoragePort.listBackups(folderId: folderId);
       if (listRes.isErr) {
@@ -304,9 +329,11 @@ class RemoteSyncTransport implements SyncTransportPort {
         for (final item in downloads) {
           final downloadRes = item.result;
           if (downloadRes.isErr) {
+            final failure = downloadRes.failureOrNull!;
+            firstFailure ??= failure;
             await _recordDiagnostic(
               'sync.remote.download',
-              downloadRes.failureOrNull!,
+              failure,
               StackTrace.current,
             );
             continue;
@@ -316,9 +343,11 @@ class RemoteSyncTransport implements SyncTransportPort {
             final encryptedBytes = base64Decode(base64Content);
             final openRes = await codec.open(encryptedBytes, key);
             if (openRes.isErr) {
+              final failure = openRes.failureOrNull!;
+              firstFailure ??= failure;
               await _recordDiagnostic(
                 'sync.remote.open',
-                openRes.failureOrNull!,
+                failure,
                 StackTrace.current,
               );
               continue;
@@ -350,14 +379,20 @@ class RemoteSyncTransport implements SyncTransportPort {
                   clock.nowUtc(),
                 );
               } else {
+                final failure = applyRes.failureOrNull!;
+                firstFailure ??= failure;
                 await _recordDiagnostic(
                   'sync.remote.apply',
-                  applyRes.failureOrNull!,
+                  failure,
                   StackTrace.current,
                 );
               }
             }
           } catch (e, stack) {
+            firstFailure ??= StorageFailure(
+              detail: 'Remote batch processing failed: $e',
+              cause: e,
+            );
             await _recordDiagnostic('sync.remote.apply', e, stack);
           }
         }
@@ -375,6 +410,10 @@ class RemoteSyncTransport implements SyncTransportPort {
           cause: e,
         ),
       );
+    }
+
+    if (firstFailure != null) {
+      return Err(firstFailure);
     }
 
     return Ok(

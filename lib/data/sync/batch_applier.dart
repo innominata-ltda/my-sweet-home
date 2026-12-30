@@ -340,6 +340,17 @@ class DriftBatchApplier implements BatchApplier {
 
           // B2. Aplicar liveRowManifest apagando linhas locais <= horizonte ausentes no manifesto (RN-429, CA-5.7)
           if (batch.liveRowManifest != null) {
+            final householdRows = await db
+                .customSelect(
+                  'SELECT shared_areas FROM sync_household WHERE active = 1 LIMIT 1;',
+                )
+                .get();
+            final Set<SyncArea>? sharedAreas = householdRows.isEmpty
+                ? null
+                : _parseEffectiveSharedAreas(
+                    householdRows.first.data['shared_areas'] as String? ?? '',
+                  );
+
             var effectiveManifestHorizon = horizonVector.merge(
               batch.senderVector,
             );
@@ -352,8 +363,10 @@ class DriftBatchApplier implements BatchApplier {
               effectiveManifestHorizon = effectiveManifestHorizon.update(p.hlc);
             }
 
-            final manifestTables = batch.liveRowManifest!.keys.toList()
-              ..sort(_compareTableReverseOrder);
+            final manifestTables = sharedAreas == null
+                ? const <String>[]
+                : (batch.liveRowManifest!.keys.toList()
+                    ..sort(_compareTableReverseOrder));
 
             for (final table in manifestTables) {
               final spec = registry.findTable(table);
@@ -364,11 +377,14 @@ class DriftBatchApplier implements BatchApplier {
                   .customSelect(
                     table == 'recipe_tags'
                         ? 'SELECT recipe_id, tag FROM recipe_tags;'
-                        : 'SELECT id FROM $table;',
+                        : 'SELECT * FROM $table;',
                   )
                   .get();
 
               for (final row in localRows) {
+                if (!sharedAreas!.contains(spec.areaOf(row.data))) {
+                  continue;
+                }
                 final String localRowId;
                 if (table == 'recipe_tags') {
                   final recipeId = row.data['recipe_id'] as String?;
@@ -710,6 +726,19 @@ class DriftBatchApplier implements BatchApplier {
         StorageFailure(detail: 'Failed to apply sync batch: $e', cause: e),
       );
     }
+  }
+
+  static Set<SyncArea> _parseEffectiveSharedAreas(String raw) {
+    final parsed = <SyncArea>{};
+    for (final part in raw.split(',')) {
+      final trimmed = part.trim();
+      for (final area in SyncArea.values) {
+        if (area.name == trimmed) {
+          parsed.add(area);
+        }
+      }
+    }
+    return SyncTableRegistryImpl.effectiveAreas(parsed);
   }
 
   static Object? _toSqlValue(Object? value) {
