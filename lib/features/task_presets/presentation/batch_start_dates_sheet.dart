@@ -38,7 +38,7 @@ class _BatchStartDatesSheetState extends State<BatchStartDatesSheet> {
   @override
   void initState() {
     super.initState();
-    final today = widget.clock.todayUtc();
+    final today = widget.clock.todayLocal();
     _dates = {for (final p in widget.presets) p.id: today};
   }
 
@@ -50,16 +50,18 @@ class _BatchStartDatesSheetState extends State<BatchStartDatesSheet> {
   }
 
   Future<void> _pickDate(BuildContext context, TaskPreset preset) async {
-    final current = _dates[preset.id] ?? widget.clock.todayUtc();
+    final today = widget.clock.todayLocal();
+    final current = _dates[preset.id] ?? today;
     final picked = await showDatePicker(
       context: context,
       initialDate: current,
+      currentDate: today,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
     if (picked != null) {
       setState(() {
-        _dates[preset.id] = DateTime.utc(picked.year, picked.month, picked.day);
+        _dates[preset.id] = DateTime(picked.year, picked.month, picked.day);
       });
     }
   }
