@@ -379,11 +379,14 @@ class MascotPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final appPalette = AppPalette.fromId(config.palette.name);
     final paletteColor = appPalette.seedColor;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final containerColor = isDark
-        ? paletteColor.withValues(alpha: 0.22)
-        : paletteColor.withValues(alpha: 0.14);
-    final borderColor = paletteColor.withValues(alpha: 0.45);
+    final brightness = Theme.of(context).brightness;
+    final seededScheme = ColorScheme.fromSeed(
+      seedColor: paletteColor,
+      brightness: brightness,
+    );
+    final containerColor = seededScheme.primaryContainer;
+    final foregroundColor = seededScheme.onPrimaryContainer;
+    final borderColor = seededScheme.outlineVariant;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -401,49 +404,57 @@ class MascotPlaceholder extends StatelessWidget {
             config.accessory != MascotAccessory.none &&
             resolvedDimension >= 48.0;
 
-        return Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: containerColor,
-            borderRadius: BorderRadius.circular(Radius.card),
-            border: Border.all(color: borderColor, width: isTiny ? 1.0 : 1.5),
-            boxShadow: isTiny ? null : AppShadows.softGlow(paletteColor),
-          ),
-          child: Center(
-            child: FittedBox(
-              fit: fit,
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.xs),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(AppIcons.catPets, size: iconSize, color: paletteColor),
-                    if (showAccessory) ...[
-                      const SizedBox(height: Spacing.xs),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.xs,
-                          vertical: 2.0,
-                        ),
-                        decoration: BoxDecoration(
-                          color: paletteColor.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(Radius.chip),
-                        ),
-                        child: Text(
-                          config.accessory.label,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: paletteColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+        return Semantics(
+          label: '${config.name} (${config.animal.name}, ${expression.name})',
+          image: true,
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              color: containerColor,
+              borderRadius: BorderRadius.circular(Radius.card),
+              border: Border.all(color: borderColor, width: isTiny ? 1.0 : 1.5),
+              boxShadow: isTiny ? null : AppShadows.softGlow(paletteColor),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: fit,
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.xs),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        AppIcons.catPets,
+                        size: iconSize,
+                        color: foregroundColor,
                       ),
+                      if (showAccessory) ...[
+                        const SizedBox(height: Spacing.xs),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Spacing.xs,
+                            vertical: 2.0,
+                          ),
+                          decoration: BoxDecoration(
+                            color: seededScheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(Radius.chip),
+                          ),
+                          child: Text(
+                            config.accessory.label,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: seededScheme.onSecondaryContainer,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
