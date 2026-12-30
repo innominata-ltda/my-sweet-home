@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.9.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.8.0...v0.9.0) - 2026-12-30
+
+### Added
+- **db:** add bills.recurrence_rule column in schema v9 [#324] (9f6e308)
+
+### Fixed
+- **app:** complete onboarding on Customize Momo and reset presets [#333] (c0513d6)
+- **core:** implement consistent value equality and hashCode [#332] (670ffca)
+- **extras:** avoid duplicate semantics on mascot placeholder [#330] (4433096)
+- **tasks:** wire preset reminder hook at app root [#331] (985083d)
+- **prices:** fix PricePoint import in sync rebuilder [#329] (a3ffe82)
+- **shopping:** wire Market Mode maps and inline quick-add [#328] (b22c33d)
+- **ocr:** use AppIcons.camera in LiveCameraPreview [#327] (0c4aa47)
+- **recipes:** wire photo store and live stock matching [#326] (5fa2b6a)
+- **sync:** null-check l10n in bundle share text [#325] (30694db)
+- **core:** preserve RecurrenceRule toString and update v9 test [#324] (d78582a)
+- **expenses:** wire forecast and budget alert policies in dashboard [#323] (068f7d7)
+- **repo:** run build_runner via flutter pub in make gen [#380] (4a1420c)
+- **extras:** convert compatible units and fail on incompatible merge [#322] (6c0a1c0)
+- **app:** inject clockProvider and extend Clock in test fakes [#321] (04be6ac)
+
+### Changed
+- **tasks:** remove dead task_presets re-export shims [#331] (dbae0a8)
+
 ## [0.8.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.7.1...v0.8.0) - 2026-12-30
 
 ### Added
