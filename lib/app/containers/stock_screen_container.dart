@@ -6,6 +6,7 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
+import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 
