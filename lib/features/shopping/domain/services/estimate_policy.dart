@@ -57,7 +57,11 @@ final class DefaultEstimatePolicy implements EstimatePolicy {
         continue;
       }
 
-      total = total + known.price;
+      final qty = item.parsedQuantity;
+      final scaledCents = (qty != null && qty.valueMilli > 0)
+          ? (known.price.cents * qty.valueMilli + 500) ~/ 1000
+          : known.price.cents;
+      total = total + Money(scaledCents);
 
       if (oldest == null || known.recordedAt.isBefore(oldest)) {
         oldest = known.recordedAt;
