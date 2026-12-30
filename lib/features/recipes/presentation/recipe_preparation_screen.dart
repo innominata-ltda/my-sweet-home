@@ -38,6 +38,7 @@ class _RecipePreparationScreenState
     try {
       _keepScreenOn = ref.read(keepScreenOnProvider);
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _keepScreenOn?.enable();
       });
     } catch (_) {}

@@ -362,6 +362,7 @@ class ProductDetailPage extends ConsumerWidget {
           .mergeProduct(loserId: currentProduct.id, winnerId: targetProduct.id);
 
       if (receipt != null && context.mounted) {
+        final aliasNotifier = ref.read(productAliasControllerProvider.notifier);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -371,9 +372,11 @@ class ProductDetailPage extends ConsumerWidget {
             action: SnackBarAction(
               label: l10n.shoppingListUndo,
               onPressed: () {
-                ref
-                    .read(productAliasControllerProvider.notifier)
-                    .undoMerge(receipt.id, currentProduct.id, targetProduct.id);
+                aliasNotifier.undoMerge(
+                  receipt.id,
+                  currentProduct.id,
+                  targetProduct.id,
+                );
               },
             ),
           ),
