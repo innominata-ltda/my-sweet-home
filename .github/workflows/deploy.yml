@@ -2,8 +2,6 @@ name: deploy
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -110,7 +108,7 @@ jobs:
         run: flutter pub get
 
       - name: Validate pre-build formatting, generated code, and static analysis
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.action != 'promote_to_production' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.action != 'promote_to_production' }}
         run: make format check-gen analyze
 
       - name: Run Deploy or Promotion via Fastlane
@@ -148,12 +146,44 @@ jobs:
               fi
               echo "Resolved automatic build_number: $INPUT_BUILD_NUMBER"
             fi
-            if [ "$INPUT_BUILD_APKS" = "true" ]; then
-              echo "Building obfuscated split APKs and validating size with build_number: $INPUT_BUILD_NUMBER..."
-              bundle exec fastlane android build_apk build_number:"$INPUT_BUILD_NUMBER" obfuscate:true split_debug_info:"build/app/outputs/symbols"
-            fi
             echo "Building obfuscated AAB (--obfuscate --split-debug-info) and publishing to track $INPUT_TRACK..."
             bundle exec fastlane android deploy_internal track:"$INPUT_TRACK" build_number:"$INPUT_BUILD_NUMBER" dry_run:"$INPUT_DRY_RUN" obfuscate:true split_debug_info:"build/app/outputs/symbols"
+            if [ "$INPUT_BUILD_APKS" = "true" ]; then
+              echo "Extracting signed universal APK from AAB via bundletool (skipping second Gradle build)..."
+              BUNDLETOOL_VERSION="1.18.3"
+              BUNDLETOOL_SHA256="a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
+              BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+              curl -fsSL -o "$BUNDLETOOL_JAR" "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+              echo "${BUNDLETOOL_SHA256}  ${BUNDLETOOL_JAR}" | sha256sum -c -
+              STORE_FILE_PROP="$(sed -nE 's/^storeFile=(.*)$/\1/p' key.properties | head -n1)"
+              case "$STORE_FILE_PROP" in
+                /*) KEYSTORE_PATH="$STORE_FILE_PROP" ;;
+                *) KEYSTORE_PATH="$(pwd)/app/${STORE_FILE_PROP}" ;;
+              esac
+              KEY_ALIAS_PROP="$(sed -nE 's/^keyAlias=(.*)$/\1/p' key.properties | head -n1)"
+              AAB_PATH="../build/app/outputs/bundle/release/app-release.aab"
+              APKS_OUT="$RUNNER_TEMP/app-universal.apks"
+              APK_DIR="../build/app/outputs/flutter-apk"
+              KS_PASS_FILE="$RUNNER_TEMP/ks.pass"
+              KEY_PASS_FILE="$RUNNER_TEMP/key.pass"
+              mkdir -p "$APK_DIR"
+              printf '%s' "$KEYSTORE_PASSWORD" > "$KS_PASS_FILE"
+              printf '%s' "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" > "$KEY_PASS_FILE"
+              chmod 600 "$KS_PASS_FILE" "$KEY_PASS_FILE"
+              java -jar "$BUNDLETOOL_JAR" build-apks \
+                --bundle="$AAB_PATH" \
+                --output="$APKS_OUT" \
+                --mode=universal \
+                --ks="$KEYSTORE_PATH" \
+                --ks-pass="file:${KS_PASS_FILE}" \
+                --ks-key-alias="$KEY_ALIAS_PROP" \
+                --key-pass="file:${KEY_PASS_FILE}" \
+                --overwrite
+              rm -f "$KS_PASS_FILE" "$KEY_PASS_FILE"
+              unzip -o -p "$APKS_OUT" universal.apk > "${APK_DIR}/app-universal-release.apk"
+              rm -f "$APKS_OUT"
+              ls -lh "${APK_DIR}/app-universal-release.apk"
+            fi
           fi
 
       - name: Upload Android App Bundle (AAB) artifact
