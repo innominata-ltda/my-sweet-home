@@ -23,9 +23,8 @@ import 'package:my_sweet_home/features/shopping/domain/usecases/toggle_shopping_
 
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
 
-final shoppingItemParserProvider = Provider<ShoppingItemParser>((ref) {
-  return const DefaultShoppingItemParser();
-});
+export 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart'
+    show shoppingItemParserProvider;
 
 final estimatePolicyProvider = Provider<EstimatePolicy>((ref) {
   return const DefaultEstimatePolicy();
