@@ -25,6 +25,7 @@ class OnboardingPage extends ConsumerStatefulWidget {
     this.onComplete,
     this.onCustomize,
     this.onCompleteWithChecklist,
+    this.onTasksCreated,
     this.initialStep = 0,
     this.disableAnimations,
     this.catalogPort,
@@ -38,6 +39,9 @@ class OnboardingPage extends ConsumerStatefulWidget {
 
   /// Callback opcional executado ao finalizar indicando se o checklist da 1a casa deve ser ativado.
   final Future<void> Function(bool activateChecklist)? onCompleteWithChecklist;
+
+  /// Optional callback invoked after routine preset tasks are created.
+  final VoidCallback? onTasksCreated;
 
   /// Optional callback invoked when user accepts mascot customization in final step (RN-277, CA-009.3).
   /// Se omitido, navega para `/mascot/customize`.
@@ -78,17 +82,25 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     super.dispose();
   }
 
-  Future<void> _finish() async {
+  Future<void> _markCompleteAndActivateChecklist() async {
     try {
-      final settingsRepo = ref.read(settingsRepositoryProvider);
-      await settingsRepo.setOnboardingCompleted(true);
-    } catch (_) {}
+      await ref.read(onboardingCompletedProvider.notifier).setCompleted(true);
+    } catch (_) {
+      try {
+        final settingsRepo = ref.read(settingsRepositoryProvider);
+        await settingsRepo.setOnboardingCompleted(true);
+      } catch (_) {}
+    }
 
     if (widget.onCompleteWithChecklist != null) {
       try {
         await widget.onCompleteWithChecklist!(_activateFirstHomeChecklist);
       } catch (_) {}
     }
+  }
+
+  Future<void> _finish() async {
+    await _markCompleteAndActivateChecklist();
 
     if (widget.onComplete != null) {
       widget.onComplete!();
@@ -104,7 +116,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     }
   }
 
-  void _goToCustomize() {
+  Future<void> _goToCustomize() async {
+    await _markCompleteAndActivateChecklist();
+    if (!mounted) return;
     if (widget.onCustomize != null) {
       widget.onCustomize!();
       return;
@@ -115,7 +129,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       try {
         context.go('/mascot/customize');
       } catch (_) {
-        if (Navigator.canPop(context)) {
+        if (mounted && Navigator.canPop(context)) {
           Navigator.pop(context);
         }
       }
@@ -156,6 +170,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
       if (port != null) {
         await port.createBatch(drafts);
+        _selectedRoutinePresets = [];
+        widget.onTasksCreated?.call();
       }
     }
 
