@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
-import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
 import 'package:my_sweet_home/features/task_presets/domain/ports/task_from_preset_port.dart';
@@ -66,20 +64,12 @@ class _OnboardingRoutineStepState extends ConsumerState<OnboardingRoutineStep> {
       if (widget.catalogPort != null) {
         _catalogPort = widget.catalogPort!;
       } else {
-        try {
-          _catalogPort = ref.read(taskPresetCatalogProvider);
-        } catch (_) {
-          _catalogPort = const _NoopTaskPresetCatalog();
-        }
+        _catalogPort = ref.read(taskPresetCatalogProvider);
       }
       if (widget.taskFromPresetPort != null) {
         _taskFromPresetPort = widget.taskFromPresetPort!;
       } else {
-        try {
-          _taskFromPresetPort = ref.read(taskFromPresetPortProvider);
-        } catch (_) {
-          _taskFromPresetPort = const _NoopTaskFromPreset();
-        }
+        _taskFromPresetPort = ref.read(taskFromPresetPortProvider);
       }
       _loadData();
     }
@@ -282,33 +272,4 @@ class _OnboardingRoutineStepState extends ConsumerState<OnboardingRoutineStep> {
       ],
     );
   }
-}
-
-class _NoopTaskFromPreset implements TaskFromPresetPort {
-  const _NoopTaskFromPreset();
-
-  @override
-  Future<Result<CreatedTask, Failure>> create(TaskDraft draft) async =>
-      const Err(StorageFailure(detail: 'No database available'));
-
-  @override
-  Future<Result<List<CreatedTask>, Failure>> createBatch(
-    List<TaskDraft> drafts,
-  ) async => const Ok([]);
-
-  @override
-  Future<Result<void, Failure>> undoBatch(List<TrashTicket> tickets) async =>
-      const Ok(null);
-
-  @override
-  Future<Result<Set<String>, Failure>> activeOriginPresetIds() async =>
-      const Ok({});
-}
-
-class _NoopTaskPresetCatalog implements TaskPresetCatalogPort {
-  const _NoopTaskPresetCatalog();
-
-  @override
-  Future<Result<TaskPresetCatalog, Failure>> load() async =>
-      const Ok(TaskPresetCatalog(version: 1, presets: []));
 }
