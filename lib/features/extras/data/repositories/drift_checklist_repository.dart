@@ -47,16 +47,23 @@ class DriftChecklistRepository implements ChecklistRepository {
     ],
   };
 
+  static const String _seededSentinelKey = 'checklist_defaults_seeded';
+
   @override
   Future<Result<void, Failure>> seedDefaultsIfEmpty() async {
     try {
-      final countExp = db.checklistItems.id.count();
-      final query = db.selectOnly(db.checklistItems)..addColumns([countExp]);
-      final count = await query.map((row) => row.read(countExp)).getSingle();
+      await db.transaction(() async {
+        final sentinel = await (db.select(
+          db.settings,
+        )..where((t) => t.key.equals(_seededSentinelKey))).getSingleOrNull();
+        if (sentinel != null) return;
 
-      if (count == 0) {
+        final countExp = db.checklistItems.id.count();
+        final query = db.selectOnly(db.checklistItems)..addColumns([countExp]);
+        final count = await query.map((row) => row.read(countExp)).getSingle();
         final nowIso = clock.nowUtc().toIso8601String();
-        await db.transaction(() async {
+
+        if (count == 0) {
           int pos = 0;
           for (final entry in defaultPreset.entries) {
             final category = entry.key;
@@ -77,8 +84,18 @@ class DriftChecklistRepository implements ChecklistRepository {
                   );
             }
           }
-        });
-      }
+        }
+
+        await db
+            .into(db.settings)
+            .insertOnConflictUpdate(
+              db_pkg.SettingsCompanion(
+                key: const Value(_seededSentinelKey),
+                value: const Value('1'),
+                updatedAt: Value(nowIso),
+              ),
+            );
+      });
       return const Ok(null);
     } catch (e) {
       return Err(
@@ -142,35 +159,39 @@ class DriftChecklistRepository implements ChecklistRepository {
     try {
       await seedDefaultsIfEmpty();
 
-      final id = idGenerator.newId();
-      final nowIso = clock.nowUtc().toIso8601String();
+      return await db.transaction(() async {
+        final id = idGenerator.newId();
+        final nowIso = clock.nowUtc().toIso8601String();
 
-      final maxPosExp = db.checklistItems.position.max();
-      final posQuery = db.selectOnly(db.checklistItems)
-        ..addColumns([maxPosExp]);
-      final maxPos =
-          await posQuery.map((row) => row.read(maxPosExp)).getSingleOrNull() ??
-          0;
+        final maxPosExp = db.checklistItems.position.max();
+        final posQuery = db.selectOnly(db.checklistItems)
+          ..addColumns([maxPosExp]);
+        final maxPos =
+            await posQuery
+                .map((row) => row.read(maxPosExp))
+                .getSingleOrNull() ??
+            0;
 
-      await db
-          .into(db.checklistItems)
-          .insert(
-            db_pkg.ChecklistItemsCompanion.insert(
-              id: id,
-              roomCategory: roomCategory,
-              title: title,
-              isMarked: const Value(false),
-              position: Value(maxPos + 1),
-              createdAt: Value(nowIso),
-              updatedAt: Value(nowIso),
-            ),
-          );
+        await db
+            .into(db.checklistItems)
+            .insert(
+              db_pkg.ChecklistItemsCompanion.insert(
+                id: id,
+                roomCategory: roomCategory,
+                title: title,
+                isMarked: const Value(false),
+                position: Value(maxPos + 1),
+                createdAt: Value(nowIso),
+                updatedAt: Value(nowIso),
+              ),
+            );
 
-      final row = await (db.select(
-        db.checklistItems,
-      )..where((tbl) => tbl.id.equals(id))).getSingle();
+        final row = await (db.select(
+          db.checklistItems,
+        )..where((tbl) => tbl.id.equals(id))).getSingle();
 
-      return Ok(_mapToDomain(row));
+        return Ok(_mapToDomain(row));
+      });
     } catch (e) {
       return Err(
         StorageFailure(detail: 'Erro ao adicionar item ao checklist', cause: e),
@@ -183,31 +204,33 @@ class DriftChecklistRepository implements ChecklistRepository {
     try {
       await seedDefaultsIfEmpty();
 
-      final existing = await (db.select(
-        db.checklistItems,
-      )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
+      return await db.transaction(() async {
+        final existing = await (db.select(
+          db.checklistItems,
+        )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
 
-      if (existing == null) {
-        return Err(NotFoundFailure(what: 'ChecklistItem $id não encontrado'));
-      }
+        if (existing == null) {
+          return Err(NotFoundFailure(what: 'ChecklistItem $id não encontrado'));
+        }
 
-      final newMarked = !existing.isMarked;
-      final nowIso = clock.nowUtc().toIso8601String();
+        final newMarked = !existing.isMarked;
+        final nowIso = clock.nowUtc().toIso8601String();
 
-      await (db.update(
-        db.checklistItems,
-      )..where((tbl) => tbl.id.equals(id))).write(
-        db_pkg.ChecklistItemsCompanion(
-          isMarked: Value(newMarked),
-          updatedAt: Value(nowIso),
-        ),
-      );
+        await (db.update(
+          db.checklistItems,
+        )..where((tbl) => tbl.id.equals(id))).write(
+          db_pkg.ChecklistItemsCompanion(
+            isMarked: Value(newMarked),
+            updatedAt: Value(nowIso),
+          ),
+        );
 
-      final updated = await (db.select(
-        db.checklistItems,
-      )..where((tbl) => tbl.id.equals(id))).getSingle();
+        final updated = await (db.select(
+          db.checklistItems,
+        )..where((tbl) => tbl.id.equals(id))).getSingle();
 
-      return Ok(_mapToDomain(updated));
+        return Ok(_mapToDomain(updated));
+      });
     } catch (e) {
       return Err(
         StorageFailure(detail: 'Erro ao alternar estado do item', cause: e),
