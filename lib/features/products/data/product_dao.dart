@@ -13,6 +13,11 @@ import 'package:my_sweet_home/features/products/domain/matcher.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/domain/product_repository.dart';
 
+import 'package:my_sweet_home/features/products/data/product_merge_ops.dart';
+import 'package:my_sweet_home/features/products/data/product_query_ops.dart';
+import 'package:my_sweet_home/features/products/data/product_separate_alias_ops.dart';
+import 'package:my_sweet_home/features/products/data/product_undo_merge_ops.dart';
+
 class ProductDao implements ProductRepository {
   const ProductDao(this._db, this._idGen, this._clock);
 
@@ -274,6 +279,15 @@ class ProductDao implements ProductRepository {
   }
 
   @override
+  @override
+  Future<Result<Product, Failure>> separateAlias(String aliasId) =>
+      separateProductAlias(_db, _idGen, _clock, _getProduct, aliasId);
+
+  @override
+  Future<Result<void, Failure>> removeAlias(String aliasId) =>
+      removeProductAlias(_db, _clock, aliasId);
+
+  @override
   Future<Result<AliasConflict?, Failure>> checkAliasConflict(
     String alias,
   ) async {
@@ -366,6 +380,30 @@ class ProductDao implements ProductRepository {
   }
 
   @override
+  @override
+  Future<Result<List<Product>, Failure>> search(
+    String query, {
+    int limit = 50,
+  }) => searchProducts(_db, _clock, query, limit: limit);
+
+  @override
+  Future<Result<MergeReceipt, Failure>> merge({
+    required ProductId from,
+    required ProductId into,
+  }) => mergeProducts(_db, _idGen, _clock, from: from, into: into);
+
+  @override
+  Future<Result<void, Failure>> undoMerge(MergeReceiptId id) =>
+      undoProductMerge(_db, _clock, id);
+
+  @override
+  Future<Result<ProductIndex, Failure>> buildIndex() =>
+      buildProductIndex(_db, _clock);
+
+  @override
+  Future<Result<bool, Failure>> hasHistory(ProductId id) =>
+      productHasHistory(_db, id);
+
   Future<Result<void, Failure>> archive(ProductId id) async {
     try {
       final now = _clock.nowUtc().toIso8601String();
