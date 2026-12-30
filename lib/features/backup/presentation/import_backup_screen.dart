@@ -10,6 +10,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/concurrency/background_runner_port.dart';
 import 'package:my_sweet_home/core/concurrency/isolate_background_runner_adapter.dart';
 import 'package:my_sweet_home/core/config/security_limits.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/backup/data/backup_service_provider.dart';
@@ -500,7 +501,8 @@ class _ImportBackupScreenState extends ConsumerState<ImportBackupScreen> {
     if (!mounted) return;
     final message = switch (res) {
       Ok() => 'Backup restaurado com sucesso!',
-      Err(:final failure) => 'Falha ao restaurar backup: $failure',
+      Err(:final failure) =>
+        'Falha ao restaurar backup: ${userMessageFor(failure)}',
     };
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));

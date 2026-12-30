@@ -227,7 +227,9 @@ class _StoreSelector extends ConsumerWidget {
         );
       },
       loading: () => const CircularProgressIndicator(),
-      error: (err, st) => Text(l10n.purchaseLoadStoresError(err.toString())),
+      error: (_, _) => Text(
+        l10n.purchaseLoadStoresError('Não foi possível carregar as lojas.'),
+      ),
     );
   }
 }

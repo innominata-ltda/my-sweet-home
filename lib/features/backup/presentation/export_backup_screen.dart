@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/backup/data/backup_service_provider.dart';
@@ -87,7 +88,9 @@ class ExportBackupScreen extends ConsumerWidget {
                                 messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      l10n.backupExportError('$failure'),
+                                      l10n.backupExportError(
+                                        userMessageFor(failure),
+                                      ),
                                     ),
                                   ),
                                 );

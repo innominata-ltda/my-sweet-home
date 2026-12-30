@@ -253,7 +253,11 @@ class AttributionsPage extends StatelessWidget {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(Spacing.md),
-                child: Text(l10n.aboutAttributionsError('${snapshot.error}')),
+                child: Text(
+                  l10n.aboutAttributionsError(
+                    'Não foi possível carregar as atribuições.',
+                  ),
+                ),
               ),
             );
           }

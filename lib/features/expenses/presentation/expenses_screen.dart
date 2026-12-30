@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
@@ -59,7 +60,9 @@ class ExpensesScreen extends ConsumerWidget {
         if (context.mounted) {
           final loc = AppLocalizations.of(context);
           messenger.showSnackBar(
-            SnackBar(content: Text(loc.expensesExportError('$failure'))),
+            SnackBar(
+              content: Text(loc.expensesExportError(userMessageFor(failure))),
+            ),
           );
         }
       case Ok(:final value):

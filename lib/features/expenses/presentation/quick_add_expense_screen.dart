@@ -158,7 +158,11 @@ class _QuickAddExpenseScreenState extends State<QuickAddExpenseScreen> {
         if (mounted) {
           final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.expenseQuickAddError(err.toString()))),
+            SnackBar(
+              content: Text(
+                l10n.expenseQuickAddError('Não foi possível salvar a despesa.'),
+              ),
+            ),
           );
         }
       },
@@ -200,7 +204,11 @@ class _QuickAddExpenseScreenState extends State<QuickAddExpenseScreen> {
             final l10n = AppLocalizations.of(context);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(l10n.expenseQuickAddError(err.toString())),
+                content: Text(
+                  l10n.expenseQuickAddError(
+                    'Não foi possível salvar a despesa.',
+                  ),
+                ),
               ),
             );
           }

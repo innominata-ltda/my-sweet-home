@@ -103,7 +103,8 @@ class _EncryptedBackupExportDialogState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _errorMessage =
+              'Não foi possível concluir o backup. Tente novamente.';
           _isLoading = false;
           _stage = null;
         });
@@ -328,7 +329,7 @@ class _EncryptedBackupImportDialogState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Senha incorreta ou falha ao descriptografar: $e';
+          _errorMessage = 'Senha incorreta ou falha ao descriptografar.';
           _isLoading = false;
         });
       }
