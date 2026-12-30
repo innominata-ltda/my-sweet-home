@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
+import 'package:my_sweet_home/app/di/cross_feature_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
