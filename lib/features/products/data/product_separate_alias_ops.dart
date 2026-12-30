@@ -1,13 +1,9 @@
-import 'dart:convert';
-
 import 'package:drift/drift.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
-import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/text/normalizer.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/data/database/database.dart' hide Product;
-import 'package:my_sweet_home/features/products/domain/matcher.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 
 Future<Result<Product, Failure>> separateProductAlias(
