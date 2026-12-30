@@ -369,7 +369,8 @@ class TaskDao implements TaskRepository {
             ),
           ])..where(
             db.tasks.deletedAt.isNull() &
-                db.tasks.dueAt.isBetweenValues(startIso, endIso),
+                db.tasks.dueAt.isBiggerOrEqualValue(startIso) &
+                db.tasks.dueAt.isSmallerThanValue(endIso),
           );
 
       final rows = await query.get();
