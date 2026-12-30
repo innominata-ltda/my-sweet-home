@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 
 class LiveCameraPreview extends StatefulWidget {
   const LiveCameraPreview({super.key});
@@ -143,11 +144,7 @@ class LiveCameraPreviewState extends State<LiveCameraPreview>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.camera_alt_outlined,
-                  color: Colors.white70,
-                  size: 48,
-                ),
+                const Icon(AppIcons.camera, color: Colors.white70, size: 48),
                 const SizedBox(height: 12),
                 Text(
                   error,
