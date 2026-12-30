@@ -11,7 +11,7 @@ Build and release automation for **My Sweet Home** on Android is orchestrated vi
 integrated with **GitHub Actions**. The pipeline ensures:
 - The quality gate (`make check`: static analysis, unit/widget tests, architecture tests, and coverage) runs and passes before any release build.
 - The release keystore signs the artifact securely without leaking credentials into source control.
-- Split APKs satisfy the 60 MB size limit (`RNF-004`).
+- Split APKs satisfy the 85 MB size limit (`RNF-004`).
 - Google Play Console publication follows distribution tracks:
   - **Internal Testing (`internal`)**: Closed testing track for team verification.
   - **Production (`production`)**: Public track with phased rollout support (e.g., 10% to 100%).
@@ -117,7 +117,7 @@ All lanes are executed from the `android/` directory using `bundle exec fastlane
 | `arch` | Runs architecture rules tests | `bundle exec fastlane arch` |
 | `verify` | Runs full pre-build gate (`make check`) | `bundle exec fastlane verify` |
 | `build_bundle` | Builds signed Release Android App Bundle (`.aab`) | `bundle exec fastlane build_bundle` |
-| `build_apk` | Builds Release split APKs and validates size <= 60 MB (`RNF-004`) | `bundle exec fastlane build_apk` |
+| `build_apk` | Builds Release split APKs and validates size <= 85 MB (`RNF-004`) | `bundle exec fastlane build_apk` |
 | `validate_apk_size` | Validates size of already-compiled APKs | `bundle exec fastlane validate_apk_size` |
 | `deploy_internal` | Builds (if needed) and uploads AAB to Internal Testing track | `bundle exec fastlane deploy_internal` |
 | `promote_to_production` | Promotes version from internal track to Production with rollout | `bundle exec fastlane promote_to_production rollout:0.2` |
@@ -174,7 +174,7 @@ flowchart TD
 |---|---|---|
 | `Release keystore not configured` | Missing `key.properties` or CI secrets | Create `android/key.properties` locally or set `ANDROID_KEYSTORE_BASE64` and passwords in repository secrets. |
 | `Google Play Console credentials not configured` | Missing `PLAY_STORE_JSON_KEY` | Configure Service Account and add JSON key to GitHub secrets or local file. |
-| `APKs exceeded 60 MB limit` | Violation of `RNF-004` | Analyze dependencies, ensure split-per-abi build is enabled, and optimize design system assets. |
+| `APKs exceeded 85 MB limit` | Violation of `RNF-004` | Analyze dependencies, ensure split-per-abi build is enabled, and optimize design system assets. |
 | `Could not retrieve response as fastlane runs in non-interactive mode` | Fastlane invoked from project root | Run from the `android` directory (`cd android && bundle exec fastlane <lane>`). |
 | ADB / Gradle port conflict | Stuck daemon on host | Terminate instances with `adb kill-server` and run `cd android && ./gradlew --stop`. |
 | Release crash (R8/ML Kit) | R8 removed `ComponentLoader` | Keep rules in `android/app/proguard-rules.pro`. |
