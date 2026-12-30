@@ -52,8 +52,9 @@ final class ImportBackupError extends ImportBackupState {
 /// Controller responsible for backup preview and import state (RN-232).
 class ImportBackupController extends ValueNotifier<ImportBackupState> {
   final BackupService backupService;
+  final Future<void> Function()? onImportCompleted;
 
-  ImportBackupController({required this.backupService})
+  ImportBackupController({required this.backupService, this.onImportCompleted})
     : super(ImportBackupInitial());
 
   /// Generates preview from JSON backup content.
@@ -96,6 +97,7 @@ class ImportBackupController extends ValueNotifier<ImportBackupState> {
     result.fold(
       (_) {
         value = ImportBackupSuccess(importedMode: mode);
+        onImportCompleted?.call();
       },
       (failure) {
         value = ImportBackupError(_failureToMessage(failure));

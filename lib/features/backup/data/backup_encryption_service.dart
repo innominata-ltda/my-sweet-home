@@ -11,7 +11,6 @@ import 'package:my_sweet_home/features/backup/domain/kdf_params_policy.dart';
 class BackupEncryptionService {
   final Argon2id _argon2id;
   final AesGcm _aesGcm;
-  final SecurityLimits _limits;
   final KdfParamsPolicy _kdfParamsPolicy;
 
   static const String formatIdentifier = 'my_sweet_home_encrypted_backup';
@@ -22,8 +21,7 @@ class BackupEncryptionService {
     AesGcm? aesGcm,
     SecurityLimits? limits,
     KdfParamsPolicy? kdfParamsPolicy,
-  }) : _limits = limits ?? const SecurityLimits(),
-       _kdfParamsPolicy =
+  }) : _kdfParamsPolicy =
            kdfParamsPolicy ?? KdfParamsPolicy(limits ?? const SecurityLimits()),
        _argon2id =
            argon2id ??
@@ -77,10 +75,10 @@ class BackupEncryptionService {
         'algorithm': 'AES-256-GCM',
         'kdf': 'Argon2id',
         'kdf_params': {
-          'memory': _limits.kdfMemoryKibMin,
-          'iterations': 3,
-          'parallelism': _limits.kdfParallelismMin,
-          'hash_length': _limits.kdfHashLength,
+          'memory': _argon2id.memory,
+          'iterations': _argon2id.iterations,
+          'parallelism': _argon2id.parallelism,
+          'hash_length': _argon2id.hashLength,
         },
         'salt': base64Encode(salt),
         'nonce': base64Encode(secretBox.nonce),

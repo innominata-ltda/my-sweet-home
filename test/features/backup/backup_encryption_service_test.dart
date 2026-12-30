@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/backup/data/backup_encryption_service.dart';
@@ -229,6 +231,40 @@ void main() {
         expect(res1.isOk, isTrue);
         expect(res2.isOk, isTrue);
         expect(res1.valueOrNull, equals(res2.valueOrNull));
+      },
+    );
+
+    test(
+      'Serializes active Argon2id parameters into kdf_params envelope',
+      () async {
+        final customService = BackupEncryptionService(
+          argon2id: Argon2id(
+            parallelism: 2,
+            memory: 20480,
+            iterations: 4,
+            hashLength: 32,
+          ),
+        );
+
+        final encRes = await customService.encrypt(
+          plainText: '{"schema_version": 1, "tables": {}}',
+          password: 'custom_kdf_password',
+        );
+        expect(encRes.isOk, isTrue);
+
+        final envelope =
+            jsonDecode(encRes.valueOrNull!) as Map<String, dynamic>;
+        final kdfParams = envelope['kdf_params'] as Map<String, dynamic>;
+        expect(kdfParams['memory'], equals(20480));
+        expect(kdfParams['iterations'], equals(4));
+        expect(kdfParams['parallelism'], equals(2));
+        expect(kdfParams['hash_length'], equals(32));
+
+        final decRes = await customService.decrypt(
+          encryptedContent: encRes.valueOrNull!,
+          password: 'custom_kdf_password',
+        );
+        expect(decRes.isOk, isTrue);
       },
     );
   });
