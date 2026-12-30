@@ -100,7 +100,7 @@ class FakeTaskRepository implements TaskRepository {
   }
 }
 
-class FakeClock implements Clock {
+class FakeClock extends Clock {
   final DateTime _now;
   FakeClock(this._now);
 
@@ -191,7 +191,7 @@ void main() {
 
       expect(find.textContaining('Contas a vencer hoje (1):'), findsOneWidget);
       expect(find.textContaining('Internet Fibra'), findsOneWidget);
-      expect(find.textContaining('R\$ 120.00'), findsOneWidget);
+      expect(find.textContaining('R\$ 120,00'), findsOneWidget);
       expect(find.textContaining('(Pendente)'), findsOneWidget);
 
       // 2. Edit fixed bill (title and amount changed)
@@ -207,7 +207,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.textContaining('Internet Ultra Fibra'), findsOneWidget);
-      expect(find.textContaining('R\$ 150.00'), findsOneWidget);
+      expect(find.textContaining('R\$ 150,00'), findsOneWidget);
       expect(find.textContaining('(Pendente)'), findsOneWidget);
 
       // 3. Pagar a conta (status e paidOn atualizados no pagamento)
@@ -291,7 +291,7 @@ void main() {
       // Daily view of day 20 now reflects registered bill
       expect(find.textContaining('Contas a vencer hoje (1):'), findsOneWidget);
       expect(find.textContaining('Energia Elétrica'), findsOneWidget);
-      expect(find.textContaining('R\$ 250.00'), findsOneWidget);
+      expect(find.textContaining('R\$ 250,00'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(milliseconds: 100));

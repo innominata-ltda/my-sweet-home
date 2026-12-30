@@ -30,9 +30,11 @@ List<ShoppingCategoryGroup> groupShoppingItemsByCategory({
     final rawCat = item.productId != null
         ? productCategoryById[item.productId!]
         : null;
-    final catId = (rawCat == null || rawCat.trim().isEmpty)
-        ? otherCategoryId
-        : rawCat;
+    final hasKnownLabel =
+        rawCat != null &&
+        rawCat.trim().isNotEmpty &&
+        (categoryLabelById.isEmpty || categoryLabelById.containsKey(rawCat));
+    final catId = hasKnownLabel ? rawCat : otherCategoryId;
     buckets.putIfAbsent(catId, () => <ShoppingItem>[]).add(item);
   }
 

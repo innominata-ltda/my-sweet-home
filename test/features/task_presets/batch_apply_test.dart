@@ -126,7 +126,7 @@ void main() {
     ];
 
     setUp(() {
-      clock = FakeClock(DateTime.utc(2026, 3, 10));
+      clock = FakeClock(DateTime(2026, 3, 10, 12).toUtc());
     });
 
     testWidgets(
@@ -165,9 +165,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(resultDates, isNotNull);
-        expect(resultDates!['wash-clothes'], DateTime.utc(2026, 3, 10));
-        expect(resultDates!['sweep-floor'], DateTime.utc(2026, 3, 10));
-        expect(resultDates!['wash-dishes'], DateTime.utc(2026, 3, 10));
+        expect(resultDates!['wash-clothes'], DateTime(2026, 3, 10));
+        expect(resultDates!['sweep-floor'], DateTime(2026, 3, 10));
+        expect(resultDates!['wash-dishes'], DateTime(2026, 3, 10));
       },
     );
 
@@ -215,9 +215,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(resultDates, isNotNull);
-      expect(resultDates!['wash-clothes'], DateTime.utc(2026, 3, 14));
-      expect(resultDates!['sweep-floor'], DateTime.utc(2026, 3, 10));
-      expect(resultDates!['wash-dishes'], DateTime.utc(2026, 3, 10));
+      expect(resultDates!['wash-clothes'], DateTime(2026, 3, 14));
+      expect(resultDates!['sweep-floor'], DateTime(2026, 3, 10));
+      expect(resultDates!['wash-dishes'], DateTime(2026, 3, 10));
     });
   });
 

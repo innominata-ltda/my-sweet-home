@@ -99,11 +99,18 @@ class FakePricePointRepository implements PricePointRepository {
 }
 
 void main() {
-  setUpAll(() {
-    HttpOverrides.global = AirplaneModeHttpOverrides();
-  });
-
   group('T-V1 — CA-6.1 & RN-088: Offline Shopping List Operations', () {
+    HttpOverrides? previousOverrides;
+
+    setUpAll(() {
+      previousOverrides = HttpOverrides.current;
+      HttpOverrides.global = AirplaneModeHttpOverrides();
+    });
+
+    tearDownAll(() {
+      HttpOverrides.global = previousOverrides;
+    });
+
     late InMemoryShoppingListRepository repository;
     late SequentialIdGenerator idGenerator;
     late SystemClock clock;

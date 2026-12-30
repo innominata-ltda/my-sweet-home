@@ -142,7 +142,7 @@ class DefaultUnpayBillUseCase implements UnpayBillUseCase {
     if (billRes.isOk) {
       final bill = billRes.valueOrNull;
       if (bill != null) {
-        final now = clock.nowUtc();
+        final now = clock.nowLocal();
         const quiet = QuietHours();
         final notifications = planner.plan(
           payment: updatedPayment,

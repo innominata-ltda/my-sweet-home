@@ -93,6 +93,70 @@ extension type const Money(int cents) implements Object {
     return Money(negative ? -cents : cents);
   }
 
+  /// Parses either pt-BR (`"1.234,56"`, `"19,99"`) or dot-decimal (`"19.99"`,
+  /// `"1,234.56"`) monetary strings into exact integer cents without using
+  /// floating-point arithmetic.
+  ///
+  /// Returns `null` if the format is not recognized.
+  static Money? tryParseFlexible(String raw) {
+    var s = raw.trim().replaceAll(RegExp(r'R\$\s*'), '').trim();
+    if (s.isEmpty) return null;
+
+    final negative = s.startsWith('-');
+    if (negative) s = s.substring(1).trim();
+    if (s.isEmpty) return null;
+
+    final lastComma = s.lastIndexOf(',');
+    final lastDot = s.lastIndexOf('.');
+
+    String intDigits;
+    String decDigits = '';
+
+    if (lastComma >= 0 && lastDot >= 0) {
+      final decimalSep = lastComma > lastDot ? ',' : '.';
+      final thousandsSep = decimalSep == ',' ? '.' : ',';
+      final parts = s.split(decimalSep);
+      if (parts.length != 2) return null;
+      intDigits = parts[0].replaceAll(thousandsSep, '');
+      decDigits = parts[1];
+    } else if (lastComma >= 0) {
+      final parts = s.split(',');
+      if (parts.length == 2 && parts[1].length <= 2) {
+        intDigits = parts[0];
+        decDigits = parts[1];
+      } else if (RegExp(r'^\d{1,3}(?:,\d{3})+$').hasMatch(s)) {
+        intDigits = s.replaceAll(',', '');
+      } else {
+        return null;
+      }
+    } else if (lastDot >= 0) {
+      final parts = s.split('.');
+      if (parts.length == 2 && parts[1].length <= 2) {
+        intDigits = parts[0];
+        decDigits = parts[1];
+      } else if (RegExp(r'^\d{1,3}(?:\.\d{3})+$').hasMatch(s)) {
+        intDigits = s.replaceAll('.', '');
+      } else {
+        return null;
+      }
+    } else {
+      intDigits = s;
+    }
+
+    if (!RegExp(r'^\d+$').hasMatch(intDigits)) return null;
+    if (decDigits.isNotEmpty && !RegExp(r'^\d{1,2}$').hasMatch(decDigits)) {
+      return null;
+    }
+
+    final intPart = int.tryParse(intDigits);
+    if (intPart == null) return null;
+    final decPart = decDigits.isEmpty
+        ? 0
+        : int.parse(decDigits.padRight(2, '0'));
+    final cents = intPart * 100 + decPart;
+    return Money(negative ? -cents : cents);
+  }
+
   /// Converts from a [double] — **only for user input and OCR**.
   ///
   /// Prefer `tryParsePtBr` whenever possible. This constructor exists for the

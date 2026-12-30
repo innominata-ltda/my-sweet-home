@@ -22,10 +22,16 @@ abstract class Clock {
   /// Essential for calculations depending on local user time, such as QuietHours.
   DateTime nowLocal();
 
-  /// Current date without time (convenience for day comparisons).
+  /// Current date without time in UTC (convenience for day comparisons).
   DateTime todayUtc() {
     final now = nowUtc();
     return DateTime.utc(now.year, now.month, now.day);
+  }
+
+  /// Current calendar date without time in local device timezone.
+  DateTime todayLocal() {
+    final now = nowLocal();
+    return DateTime(now.year, now.month, now.day);
   }
 }
 

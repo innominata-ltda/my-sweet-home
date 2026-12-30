@@ -197,4 +197,49 @@ void main() {
     );
     expect(find.text(l10n.recipeStockReadyToCook), findsOneWidget);
   });
+
+  testWidgets('shows Unknown badge on incompatible stock unit dimension', (
+    tester,
+  ) async {
+    final recipeRepo = FakeRecipeRepository(FakeClock(DateTime.utc(2026, 12)));
+    final created = (await recipeRepo.upsert(
+      const NewRecipe(
+        title: 'Soup',
+        ingredients: [
+          Ingredient(
+            name: 'Broth',
+            quantity: Quantity(500, Unit.ml),
+            productId: 'p-broth',
+          ),
+        ],
+        prepText: 'Heat',
+        timeMinutes: 10,
+        servings: 2,
+      ),
+    )).valueOrNull!;
+    final controller = RecipeDetailController(recipeRepo, created.id);
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: RecipeDetailScreen(
+          controller: controller,
+          scaler: const StandardIngredientScaler(),
+          stockItems: const [
+            PantryStockSnapshot(
+              productId: 'p-broth',
+              quantity: Quantity(2, Unit.kg),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.recipeStockUnknown), findsOneWidget);
+    expect(find.text(l10n.recipeStockMissing), findsNothing);
+  });
 }

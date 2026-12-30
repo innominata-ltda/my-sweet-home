@@ -12,7 +12,7 @@ import 'package:my_sweet_home/features/prices/domain/price_point/store_ranking.d
 import 'package:my_sweet_home/features/prices/domain/store/store.dart';
 import 'package:my_sweet_home/features/prices/domain/usecases/get_product_price_stats_usecase.dart';
 
-class _FakeClock implements Clock {
+class _FakeClock extends Clock {
   _FakeClock(this._now);
   final DateTime _now;
 

@@ -1,6 +1,7 @@
 library;
 
 import '../../../../core/notifications/notification_scheduler_port.dart';
+import '../../../../core/notifications/scheduled_notification.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/sync/domain/derived_data_rebuilder.dart';
 import '../../../../core/time/clock.dart';
@@ -37,6 +38,8 @@ final class TasksDerivedDataRebuilder implements DerivedDataRebuilder {
       }
 
       final tasks = await query.get();
+      final canSchedule =
+          (await scheduler.permission()) == PermissionState.granted;
 
       for (final t in tasks) {
         // If task was completed, deleted or has no due date
@@ -44,6 +47,7 @@ final class TasksDerivedDataRebuilder implements DerivedDataRebuilder {
           await scheduler.cancel('task_${t.id}');
           continue;
         }
+        if (!canSchedule) continue;
 
         final domainTask = domain.Task(
           id: t.id,

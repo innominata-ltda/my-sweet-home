@@ -81,27 +81,29 @@ class DefaultReminderPlanner implements ReminderPlanner {
 
     // dueDate comes as an exact calendar date, usually in UTC (00:00:00Z).
     // Plan notification in local timezone.
-    final advanceDate = payment.dueOn.subtract(Duration(days: daysBefore));
-    final advanceTime = DateTime(
-      advanceDate.year,
-      advanceDate.month,
-      advanceDate.day,
-      9,
-    );
-
-    if (advanceTime.isAfter(now)) {
-      notifications.add(
-        ScheduledNotification(
-          id: '${payment.id}_advance',
-          title: advanceTitle,
-          body: (advanceBodyBuilder ?? _defaultAdvanceBody)(
-            billTitle,
-            daysBefore,
-          ),
-          scheduledAt: quiet.adjust(advanceTime),
-          payload: '/contas',
-        ),
+    if (daysBefore > 0) {
+      final advanceDate = payment.dueOn.subtract(Duration(days: daysBefore));
+      final advanceTime = DateTime(
+        advanceDate.year,
+        advanceDate.month,
+        advanceDate.day,
+        9,
       );
+
+      if (advanceTime.isAfter(now)) {
+        notifications.add(
+          ScheduledNotification(
+            id: '${payment.id}_advance',
+            title: advanceTitle,
+            body: (advanceBodyBuilder ?? _defaultAdvanceBody)(
+              billTitle,
+              daysBefore,
+            ),
+            scheduledAt: quiet.adjust(advanceTime),
+            payload: '/contas',
+          ),
+        );
+      }
     }
 
     final dueDate = payment.dueOn;

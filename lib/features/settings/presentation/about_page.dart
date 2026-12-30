@@ -227,7 +227,7 @@ class AboutPage extends ConsumerWidget {
 }
 
 /// Screen displaying license attributions from text file.
-class AttributionsPage extends StatelessWidget {
+class AttributionsPage extends StatefulWidget {
   const AttributionsPage({
     super.key,
     this.assetPath = 'assets/licenses/attributions.md',
@@ -237,6 +237,34 @@ class AttributionsPage extends StatelessWidget {
   final String assetPath;
 
   @override
+  State<AttributionsPage> createState() => _AttributionsPageState();
+}
+
+class _AttributionsPageState extends State<AttributionsPage> {
+  Future<String>? _attributionsFuture;
+  String? _loadedAssetPath;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_attributionsFuture == null || _loadedAssetPath != widget.assetPath) {
+      _loadedAssetPath = widget.assetPath;
+      _attributionsFuture = DefaultAssetBundle.of(context)
+          .loadString(widget.assetPath);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AttributionsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetPath != widget.assetPath) {
+      _loadedAssetPath = widget.assetPath;
+      _attributionsFuture = DefaultAssetBundle.of(context)
+          .loadString(widget.assetPath);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
@@ -244,7 +272,7 @@ class AttributionsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aboutAttributionsTitle)),
       body: FutureBuilder<String>(
-        future: DefaultAssetBundle.of(context).loadString(assetPath),
+        future: _attributionsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

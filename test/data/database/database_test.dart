@@ -159,7 +159,7 @@ void main() {
     );
 
     test('Cria banco v8 com tasks.sourcePresetId, sync e hardening (SPEC-014 / SPEC-013 / SPEC-016)', () async {
-      expect(db.schemaVersion, 8);
+      expect(db.schemaVersion, 9);
 
       await db
           .into(db.tasks)

@@ -16,8 +16,8 @@ import 'package:my_sweet_home/features/tasks/presentation/calendar_page.dart';
 import 'package:my_sweet_home/features/products/presentation/products_page.dart';
 import 'package:my_sweet_home/features/products/presentation/product_detail_page.dart';
 import 'package:my_sweet_home/features/expenses/presentation/expenses_screen.dart';
+import 'package:my_sweet_home/app/containers/shopping_list_container.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
-import 'package:my_sweet_home/features/shopping/presentation/shopping_list_screen.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_capture_screen.dart';
 import 'package:my_sweet_home/features/backup/presentation/backup_menu_page.dart';
 import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.dart';
@@ -160,7 +160,7 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: '/listas',
-            builder: (context, state) => ShoppingListScreen(
+            builder: (context, state) => ShoppingListContainer(
               listId: 'default',
               onRegisterItems: (items) =>
                   context.push('/compras/nova', extra: items),
@@ -170,7 +170,7 @@ GoRouter appRouter(Ref ref) {
                 path: ':id',
                 builder: (context, state) {
                   final id = state.pathParameters['id']!;
-                  return ShoppingListScreen(
+                  return ShoppingListContainer(
                     listId: id,
                     onRegisterItems: (items) =>
                         context.push('/compras/nova', extra: items),

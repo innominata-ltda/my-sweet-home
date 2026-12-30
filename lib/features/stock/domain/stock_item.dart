@@ -27,7 +27,9 @@ final class StockItem {
     String? productId,
     Quantity? quantity,
     Quantity? lowStockThreshold,
+    bool clearLowStockThreshold = false,
     DateTime? lastRestockedAt,
+    bool clearLastRestockedAt = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -35,8 +37,12 @@ final class StockItem {
       id: id ?? this.id,
       productId: productId ?? this.productId,
       quantity: quantity ?? this.quantity,
-      lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
-      lastRestockedAt: lastRestockedAt ?? this.lastRestockedAt,
+      lowStockThreshold: clearLowStockThreshold
+          ? null
+          : (lowStockThreshold ?? this.lowStockThreshold),
+      lastRestockedAt: clearLastRestockedAt
+          ? null
+          : (lastRestockedAt ?? this.lastRestockedAt),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -50,10 +56,19 @@ final class StockItem {
         other.productId == productId &&
         other.quantity == quantity &&
         other.lowStockThreshold == lowStockThreshold &&
-        other.lastRestockedAt == lastRestockedAt;
+        other.lastRestockedAt == lastRestockedAt &&
+        other.createdAt == createdAt &&
+        other.updatedAt == updatedAt;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, productId, quantity, lowStockThreshold, lastRestockedAt);
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    quantity,
+    lowStockThreshold,
+    lastRestockedAt,
+    createdAt,
+    updatedAt,
+  );
 }

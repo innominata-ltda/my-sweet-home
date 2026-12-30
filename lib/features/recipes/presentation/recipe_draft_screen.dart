@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/recipes/data/recipe_repository_provider.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/ingredient.dart';
@@ -19,12 +22,14 @@ class RecipeDraftScreen extends StatefulWidget {
     this.repository,
     this.parser,
     this.photoStore,
+    this.pickPhotoPath,
   });
 
   final IdGenerator idGenerator;
   final RecipeRepository? repository;
   final PastedRecipeParser? parser;
   final RecipePhotoStore? photoStore;
+  final Future<String?> Function()? pickPhotoPath;
 
   @override
   State<RecipeDraftScreen> createState() => _RecipeDraftScreenState();
@@ -55,6 +60,62 @@ class _RecipeDraftScreenState extends State<RecipeDraftScreen> {
     _prepTextController.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  String? _pendingPhotoPath;
+  bool _isAttachingPhoto = false;
+
+  Future<void> _attachPhoto(AppLocalizations loc) async {
+    if (_isAttachingPhoto) return;
+    setState(() => _isAttachingPhoto = true);
+    try {
+      final picker = widget.pickPhotoPath;
+      final sourcePath = picker != null
+          ? await picker()
+          : (await ImagePicker().pickImage(source: ImageSource.gallery))?.path;
+      if (sourcePath == null || sourcePath.isEmpty || !mounted) return;
+
+      RecipePhotoStore? store = widget.photoStore;
+      if (store == null) {
+        try {
+          store = ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(recipePhotoStoreProvider);
+        } catch (_) {}
+      }
+      if (store == null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              userMessageFor(
+                const StorageFailure(detail: 'Photo store unavailable'),
+              ),
+            ),
+          ),
+        );
+        return;
+      }
+
+      final tempId = widget.idGenerator.newId();
+      final res = await store.savePhoto(
+        sourcePath: sourcePath,
+        recipeId: tempId,
+      );
+      if (!mounted) return;
+      if (res.isOk) {
+        setState(() => _pendingPhotoPath = res.valueOrNull);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(loc.recipePhotoAttached)));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(userMessageFor(res.failureOrNull!))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isAttachingPhoto = false);
+    }
   }
 
   Future<void> _save() async {
@@ -360,13 +421,15 @@ class _RecipeDraftScreenState extends State<RecipeDraftScreen> {
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 key: const Key('recipe_photo_button'),
-                icon: const Icon(AppIcons.camera),
-                label: Text(loc.recipeAddPhotoButton),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(loc.recipePhotoAttached)),
-                  );
-                },
+                icon: Icon(
+                  _pendingPhotoPath != null ? AppIcons.check : AppIcons.camera,
+                ),
+                label: Text(
+                  _pendingPhotoPath != null
+                      ? loc.recipePhotoAttached
+                      : loc.recipeAddPhotoButton,
+                ),
+                onPressed: _isAttachingPhoto ? null : () => _attachPhoto(loc),
               ),
             ],
           );

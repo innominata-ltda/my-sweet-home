@@ -32,80 +32,94 @@ final class ExpenseMaterializer implements RecurrenceMaterializer {
         )..where((t) => t.kind.equals('expense'))).get();
 
         for (final ruleRow in rules) {
-          final startsOnDate = _parseUtc(ruleRow.startsOn);
-          final rrule = RecurrenceRule.tryParse(
-            ruleRow.rrule,
-            dtStart: startsOnDate,
-          );
-          if (rrule == null) continue;
+          try {
+            final startsOnDate = _parseUtc(ruleRow.startsOn);
+            final rrule = RecurrenceRule.tryParse(
+              ruleRow.rrule,
+              dtStart: startsOnDate,
+            );
+            if (rrule == null) continue;
 
-          final fromDate = ruleRow.lastMaterializedOn != null
-              ? _parseUtc(ruleRow.lastMaterializedOn!)
-                    .add(const Duration(days: 1))
-              : startsOnDate;
+            final fromDate = ruleRow.lastMaterializedOn != null
+                ? _parseUtc(ruleRow.lastMaterializedOn!)
+                      .add(const Duration(days: 1))
+                : startsOnDate;
 
-          final occurrences = rrule
-              .occurrencesBetween(fromDate, instant)
-              .toList();
-          if (occurrences.isEmpty) continue;
+            final endBound = ruleRow.endsOn != null
+                ? _minDate(instant, _parseUtc(ruleRow.endsOn!))
+                : instant;
+            if (endBound.isBefore(fromDate)) continue;
 
-          final existingExpenses = await (db.select(
-            db.expenses,
-          )..where((t) => t.recurringRuleId.equals(ruleRow.id))).get();
+            final occurrences = rrule
+                .occurrencesBetween(fromDate, endBound)
+                .toList();
+            if (occurrences.isEmpty) continue;
 
-          final existingDates = existingExpenses
-              .map((e) => e.occurredOn)
-              .toSet();
-          DateTime? lastMaterialized;
+            final existingExpenses = await (db.select(
+              db.expenses,
+            )..where((t) => t.recurringRuleId.equals(ruleRow.id))).get();
 
-          for (final occ in occurrences) {
-            final occIso = occ.toIso8601String().substring(0, 10);
+            final existingDates = existingExpenses
+                .map((e) => e.occurredOn)
+                .toSet();
+            final existingIds = existingExpenses.map((e) => e.id).toSet();
+            DateTime? lastMaterialized;
 
-            if (!existingDates.contains(occIso)) {
+            for (final occ in occurrences) {
+              final occIso = occ.toIso8601String().substring(0, 10);
               final id = deterministicIdGen.forOccurrence(ruleRow.id, occIso);
-              await db
-                  .into(db.expenses)
-                  .insert(
-                    db_pkg.ExpensesCompanion.insert(
-                      id: id,
-                      amountCents: ruleRow.amountCents ?? 0,
-                      occurredOn: occIso,
-                      categoryId: Value(ruleRow.categoryId),
-                      description: Value(ruleRow.title),
-                      recurringRuleId: Value(ruleRow.id),
-                      createdAt: Value(nowIso),
-                    ),
-                    mode: InsertMode.insertOrIgnore,
-                  );
-              count++;
-            }
-            if (lastMaterialized == null || occ.isAfter(lastMaterialized)) {
-              lastMaterialized = occ;
-            }
-          }
 
-          if (lastMaterialized != null) {
-            final lastMaterializedIso = lastMaterialized
-                .toIso8601String()
-                .substring(0, 10);
-            bool shouldUpdate = false;
-            if (ruleRow.lastMaterializedOn == null) {
-              shouldUpdate = true;
-            } else {
-              final currentLast = _parseUtc(ruleRow.lastMaterializedOn!);
-              if (lastMaterialized.isAfter(currentLast)) {
-                shouldUpdate = true;
+              if (!existingDates.contains(occIso) &&
+                  !existingIds.contains(id)) {
+                await db
+                    .into(db.expenses)
+                    .insert(
+                      db_pkg.ExpensesCompanion.insert(
+                        id: id,
+                        amountCents: ruleRow.amountCents ?? 0,
+                        occurredOn: occIso,
+                        categoryId: Value(ruleRow.categoryId),
+                        description: Value(ruleRow.title),
+                        recurringRuleId: Value(ruleRow.id),
+                        createdAt: Value(nowIso),
+                      ),
+                      mode: InsertMode.insertOrIgnore,
+                    );
+                existingDates.add(occIso);
+                existingIds.add(id);
+                count++;
+              }
+              if (lastMaterialized == null || occ.isAfter(lastMaterialized)) {
+                lastMaterialized = occ;
               }
             }
-            if (shouldUpdate) {
-              await (db.update(
-                db.recurringRules,
-              )..where((t) => t.id.equals(ruleRow.id))).write(
-                db_pkg.RecurringRulesCompanion(
-                  lastMaterializedOn: Value(lastMaterializedIso),
-                ),
-              );
+
+            if (lastMaterialized != null) {
+              final lastMaterializedIso = lastMaterialized
+                  .toIso8601String()
+                  .substring(0, 10);
+              bool shouldUpdate = false;
+              if (ruleRow.lastMaterializedOn == null) {
+                shouldUpdate = true;
+              } else {
+                final currentLast = _parseUtc(ruleRow.lastMaterializedOn!);
+                if (lastMaterialized.isAfter(currentLast)) {
+                  shouldUpdate = true;
+                }
+              }
+              if (shouldUpdate) {
+                await (db.update(
+                  db.recurringRules,
+                )..where((t) => t.id.equals(ruleRow.id))).write(
+                  db_pkg.RecurringRulesCompanion(
+                    lastMaterializedOn: Value(lastMaterializedIso),
+                  ),
+                );
+              }
             }
+          } catch (_) {
+            // Isolate malformed rules so valid rules still materialize.
+            continue;
           }
         }
       });
@@ -116,6 +130,8 @@ final class ExpenseMaterializer implements RecurrenceMaterializer {
       );
     }
   }
+
+  DateTime _minDate(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
 
   DateTime _parseUtc(String ymd) {
     final parts = ymd.split('-');

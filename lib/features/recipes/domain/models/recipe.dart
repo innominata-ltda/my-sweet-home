@@ -33,12 +33,34 @@ final class Recipe {
         prepText == other.prepText &&
         timeMinutes == other.timeMinutes &&
         servings == other.servings &&
-        isFavorite == other.isFavorite;
+        isFavorite == other.isFavorite &&
+        _listEquals(ingredients, other.ingredients) &&
+        _setEquals(tags, other.tags);
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, prepText, timeMinutes, servings, isFavorite);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    prepText,
+    timeMinutes,
+    servings,
+    isFavorite,
+    Object.hashAll(ingredients),
+    Object.hashAllUnordered(tags),
+  );
+
+  static bool _listEquals<T>(List<T> a, List<T> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  static bool _setEquals<T>(Set<T> a, Set<T> b) =>
+      a.length == b.length && a.containsAll(b);
 
   Recipe copyWith({
     String? title,

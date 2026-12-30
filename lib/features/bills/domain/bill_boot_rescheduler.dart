@@ -29,10 +29,12 @@ Future<Result<void, Failure>> rescheduleBillRemindersAfterBoot({
   }
 
   final now = clock.nowLocal();
+  Failure? firstFailure;
   for (final bill in billsResult.valueOrNull!) {
     final paymentsResult = await billPaymentRepository.historyOf(bill.id);
     if (paymentsResult.isErr) {
-      return Err(paymentsResult.failureOrNull!);
+      firstFailure ??= paymentsResult.failureOrNull;
+      continue;
     }
 
     for (final payment in paymentsResult.valueOrNull!) {
@@ -46,11 +48,14 @@ Future<Result<void, Failure>> rescheduleBillRemindersAfterBoot({
       for (final notification in notifications) {
         final result = await scheduler.schedule(notification);
         if (result.isErr) {
-          return result;
+          firstFailure ??= result.failureOrNull;
         }
       }
     }
   }
 
+  if (firstFailure != null) {
+    return Err(firstFailure);
+  }
   return const Ok(null);
 }

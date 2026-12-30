@@ -152,18 +152,31 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
         ? _selectedProduct!.id
         : null;
 
+    final hasInlineQuantity = RegExp(
+      r'^\d+(?:[.,]\d+)?\s*(?:kg|g|l|ml|un|pc|pack|oz|lb)\b',
+      caseSensitive: false,
+    ).hasMatch(text);
     final qtyStr = _quantityController.text.trim().replaceAll(',', '.');
-    final qty = double.tryParse(qtyStr) ?? 1.0;
-    final displayQty = qty % 1 == 0 ? qty.toInt().toString() : qty.toString();
-    final unitStr = switch (_selectedUnit) {
-      Unit.un => 'un',
-      Unit.pack => 'pc',
-      Unit.kg => 'kg',
-      Unit.g => 'g',
-      Unit.l => 'L',
-      Unit.ml => 'ml',
-    };
-    final rawText = '$displayQty $unitStr $text';
+    final qty = qtyStr.isEmpty ? 1.0 : double.tryParse(qtyStr);
+    if (!hasInlineQuantity && (qty == null || qty <= 0)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).commonInvalidValue),
+        ),
+      );
+      return;
+    }
+    final rawText = hasInlineQuantity
+        ? text
+        : '${qty! % 1 == 0 ? qty.toInt().toString() : qty.toString()} '
+              '${switch (_selectedUnit) {
+                Unit.un => 'un',
+                Unit.pack => 'pc',
+                Unit.kg => 'kg',
+                Unit.g => 'g',
+                Unit.l => 'L',
+                Unit.ml => 'ml',
+              }} $text';
 
     _searchToken++;
     _addItemController.clear();

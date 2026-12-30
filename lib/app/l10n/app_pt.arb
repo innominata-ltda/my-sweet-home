@@ -2399,6 +2399,7 @@
   "recipeStockAvailable": "No estoque",
   "recipeStockInsufficient": "Pouco no estoque",
   "recipeStockMissing": "Faltando",
+  "recipeStockUnknown": "Desconhecido",
   "recipeSendMissingIngredientsButton": "Enviar só o que falta",
   "shoppingMarketModeTooltip": "Modo mercado",
   "shoppingMarketModeOther": "Outros"

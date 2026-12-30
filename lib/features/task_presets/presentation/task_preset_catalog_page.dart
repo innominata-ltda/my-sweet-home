@@ -135,7 +135,7 @@ class _TaskPresetCatalogPageState extends ConsumerState<TaskPresetCatalogPage> {
 
     final draft = TaskDraft(
       title: preset.title,
-      firstOccurrence: _clock.todayUtc(),
+      firstOccurrence: _clock.todayLocal(),
       allDay: true,
       rrule: preset.recommendedRrule,
       sourcePresetId: preset.id,
@@ -147,7 +147,7 @@ class _TaskPresetCatalogPageState extends ConsumerState<TaskPresetCatalogPage> {
   void _openCustomTask() {
     final draft = TaskDraft(
       title: _query,
-      firstOccurrence: _clock.todayUtc(),
+      firstOccurrence: _clock.todayLocal(),
       allDay: true,
     );
     _openDraft(draft);
@@ -179,7 +179,7 @@ class _TaskPresetCatalogPageState extends ConsumerState<TaskPresetCatalogPage> {
     if (startDates == null) return;
 
     final drafts = selected.map((p) {
-      final date = startDates[p.id] ?? _clock.todayUtc();
+      final date = startDates[p.id] ?? _clock.todayLocal();
       return TaskDraft(
         title: p.title,
         firstOccurrence: date,

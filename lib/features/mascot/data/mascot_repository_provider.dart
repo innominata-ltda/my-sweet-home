@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
@@ -15,9 +16,21 @@ final mascotRepositoryProvider = Provider<MascotRepository>((ref) {
   );
 });
 
-/// Provedor do resolvedor de assets da mascote.
+/// Loads bundled asset keys once from [AssetManifest] to avoid repeated failed loads.
+final mascotKnownAssetsProvider = FutureProvider<Set<String>>((ref) async {
+  try {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    return manifest.listAssets().toSet();
+  } catch (_) {
+    return const <String>{};
+  }
+});
+
+/// Mascot asset resolver backed by the loaded [AssetManifest].
 final mascotAssetResolverProvider = Provider<MascotAssetResolver>((ref) {
-  return const MascotAssetResolverImpl();
+  final knownAssets =
+      ref.watch(mascotKnownAssetsProvider).asData?.value ?? const <String>{};
+  return MascotAssetResolverImpl(knownAssets: knownAssets);
 });
 
 /// Stream provider reacting in real time to mascot changes (CA-110.3).

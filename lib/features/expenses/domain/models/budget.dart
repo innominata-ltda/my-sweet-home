@@ -14,4 +14,17 @@ class Budget {
     this.category,
     required this.limit,
   });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Budget &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          month == other.month &&
+          category == other.category &&
+          limit == other.limit;
+
+  @override
+  int get hashCode => Object.hash(id, month, category, limit);
 }

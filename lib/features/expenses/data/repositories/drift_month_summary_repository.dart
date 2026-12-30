@@ -54,7 +54,9 @@ class DriftMonthSummaryRepository implements MonthSummaryRepository {
         final baseQuery = db.select(db.budgets)
           ..where(
             (t) =>
-                t.categoryId.isNull() & t.baseIncomeCents.isBiggerThanValue(0),
+                t.categoryId.isNull() &
+                t.baseIncomeCents.isBiggerThanValue(0) &
+                t.yearMonth.isSmallerOrEqualValue(m.iso),
           )
           ..orderBy([(t) => OrderingTerm.desc(t.yearMonth)])
           ..limit(1);
@@ -93,6 +95,16 @@ class DriftMonthSummaryRepository implements MonthSummaryRepository {
           remaining: b != null ? Money(b - a) : null,
         );
       }).toList();
+
+      final uncategorizedCents = actualMap[null] ?? 0;
+      if (uncategorizedCents > 0) {
+        slices.add(
+          CategorySlice(
+            categoryId: const CategoryId('uncategorized'),
+            actual: Money(uncategorizedCents),
+          ),
+        );
+      }
 
       return Ok(
         MonthSummary(

@@ -146,22 +146,17 @@ class ShoppingListDetailNotifier
     final repo = ref.read(shoppingListRepositoryProvider);
     var result = await repo.getById(listId);
 
-    if (result.isErr && fallbackOnRetry) {
-      // T-B01: Se a lista falhar ao recarregar, recupera buscando uma lista existente
-      // or provisioning a default list to avoid leaving user stuck in error.
-      final allResult = await repo.getAll();
-      if (allResult.isOk && allResult.valueOrNull!.isNotEmpty) {
-        result = Ok(allResult.valueOrNull!.first);
-      } else {
-        final fallbackList = ShoppingList(
-          id: listId,
-          name: 'Lista de Compras',
-          createdAt: ref.read(clockProvider).nowUtc(),
-        );
-        final saveRes = await repo.save(fallbackList);
-        if (saveRes.isOk) {
-          result = Ok(fallbackList);
-        }
+    if (result.isErr &&
+        fallbackOnRetry &&
+        result.failureOrNull is NotFoundFailure) {
+      final fallbackList = ShoppingList(
+        id: listId,
+        name: 'Lista de Compras',
+        createdAt: ref.read(clockProvider).nowUtc(),
+      );
+      final saveRes = await repo.save(fallbackList);
+      if (saveRes.isOk) {
+        result = Ok(fallbackList);
       }
     }
 

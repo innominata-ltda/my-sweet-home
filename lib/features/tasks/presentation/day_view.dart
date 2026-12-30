@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/design_system/components/cute_checkbox.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
@@ -134,7 +135,7 @@ class DayView extends StatelessWidget {
                           const SizedBox(width: 16.0),
                           Expanded(
                             child: Text(
-                              '• ${b.title}${b.amountCents != null ? ' — R\$ ${(b.amountCents! / 100).toStringAsFixed(2)}' : ''} ${b.paidOn != null ? (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPaidStatus : (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPendingStatus}',
+                              '• ${b.title}${b.amountCents != null ? ' — ${Money(b.amountCents!).formatPtBr()}' : ''} ${b.paidOn != null ? (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPaidStatus : (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPendingStatus}',
                               style: TextStyle(
                                 color: b.paidOn != null
                                     ? Colors.green.shade800

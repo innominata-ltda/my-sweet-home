@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
@@ -91,10 +92,14 @@ class MlKitTextRecognizerAdapter implements TextRecognizerPort {
       double imageHeight = 0.0;
 
       try {
-        final decoded = img.decodeImage(bytes);
-        if (decoded != null) {
-          imageWidth = decoded.width.toDouble();
-          imageHeight = decoded.height.toDouble();
+        final dims = await Isolate.run<(double, double)?>(() {
+          final decoded = img.decodeImage(bytes);
+          if (decoded == null) return null;
+          return (decoded.width.toDouble(), decoded.height.toDouble());
+        });
+        if (dims != null) {
+          imageWidth = dims.$1;
+          imageHeight = dims.$2;
         }
       } catch (_) {
         // Keep 0.0 if unable to decode image

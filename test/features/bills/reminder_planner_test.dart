@@ -58,6 +58,27 @@ void main() {
 
       expect(notifications, isEmpty);
     });
+
+    test('does not duplicate reminders when daysBefore <= 0', () {
+      final payment = BillPayment(
+        id: 'pay_1',
+        billId: 'bill_1',
+        dueOn: DateTime.utc(2026, 3, 5),
+      );
+      final now = DateTime(2026, 3, 1, 12, 0);
+
+      for (final daysBefore in [0, -1]) {
+        final notifications = planner.plan(
+          payment: payment,
+          billTitle: 'Water',
+          daysBefore: daysBefore,
+          now: now,
+          quiet: quiet,
+        );
+        expect(notifications.length, 1);
+        expect(notifications.single.id, 'pay_1_due');
+      }
+    });
   });
 
   group('QuietHours (CA-3.1)', () {

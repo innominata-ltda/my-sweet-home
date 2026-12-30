@@ -14,7 +14,7 @@ library;
 // ---------------------------------------------------------------------------
 
 /// Supported recurrence frequency.
-enum _Freq { daily, weekly, monthly }
+enum RecurrenceFrequency { daily, weekly, monthly, yearly }
 
 /// Weekdays (RFC 5545).
 enum _Weekday { mo, tu, we, th, fr, sa, su }
@@ -38,7 +38,7 @@ enum _Weekday { mo, tu, we, th, fr, sa, su }
 /// ```
 final class RecurrenceRule {
   RecurrenceRule._({
-    required _Freq freq,
+    required RecurrenceFrequency freq,
     required int interval,
     required DateTime dtStart,
     int? count,
@@ -53,13 +53,19 @@ final class RecurrenceRule {
        _byDay = byDay,
        _byMonthDay = byMonthDay;
 
-  final _Freq _freq;
+  final RecurrenceFrequency _freq;
   final int _interval;
   final DateTime _dtStart;
   final int? _count;
   final DateTime? _until;
   final List<_Weekday>? _byDay;
   final int? _byMonthDay;
+
+  RecurrenceFrequency get frequency => _freq;
+  int get interval => _interval;
+  int? get count => _count;
+  DateTime? get until => _until;
+  int? get byMonthDay => _byMonthDay;
 
   // -------------------------------------------------------------------------
   // Parser
@@ -89,9 +95,10 @@ final class RecurrenceRule {
     final freqStr = map['FREQ'];
     if (freqStr == null) return null;
     final freq = switch (freqStr.toUpperCase()) {
-      'DAILY' => _Freq.daily,
-      'WEEKLY' => _Freq.weekly,
-      'MONTHLY' => _Freq.monthly,
+      'DAILY' => RecurrenceFrequency.daily,
+      'WEEKLY' => RecurrenceFrequency.weekly,
+      'MONTHLY' => RecurrenceFrequency.monthly,
+      'YEARLY' => RecurrenceFrequency.yearly,
       _ => null,
     };
     if (freq == null) return null;
@@ -183,7 +190,7 @@ final class RecurrenceRule {
     int emitted = 0;
 
     switch (_freq) {
-      case _Freq.daily:
+      case RecurrenceFrequency.daily:
         var current = _dtStart;
         while (true) {
           if (until != null && current.isAfter(until)) break;
@@ -193,7 +200,7 @@ final class RecurrenceRule {
           current = current.add(Duration(days: _interval));
         }
 
-      case _Freq.weekly:
+      case RecurrenceFrequency.weekly:
         final days = _byDay;
         if (days == null || days.isEmpty) {
           // Sem BYDAY: repete no mesmo dia da semana.
@@ -238,7 +245,7 @@ final class RecurrenceRule {
           }
         }
 
-      case _Freq.monthly:
+      case RecurrenceFrequency.monthly:
         final targetDay = _byMonthDay;
         if (targetDay != null) {
           // Start month: clamp logic.
@@ -282,6 +289,23 @@ final class RecurrenceRule {
               year++;
             }
           }
+        }
+
+      case RecurrenceFrequency.yearly:
+        var year = _dtStart.year;
+        final month = _dtStart.month;
+        final day = _byMonthDay ?? _dtStart.day;
+
+        while (true) {
+          final clampedDay = _clampDay(day, year, month);
+          final candidate = DateTime.utc(year, month, clampedDay);
+          if (until != null && candidate.isAfter(until)) break;
+          if (count != null && emitted >= count) break;
+          if (!candidate.isBefore(_dtStart)) {
+            yield candidate;
+            emitted++;
+          }
+          year += _interval;
         }
     }
   }
@@ -361,6 +385,38 @@ final class RecurrenceRule {
     'SU' => _Weekday.su,
     _ => null,
   };
+
+  /// Serializes this rule to a canonical RFC 5545 RRULE string (without prefix).
+  String toRrule() {
+    final buf = StringBuffer('FREQ=${_freq.name.toUpperCase()}');
+    buf.write(';INTERVAL=$_interval');
+    final count = _count;
+    if (count != null) buf.write(';COUNT=$count');
+    final until = _until;
+    if (until != null) {
+      final y = until.year.toString().padLeft(4, '0');
+      final m = until.month.toString().padLeft(2, '0');
+      final d = until.day.toString().padLeft(2, '0');
+      buf.write(';UNTIL=$y$m${d}T000000Z');
+    }
+    final byDay = _byDay;
+    if (byDay != null) {
+      buf.write(';BYDAY=${byDay.map((d) => d.name.toUpperCase()).join(',')}');
+    }
+    final byMonthDay = _byMonthDay;
+    if (byMonthDay != null) buf.write(';BYMONTHDAY=$byMonthDay');
+    return buf.toString();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecurrenceRule &&
+          runtimeType == other.runtimeType &&
+          toRrule() == other.toRrule();
+
+  @override
+  int get hashCode => toRrule().hashCode;
 
   @override
   String toString() {

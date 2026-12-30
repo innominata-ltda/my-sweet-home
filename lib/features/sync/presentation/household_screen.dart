@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/app/settings/settings_providers.dart';
@@ -375,6 +379,17 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
                     .read(bundleSyncTransportProvider)
                     .generateBundle();
                 return res.valueOrNull;
+              },
+              onShareBundle: (bytes) async {
+                final dir = await getTemporaryDirectory();
+                final file = File('${dir.path}/household_sync.mshsync');
+                await file.writeAsBytes(bytes, flush: true);
+                await SharePlus.instance.share(
+                  ShareParams(
+                    files: [XFile(file.path)],
+                    text: l10n?.householdBundleShareTitle,
+                  ),
+                );
               },
             ),
           ),

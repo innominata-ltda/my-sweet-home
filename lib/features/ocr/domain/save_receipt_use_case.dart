@@ -18,7 +18,7 @@ final class SaveOptions {
   /// Desconto total da compra (sobrescreve desconto da nota se informado).
   final Money? discountOverride;
 
-  /// Category of generated expense (default: 'cat_market').
+  /// Category of generated expense (default: 'cat_food').
   final CategoryId? categoryId;
 
   /// If true, generates corresponding expense in wallet/budget (RN-200).
@@ -33,6 +33,9 @@ final class SaveOptions {
   /// ID opcional da lista de compras para dar baixa nos itens correspondentes (RN-201, RN-087).
   final String? writeOffShoppingListId;
 
+  /// Optional path to the original receipt image persisted on the purchase.
+  final String? receiptImagePath;
+
   const SaveOptions({
     this.storeId,
     this.purchasedAt,
@@ -43,6 +46,7 @@ final class SaveOptions {
     this.purchaseId,
     this.expenseId,
     this.writeOffShoppingListId,
+    this.receiptImagePath,
   });
 }
 

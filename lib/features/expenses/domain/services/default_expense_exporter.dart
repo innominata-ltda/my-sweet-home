@@ -245,12 +245,17 @@ class DefaultExpenseExporter implements ExpenseExporter {
       current = YearMonth.of(nextMonthDate);
     }
 
-    // Filter exactly within range
+    // Filter inclusively by local calendar day
+    final startDay = DateTime(
+      range.start.year,
+      range.start.month,
+      range.start.day,
+    );
+    final endDay = DateTime(range.end.year, range.end.month, range.end.day);
     final filtered = expenses.where((e) {
-      final dt = e.occurredOn;
-      // DateRange boundaries are inclusive
-      return (dt.isAtSameMomentAs(range.start) || dt.isAfter(range.start)) &&
-          (dt.isAtSameMomentAs(range.end) || dt.isBefore(range.end));
+      final local = e.occurredOn.toLocal();
+      final day = DateTime(local.year, local.month, local.day);
+      return !day.isBefore(startDay) && !day.isAfter(endDay);
     }).toList();
 
     // Sort by date desc

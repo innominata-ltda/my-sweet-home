@@ -53,7 +53,7 @@ class FakePricePointRepository implements PricePointRepository {
   }
 }
 
-class FakeClock implements Clock {
+class FakeClock extends Clock {
   final DateTime _now = DateTime(2026, 9, 25);
 
   @override

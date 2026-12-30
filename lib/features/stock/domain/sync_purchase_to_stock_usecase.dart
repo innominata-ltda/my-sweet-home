@@ -44,9 +44,12 @@ class SyncPurchaseToStockUseCase {
       final existing = aggregated[delta.productId];
       if (existing == null) {
         aggregated[delta.productId] = delta.quantity;
-      } else if (existing.unit == delta.quantity.unit) {
+      } else if (existing.unit.dimension == delta.quantity.unit.dimension) {
+        final converted = existing.unit == delta.quantity.unit
+            ? delta.quantity
+            : delta.quantity.convertTo(existing.unit);
         aggregated[delta.productId] = Quantity(
-          existing.valueMilli + delta.quantity.valueMilli,
+          existing.valueMilli + converted.valueMilli,
           existing.unit,
         );
       } else {
@@ -73,10 +76,13 @@ class SyncPurchaseToStockUseCase {
       final Quantity nextQty;
       if (current == null) {
         nextQty = added;
-      } else if (current.quantity.unit == added.unit) {
+      } else if (current.quantity.unit.dimension == added.unit.dimension) {
+        final converted = current.quantity.unit == added.unit
+            ? added
+            : added.convertTo(current.quantity.unit);
         nextQty = Quantity(
-          current.quantity.valueMilli + added.valueMilli,
-          added.unit,
+          current.quantity.valueMilli + converted.valueMilli,
+          current.quantity.unit,
         );
       } else {
         skippedMismatches++;

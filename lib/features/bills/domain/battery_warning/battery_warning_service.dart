@@ -8,13 +8,18 @@ class BatteryWarningService {
   BatteryWarningService(this._optimization, this._storage);
 
   /// Returns true if battery optimization warning should be displayed when saving a bill.
+  ///
+  /// Does not mutate seen state; call [markWarningAsSeen] only after the
+  /// warning is actually shown to the user.
   Future<bool> shouldShowWarningOnSave() async {
     if (!_optimization.isAndroid) return false;
     final hasSeen = await _storage.hasSeenWarning();
-    if (hasSeen) return false;
+    return !hasSeen;
+  }
 
+  /// Marks the battery optimization warning as seen after displaying it.
+  Future<void> markWarningAsSeen() async {
     await _storage.markWarningAsSeen();
-    return true;
   }
 
   /// Returns true if permanent warning banner should be displayed.

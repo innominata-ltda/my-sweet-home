@@ -8,6 +8,7 @@ import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
+import 'package:my_sweet_home/features/bills/domain/pay_bill_use_case.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 
@@ -54,6 +55,8 @@ class DueBillsWidgetController extends ValueNotifier<DueBillsWidgetState> {
   DueBillsWidgetController({
     required this._billRepository,
     required this._paymentRepository,
+    this._payBillUseCase,
+    this._unpayBillUseCase,
     BillStatusPolicy? statusPolicy,
     Clock? clock,
     this._hideValues = false,
@@ -65,6 +68,8 @@ class DueBillsWidgetController extends ValueNotifier<DueBillsWidgetState> {
 
   final BillRepository _billRepository;
   final BillPaymentRepository _paymentRepository;
+  final PayBillUseCase? _payBillUseCase;
+  final UnpayBillUseCase? _unpayBillUseCase;
   final BillStatusPolicy _statusPolicy;
   final Clock _clock;
   bool _hideValues;
@@ -197,26 +202,33 @@ class DueBillsWidgetController extends ValueNotifier<DueBillsWidgetState> {
     }
   }
 
-  /// Marks a due bill payment as paid and reloads the widget list.
+  /// Marks a due bill payment as paid via [PayBillUseCase] and reloads.
   Future<Result<void, Failure>> markPaid(DueBillItem item) {
     return _runPaymentAction(item.payment.id, () async {
+      final useCase = _payBillUseCase;
+      if (useCase == null) {
+        return const Err(
+          StorageFailure(detail: 'PayBillUseCase is not configured'),
+        );
+      }
       final amount = item.bill.amount ?? item.payment.paidAmount;
       if (amount == null) {
         return const Err(ValidationFailure(fields: {'amount': 'missing'}));
       }
-      return _paymentRepository.markPaid(
-        item.payment.id,
-        amount: amount,
-        paidOn: _clock.nowUtc(),
-      );
+      return useCase(item.payment.id, amount: amount, paidOn: _clock.nowUtc());
     });
   }
 
-  /// Reverts a previously recorded bill payment and reloads the widget list.
+  /// Reverts a previously recorded bill payment via [UnpayBillUseCase].
   Future<Result<void, Failure>> undoPaid(DueBillItem item) {
-    return _runPaymentAction(
-      item.payment.id,
-      () => _paymentRepository.unmarkPaid(item.payment.id),
-    );
+    return _runPaymentAction(item.payment.id, () async {
+      final useCase = _unpayBillUseCase;
+      if (useCase == null) {
+        return const Err(
+          StorageFailure(detail: 'UnpayBillUseCase is not configured'),
+        );
+      }
+      return useCase(item.payment.id);
+    });
   }
 }

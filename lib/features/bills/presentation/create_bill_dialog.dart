@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/recurrence/recurrence_rule.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 
@@ -55,9 +56,9 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       final title = _titleController.text.trim();
-      final amountCents =
-          (double.parse(_amountController.text.replaceAll(',', '.')) * 100)
-              .toInt();
+      final parsedAmount = Money.tryParseFlexible(_amountController.text);
+      if (parsedAmount == null || parsedAmount.cents < 0) return;
+      final amountCents = parsedAmount.cents;
       final dueDay = int.parse(_dueDayController.text);
       final recurrence =
           RecurrenceRule.tryParse(_recurrenceCycle) ??
@@ -104,9 +105,16 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? l10n.commonEnterAmount
-                    : null,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) {
+                    return l10n.commonEnterAmount;
+                  }
+                  final parsed = Money.tryParseFlexible(v);
+                  if (parsed == null || parsed.cents < 0) {
+                    return l10n.commonInvalidValue;
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 12),
               TextFormField(

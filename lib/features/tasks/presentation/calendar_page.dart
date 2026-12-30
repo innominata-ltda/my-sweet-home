@@ -115,11 +115,20 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
   late DateTime _currentDate;
   double _accumulatedOverscroll = 0.0;
 
+  static DateTime _shiftMonthClamped(DateTime date, int deltaMonths) {
+    final totalMonths = date.year * 12 + (date.month - 1) + deltaMonths;
+    final targetYear = totalMonths ~/ 12;
+    final targetMonth = (totalMonths % 12) + 1;
+    final lastDay = DateTime(targetYear, targetMonth + 1, 0).day;
+    final clampedDay = date.day > lastDay ? lastDay : date.day;
+    return DateTime(targetYear, targetMonth, clampedDay);
+  }
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _currentDate = ref.read(clockProvider).todayUtc();
+    _currentDate = ref.read(clockProvider).todayLocal();
   }
 
   @override
@@ -178,11 +187,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                 tooltip: AppLocalizations.of(context).commonPreviousMonth,
                 onPressed: () {
                   setState(() {
-                    _currentDate = DateTime.utc(
-                      _currentDate.year,
-                      _currentDate.month - 1,
-                      _currentDate.day,
-                    );
+                    _currentDate = _shiftMonthClamped(_currentDate, -1);
                   });
                 },
               ),
@@ -195,12 +200,13 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                     final date = await showDatePicker(
                       context: context,
                       initialDate: _currentDate,
+                      currentDate: ref.read(clockProvider).todayLocal(),
                       firstDate: DateTime(2000),
                       lastDate: DateTime(2100),
                     );
                     if (date != null) {
                       setState(() {
-                        _currentDate = DateTime.utc(
+                        _currentDate = DateTime(
                           date.year,
                           date.month,
                           date.day,
@@ -226,11 +232,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                 tooltip: AppLocalizations.of(context).commonNextMonth,
                 onPressed: () {
                   setState(() {
-                    _currentDate = DateTime.utc(
-                      _currentDate.year,
-                      _currentDate.month + 1,
-                      _currentDate.day,
-                    );
+                    _currentDate = _shiftMonthClamped(_currentDate, 1);
                   });
                 },
               ),
@@ -305,7 +307,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
             tooltip: AppLocalizations.of(context).calendarTodayTooltip,
             onPressed: () {
               setState(() {
-                _currentDate = ref.read(clockProvider).todayUtc();
+                _currentDate = ref.read(clockProvider).todayLocal();
               });
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
               ScaffoldMessenger.of(context).showSnackBar(
@@ -483,7 +485,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                   _tabController.index = 0; // Switch to Day view
                 });
               },
-              today: ref.read(clockProvider).todayUtc(),
+              today: ref.read(clockProvider).todayLocal(),
             ),
           ],
         ),

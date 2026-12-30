@@ -282,6 +282,7 @@ class _QuickAddExpenseScreenState extends State<QuickAddExpenseScreen> {
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: _selectedDate,
+                          currentDate: widget.clock.todayLocal(),
                           firstDate: DateTime(2000),
                           lastDate: DateTime(2100),
                         );

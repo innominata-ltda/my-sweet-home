@@ -24,6 +24,7 @@ import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_materializer.dart';
 import 'package:my_sweet_home/features/bills/domain/pay_bill_use_case.dart';
+import 'package:my_sweet_home/features/bills/domain/schedule_bill_reminders_use_case.dart';
 
 class BillsPageContainer extends ConsumerStatefulWidget {
   const BillsPageContainer({super.key});
@@ -132,14 +133,23 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
                   now.add(const Duration(days: 60)),
                 );
 
-                await _controller.load();
-                if (!mounted) return;
                 final l10n =
                     Localizations.of<AppLocalizations>(
                       context,
                       AppLocalizations,
                     ) ??
                     lookupAppLocalizations(const Locale('pt'));
+                final scheduleUseCase = ScheduleBillRemindersUseCase(
+                  billRepo: repo,
+                  paymentRepo: paymentRepo,
+                  planner: billReminderPlannerFor(l10n),
+                  scheduler: ref.read(notificationSchedulerProvider),
+                  clock: clock,
+                );
+                await scheduleUseCase();
+
+                await _controller.load();
+                if (!mounted) return;
                 scaffoldMessenger.showSnackBar(
                   SnackBar(content: Text(l10n.billsCreateSuccess(title))),
                 );

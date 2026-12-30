@@ -50,8 +50,9 @@ final class SyncBatchFactory {
   /// shared table and sends a full sync so the recipient removes compacted records
   /// without resurrecting them (RN-429, CA-5.7).
   Future<Result<SyncBatch, Failure>> forRecipient(
-    VersionVector? recipientVector,
-  ) async {
+    VersionVector? recipientVector, {
+    Set<SyncArea>? areasOverride,
+  }) async {
     try {
       final householdInfo = await _resolveHouseholdInfo();
       if (householdInfo == null) {
@@ -66,10 +67,11 @@ final class SyncBatchFactory {
       final effectivePeerVector = belowHorizon
           ? VersionVector.empty
           : (recipientVector ?? VersionVector.empty);
+      final effectiveAreas = areasOverride ?? householdInfo.sharedAreas;
 
       final changesRes = await changeSource.changesNotCoveredBy(
         effectivePeerVector,
-        householdInfo.sharedAreas,
+        effectiveAreas,
       );
       if (changesRes.isErr) {
         return Err(changesRes.failureOrNull!);

@@ -11,6 +11,7 @@ import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment_repository.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_repository.dart';
+import 'package:my_sweet_home/features/bills/domain/pause_bill_use_case.dart';
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/features/bills/domain/bills_preferences.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
@@ -90,8 +91,8 @@ class BillsListController extends ValueNotifier<BillsListState> {
     if (_disposed) return;
     value = BillsListLoading();
 
-    final now = _clock.nowUtc();
-    final yearMonth = YearMonth.of(now);
+    final now = _clock.nowLocal();
+    final yearMonth = YearMonth.fromLocal(_clock);
 
     final billsResult = await _billRepository.active();
     if (_disposed) return;
@@ -166,7 +167,13 @@ class BillsListController extends ValueNotifier<BillsListState> {
   }
 
   Future<void> pauseBill(BillId id) async {
-    final result = await _billRepository.pause(id);
+    final useCase = DefaultPauseBillUseCase(
+      _billRepository,
+      _paymentRepository,
+      _notificationScheduler,
+      _clock,
+    );
+    final result = await useCase(id);
     if (result is Ok) {
       await load();
     }

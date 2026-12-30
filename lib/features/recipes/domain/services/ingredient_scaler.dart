@@ -41,7 +41,7 @@ final class StandardIngredientScaler implements IngredientScaler {
         return ScaledIngredient(source: ing, display: ing.name);
       }
 
-      final exactMilli = (ing.quantity!.valueMilli * to) ~/ from;
+      final exactMilli = ((ing.quantity!.valueMilli * to) / from).round();
       final exactQuantity = Quantity(exactMilli, ing.quantity!.unit);
 
       final displayValue = exactQuantity.displayValue;
