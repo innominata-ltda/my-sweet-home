@@ -13,8 +13,17 @@ class DefaultBillStatusPolicy implements BillStatusPolicy {
       return BillStatus.paid;
     }
 
-    final dueDate = DateTime.utc(p.dueOn.year, p.dueOn.month, p.dueOn.day);
-    final today = DateTime.utc(now.year, now.month, now.day);
+    final isUtcDateOnly =
+        p.dueOn.isUtc &&
+        p.dueOn.hour == 0 &&
+        p.dueOn.minute == 0 &&
+        p.dueOn.second == 0 &&
+        p.dueOn.millisecond == 0 &&
+        p.dueOn.microsecond == 0;
+    final dueRef = isUtcDateOnly ? p.dueOn : p.dueOn.toLocal();
+    final nowLocal = now.toLocal();
+    final dueDate = DateTime(dueRef.year, dueRef.month, dueRef.day);
+    final today = DateTime(nowLocal.year, nowLocal.month, nowLocal.day);
 
     if (today.isAfter(dueDate)) {
       return BillStatus.late;
