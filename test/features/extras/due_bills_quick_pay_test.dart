@@ -7,13 +7,18 @@ import 'package:my_sweet_home/core/recurrence/recurrence_rule.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
+import 'package:my_sweet_home/features/bills/domain/pay_bill_use_case.dart';
+import 'package:my_sweet_home/features/bills/domain/reminder_planner.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
+import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget.dart';
 import 'package:my_sweet_home/app/dashboard/presentation/due_bills_widget_controller.dart';
 
 import '../../fakes/fake_bill_payment_repository.dart';
 import '../../fakes/fake_bill_repository.dart';
 import '../../fakes/fake_clock.dart';
+import '../../fakes/fake_expense_repository.dart';
+import '../../fakes/fake_notification_scheduler.dart';
 import '../../fakes/sequential_id_generator.dart';
 
 class _FailingPaymentRepo extends FakeBillPaymentRepository {
@@ -53,6 +58,8 @@ void main() {
   late FakeClock clock;
   late FakeBillRepository billRepo;
   late _FailingPaymentRepo paymentRepo;
+  late FakeExpenseRepository expenseRepo;
+  late FakeNotificationScheduler scheduler;
   late DueBillsWidgetController controller;
   late String billId;
 
@@ -60,6 +67,8 @@ void main() {
     clock = FakeClock(DateTime.utc(2026, 12, 28, 12));
     billRepo = FakeBillRepository(SequentialIdGenerator());
     paymentRepo = _FailingPaymentRepo();
+    expenseRepo = FakeExpenseRepository(clock);
+    scheduler = FakeNotificationScheduler();
     final created = await billRepo.upsert(
       NewBill(
         title: 'Internet',
@@ -77,6 +86,20 @@ void main() {
     controller = DueBillsWidgetController(
       billRepository: billRepo,
       paymentRepository: paymentRepo,
+      payBillUseCase: DefaultPayBillUseCase(
+        paymentRepo,
+        billRepo,
+        expenseRepo,
+        scheduler,
+      ),
+      unpayBillUseCase: DefaultUnpayBillUseCase(
+        paymentRepo,
+        billRepo,
+        expenseRepo,
+        const DefaultReminderPlanner(),
+        scheduler,
+        clock,
+      ),
       clock: clock,
     );
     await controller.load();
@@ -103,12 +126,17 @@ void main() {
     expect(paidCallbacks, 1);
     expect(find.byKey(const Key('due_bill_item_p1')), findsNothing);
     expect(find.text('Bill "Internet" marked as paid.'), findsOneWidget);
+    final afterPay = await expenseRepo.ofMonth(const YearMonth('2026-12'));
+    expect(afterPay.valueOrNull, hasLength(1));
+    expect(scheduler.cancelledIds, containsAll(['p1_advance', 'p1_due']));
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
 
     expect(paidCallbacks, 2);
     expect(find.byKey(const Key('due_bill_item_p1')), findsOneWidget);
+    final afterUndo = await expenseRepo.ofMonth(const YearMonth('2026-12'));
+    expect(afterUndo.valueOrNull, isEmpty);
   });
 
   testWidgets('shows localized error snackbar when markPaid fails', (

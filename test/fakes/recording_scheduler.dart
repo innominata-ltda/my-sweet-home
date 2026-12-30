@@ -5,6 +5,7 @@ import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
 class RecordingScheduler implements NotificationSchedulerPort {
   final List<ScheduledNotification> _scheduled = [];
   final List<ScheduledNotification> _shown = [];
+  final List<String> cancelledIds = [];
   PermissionState _permission = PermissionState.granted;
   int requestPermissionCalls = 0;
   Result<void, Failure> showResult = const Ok(null);
@@ -34,6 +35,7 @@ class RecordingScheduler implements NotificationSchedulerPort {
 
   @override
   Future<Result<void, Failure>> cancel(String id) async {
+    cancelledIds.add(id);
     _scheduled.removeWhere((e) => e.id == id);
     return const Ok(null);
   }
