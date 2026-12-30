@@ -168,7 +168,10 @@ Future<void> _runPostJoinSync({
       );
     }
   } catch (e) {
-    _showSnackBar(messenger, loc.householdSyncUnexpectedError('$e'));
+    _showSnackBar(
+      messenger,
+      loc.householdSyncUnexpectedError('Tente novamente em instantes.'),
+    );
   }
 }
 

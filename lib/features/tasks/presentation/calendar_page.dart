@@ -22,12 +22,8 @@ import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/app/settings/settings_providers.dart';
 
 String _formatCalendarSyncFailure(Failure? failure) {
-  if (failure is CalendarFailure) {
-    if (failure.isNetworkError) {
-      return userMessageFor(const NetworkFailure(isOffline: false));
-    }
-    final message = failure.message.trim();
-    if (message.isNotEmpty) return message;
+  if (failure is CalendarFailure && failure.isNetworkError) {
+    return userMessageFor(const NetworkFailure(isOffline: false));
   }
   if (failure != null) {
     return userMessageFor(failure);
