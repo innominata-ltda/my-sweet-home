@@ -277,22 +277,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
               await settings.setCloudBackupAllowed(true);
 
               if (!context.mounted) return;
-              final syncService = ref.read(taskSyncServiceProvider);
+              final coordinator = ref.read(calendarSyncCoordinatorProvider);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(l10n.calendarSyncStarting)),
               );
 
-              final now = ref.read(clockProvider).nowUtc();
-              final window = models.DateTimeRange(
-                start: now.subtract(const Duration(days: 30)),
-                end: now.add(const Duration(days: 90)),
-              );
-              final lastSyncAt = await settings.getCalendarLastSyncAt();
-
-              final res = await syncService.sync(
-                window: window,
-                lastSyncAt: lastSyncAt,
-              );
+              final res = await coordinator.syncNow();
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
 

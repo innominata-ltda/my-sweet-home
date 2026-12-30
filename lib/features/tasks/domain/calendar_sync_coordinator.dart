@@ -122,8 +122,8 @@ class CalendarSyncCoordinator {
       _consecutiveFailures = 0;
       _nextRetryAt = null;
     }
-    final inFlight = _inFlightSync;
-    if (inFlight != null) {
+    while (_inFlightSync != null) {
+      final inFlight = _inFlightSync!;
       if (!interactive) {
         _pendingResync = true;
         return inFlight;
