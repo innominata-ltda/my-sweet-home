@@ -17,6 +17,13 @@ class DriftGlobalSearchRepository implements GlobalSearchRepository {
     'shoppingList',
   ];
 
+  static String _escapeLike(String input) {
+    return input
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
+  }
+
   static String _buildFtsQuery(String input) {
     // Remove caracteres especiais de sintaxe do FTS5
     final sanitized = input
@@ -69,7 +76,8 @@ class DriftGlobalSearchRepository implements GlobalSearchRepository {
               (k) =>
                   'SELECT kind, target_id, title, body FROM ('
                   'SELECT kind, target_id, title, body FROM search_index '
-                  'WHERE search_index MATCH ? AND kind = \'$k\' LIMIT ?'
+                  'WHERE search_index MATCH ? AND kind = \'$k\' '
+                  'ORDER BY bm25(search_index) LIMIT ?'
                   ')',
             )
             .join(' UNION ALL ');
@@ -83,13 +91,14 @@ class DriftGlobalSearchRepository implements GlobalSearchRepository {
         rows = await _db.customSelect(sql, variables: variables).get();
       } else {
         // LIKE fallback over search_index itself for short queries (1-2 characters)
-        final pattern = '%$trimmed%';
+        final pattern = '%${_escapeLike(trimmed)}%';
         final sql = _kinds
             .map(
               (k) =>
                   'SELECT kind, target_id, title, body FROM ('
                   'SELECT kind, target_id, title, body FROM search_index '
-                  'WHERE (title LIKE ? OR body LIKE ?) AND kind = \'$k\' LIMIT ?'
+                  'WHERE (title LIKE ? ESCAPE \'\\\' OR body LIKE ? ESCAPE \'\\\') '
+                  'AND kind = \'$k\' LIMIT ?'
                   ')',
             )
             .join(' UNION ALL ');
