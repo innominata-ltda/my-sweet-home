@@ -30,6 +30,7 @@ class RecipesDashboardCard extends ConsumerStatefulWidget {
 class _RecipesDashboardCardState extends ConsumerState<RecipesDashboardCard> {
   List<Recipe>? _recipes;
   bool _isLoading = true;
+  bool _hasError = false;
 
   @override
   void initState() {
@@ -48,7 +49,13 @@ class _RecipesDashboardCardState extends ConsumerState<RecipesDashboardCard> {
     final result = await repo.search(favorite: true);
     if (mounted) {
       setState(() {
-        _recipes = result.valueOrNull ?? [];
+        if (result.isErr) {
+          _recipes = null;
+          _hasError = true;
+        } else {
+          _recipes = result.valueOrNull ?? [];
+          _hasError = false;
+        }
         _isLoading = false;
       });
     }
@@ -102,6 +109,13 @@ class _RecipesDashboardCardState extends ConsumerState<RecipesDashboardCard> {
               const SizedBox(height: Spacing.sm),
               if (_isLoading)
                 const Center(child: AppLoading())
+              else if (_hasError)
+                Text(
+                  'Erro ao carregar receitas favoritas.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                )
               else if (count == 0)
                 Text(
                   'Nenhuma receita favoritada ainda.',

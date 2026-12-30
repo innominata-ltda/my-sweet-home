@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
 
@@ -25,9 +26,15 @@ Future<List<Product>> productList(Ref ref) async {
     // listing products (or index) or at least searching.
     // Vamos buscar tudo com limite
     final result = await repository.search('');
-    return result.valueOrNull ?? [];
+    return switch (result) {
+      Ok(:final value) => value,
+      Err(:final failure) => throw failure,
+    };
   }
 
   final result = await repository.search(query);
-  return result.valueOrNull ?? [];
+  return switch (result) {
+    Ok(:final value) => value,
+    Err(:final failure) => throw failure,
+  };
 }
