@@ -101,52 +101,46 @@ void main() {
     },
   );
 
-  test(
-    'upsertMember scopes by householdId and keeps removed members inactive',
-    () async {
-      final created = await repo.createHousehold(
-        name: 'Home',
-        deviceName: 'Phone',
-        sharedAreas: {SyncArea.tasks},
-        key: key,
-      );
-      final household = created.valueOrNull!;
+  test('upsertMember scopes by householdId and keeps removed members inactive', () async {
+    final created = await repo.createHousehold(
+      name: 'Home',
+      deviceName: 'Phone',
+      sharedAreas: {SyncArea.tasks},
+      key: key,
+    );
+    final household = created.valueOrNull!;
 
-      await db.customStatement(
-        'INSERT INTO sync_household '
-        '(id, name, local_site_id, shared_areas, created_at, joined_at, active) '
-        "VALUES ('other-hh', 'Other', 'site-other', 'tasks', "
-        "'2026-10-15T10:00:00.000Z', '2026-10-15T10:00:00.000Z', 0);",
-      );
-      await db.customStatement(
-        'INSERT INTO sync_members '
-        '(id, household_id, site_id, name, joined_at, is_active) VALUES '
-        "('other-hh-member', 'other-hh', 'site-shared', 'Old', "
-        "'2026-10-15T10:00:00.000Z', 0);",
-      );
+    await db.customStatement(
+      'INSERT INTO sync_household '
+      '(id, name, local_site_id, shared_areas, created_at, joined_at, active) '
+      "VALUES ('other-hh', 'Other', 'site-other', 'tasks', "
+      "'2026-10-15T10:00:00.000Z', '2026-10-15T10:00:00.000Z', 0);",
+    );
+    await db.customStatement(
+      'INSERT INTO sync_members '
+      '(id, household_id, site_id, name, joined_at, is_active) VALUES '
+      "('other-hh-member', 'other-hh', 'site-shared', 'Old', "
+      "'2026-10-15T10:00:00.000Z', 0);",
+    );
 
-      final upsert1 = await repo.upsertMember(
-        siteId: 'site-shared',
-        deviceName: 'New Phone',
-      );
-      expect(upsert1.isOk, isTrue);
+    final upsert1 = await repo.upsertMember(
+      siteId: 'site-shared',
+      deviceName: 'New Phone',
+    );
+    expect(upsert1.isOk, isTrue);
 
-      final membersAfterJoin = (await repo.getMembers()).valueOrNull!;
-      final activeMember = membersAfterJoin.firstWhere(
-        (m) => m.siteId == 'site-shared',
-      );
-      expect(activeMember.householdId, household.id);
+    final membersAfterJoin = (await repo.getMembers()).valueOrNull!;
+    final activeMember = membersAfterJoin.firstWhere(
+      (m) => m.siteId == 'site-shared',
+    );
+    expect(activeMember.householdId, household.id);
 
-      await repo.removeMember(activeMember.id);
-      await repo.upsertMember(
-        siteId: 'site-shared',
-        deviceName: 'Renamed Phone',
-      );
+    await repo.removeMember(activeMember.id);
+    await repo.upsertMember(siteId: 'site-shared', deviceName: 'Renamed Phone');
 
-      final membersAfterRemove = (await repo.getMembers()).valueOrNull!;
-      expect(membersAfterRemove.any((m) => m.siteId == 'site-shared'), isFalse);
-    },
-  );
+    final membersAfterRemove = (await repo.getMembers()).valueOrNull!;
+    expect(membersAfterRemove.any((m) => m.siteId == 'site-shared'), isFalse);
+  });
 
   test('runInitialBackfill covers composite-PK recipe_tags', () async {
     final created = await repo.createHousehold(
