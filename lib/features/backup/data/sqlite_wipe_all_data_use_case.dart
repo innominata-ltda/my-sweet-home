@@ -12,6 +12,8 @@ class SqliteWipeAllDataUseCase implements WipeAllDataUseCase {
   final NotificationSchedulerPort? notificationScheduler;
   final DatabaseVaultPort? vault;
   final DiagnosticLogPort? diagnosticLog;
+  final Future<void> Function()? onClearSecureStorage;
+  final Future<void> Function()? onClearHomeWidgets;
 
   SqliteWipeAllDataUseCase({
     required this.db,
@@ -19,81 +21,104 @@ class SqliteWipeAllDataUseCase implements WipeAllDataUseCase {
     this.notificationScheduler,
     this.vault,
     this.diagnosticLog,
+    this.onClearSecureStorage,
+    this.onClearHomeWidgets,
   });
 
   @override
   Future<void> call() async {
-    // 1. Coleta e remove arquivos armazenados vinculados a anexos, fotos de cupom e receitas
-    try {
+    final errors = <Object>[];
+
+    Future<void> runStep(Future<void> Function() action) async {
+      try {
+        await action();
+      } catch (e) {
+        errors.add(e);
+      }
+    }
+
+    // 1. Collect and delete files linked to attachments, receipts, and recipes
+    await runStep(() async {
       final attachments = await db.select(db.attachments).get();
       for (final att in attachments) {
         if (att.path.isNotEmpty) {
-          try {
-            await fileStore.delete(att.path);
-          } catch (_) {}
+          await runStep(() => fileStore.delete(att.path));
         }
       }
-    } catch (_) {}
+    });
 
-    try {
+    await runStep(() async {
       final purchases = await db.select(db.purchases).get();
       for (final p in purchases) {
-        if (p.receiptImagePath != null && p.receiptImagePath!.isNotEmpty) {
-          try {
-            await fileStore.delete(p.receiptImagePath!);
-          } catch (_) {}
+        final path = p.receiptImagePath;
+        if (path != null && path.isNotEmpty) {
+          await runStep(() => fileStore.delete(path));
         }
       }
-    } catch (_) {}
+    });
 
-    try {
+    await runStep(() async {
       final recipes = await db.select(db.recipes).get();
       for (final r in recipes) {
-        if (r.photoPath != null && r.photoPath!.isNotEmpty) {
-          try {
-            await fileStore.delete(r.photoPath!);
-          } catch (_) {}
+        final path = r.photoPath;
+        if (path != null && path.isNotEmpty) {
+          await runStep(() => fileStore.delete(path));
         }
       }
-    } catch (_) {}
+    });
 
-    // 2. Apaga todas as linhas de todas as tabelas sem violar FKs
-    await db.customStatement('PRAGMA foreign_keys = OFF;');
-    try {
-      await db.transaction(() async {
-        for (final table in db.allTables.toList().reversed) {
-          await db.delete(table).go();
-        }
-      });
-    } finally {
-      await db.customStatement('PRAGMA foreign_keys = ON;');
-    }
-
-    // 3. Cancels all pending scheduled notifications
-    if (notificationScheduler != null) {
+    // 2. Delete all rows across all tables without violating FKs
+    await runStep(() async {
+      await db.customStatement('PRAGMA foreign_keys = OFF;');
       try {
+        await db.transaction(() async {
+          for (final table in db.allTables.toList().reversed) {
+            await db.delete(table).go();
+          }
+        });
+      } finally {
+        await db.customStatement('PRAGMA foreign_keys = ON;');
+      }
+    });
+
+    // 3. Cancel all pending scheduled notifications
+    if (notificationScheduler != null) {
+      await runStep(() async {
         final pending = await notificationScheduler!.pending();
         for (final item in pending) {
-          try {
-            await notificationScheduler!.cancel(item.id);
-          } catch (_) {}
+          await runStep(() => notificationScheduler!.cancel(item.id));
         }
-      } catch (_) {}
+      });
     }
 
-    // 4. Clears local diagnostic log (RN-435, CA-4.10)
+    // 4. Clear local diagnostic log (RN-435, CA-4.10)
     if (diagnosticLog != null) {
-      try {
-        await diagnosticLog!.wipe();
-      } catch (_) {}
+      await runStep(() => diagnosticLog!.wipe());
     }
 
-    // 5. Destroys encrypted database vault: deletes database files and key in secure storage (RN-418, CA-3.6)
+    // 5. Clear home screen widget snapshots
+    if (onClearHomeWidgets != null) {
+      await runStep(onClearHomeWidgets!);
+    }
+
+    // 6. Close live database handle before destroying vault files (RN-418, CA-3.6)
     if (vault != null) {
-      final destroyRes = await vault!.destroy();
-      if (destroyRes.isErr) {
-        throw destroyRes.failureOrNull!;
-      }
+      await runStep(db.close);
+      await runStep(() async {
+        final destroyRes = await vault!.destroy();
+        if (destroyRes.isErr) {
+          throw destroyRes.failureOrNull!;
+        }
+      });
+    }
+
+    // 7. Clear remaining secure storage credentials/tokens
+    if (onClearSecureStorage != null) {
+      await runStep(onClearSecureStorage!);
+    }
+
+    if (errors.isNotEmpty) {
+      throw StateError('Wipe completed with ${errors.length} error(s).');
     }
   }
 }
