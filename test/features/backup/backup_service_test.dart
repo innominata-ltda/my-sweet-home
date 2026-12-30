@@ -652,7 +652,7 @@ void main() {
           'session_id': 'session_token_def456',
           'bearer_token': 'bearer_xyz',
           'oauth_credential': 'oauth_secret_data',
-          'pin_code': '4321',
+          'pin_code': 'secret_pin_948271',
           'hash_salt': 'random_salt_bytes',
         };
 
