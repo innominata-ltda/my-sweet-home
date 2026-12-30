@@ -91,26 +91,26 @@ Future<Result<Product, Failure>> separateProductAlias(
             );
       }
 
-      // 4. Migrar purchase_items e price_points correspondentes a este apelido
-      final aliasTokens = aliasRow.normalizedAlias
-          .split(' ')
-          .where((t) => t.isNotEmpty)
-          .toList();
-      final items = await (db.select(
-        db.purchaseItems,
-      )..where((tbl) => tbl.productId.equals(productRow.id))).get();
+      // 4. Migrate purchase_items and price_points with exact normalized match
+      final itemRows =
+          await (db.select(db.purchaseItems).join([
+                leftOuterJoin(
+                  db.purchases,
+                  db.purchases.id.equalsExp(db.purchaseItems.purchaseId),
+                ),
+              ])..where(
+                db.purchaseItems.productId.equals(productRow.id) &
+                    (db.purchases.id.isNull() |
+                        db.purchases.deletedAt.isNull()),
+              ))
+              .get();
 
       final migratedItemIds = <String>[];
-      for (final item in items) {
+      for (final row in itemRows) {
+        final item = row.readTable(db.purchaseItems);
         final itemNorm = normalizeProductName(item.rawDescription);
         if (itemNorm.isEmpty || itemNorm == canonicalNorm) continue;
-        final matchesAlias =
-            itemNorm == aliasRow.normalizedAlias ||
-            (aliasTokens.isNotEmpty &&
-                aliasTokens.every(
-                  (token) => itemNorm.split(' ').contains(token),
-                ));
-        if (matchesAlias) {
+        if (itemNorm == aliasRow.normalizedAlias) {
           migratedItemIds.add(item.id);
         }
       }

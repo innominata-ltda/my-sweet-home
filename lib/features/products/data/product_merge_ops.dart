@@ -14,6 +14,13 @@ Future<Result<MergeReceipt, Failure>> mergeProducts(
   required ProductId from,
   required ProductId into,
 }) async {
+  if (from == into) {
+    return const Err(
+      ValidationFailure(
+        fields: {'from': 'Cannot merge a product into itself.'},
+      ),
+    );
+  }
   try {
     return await db.transaction(() async {
       final now = clock.nowUtc().toIso8601String();
@@ -46,6 +53,30 @@ Future<Result<MergeReceipt, Failure>> mergeProducts(
       )..where((tbl) => tbl.productId.equals(from))).get();
       final shoppingItemIds = shoppingItemRows.map((e) => e.id).toList();
 
+      final stockItemRows = await (db.select(
+        db.stockItems,
+      )..where((tbl) => tbl.productId.equals(from))).get();
+      final stockItemIds = stockItemRows.map((e) => e.id).toList();
+
+      final fromDenialRows = await (db.select(
+        db.productDenials,
+      )..where((tbl) => tbl.productId.equals(from))).get();
+      final existingIntoDenials = await (db.select(
+        db.productDenials,
+      )..where((tbl) => tbl.productId.equals(into))).get();
+      final existingDenialTexts = existingIntoDenials
+          .map((d) => d.normalizedText)
+          .toSet();
+      final migratedDenialIds = <String>[];
+      final duplicateDenialIds = <String>[];
+      for (final denial in fromDenialRows) {
+        if (existingDenialTexts.contains(denial.normalizedText)) {
+          duplicateDenialIds.add(denial.id);
+        } else {
+          migratedDenialIds.add(denial.id);
+        }
+      }
+
       // 2. Update references to new product
       if (aliasIds.isNotEmpty) {
         await (db.update(db.productAliases)
@@ -72,6 +103,21 @@ Future<Result<MergeReceipt, Failure>> mergeProducts(
               ..where((tbl) => tbl.productId.equals(from)))
             .write(ShoppingItemsCompanion(productId: Value(into)));
       }
+      if (stockItemIds.isNotEmpty) {
+        await (db.update(db.stockItems)
+              ..where((tbl) => tbl.productId.equals(from)))
+            .write(StockItemsCompanion(productId: Value(into)));
+      }
+      if (migratedDenialIds.isNotEmpty) {
+        await (db.update(db.productDenials)
+              ..where((tbl) => tbl.id.isIn(migratedDenialIds)))
+            .write(ProductDenialsCompanion(productId: Value(into)));
+      }
+      if (duplicateDenialIds.isNotEmpty) {
+        await (db.delete(
+          db.productDenials,
+        )..where((tbl) => tbl.id.isIn(duplicateDenialIds))).go();
+      }
 
       // 3. Archive the loser and touch winner
       await (db.update(db.products)..where((tbl) => tbl.id.equals(from))).write(
@@ -91,6 +137,8 @@ Future<Result<MergeReceipt, Failure>> mergeProducts(
         'pricePoints': pricePointIds,
         'recipeIngredients': recipeIngredientIds,
         'shoppingItems': shoppingItemIds,
+        'stockItems': stockItemIds,
+        'productDenials': migratedDenialIds,
         'timestamp': now,
       };
 
