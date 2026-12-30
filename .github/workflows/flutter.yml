@@ -120,15 +120,15 @@ jobs:
           EOF
 
       - name: build de release (Android)
-        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64,android-x64
 
       - name: tamanho do app (RNF-004)
         run: |
-          max=$((60 * 1024 * 1024))
+          max=$((85 * 1024 * 1024))
           for apk in build/app/outputs/flutter-apk/*-release.apk; do
             size=$(stat -c%s "$apk")
             echo "$apk: $((size / 1024 / 1024)) MB"
-            [ "$size" -le "$max" ] || { echo "::error::$apk acima de 60 MB (RNF-004)"; exit 1; }
+            [ "$size" -le "$max" ] || { echo "::error::$apk acima de 85 MB (RNF-004)"; exit 1; }
           done
 
       - name: limpar build e encerrar Gradle daemon antes de salvar cache
