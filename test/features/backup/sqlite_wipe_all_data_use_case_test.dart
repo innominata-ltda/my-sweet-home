@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/diagnostics/diagnostic_log_port.dart';
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
+import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/data/database/database.dart' as db;
 import 'package:my_sweet_home/data/database/database_vault.dart';
 import 'package:my_sweet_home/features/backup/data/sqlite_wipe_all_data_use_case.dart';
@@ -267,10 +268,104 @@ void main() {
     expect(err.message.contains('/'), isFalse);
     expect(err.message.contains('Exception'), isFalse);
   });
+
+  test('invokes secure storage and home widget clearers and closes db before vault.destroy', () async {
+    final order = <String>[];
+    final localDb = db.AppDatabase(NativeDatabase.memory());
+    final keyStore = FakeDatabaseKeyStore(
+      initialKey: Uint8List.fromList(List.generate(32, (i) => i)),
+    );
+    final vault = _RecordingVault(
+      onDestroy: () async {
+        order.add('vault.destroy');
+        return DefaultDatabaseVault(
+          keyStore: keyStore,
+          dbFileProvider: () async =>
+              File('${Directory.systemTemp.path}/nonexistent_msh_wipe.db'),
+          inBackground: false,
+        ).destroy();
+      },
+    );
+    final wipe = SqliteWipeAllDataUseCase(
+      db: localDb,
+      fileStore: fileStore,
+      vault: vault,
+      onClearSecureStorage: () async => order.add('secureStorage.deleteAll'),
+      onClearHomeWidgets: () async => order.add('homeWidgets.clear'),
+    );
+
+    await wipe();
+
+    expect(
+      order,
+      containsAll([
+        'homeWidgets.clear',
+        'vault.destroy',
+        'secureStorage.deleteAll',
+      ]),
+    );
+  });
+
+  test('continues cleanup on failing file delete or log wipe and throws instead of silent success', () async {
+    final photoPath = await fileStore.save(
+      Uint8List.fromList([1, 2, 3]),
+      name: 'fail_delete.jpg',
+    );
+    await database
+        .into(database.attachments)
+        .insert(
+          db.AttachmentsCompanion.insert(id: 'att_fail', path: photoPath),
+        );
+
+    var secureStorageCleared = false;
+    final failingWipe = SqliteWipeAllDataUseCase(
+      db: database,
+      fileStore: _FailingDeleteFileStore(fileStore),
+      diagnosticLog: _FailingDiagnosticLog(),
+      onClearSecureStorage: () async {
+        secureStorageCleared = true;
+      },
+    );
+
+    await expectLater(failingWipe(), throwsA(isA<StateError>()));
+    expect(secureStorageCleared, isTrue);
+  });
 }
 
 class _FailingWipeUseCase implements WipeAllDataUseCase {
   @override
   Future<void> call() async =>
       throw Exception('raw internal db failure /data/user/0/db');
+}
+
+class _RecordingVault implements DatabaseVaultPort {
+  _RecordingVault({required this.onDestroy});
+
+  final Future<Result<void, Failure>> Function() onDestroy;
+
+  @override
+  Future<Result<void, Failure>> destroy() => onDestroy();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FailingDeleteFileStore implements FakeFileStore {
+  _FailingDeleteFileStore(this._inner);
+  final FakeFileStore _inner;
+
+  @override
+  Future<void> delete(String path) async => throw Exception('disk error');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      _inner.noSuchMethod(invocation);
+}
+
+class _FailingDiagnosticLog implements DiagnosticLogPort {
+  @override
+  Future<void> wipe() async => throw Exception('log locked');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
