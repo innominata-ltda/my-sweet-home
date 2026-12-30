@@ -15,12 +15,14 @@ class DriftTaskFromPreset implements TaskFromPresetPort {
     required this.clock,
     required this.idGenerator,
     required this.trashPolicy,
+    this.onTaskCreated,
   });
 
   final AppDatabase db;
   final Clock clock;
   final IdGenerator idGenerator;
   final TrashPolicy trashPolicy;
+  final Future<void> Function(CreatedTask task)? onTaskCreated;
 
   static const defaultCategoryId = 'cat_home';
 
@@ -95,7 +97,9 @@ class DriftTaskFromPreset implements TaskFromPresetPort {
   Future<Result<CreatedTask, Failure>> create(TaskDraft draft) async {
     try {
       await _ensureDefaultCategory();
-      return Ok(await db.transaction(() => _insertDraft(draft)));
+      final created = await db.transaction(() => _insertDraft(draft));
+      await onTaskCreated?.call(created);
+      return Ok(created);
     } on Failure catch (f) {
       return Err(f);
     } catch (e) {
@@ -114,13 +118,20 @@ class DriftTaskFromPreset implements TaskFromPresetPort {
   ) async {
     try {
       await _ensureDefaultCategory();
-      return await db.transaction(() async {
-        final results = <CreatedTask>[];
+      final results = await db.transaction(() async {
+        final created = <CreatedTask>[];
         for (final draft in drafts) {
-          results.add(await _insertDraft(draft));
+          created.add(await _insertDraft(draft));
         }
-        return Ok(results);
+        return created;
       });
+      final hook = onTaskCreated;
+      if (hook != null) {
+        for (final task in results) {
+          await hook(task);
+        }
+      }
+      return Ok(results);
     } on Failure catch (f) {
       return Err(f);
     } catch (e) {
