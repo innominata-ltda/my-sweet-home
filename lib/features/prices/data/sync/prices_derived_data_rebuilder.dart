@@ -6,7 +6,7 @@ import '../../../../core/quantity/quantity.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/sync/domain/derived_data_rebuilder.dart';
 import '../../../../data/database/database.dart';
-import '../price_point/price_point.dart';
+import '../../domain/price_point/price_point.dart' as domain_pp;
 
 /// Recalculates derived price points from purchases and items received via sync (RN-327, CA-5.6).
 final class PricesDerivedDataRebuilder implements DerivedDataRebuilder {
@@ -72,7 +72,7 @@ final class PricesDerivedDataRebuilder implements DerivedDataRebuilder {
               (pi.totalPriceCents * normalizedUnitMilli) ~/ baseValueMilli;
         }
 
-        final pointId = PricePoint.deterministicId(purch.id, pi.id);
+        final pointId = domain_pp.PricePoint.deterministicId(purch.id, pi.id);
 
         await db
             .into(db.pricePoints)
