@@ -46,4 +46,4 @@ final class StoreListProvider
   }
 }
 
-String _$storeListHash() => r'dd546b85ffda10f5861008e33d60119f121fefe8';
+String _$storeListHash() => r'd88cab73f6f87a064d092a6531a9397be2d94a7b';

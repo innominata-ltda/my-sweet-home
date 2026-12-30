@@ -99,4 +99,4 @@ final class ProductListProvider
   }
 }
 
-String _$productListHash() => r'102b5d6401483e5edbfcce87557c12fb9b4c8121';
+String _$productListHash() => r'240b50996c66aa2bebae63d3cb180f22cd710336';

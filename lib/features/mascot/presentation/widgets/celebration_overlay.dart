@@ -49,6 +49,17 @@ class CelebrationOverlay extends StatefulWidget {
   static OverlayEntry? _activeEntry;
   static VoidCallback? _activeDismiss;
 
+  static void _safeRemoveAndDispose(OverlayEntry entry) {
+    if (entry.mounted) {
+      entry.remove();
+    }
+    try {
+      entry.dispose();
+    } on AssertionError {
+      // Test or navigator teardown may unmount the overlay before dismiss runs.
+    }
+  }
+
   /// Displays celebration overlay by inserting an [OverlayEntry] into given context.
   /// If an active overlay is already showing, discards previous to avoid overlap.
   static OverlayEntry show(
@@ -69,10 +80,7 @@ class CelebrationOverlay extends StatefulWidget {
     } else if (_activeEntry != null) {
       final previous = _activeEntry!;
       _activeEntry = null;
-      if (previous.mounted) {
-        previous.remove();
-      }
-      previous.dispose();
+      _safeRemoveAndDispose(previous);
     }
 
     final overlay =
@@ -87,10 +95,7 @@ class CelebrationOverlay extends StatefulWidget {
         _activeEntry = null;
         _activeDismiss = null;
       }
-      if (entry.mounted) {
-        entry.remove();
-      }
-      entry.dispose();
+      _safeRemoveAndDispose(entry);
       onDismiss?.call();
     }
 
