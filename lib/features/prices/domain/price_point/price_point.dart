@@ -15,10 +15,18 @@ final class PricePoint {
     required this.normalizedPrice,
     required this.unit,
     required this.source,
+    this.purchaseItemId,
   });
+
+  /// Canonical deterministic ID shared by all purchase-backed price point writers.
+  static String deterministicId(String purchaseId, String purchaseItemId) =>
+      'pp_${purchaseId}_$purchaseItemId';
 
   /// Unique point identifier.
   final String id;
+
+  /// Optional linked purchase item ID for purchase-sourced price points.
+  final String? purchaseItemId;
 
   /// Produto associado.
   final String productId;
@@ -76,6 +84,7 @@ final class PricePoint {
       normalizedPrice: calcNormalizedPrice,
       unit: normalizedUnit,
       source: PricePointSource.purchase,
+      purchaseItemId: item.id,
     );
   }
 

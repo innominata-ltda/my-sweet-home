@@ -311,7 +311,7 @@ class SqliteSaveReceiptUseCase implements SaveReceiptUseCase {
         // 5. Save Price Points (`PricePoints`)
         for (final item in domainItems) {
           if (item.productId.isEmpty) continue;
-          final pricePointId = '${purchaseId}_pp_${item.id}';
+          final pricePointId = PricePoint.deterministicId(purchaseId, item.id);
           final pp = PricePoint.fromPurchaseItem(
             id: pricePointId,
             storeId: storeId,

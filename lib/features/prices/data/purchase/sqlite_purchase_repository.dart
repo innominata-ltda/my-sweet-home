@@ -90,7 +90,10 @@ class SqlitePurchaseRepository implements PurchaseRepository {
               );
 
           if (item.productId.isNotEmpty) {
-            final pricePointId = '${purchase.id}_pp_${item.id}';
+            final pricePointId = PricePoint.deterministicId(
+              purchase.id,
+              item.id,
+            );
             final pp = PricePoint.fromPurchaseItem(
               id: pricePointId,
               storeId: purchase.storeId,
