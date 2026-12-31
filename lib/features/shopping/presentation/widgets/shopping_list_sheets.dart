@@ -77,11 +77,13 @@ extension _ShoppingListSheets on _ShoppingListScreenState {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 if (isCurrent)
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: Spacing.xs),
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      right: Spacing.xs,
+                                    ),
                                     child: Icon(
                                       AppIcons.check,
-                                      color: Colors.green,
+                                      color: ctx.semanticColors.success,
                                     ),
                                   ),
                                 PopupMenuButton<String>(

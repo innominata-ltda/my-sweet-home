@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/prices/domain/store/store.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/price_history_provider.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/store_list_provider.dart';
@@ -52,7 +54,7 @@ class _PriceHistoryPageState extends ConsumerState<PriceHistoryPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.pricesTitle)),
       body: productsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoading(),
         error: (e, st) => Center(child: Text(l10n.pricesLoadError)),
         data: (products) {
           if (products.isEmpty) {
@@ -150,12 +152,7 @@ class _PriceHistoryPageState extends ConsumerState<PriceHistoryPage> {
                         FocusNode focusNode,
                         VoidCallback onFieldSubmitted,
                       ) {
-                        final l10n =
-                            Localizations.of<AppLocalizations>(
-                              context,
-                              AppLocalizations,
-                            ) ??
-                            lookupAppLocalizations(const Locale('pt'));
+                        final l10n = AppLocalizations.of(context);
                         return TextFormField(
                           controller: textEditingController,
                           focusNode: focusNode,
@@ -214,7 +211,7 @@ class PriceHistoryWidget extends ConsumerWidget {
     final rankingsAsync = ref.watch(cheapestStoresProvider(productId));
 
     return historyAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppLoading(),
       error: (e, st) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -242,7 +239,7 @@ class PriceHistoryWidget extends ConsumerWidget {
         }
 
         return statsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoading(),
           error: (e, st) => Center(child: Text(l10n.pricesLoadError)),
           data: (stats) {
             // Builds storeId -> Store map for name lookup in chart.
@@ -317,7 +314,9 @@ class PriceHistoryWidget extends ConsumerWidget {
                                 child: ListTile(
                                   leading: Icon(
                                     isWinner ? AppIcons.trophy : AppIcons.store,
-                                    color: isWinner ? Colors.amber : null,
+                                    color: isWinner
+                                        ? context.semanticColors.warning
+                                        : null,
                                   ),
                                   title: Text(ranking.store.name),
                                   subtitle: Text(

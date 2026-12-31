@@ -9,9 +9,8 @@ class BackupMenuPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.backupTitle)),
       body: ListView(
@@ -20,6 +19,7 @@ class BackupMenuPage extends StatelessWidget {
             leading: const Icon(AppIcons.export),
             title: Text(l10n.backupMenuExportTitle),
             subtitle: Text(l10n.backupMenuExportSubtitle),
+            trailing: const Icon(AppIcons.chevronRight),
             onTap: () => context.push('/settings/backup/exportar'),
           ),
           const Divider(),
@@ -27,6 +27,7 @@ class BackupMenuPage extends StatelessWidget {
             leading: const Icon(AppIcons.backup),
             title: Text(l10n.backupMenuImportTitle),
             subtitle: Text(l10n.backupMenuImportSubtitle),
+            trailing: const Icon(AppIcons.chevronRight),
             onTap: () => context.push('/settings/backup/importar'),
           ),
           const Divider(),
@@ -34,9 +35,10 @@ class BackupMenuPage extends StatelessWidget {
             leading: const Icon(AppIcons.delete),
             title: Text(
               l10n.backupClearAllSection,
-              style: const TextStyle(color: Colors.red),
+              style: TextStyle(color: scheme.error),
             ),
             subtitle: Text(l10n.backupMenuWipeSubtitle),
+            trailing: const Icon(AppIcons.chevronRight),
             onTap: () => context.push('/settings/backup/apagar-tudo'),
           ),
         ],

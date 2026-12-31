@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/budget.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
@@ -85,9 +87,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
     final formKey = GlobalKey<FormState>();
 
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -183,9 +183,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               Money.tryParseFlexible(extraController.text) ?? Money.zero;
           final totalMoney = baseMoney + extraMoney;
 
-          final l10n =
-              Localizations.of<AppLocalizations>(ctx, AppLocalizations) ??
-              lookupAppLocalizations(const Locale('pt'));
+          final l10n = AppLocalizations.of(ctx);
           return AlertDialog(
             title: Text(l10n.budgetTotalDialogTitle(_selectedMonth.iso)),
             content: SingleChildScrollView(
@@ -325,9 +323,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     final budgets = budgetsAsync.asData?.value ?? [];
     final categories = categoriesAsync.asData?.value ?? [];
 
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final overallBudget = budgets.where((b) => b.category == null).firstOrNull;
 
     return Scaffold(
@@ -395,92 +391,81 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.md),
 
           // Total Budget Card
           AppCard(
-            child: InkWell(
-              onTap: () => _setTotalBudgetWithIncome(
-                context: context,
-                currentLimit: overallBudget?.limit,
-              ),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            onTap: () => _setTotalBudgetWithIncome(
+              context: context,
+              currentLimit: overallBudget?.limit,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.budgetMonthTotalCardTitle,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(AppIcons.edit, size: 20),
-                          tooltip: l10n.budgetEditIncomeTooltip,
-                          onPressed: () => _setTotalBudgetWithIncome(
-                            context: context,
-                            currentLimit: overallBudget?.limit,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
                     Text(
-                      overallBudget != null
-                          ? overallBudget.limit.formatPtBr()
-                          : (incomeAsync.asData?.value != null &&
-                                incomeAsync.asData!.value.totalBudget.cents > 0)
-                          ? incomeAsync.asData!.value.totalBudget.formatPtBr()
-                          : 'Nenhum limite definido',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color:
-                            (overallBudget != null ||
-                                (incomeAsync.asData?.value != null &&
-                                    incomeAsync
-                                            .asData!
-                                            .value
-                                            .totalBudget
-                                            .cents >
-                                        0))
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.outline,
+                      l10n.budgetMonthTotalCardTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    if (incomeAsync.asData?.value != null &&
-                        (incomeAsync.asData!.value.baseIncome.cents > 0 ||
-                            incomeAsync.asData!.value.extraIncome.cents >
-                                0)) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Text(
-                            'Base: ${incomeAsync.asData!.value.baseIncome.formatPtBr()}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.outline,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Text(
-                            'Extras: ${incomeAsync.asData!.value.extraIncome.formatPtBr()}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.outline,
-                            ),
-                          ),
-                        ],
+                    IconButton(
+                      icon: const Icon(AppIcons.edit, size: 20),
+                      tooltip: l10n.budgetEditIncomeTooltip,
+                      onPressed: () => _setTotalBudgetWithIncome(
+                        context: context,
+                        currentLimit: overallBudget?.limit,
                       ),
-                    ],
+                    ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  overallBudget != null
+                      ? overallBudget.limit.formatPtBr()
+                      : (incomeAsync.asData?.value != null &&
+                            incomeAsync.asData!.value.totalBudget.cents > 0)
+                      ? incomeAsync.asData!.value.totalBudget.formatPtBr()
+                      : 'Nenhum limite definido',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color:
+                        (overallBudget != null ||
+                            (incomeAsync.asData?.value != null &&
+                                incomeAsync.asData!.value.totalBudget.cents >
+                                    0))
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.outline,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (incomeAsync.asData?.value != null &&
+                    (incomeAsync.asData!.value.baseIncome.cents > 0 ||
+                        incomeAsync.asData!.value.extraIncome.cents > 0)) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Text(
+                        'Base: ${incomeAsync.asData!.value.baseIncome.formatPtBr()}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.outline,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Text(
+                        'Extras: ${incomeAsync.asData!.value.extraIncome.formatPtBr()}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.outline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: Spacing.lg),
 
           // Category Budgets Section
           Text(
@@ -495,13 +480,13 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           if (categoriesAsync.isLoading || budgetsAsync.isLoading)
             const Center(
               child: Padding(
-                padding: EdgeInsets.all(24.0),
-                child: CircularProgressIndicator(),
+                padding: EdgeInsets.all(Spacing.lg),
+                child: AppLoading.spinner(),
               ),
             )
           else if (categories.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(Spacing.md),
               child: Text(l10n.budgetNoCategories),
             )
           else

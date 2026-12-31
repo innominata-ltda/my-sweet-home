@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/purchase_registration_provider.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/store_list_provider.dart';
@@ -106,7 +107,7 @@ class _PurchaseRegistrationPageState
         title: Text(l10n.purchaseNew),
         actions: [
           if (state.isSaving)
-            const Center(child: CircularProgressIndicator())
+            const Center(child: AppLoading.spinner())
           else
             Semantics(
               label: l10n.purchaseSaveTooltip,
@@ -226,7 +227,7 @@ class _StoreSelector extends ConsumerWidget {
           onChanged: onChanged,
         );
       },
-      loading: () => const CircularProgressIndicator(),
+      loading: () => const AppLoading.spinner(),
       error: (_, _) => Text(
         l10n.purchaseLoadStoresError('Não foi possível carregar as lojas.'),
       ),
@@ -289,7 +290,7 @@ class _DraftItemCard extends ConsumerWidget {
                         },
                       );
                     },
-                    loading: () => const CircularProgressIndicator(),
+                    loading: () => const AppLoading.spinner(),
                     error: (e, st) => Text(l10n.purchaseLoadProductsError),
                   ),
                 ),

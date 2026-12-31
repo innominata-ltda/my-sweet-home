@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/components/app_button.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/app_palette.dart';
@@ -122,7 +123,7 @@ class _MascotCustomizationPageState
           body: switch (state) {
             MascotCustomizationLoading() => const Center(
               key: Key('mascot_loading'),
-              child: CircularProgressIndicator(),
+              child: AppLoading(),
             ),
             MascotCustomizationError(:final message) => _buildErrorView(
               context,
@@ -153,7 +154,11 @@ class _MascotCustomizationPageState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(AppIcons.error, size: 48, color: Colors.redAccent),
+            Icon(
+              AppIcons.error,
+              size: 48,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: Spacing.md),
             Text(
               message.isNotEmpty ? message : l10n.mascotSaveError,
@@ -418,7 +423,10 @@ class _MascotCustomizationPageState
               decoration: BoxDecoration(
                 color: appPalette.seedColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                  width: 1.5,
+                ),
               ),
             ),
             label: Text(label),

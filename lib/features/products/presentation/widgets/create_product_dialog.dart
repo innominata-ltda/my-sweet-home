@@ -23,9 +23,7 @@ Future<Product?> showCreateProductDialog(
     return await showDialog<Product?>(
       context: context,
       builder: (ctx) {
-        final l10n =
-            Localizations.of<AppLocalizations>(ctx, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(ctx);
         return StatefulBuilder(
           builder: (ctx, setState) {
             return AlertDialog(

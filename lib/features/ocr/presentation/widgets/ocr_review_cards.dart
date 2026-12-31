@@ -4,6 +4,7 @@ extension _OcrReviewCards on _OcrReviewScreenState {
   Widget _buildStoreHeaderCard(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final semantic = context.semanticColors;
     final store = _draft.store;
 
     return Card(
@@ -16,7 +17,11 @@ extension _OcrReviewCards on _OcrReviewScreenState {
           children: [
             Row(
               children: [
-                const Icon(AppIcons.store, size: 24, color: Colors.blueGrey),
+                Icon(
+                  AppIcons.store,
+                  size: 24,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -59,9 +64,11 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.orange.shade100,
+                      color: semantic.warningContainer,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.orange.shade400),
+                      border: Border.all(
+                        color: semantic.warning.withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -69,7 +76,7 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                         Icon(
                           AppIcons.qualityWarning,
                           size: 14,
-                          color: Colors.orange.shade900,
+                          color: semantic.onWarningContainer,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
@@ -77,7 +84,7 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                             loc.ocrCnpjUnconfirmed,
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: Colors.orange.shade900,
+                              color: semantic.onWarningContainer,
                             ),
                           ),
                         ),
@@ -92,11 +99,15 @@ extension _OcrReviewCards on _OcrReviewScreenState {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  const Icon(AppIcons.calendar, size: 16, color: Colors.grey),
+                  Icon(
+                    AppIcons.calendar,
+                    size: 16,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Data: ${_formatDateTime(_draft.purchasedAt!)}',
+                      'Data: ${formatDateTime(_draft.purchasedAt!, loc.localeName)}',
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -109,7 +120,11 @@ extension _OcrReviewCards on _OcrReviewScreenState {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  const Icon(AppIcons.bill, size: 16, color: Colors.grey),
+                  Icon(
+                    AppIcons.bill,
+                    size: 16,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -127,37 +142,29 @@ extension _OcrReviewCards on _OcrReviewScreenState {
     );
   }
 
-  String _formatDateTime(DateTime dt) {
-    final day = dt.day.toString().padLeft(2, '0');
-    final month = dt.month.toString().padLeft(2, '0');
-    final year = dt.year.toString();
-    final hour = dt.hour.toString().padLeft(2, '0');
-    final minute = dt.minute.toString().padLeft(2, '0');
-    return '$day/$month/$year $hour:$minute';
-  }
-
   Widget _buildDivergenceBanner(BuildContext context) {
     if (!_draft.isDivergent()) {
       return const SizedBox.shrink();
     }
 
     final loc = AppLocalizations.of(context);
+    final semantic = context.semanticColors;
     final absDiv = _draft.absoluteDivergence?.formatPtBr() ?? 'R\$ 0,00';
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4.0),
       padding: const EdgeInsets.all(10.0),
       decoration: BoxDecoration(
-        color: Colors.orange.shade50,
+        color: semantic.warningContainer,
         borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(color: Colors.orange.shade400),
+        border: Border.all(color: semantic.warning.withValues(alpha: 0.5)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             AppIcons.qualityWarning,
-            color: Colors.orange.shade900,
+            color: semantic.onWarningContainer,
             size: 24,
           ),
           const SizedBox(width: 10),
@@ -169,7 +176,7 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                   loc.ocrTotalDivergenceCardTitle,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange.shade900,
+                    color: semantic.onWarningContainer,
                     fontSize: 14,
                   ),
                 ),
@@ -180,7 +187,10 @@ extension _OcrReviewCards on _OcrReviewScreenState {
                     _draft.itemsSum.formatPtBr(),
                     _draft.total?.formatPtBr() ?? 'R\$ 0,00',
                   ),
-                  style: TextStyle(color: Colors.orange.shade900, fontSize: 12),
+                  style: TextStyle(
+                    color: semantic.onWarningContainer,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -196,24 +206,29 @@ extension _OcrReviewCards on _OcrReviewScreenState {
     }
 
     final loc = AppLocalizations.of(context);
+    final semantic = context.semanticColors;
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4.0),
       padding: const EdgeInsets.all(8.0),
       decoration: BoxDecoration(
-        color: Colors.amber.shade50,
+        color: semantic.warningContainer,
         borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(color: Colors.amber.shade300),
+        border: Border.all(color: semantic.warning.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
-          Icon(AppIcons.qualityWarning, color: Colors.amber.shade900, size: 20),
+          Icon(
+            AppIcons.qualityWarning,
+            color: semantic.onWarningContainer,
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               loc.ocrLowConfidenceBanner(_draft.lowConfidenceItemsCount),
               style: TextStyle(
-                color: Colors.amber.shade900,
+                color: semantic.onWarningContainer,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),

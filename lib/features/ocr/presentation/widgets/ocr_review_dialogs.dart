@@ -2,18 +2,17 @@ part of '../ocr_review_screen.dart';
 
 extension _OcrReviewDialogs on _OcrReviewScreenState {
   Future<void> _showEditHeaderDialog(BuildContext context) async {
+    final loc = AppLocalizations.of(context);
     final storeNameCtrl = TextEditingController(text: _draft.store.name ?? '');
     final cnpjCtrl = TextEditingController(
       text: _draft.store.cnpj ?? _draft.store.rawCnpj ?? '',
     );
     final dateCtrl = TextEditingController(
       text: _draft.purchasedAt != null
-          ? _formatDateTime(_draft.purchasedAt!)
+          ? formatDateTime(_draft.purchasedAt!, loc.localeName)
           : '',
     );
     final accessKeyCtrl = TextEditingController(text: _draft.accessKey ?? '');
-
-    final loc = AppLocalizations.of(context);
     final formKey = GlobalKey<FormState>();
 
     final result = await showDialog<bool>(
@@ -220,15 +219,15 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
     Unit? initialUnit,
     String? initialCategory,
   }) async {
+    final loc = AppLocalizations.of(context);
     final nameCtrl = TextEditingController(text: initialName ?? '');
     final categoryCtrl = TextEditingController(
       text: (initialCategory != null && initialCategory.isNotEmpty)
           ? initialCategory
-          : 'Alimentos',
+          : loc.ocrDefaultCategoryFood,
     );
     final aliasesCtrl = TextEditingController();
     Unit selectedUnit = initialUnit ?? Unit.un;
-    final loc = AppLocalizations.of(context);
     final formKey = GlobalKey<FormState>();
 
     final createdMatch = await showDialog<ProductMatch>(
@@ -401,7 +400,10 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
                     const SizedBox(height: 8),
                     ListTile(
                       dense: true,
-                      leading: const Icon(AppIcons.add, color: Colors.blue),
+                      leading: Icon(
+                        AppIcons.add,
+                        color: Theme.of(dialogCtx).colorScheme.primary,
+                      ),
                       title: Text(
                         queryCtrl.text.trim().isNotEmpty
                             ? loc.ocrRegisterNamedAsNew(queryCtrl.text.trim())
@@ -455,9 +457,11 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Text(
                           loc.ocrNoExistingProductFound,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: Theme.of(dialogCtx)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -712,7 +716,7 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
                         matchedName,
                         style: TextStyle(
                           color: clearMatch || currentMatch == null
-                              ? Colors.grey.shade700
+                              ? Theme.of(context).colorScheme.onSurfaceVariant
                               : Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w500,
                         ),

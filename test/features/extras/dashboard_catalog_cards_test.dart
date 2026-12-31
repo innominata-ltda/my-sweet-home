@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
@@ -25,6 +26,8 @@ import 'package:my_sweet_home/features/recipes/domain/models/recipe.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_recipe_repository.dart';
 import '../../fakes/fake_stock_repository.dart';
+
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 class FakeMonthSummaryRepository implements MonthSummaryRepository {
   FakeMonthSummaryRepository([MonthSummary? summary])
@@ -73,6 +76,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: StockDashboardCard(
                   controller: stockController,
@@ -109,6 +115,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: StockDashboardCard(controller: stockController),
             ),
@@ -143,6 +152,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: ChecklistDashboardCard(
                   controller: checklistController,
@@ -167,7 +179,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.byType(SoftProgressBar), findsOneWidget);
 
         final cardSize = tester.getSize(
           find.byKey(const Key('checklist_dashboard_card')),
@@ -206,6 +218,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: EconomyDashboardCard(
                   controller: economyController,
@@ -247,6 +262,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: EconomyDashboardCard(controller: economyController),
               ),
@@ -291,6 +309,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: RecipesDashboardCard(
                   repository: fakeRecipeRepo,
@@ -326,6 +347,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: RecipesDashboardCard(repository: fakeRecipeRepo),
             ),
@@ -371,6 +395,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: ListView(
                   children: [

@@ -36,9 +36,7 @@ class TodayTasksWidget extends StatelessWidget {
           );
         }
 
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
 
         if (state is TodayTasksWidgetError) {
           final theme = Theme.of(context);

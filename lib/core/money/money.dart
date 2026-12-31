@@ -166,32 +166,40 @@ extension type const Money(int cents) implements Object {
   static Money fromDouble(double value) => Money((value * 100).round());
 
   // ---------------------------------------------------------------------------
-  // Formatting pt-BR (CA-1.1)
+  // Formatting (CA-1.1)
   // ---------------------------------------------------------------------------
 
   /// Formats as `R$ 1.234,56`.
   ///
   /// Negative values → `R$ -1.234,56`.
-  String formatPtBr() {
-    final abs = cents.abs();
-    final reais = abs ~/ 100;
-    final centavos = abs % 100;
+  String formatPtBr() => formatForLocale('pt_BR');
 
-    // Manual thousands separator (no external intl dependency in pure core)
-    final reaisStr = _formatThousands(reais);
-    final centStr = centavos.toString().padLeft(2, '0');
+  /// Formats [this] using grouping and decimal separators matching [locale].
+  ///
+  /// For English locales (`en`, `en_US`), outputs `R$ 1,234.56` (or the custom
+  /// [currencySymbol]). For Portuguese and other locales, outputs `R$ 1.234,56`.
+  String formatForLocale(String locale, {String currencySymbol = r'R$'}) {
+    final abs = cents.abs();
+    final units = abs ~/ 100;
+    final fraction = abs % 100;
+    final isEn = locale.toLowerCase().startsWith('en');
+    final thousandsSep = isEn ? ',' : '.';
+    final decimalSep = isEn ? '.' : ',';
+
+    final unitsStr = _formatThousands(units, separator: thousandsSep);
+    final fractionStr = fraction.toString().padLeft(2, '0');
 
     final sign = cents < 0 ? '-' : '';
-    return 'R\$ $sign$reaisStr,$centStr';
+    return '$currencySymbol $sign$unitsStr$decimalSep$fractionStr';
   }
 
-  static String _formatThousands(int n) {
+  static String _formatThousands(int n, {String separator = '.'}) {
     final s = n.toString();
     if (s.length <= 3) return s;
     final buf = StringBuffer();
     final offset = s.length % 3;
     for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (i - offset) % 3 == 0) buf.write('.');
+      if (i > 0 && (i - offset) % 3 == 0) buf.write(separator);
       buf.write(s[i]);
     }
     return buf.toString();

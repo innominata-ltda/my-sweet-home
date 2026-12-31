@@ -3,6 +3,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/app/dashboard/presentation/month_balance_widget_controller.dart';
 
@@ -26,9 +27,7 @@ class MonthBalanceWidget extends StatelessWidget {
     return ValueListenableBuilder<MonthBalanceWidgetState>(
       valueListenable: controller,
       builder: (context, state, child) {
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
         if (state is MonthBalanceWidgetLoading) {
           return const AppCard(
             child: SizedBox(height: 100, child: Center(child: AppLoading())),
@@ -67,10 +66,11 @@ class MonthBalanceWidget extends StatelessWidget {
                   : summary.remaining!.formatPtBr())
             : 'N/A';
 
-        final double? progress =
+        final double? rawProgress =
             (summary.budget != null && summary.budget!.cents > 0)
-            ? (summary.actual.cents / summary.budget!.cents).clamp(0.0, 1.0)
+            ? summary.actual.cents / summary.budget!.cents
             : null;
+        final double? progress = rawProgress?.clamp(0.0, 1.0);
 
         return Semantics(
           container: true,
@@ -171,13 +171,12 @@ class MonthBalanceWidget extends StatelessWidget {
                 ),
                 if (progress != null) ...[
                   const SizedBox(height: 12),
-                  LinearProgressIndicator(
+                  SoftProgressBar(
                     value: progress,
                     backgroundColor: theme.colorScheme.surfaceContainerHigh,
                     color: progress >= 0.9
                         ? theme.colorScheme.error
                         : theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(4),
                   ),
                   const SizedBox(height: 4),
                   Wrap(
@@ -193,9 +192,11 @@ class MonthBalanceWidget extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${(progress * 100).toInt()}%',
+                        '${(rawProgress! * 100).round()}%',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: rawProgress > 1.0
+                              ? theme.colorScheme.error
+                              : theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

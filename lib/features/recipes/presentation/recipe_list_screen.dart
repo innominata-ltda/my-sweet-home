@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/recipes/presentation/recipe_list_controller.dart';
 import 'package:go_router/go_router.dart';
@@ -89,7 +90,7 @@ class RecipeListScreen extends StatelessWidget {
     AppLocalizations loc,
   ) {
     return switch (state) {
-      RecipeListLoading() => const Center(child: CircularProgressIndicator()),
+      RecipeListLoading() => const AppLoading(),
       RecipeListError() => Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -111,7 +112,10 @@ class RecipeListScreen extends StatelessWidget {
                   child: Text(
                     loc.recipeListEmpty,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               )
@@ -138,7 +142,9 @@ class RecipeListScreen extends StatelessWidget {
                           recipe.isFavorite
                               ? AppIcons.favoriteActive
                               : AppIcons.favorite,
-                          color: recipe.isFavorite ? Colors.red : null,
+                          color: recipe.isFavorite
+                              ? Theme.of(context).colorScheme.error
+                              : null,
                         ),
                         tooltip: recipe.isFavorite
                             ? 'Desmarcar favorito'

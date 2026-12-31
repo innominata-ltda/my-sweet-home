@@ -8,6 +8,7 @@ import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_undo_snack_bar.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/services/expense_exporter.dart';
@@ -235,10 +236,10 @@ class ExpensesScreen extends ConsumerWidget {
         slivers: [
           const SliverToBoxAdapter(child: ExpensesDashboard()),
           ...expenseListAsync.when(
-            loading: () => [
-              const SliverFillRemaining(
+            loading: () => const [
+              SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: AppLoading.spinner()),
               ),
             ],
             error: (error, stack) => [
@@ -286,10 +287,13 @@ class ExpensesScreen extends ConsumerWidget {
                       key: ValueKey(expense.id),
                       direction: DismissDirection.endToStart,
                       background: Container(
-                        color: Colors.red,
+                        color: Theme.of(context).colorScheme.error,
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 16.0),
-                        child: const Icon(AppIcons.delete, color: Colors.white),
+                        child: Icon(
+                          AppIcons.delete,
+                          color: Theme.of(context).colorScheme.onError,
+                        ),
                       ),
                       confirmDismiss: (direction) async {
                         return await showDialog<bool>(

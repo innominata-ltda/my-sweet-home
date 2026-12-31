@@ -102,6 +102,9 @@ class PriceChartWidget extends StatelessWidget {
       return FlSpot(x, y);
     }).toList();
 
+    final minX = spots.map((s) => s.x).reduce((a, b) => a < b ? a : b);
+    final maxX = spots.map((s) => s.x).reduce((a, b) => a > b ? a : b);
+    final hasCollapsedX = minX == maxX;
     final minY = spots.map((s) => s.y).reduce((a, b) => a < b ? a : b);
     final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
     final padding = maxY == minY ? 1.0 : (maxY - minY) * 0.15;
@@ -112,16 +115,18 @@ class PriceChartWidget extends StatelessWidget {
         LineChartData(
           titlesData: const FlTitlesData(show: false),
           borderData: FlBorderData(show: false),
+          minX: hasCollapsedX ? minX - 1.0 : minX,
+          maxX: hasCollapsedX ? maxX + 1.0 : maxX,
           minY: minY - padding,
           maxY: maxY + padding,
           lineBarsData: [
             LineChartBarData(
               spots: spots,
-              isCurved: true,
+              isCurved: !hasCollapsedX,
               color: colorScheme.primary,
-              dotData: const FlDotData(show: false),
+              dotData: FlDotData(show: hasCollapsedX),
               belowBarData: BarAreaData(
-                show: true,
+                show: !hasCollapsedX,
                 color: colorScheme.primary.withValues(alpha: 0.15),
               ),
             ),
@@ -225,9 +230,7 @@ class _AccessiblePriceTable extends StatelessWidget {
           final dateStr = DateFormat('dd/MM/yyyy').format(point.date.toLocal());
           final priceStr = point.normalizedPrice.formatPtBr();
           final storeName = _storeName(point.storeId);
-          final l10n =
-              Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-              lookupAppLocalizations(const Locale('pt'));
+          final l10n = AppLocalizations.of(context);
           final semanticLabel = l10n.priceChartSemantics(
             priceStr,
             storeName,

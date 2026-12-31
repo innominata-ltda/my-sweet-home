@@ -5,6 +5,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/update/app_update_providers.dart';
 import 'package:my_sweet_home/app/update/update_dialog.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 
@@ -16,7 +17,6 @@ class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key, this.onLicensesTap, this.onAttributionsTap});
 
   static const appName = 'My Sweet Home';
-  static const legalese = 'Feito por Innominata Ltda';
   static const githubRepoUrl =
       'https://github.com/innominata-ltda/my-sweet-home';
   static const wikiUrl = 'https://innominata-ltda.github.io/my-sweet-home/';
@@ -59,17 +59,13 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               service: service,
             );
           } else {
-            final l10n =
-                Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                lookupAppLocalizations(const Locale('pt'));
+            final l10n = AppLocalizations.of(context);
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(l10n.aboutUpToDate)));
           }
         },
         (failure) {
-          final l10n =
-              Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-              lookupAppLocalizations(const Locale('pt'));
+          final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(l10n.aboutUpdateCheckFailed)));
@@ -103,9 +99,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     var isPlayStoreInstall = true;
     try {
@@ -157,7 +151,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 ),
                 const SizedBox(height: Spacing.xs),
                 Text(
-                  AboutPage.legalese,
+                  l10n.aboutLegalese,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -180,7 +174,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                     applicationVersion: appVersion.isNotEmpty
                         ? appVersion
                         : null,
-                    applicationLegalese: AboutPage.legalese,
+                    applicationLegalese: l10n.aboutLegalese,
                   );
                 },
           ),
@@ -282,16 +276,14 @@ class _AttributionsPageState extends State<AttributionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aboutAttributionsTitle)),
       body: FutureBuilder<String>(
         future: _attributionsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppLoading();
           }
           if (snapshot.hasError) {
             return Center(

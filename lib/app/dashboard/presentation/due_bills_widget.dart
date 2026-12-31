@@ -75,9 +75,7 @@ class DueBillsWidget extends StatelessWidget {
         }
 
         if (state is DueBillsWidgetError) {
-          final l10n =
-              Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-              lookupAppLocalizations(const Locale('pt'));
+          final l10n = AppLocalizations.of(context);
           return AppCard(
             child: Padding(
               padding: const EdgeInsets.all(12.0),
@@ -89,9 +87,7 @@ class DueBillsWidget extends StatelessWidget {
           );
         }
 
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
         final successState = state as DueBillsWidgetSuccess;
         final theme = Theme.of(context);
 
@@ -162,7 +158,7 @@ class DueBillsWidget extends StatelessWidget {
                   Column(
                     children: successState.items.map((item) {
                       final isLate = item.status == BillStatus.late;
-                      final isDueToday = item.dueLabel == 'Vence hoje';
+                      final isDueToday = item.isDueToday;
 
                       Color statusColor;
                       if (isLate) {

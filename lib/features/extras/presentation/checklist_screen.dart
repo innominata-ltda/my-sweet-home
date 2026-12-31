@@ -5,6 +5,7 @@ import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_scaffold.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/extras/domain/models/checklist_item.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_providers.dart';
@@ -14,9 +15,7 @@ class ChecklistScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final controller = ref.watch(checklistControllerProvider);
 
     return ValueListenableBuilder<ChecklistState>(
@@ -92,9 +91,7 @@ class ChecklistScreen extends ConsumerWidget {
     ChecklistController controller,
     ChecklistState state,
   ) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final percent = (state.progress * 100).toStringAsFixed(0);
 
@@ -121,16 +118,10 @@ class ChecklistScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: state.progress,
-              minHeight: 8,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                theme.colorScheme.primary,
-              ),
-            ),
+          SoftProgressBar(
+            value: state.progress,
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            color: theme.colorScheme.primary,
           ),
           const SizedBox(height: 8),
           Row(
@@ -176,9 +167,7 @@ class ChecklistScreen extends ConsumerWidget {
     ChecklistController controller,
     ChecklistState state,
   ) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final categories = <String?>[null, ...state.roomCategories];
 
     return SingleChildScrollView(
@@ -274,9 +263,7 @@ class ChecklistScreen extends ConsumerWidget {
             : 'Cozinha');
     final categoryController = TextEditingController(text: initialCategory);
 
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (context) {
@@ -333,9 +320,7 @@ class ChecklistScreen extends ConsumerWidget {
     ChecklistController controller,
     ChecklistItem item,
   ) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final titleController = TextEditingController(text: item.title);
 
     showDialog<void>(
@@ -378,9 +363,7 @@ class ChecklistScreen extends ConsumerWidget {
     ChecklistController controller,
     ChecklistItem item,
   ) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (context) {
@@ -411,9 +394,7 @@ class ChecklistScreen extends ConsumerWidget {
     ChecklistController controller,
     ChecklistState state,
   ) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final count = state.selectedCategory != null
         ? state.filteredUnmarkedCount
         : state.unmarkedCount;

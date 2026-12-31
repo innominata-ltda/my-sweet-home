@@ -12,6 +12,8 @@ import 'package:my_sweet_home/features/task_presets/presentation/onboarding_rout
 import '../../fakes/fake_task_from_preset.dart';
 import '../../fakes/fake_task_preset_catalog.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 Widget _buildSubject({VoidCallback? onComplete}) {
   return ProviderScope(
     overrides: [
@@ -20,7 +22,12 @@ Widget _buildSubject({VoidCallback? onComplete}) {
       ),
       taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
     ],
-    child: MaterialApp(home: OnboardingPage(onComplete: onComplete)),
+    child: MaterialApp(
+      locale: const Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: OnboardingPage(onComplete: onComplete),
+    ),
   );
 }
 
@@ -70,6 +77,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: MediaQuery(
                 data: const MediaQueryData(
                   textScaler: TextScaler.linear(2.0),
@@ -221,7 +231,10 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: OnboardingStep(
               icon: AppIcons.home,
@@ -242,6 +255,9 @@ void main() {
       await tester.pumpWidget(
         const ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: OnboardingStep(
                 expression: MascotExpression.happy,
@@ -277,7 +293,14 @@ void main() {
       );
 
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+        ProviderScope(
+          child: MaterialApp.router(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -315,7 +338,12 @@ void main() {
             ),
             taskFromPresetPortProvider.overrideWithValue(FakeTaskFromPreset()),
           ],
-          child: MaterialApp.router(routerConfig: router),
+          child: MaterialApp.router(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
         ),
       );
       await tester.pumpAndSettle();

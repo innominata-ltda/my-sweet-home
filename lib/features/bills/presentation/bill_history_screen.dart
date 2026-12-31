@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/time/date_format_helper.dart';
+import 'package:my_sweet_home/design_system/components/app_error_state.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 
 import 'package:my_sweet_home/features/bills/presentation/bill_history_controller.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
@@ -53,22 +57,14 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
     AppLocalizations l10n,
   ) {
     if (state is BillHistoryLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoading();
     }
 
     if (state is BillHistoryError) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(l10n.billHistoryError),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: widget.controller.load,
-              child: Text(l10n.billHistoryRetry),
-            ),
-          ],
-        ),
+      return AppErrorState(
+        message: l10n.billHistoryError,
+        retryLabel: l10n.billHistoryRetry,
+        onRetry: widget.controller.load,
       );
     }
 
@@ -96,22 +92,25 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
     BillPayment payment,
     AppLocalizations l10n,
   ) {
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
     final isPaid = payment.paidOn != null;
-    final amountStr = payment.paidAmount?.formatPtBr() ?? '--';
+    final amountStr =
+        payment.paidAmount?.formatForLocale(l10n.localeName) ?? '--';
 
-    // Simplistic date format, since no specific requirement
-    final dueStr =
-        '${payment.dueOn.day.toString().padLeft(2, '0')}/${payment.dueOn.month.toString().padLeft(2, '0')}/${payment.dueOn.year}';
+    final dueStr = formatShortDate(payment.dueOn, l10n.localeName);
     final paidStr = isPaid
-        ? '${payment.paidOn!.day.toString().padLeft(2, '0')}/${payment.paidOn!.month.toString().padLeft(2, '0')}/${payment.paidOn!.year}'
+        ? formatShortDate(payment.paidOn!, l10n.localeName)
         : '--';
 
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: isPaid ? Colors.green.shade100 : Colors.grey.shade200,
+        backgroundColor: isPaid
+            ? semantic.successContainer
+            : scheme.surfaceContainerHighest,
         child: Icon(
           isPaid ? AppIcons.check : AppIcons.pending,
-          color: isPaid ? Colors.green : Colors.grey,
+          color: isPaid ? semantic.onSuccessContainer : scheme.onSurfaceVariant,
         ),
       ),
       title: Text(l10n.billHistoryDueOn(dueStr)),
@@ -122,7 +121,7 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
         amountStr,
         style: TextStyle(
           fontWeight: isPaid ? FontWeight.bold : FontWeight.normal,
-          color: isPaid ? Colors.black87 : Colors.grey,
+          color: isPaid ? scheme.onSurface : scheme.onSurfaceVariant,
         ),
       ),
     );

@@ -127,17 +127,13 @@ class RecipeDraftController extends ValueNotifier<RecipeDraftState> {
     value = value.copyWith(tags: updatedTags);
   }
 
-  Recipe buildRecipe(IdGenerator idGenerator) {
-    final l10n = lookupAppLocalizations(
-      PlatformDispatcher.instance.locale.languageCode == 'en'
-          ? const Locale('en')
-          : const Locale('pt'),
-    );
+  Recipe buildRecipe(IdGenerator idGenerator, {AppLocalizations? l10n}) {
+    final resolvedL10n = l10n ?? lookupAppLocalizations(const Locale('en'));
     if (value.title.trim().isEmpty) {
-      throw StateError(l10n.recipeDraftTitleRequiredError);
+      throw StateError(resolvedL10n.recipeDraftTitleRequiredError);
     }
     if (value.ingredients.isEmpty) {
-      throw StateError(l10n.recipeDraftIngredientsRequiredError);
+      throw StateError(resolvedL10n.recipeDraftIngredientsRequiredError);
     }
 
     return Recipe(

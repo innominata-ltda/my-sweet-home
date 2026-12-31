@@ -87,32 +87,21 @@ class CloudOcrConsentDialog extends StatelessWidget {
       ),
       content: SingleChildScrollView(
         child: Text(
-          (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                  lookupAppLocalizations(const Locale('pt')))
-              .ocrCloudConsentBody,
+          AppLocalizations.of(context).ocrCloudConsentBody,
           style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
         ),
       ),
       actions: [
         AppButton.text(
-          label:
-              (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                      lookupAppLocalizations(const Locale('pt')))
-                  .ocrRetakePhotoButton,
+          label: AppLocalizations.of(context).ocrRetakePhotoButton,
           onPressed: onRetake,
         ),
         AppButton.secondary(
-          label:
-              (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                      lookupAppLocalizations(const Locale('pt')))
-                  .ocrContinueWithoutCloud,
+          label: AppLocalizations.of(context).ocrContinueWithoutCloud,
           onPressed: onContinueLocal,
         ),
         AppButton.primary(
-          label:
-              (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                      lookupAppLocalizations(const Locale('pt')))
-                  .ocrUseCloudOcr,
+          label: AppLocalizations.of(context).ocrUseCloudOcr,
           icon: const Icon(AppIcons.check, size: 18),
           onPressed: onConfirmCloud,
         ),
@@ -121,9 +110,7 @@ class CloudOcrConsentDialog extends StatelessWidget {
   }
 
   Widget _buildSuggestNewPhotoDialog(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return AlertDialog(
       title: Row(

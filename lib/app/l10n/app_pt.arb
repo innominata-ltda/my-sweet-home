@@ -2402,5 +2402,7 @@
   "recipeStockUnknown": "Desconhecido",
   "recipeSendMissingIngredientsButton": "Enviar só o que falta",
   "shoppingMarketModeTooltip": "Modo mercado",
-  "shoppingMarketModeOther": "Outros"
+  "shoppingMarketModeOther": "Outros",
+  "aboutLegalese": "Feito por Innominata Ltda",
+  "ocrDefaultCategoryFood": "Alimentos"
 }

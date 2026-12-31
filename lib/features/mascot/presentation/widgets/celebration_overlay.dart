@@ -235,9 +235,7 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
       _confettiController.repeat();
     }
     final theme = Theme.of(context);
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final resolvedTitle = widget.title ?? l10n.celebrationDefaultTitle;
     final resolvedMessage = widget.message ?? l10n.celebrationDefaultMessage;
     final animate = shouldAnimate;
@@ -299,8 +297,11 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Fundo semitransparente escurecido
-            Container(color: Colors.black.withValues(alpha: 0.35)),
+            // Dimmed semi-transparent backdrop
+            Container(
+              color: Theme.of(context).colorScheme.scrim
+                  .withValues(alpha: 0.35),
+            ),
 
             // Decorative animated confetti (only if animations active per CA-112.3)
             if (animate) ...[
@@ -315,6 +316,7 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
                         builder: (ctx, _) => CustomPaint(
                           painter: _ConfettiPainter(
                             progress: _confettiController.value,
+                            palette: _confettiPalette(ctx),
                           ),
                         ),
                       ),
@@ -330,6 +332,7 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
                         key: const Key('celebration_confetti_painter'),
                         painter: _ConfettiPainter(
                           progress: _confettiController.value,
+                          palette: _confettiPalette(ctx),
                         ),
                       ),
                     ),
@@ -346,21 +349,27 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
   }
 }
 
+List<Color> _confettiPalette(BuildContext context) {
+  final scheme = Theme.of(context).colorScheme;
+  return [
+    scheme.primary,
+    scheme.secondary,
+    scheme.tertiary,
+    scheme.primaryContainer,
+    scheme.secondaryContainer,
+    scheme.tertiaryContainer,
+  ];
+}
+
 /// Deterministic custom confetti painter for fallback when Lottie unavailable
 /// (RN-288, CA-112.1, Artigo III — sem uso de Random()).
 class _ConfettiPainter extends CustomPainter {
-  const _ConfettiPainter({required this.progress});
+  const _ConfettiPainter({required this.progress, required this.palette});
 
   final double progress;
+  final List<Color> palette;
 
-  static const List<Color> _palette = [
-    Color(0xFFE8A0BF), // Rose
-    Color(0xFF7EC8A3), // Mint
-    Color(0xFFB8A9E8), // Lavender
-    Color(0xFFFFD166), // Gold
-    Color(0xFF64B5F6), // Blue
-    Color(0xFFFF8A80), // Coral
-  ];
+  List<Color> get _palette => palette;
 
   @override
   void paint(Canvas canvas, Size size) {

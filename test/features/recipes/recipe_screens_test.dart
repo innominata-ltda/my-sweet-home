@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 
 import '../../fakes/fake_recipe_repository.dart';
 
@@ -80,7 +81,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppLoading), findsOneWidget);
       await tester.pumpAndSettle();
       // Removed golden for loading state to avoid unstable tests on CI due to CircularProgressIndicator
     });

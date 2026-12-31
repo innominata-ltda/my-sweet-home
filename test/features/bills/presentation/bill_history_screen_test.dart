@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/features/bills/domain/bill.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
 import 'package:my_sweet_home/features/bills/presentation/bill_history_controller.dart';
@@ -37,7 +38,7 @@ void main() {
   testWidgets('shows loading state', (tester) async {
     final controller = FakeBillHistoryController(BillHistoryLoading());
     await tester.pumpWidget(buildApp(controller));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppLoading), findsOneWidget);
   });
 
   testWidgets('shows error state', (tester) async {

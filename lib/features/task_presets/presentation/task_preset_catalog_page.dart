@@ -7,6 +7,7 @@ import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
 import 'package:my_sweet_home/features/task_presets/domain/ports/task_from_preset_port.dart';
@@ -250,7 +251,7 @@ class _TaskPresetCatalogPageState extends ConsumerState<TaskPresetCatalogPage> {
                   color: theme.colorScheme.surface,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: theme.colorScheme.scrim.withValues(alpha: 0.05),
                       blurRadius: 8,
                       offset: const Offset(0, -2),
                     ),
@@ -282,7 +283,7 @@ class _TaskPresetCatalogPageState extends ConsumerState<TaskPresetCatalogPage> {
 
   Widget _buildBody(AppLocalizations l10n, ThemeData theme) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoading();
     }
 
     if (_error != null) {

@@ -6,6 +6,7 @@ import 'package:my_sweet_home/features/ocr/domain/models/ocr_document.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_draft.dart';
 import 'package:my_sweet_home/features/ocr/domain/ocr_fallback_handler.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/ocr_total_failure_dialog.dart';
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 void main() {
   group(
@@ -117,6 +118,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: OcrTotalFailureDialog(
               args: args,
@@ -154,6 +158,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: OcrTotalFailureDialog(
               args: args,
@@ -185,6 +192,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: OcrTotalFailureDialog(
               args: args,
@@ -213,6 +223,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(

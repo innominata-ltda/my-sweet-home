@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
+import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/policies/budget_alert_policy.dart';
@@ -25,7 +29,10 @@ class ExpensesDashboard extends ConsumerWidget {
         ref.watch(expenseCategoriesProvider).asData?.value ?? const [];
 
     return summaryAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Padding(
+        padding: EdgeInsets.all(Spacing.md),
+        child: AppLoading.card(),
+      ),
       error: (error, stack) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -118,8 +125,9 @@ class ExpensesDashboard extends ConsumerWidget {
                         loc.expensesOverBudget(
                           Money(remaining.cents.abs()).formatPtBr(),
                         ),
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: Colors.red),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       )
                     else
                       Text(
@@ -144,22 +152,21 @@ class ExpensesDashboard extends ConsumerWidget {
                   ),
                 ],
 
-                const SizedBox(height: 16),
-
-                ExcludeSemantics(
-                  child: LinearProgressIndicator(
-                    value: budget != null && budget.cents > 0
-                        ? (actual.cents / budget.cents).clamp(0.0, 1.0)
-                        : 0,
-                    minHeight: 12,
-                    backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      remaining != null && remaining.cents < 0
-                          ? Colors.red
-                          : Colors.green,
+                if (budget != null && budget.cents > 0) ...[
+                  const SizedBox(height: Spacing.md),
+                  ExcludeSemantics(
+                    child: SoftProgressBar(
+                      value: (actual.cents / budget.cents).clamp(0.0, 1.0),
+                      height: 12,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                      color: remaining != null && remaining.cents < 0
+                          ? Theme.of(context).colorScheme.error
+                          : context.semanticColors.success,
                     ),
                   ),
-                ),
+                ],
 
                 if (summary.byCategory.isNotEmpty) ...[
                   const SizedBox(height: 16),

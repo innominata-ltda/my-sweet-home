@@ -215,8 +215,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   AppLocalizations _resolveL10n(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    return AppLocalizations.of(context);
   }
 
   String _localeDisplayName(AppLocalizations l10n, String localeId) {

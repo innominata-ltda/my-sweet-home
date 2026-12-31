@@ -81,7 +81,10 @@ void main() {
       'exibe Momo com expressão happy, mensagem e confetes animados',
       (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
+          MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: CelebrationOverlay(
                 title: 'Parabéns!',
@@ -116,6 +119,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: CelebrationOverlay(
               title: 'Lista completa!',
@@ -142,6 +148,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: CelebrationOverlay(
               duration: Duration.zero,
@@ -163,7 +172,10 @@ void main() {
       'exibe banner estático sem animação quando disableAnimations = true (CA-112.3)',
       (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
+          MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: MediaQuery(
               data: MediaQueryData(disableAnimations: true),
               child: Scaffold(
@@ -199,6 +211,9 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Builder(
                 builder: (ctx) {
@@ -234,6 +249,9 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Builder(
                 builder: (ctx) {
@@ -279,7 +297,10 @@ void main() {
       'A11Y (RNF-011, CA-285.2): Suporta textScaleFactor 2.0 sem overflow de layout',
       (tester) async {
         await tester.pumpWidget(
-          const MaterialApp(
+          MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: MediaQuery(
               data: MediaQueryData(textScaler: TextScaler.linear(2.0)),
               child: Scaffold(

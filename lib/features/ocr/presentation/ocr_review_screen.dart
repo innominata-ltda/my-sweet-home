@@ -5,7 +5,9 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/text/normalizer.dart';
+import 'package:my_sweet_home/core/time/date_format_helper.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/ocr/domain/header_parser.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_draft.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_item_draft.dart';
@@ -158,7 +160,10 @@ class _OcrReviewScreenState extends State<OcrReviewScreen> {
         builder: (dialogContext) => AlertDialog(
           title: Row(
             children: [
-              const Icon(AppIcons.qualityWarning, color: Colors.orange),
+              Icon(
+                AppIcons.qualityWarning,
+                color: dialogContext.semanticColors.warning,
+              ),
               const SizedBox(width: 8),
               Flexible(child: Text(loc.ocrTotalDivergenceTitle)),
             ],
@@ -462,7 +467,7 @@ class _OcrReviewScreenState extends State<OcrReviewScreen> {
               color: theme.colorScheme.surface,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
+                  color: theme.colorScheme.scrim.withValues(alpha: 0.05),
                   blurRadius: 4,
                   offset: const Offset(0, -2),
                 ),

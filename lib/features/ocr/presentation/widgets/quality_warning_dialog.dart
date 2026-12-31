@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/quality_report.dart';
 
 /// Warning dialog displayed to user before processing low-quality image (RN-204).
@@ -46,11 +47,11 @@ class QualityWarningDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
-          Icon(AppIcons.qualityWarning, color: Colors.orange),
-          SizedBox(width: 8),
-          Expanded(
+          Icon(AppIcons.qualityWarning, color: context.semanticColors.warning),
+          const SizedBox(width: 8),
+          const Expanded(
             child: Text(
               'Foto com baixa qualidade',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -75,29 +76,19 @@ class QualityWarningDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: onContinue,
-          child: Text(
-            (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                    lookupAppLocalizations(const Locale('pt')))
-                .ocrQualityContinueAnyway,
-          ),
+          child: Text(AppLocalizations.of(context).ocrQualityContinueAnyway),
         ),
         ElevatedButton.icon(
           onPressed: onRetake,
           icon: const Icon(AppIcons.camera),
-          label: Text(
-            (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                    lookupAppLocalizations(const Locale('pt')))
-                .ocrRetakePhotoButton,
-          ),
+          label: Text(AppLocalizations.of(context).ocrRetakePhotoButton),
         ),
       ],
     );
   }
 
   Widget _buildIssueTile(BuildContext context, QualityIssue issue) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final (icon, text) = switch (issue) {
       QualityIssue.blur => (AppIcons.qualityBlur, l10n.ocrQualityBlur),
       QualityIssue.tooDark => (AppIcons.qualityDark, l10n.ocrQualityTooDark),
@@ -120,7 +111,7 @@ class QualityWarningDialog extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: Colors.orange.shade700),
+          Icon(icon, size: 20, color: context.semanticColors.warning),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

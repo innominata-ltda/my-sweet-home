@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/data/database/database_vault.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 
 /// Database integrity recovery and diagnostics screen (RN-416, RN-417, CA-3.4, CA-3.5).
@@ -164,7 +165,7 @@ class _DatabaseRecoveryScreenState extends State<DatabaseRecoveryScreen> {
                   ),
                   const SizedBox(height: 36),
                   if (_isProcessing)
-                    const Center(child: CircularProgressIndicator())
+                    const Center(child: AppLoading.spinner())
                   else if (isKeyUnavailable) ...[
                     Semantics(
                       button: true,
