@@ -36,6 +36,7 @@ class ExportBackupScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
     final l10n =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
         lookupAppLocalizations(const Locale('pt'));
@@ -47,7 +48,7 @@ class ExportBackupScreen extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(AppIcons.lockBackup, size: 64, color: Colors.blue),
+              Icon(AppIcons.lockBackup, size: 64, color: scheme.primary),
               const SizedBox(height: 16),
               Text(
                 l10n.backupExportEncryptedTitle,

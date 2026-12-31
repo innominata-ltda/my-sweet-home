@@ -9,6 +9,7 @@ class BackupMenuPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final l10n =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
         lookupAppLocalizations(const Locale('pt'));
@@ -34,7 +35,7 @@ class BackupMenuPage extends StatelessWidget {
             leading: const Icon(AppIcons.delete),
             title: Text(
               l10n.backupClearAllSection,
-              style: const TextStyle(color: Colors.red),
+              style: TextStyle(color: scheme.error),
             ),
             subtitle: Text(l10n.backupMenuWipeSubtitle),
             onTap: () => context.push('/settings/backup/apagar-tudo'),

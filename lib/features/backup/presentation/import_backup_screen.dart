@@ -408,7 +408,11 @@ class _ImportBackupScreenState extends ConsumerState<ImportBackupScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(AppIcons.restore, size: 64, color: Colors.blue),
+                  Icon(
+                    AppIcons.restore,
+                    size: 64,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const SizedBox(height: 16),
                   Text(l10n.backupImportNoFile, textAlign: TextAlign.center),
                   const SizedBox(height: 24),

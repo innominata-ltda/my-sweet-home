@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 
 import 'package:my_sweet_home/features/bills/presentation/bill_history_controller.dart';
 import 'package:my_sweet_home/features/bills/domain/bill_payment.dart';
@@ -96,6 +97,8 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
     BillPayment payment,
     AppLocalizations l10n,
   ) {
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
     final isPaid = payment.paidOn != null;
     final amountStr = payment.paidAmount?.formatPtBr() ?? '--';
 
@@ -108,10 +111,12 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
 
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: isPaid ? Colors.green.shade100 : Colors.grey.shade200,
+        backgroundColor: isPaid
+            ? semantic.successContainer
+            : scheme.surfaceContainerHighest,
         child: Icon(
           isPaid ? AppIcons.check : AppIcons.pending,
-          color: isPaid ? Colors.green : Colors.grey,
+          color: isPaid ? semantic.onSuccessContainer : scheme.onSurfaceVariant,
         ),
       ),
       title: Text(l10n.billHistoryDueOn(dueStr)),
@@ -122,7 +127,7 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
         amountStr,
         style: TextStyle(
           fontWeight: isPaid ? FontWeight.bold : FontWeight.normal,
-          color: isPaid ? Colors.black87 : Colors.grey,
+          color: isPaid ? scheme.onSurface : scheme.onSurfaceVariant,
         ),
       ),
     );

@@ -286,10 +286,13 @@ class ExpensesScreen extends ConsumerWidget {
                       key: ValueKey(expense.id),
                       direction: DismissDirection.endToStart,
                       background: Container(
-                        color: Colors.red,
+                        color: Theme.of(context).colorScheme.error,
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 16.0),
-                        child: const Icon(AppIcons.delete, color: Colors.white),
+                        child: Icon(
+                          AppIcons.delete,
+                          color: Theme.of(context).colorScheme.onError,
+                        ),
                       ),
                       confirmDismiss: (direction) async {
                         return await showDialog<bool>(

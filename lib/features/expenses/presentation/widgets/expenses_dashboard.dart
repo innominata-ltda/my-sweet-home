@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/policies/budget_alert_policy.dart';
@@ -118,8 +119,9 @@ class ExpensesDashboard extends ConsumerWidget {
                         loc.expensesOverBudget(
                           Money(remaining.cents.abs()).formatPtBr(),
                         ),
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: Colors.red),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       )
                     else
                       Text(
@@ -152,11 +154,13 @@ class ExpensesDashboard extends ConsumerWidget {
                         ? (actual.cents / budget.cents).clamp(0.0, 1.0)
                         : 0,
                     minHeight: 12,
-                    backgroundColor: Colors.grey.shade300,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       remaining != null && remaining.cents < 0
-                          ? Colors.red
-                          : Colors.green,
+                          ? Theme.of(context).colorScheme.error
+                          : context.semanticColors.success,
                     ),
                   ),
                 ),
