@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/ingredient.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/recipe.dart';
 import 'package:my_sweet_home/features/recipes/domain/services/ingredient_scaler.dart';
@@ -52,7 +53,9 @@ class RecipeDetailScreen extends StatelessWidget {
                       recipe.isFavorite
                           ? AppIcons.favoriteActive
                           : AppIcons.favorite,
-                      color: recipe.isFavorite ? Colors.red : null,
+                      color: recipe.isFavorite
+                          ? Theme.of(context).colorScheme.error
+                          : null,
                     ),
                     tooltip: favLabel,
                     onPressed: controller.toggleFavorite,
@@ -303,7 +306,7 @@ class RecipeDetailScreen extends StatelessWidget {
         Text(recipe.prepText, key: const Key('recipe_detail_prep_text')),
         const SizedBox(height: 24),
         Card(
-          color: Colors.amber.shade100,
+          color: context.semanticColors.warningContainer,
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -311,10 +314,18 @@ class RecipeDetailScreen extends StatelessWidget {
               children: [
                 Text(
                   loc.recipeDetailNoCost,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: context.semanticColors.onWarningContainer,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Text(loc.recipeDetailCostExplain),
+                Text(
+                  loc.recipeDetailCostExplain,
+                  style: TextStyle(
+                    color: context.semanticColors.onWarningContainer,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 ElevatedButton(
                   key: const Key('register_prices_button'),

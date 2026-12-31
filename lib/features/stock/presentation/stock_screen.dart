@@ -386,7 +386,11 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                       estimate.purchaseCount,
                                     ),
                                     style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(color: Colors.grey),
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
                                   );
                                 }
 

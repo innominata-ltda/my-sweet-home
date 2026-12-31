@@ -111,7 +111,10 @@ class RecipeListScreen extends StatelessWidget {
                   child: Text(
                     loc.recipeListEmpty,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               )
@@ -138,7 +141,9 @@ class RecipeListScreen extends StatelessWidget {
                           recipe.isFavorite
                               ? AppIcons.favoriteActive
                               : AppIcons.favorite,
-                          color: recipe.isFavorite ? Colors.red : null,
+                          color: recipe.isFavorite
+                              ? Theme.of(context).colorScheme.error
+                              : null,
                         ),
                         tooltip: recipe.isFavorite
                             ? 'Desmarcar favorito'
