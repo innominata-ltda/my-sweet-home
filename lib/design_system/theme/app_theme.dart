@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_semantic_colors.dart';
 import 'spacing.dart';
 
 /// Builds Nunito typography with 700 weight for titles and 400/500 for body (RN-285, ADR-0008).
@@ -78,6 +79,11 @@ ThemeData _buildTheme(ColorScheme scheme) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    extensions: [
+      scheme.brightness == Brightness.dark
+          ? AppSemanticColors.dark
+          : AppSemanticColors.light,
+    ],
     fontFamily: 'Nunito',
     fontFamilyFallback: const ['Roboto', 'sans-serif'],
     textTheme: _buildNunitoTextTheme(scheme)
