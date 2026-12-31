@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
+import 'package:my_sweet_home/design_system/components/app_error_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
@@ -33,19 +34,10 @@ class ExpensesDashboard extends ConsumerWidget {
         padding: EdgeInsets.all(Spacing.md),
         child: AppLoading.card(),
       ),
-      error: (error, stack) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(loc.expensesError),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: () =>
-                  ref.invalidate(dashboardSummaryProvider(currentMonth)),
-              child: Text(loc.expensesRetry),
-            ),
-          ],
-        ),
+      error: (error, stack) => AppErrorState(
+        message: loc.expensesError,
+        retryLabel: loc.expensesRetry,
+        onRetry: () => ref.invalidate(dashboardSummaryProvider(currentMonth)),
       ),
       data: (summary) {
         if (summary == null ||

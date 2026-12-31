@@ -1,3 +1,4 @@
+import 'package:my_sweet_home/design_system/components/app_error_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:flutter/material.dart';
@@ -197,7 +198,11 @@ class ProductDetailPage extends ConsumerWidget {
           );
         },
         loading: () => const AppLoading(),
-        error: (error, stack) => Center(child: Text(l10n.productDetailError)),
+        error: (error, stack) => AppErrorState(
+          message: l10n.productDetailError,
+          retryLabel: l10n.commonRetry,
+          onRetry: () => ref.invalidate(productDetailProvider(productId)),
+        ),
       ),
     );
   }
