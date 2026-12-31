@@ -288,7 +288,7 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
       ),
     );
 
-    return Material(
+    final overlay = Material(
       color: Colors.transparent,
       child: GestureDetector(
         key: const Key('celebration_overlay_barrier'),
@@ -346,6 +346,7 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
         ),
       ),
     );
+    return BlockSemantics(child: overlay);
   }
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/task_presets/domain/recommended_frequency_phrase.dart';
 import 'package:my_sweet_home/features/task_presets/domain/task_preset.dart';
 
@@ -70,8 +71,8 @@ class TaskPresetTile extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: SizedBox(
-                    width: 28,
-                    height: 28,
+                    width: Spacing.touchTarget,
+                    height: Spacing.touchTarget,
                     child: Checkbox(
                       value: isSelected,
                       onChanged: onSelectChanged,
