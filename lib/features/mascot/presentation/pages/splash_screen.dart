@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/motion/reduced_motion.dart';
 import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/mascot/data/mascot_repository_provider.dart';
@@ -128,11 +129,11 @@ class SplashScreenState extends ConsumerState<SplashScreen>
   /// Evaluates whether animations should run per config and A11Y (CA-111.3, RN-290, RN-388).
   bool get shouldAnimate {
     final visualEffects = ref.read(visualEffectsEnabledProvider);
-    if (!visualEffects) return false;
-    final disableSystem =
-        widget.disableAnimations ??
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    return !disableSystem;
+    return !shouldReduceMotion(
+      context,
+      disableAnimationsOverride: widget.disableAnimations,
+      visualEffectsEnabled: visualEffects,
+    );
   }
 
   @override

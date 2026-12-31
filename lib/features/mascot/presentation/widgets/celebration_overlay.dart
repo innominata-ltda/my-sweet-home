@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/motion/reduced_motion.dart';
 import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
@@ -135,11 +136,11 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
 
   /// Evaluates whether animations should run per accessibility (CA-112.3, RN-290, RN-388).
   bool get shouldAnimate {
-    if (!_visualEffectsEnabled) return false;
-    final disableSystem =
-        widget.disableAnimations ??
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    return !disableSystem;
+    return !shouldReduceMotion(
+      context,
+      disableAnimationsOverride: widget.disableAnimations,
+      visualEffectsEnabled: _visualEffectsEnabled,
+    );
   }
 
   void _syncAnimationState() {

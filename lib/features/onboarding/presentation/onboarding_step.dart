@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_sweet_home/app/motion/reduced_motion.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/presentation/widgets/mascot_widget.dart';
@@ -53,8 +54,10 @@ class MascotEntranceState extends State<MascotEntrance>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final mediaDisabled = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final disabled = widget.disableAnimations ?? mediaDisabled;
+    final disabled = shouldReduceMotion(
+      context,
+      disableAnimationsOverride: widget.disableAnimations,
+    );
     if (disabled) {
       _controller.value = 1.0;
     } else if (!_controller.isCompleted && !_controller.isAnimating) {
@@ -70,8 +73,10 @@ class MascotEntranceState extends State<MascotEntrance>
 
   @override
   Widget build(BuildContext context) {
-    final mediaDisabled = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final disabled = widget.disableAnimations ?? mediaDisabled;
+    final disabled = shouldReduceMotion(
+      context,
+      disableAnimationsOverride: widget.disableAnimations,
+    );
 
     if (disabled) {
       return widget.child;
