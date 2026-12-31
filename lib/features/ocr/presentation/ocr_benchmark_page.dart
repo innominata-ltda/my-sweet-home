@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/core/text/similarity.dart';
 import 'package:my_sweet_home/features/ocr/domain/receipt_parser.dart';
 import 'package:my_sweet_home/features/ocr/presentation/providers/ocr_providers.dart';
@@ -389,7 +390,10 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(AppIcons.priceHistory, color: Colors.blue),
+                        Icon(
+                          AppIcons.priceHistory,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Validação de Precisão do ML Kit',
@@ -399,10 +403,13 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Executa o motor nativo do Google ML Kit em fotos reais de cupons fiscais brasileiros '
                       'e compara os campos extraídos contra o ground truth mapeado manualmente (sem necessidade de IA).',
-                      style: TextStyle(fontSize: 13, color: Colors.black87),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -440,7 +447,10 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
                 Text(
                   _currentStatus,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.grey, fontSize: 13),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ],
@@ -465,10 +475,11 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
     final totalImages = _results!['totalImages'] as int;
     final avgTime = _results!['avgTimeMs'] as int;
 
+    final semantic = context.semanticColors;
     final isGreat = accuracy >= 85.0;
 
     return Card(
-      color: isGreat ? Colors.green.shade50 : Colors.amber.shade50,
+      color: isGreat ? semantic.successContainer : semantic.warningContainer,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -478,7 +489,9 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
               style: TextStyle(
                 fontSize: 42,
                 fontWeight: FontWeight.bold,
-                color: isGreat ? Colors.green.shade800 : Colors.amber.shade900,
+                color: isGreat
+                    ? semantic.onSuccessContainer
+                    : semantic.onWarningContainer,
               ),
             ),
             const Text(
@@ -489,9 +502,10 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildMiniStat('Fotos', '$totalImages'),
-                _buildMiniStat('Média/Foto', '${avgTime}ms'),
+                _buildMiniStat(context, 'Fotos', '$totalImages'),
+                _buildMiniStat(context, 'Média/Foto', '${avgTime}ms'),
                 _buildMiniStat(
+                  context,
                   'Status',
                   isGreat ? 'Aprovado (>=85%)' : 'Abaixo da meta',
                 ),
@@ -503,20 +517,28 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
     );
   }
 
-  Widget _buildMiniStat(String label, String value) {
+  Widget _buildMiniStat(BuildContext context, String label, String value) {
     return Column(
       children: [
         Text(
           value,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(
+          label,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildFieldBreakdown(BuildContext context) {
     final fields = _results!['fieldAccuracies'] as Map<String, _FieldStats>;
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
 
     return Card(
       child: Padding(
@@ -546,9 +568,7 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: pct >= 85
-                                ? Colors.green.shade700
-                                : Colors.red.shade700,
+                            color: pct >= 85 ? semantic.success : scheme.error,
                           ),
                         ),
                       ],
@@ -556,8 +576,8 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
                     const SizedBox(height: 4),
                     LinearProgressIndicator(
                       value: f.total > 0 ? f.correct / f.total : 0.0,
-                      backgroundColor: Colors.grey.shade200,
-                      color: pct >= 85 ? Colors.green : Colors.amber.shade700,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                      color: pct >= 85 ? semantic.success : semantic.warning,
                     ),
                   ],
                 ),
@@ -570,6 +590,8 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
   }
 
   Widget _buildItemAccuracyCard(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
     final itemMetrics = _results!['itemMetrics'] as Map<String, dynamic>? ?? {};
     final expected = itemMetrics['expected'] as int? ?? 0;
     final detected = itemMetrics['detected'] as int? ?? 0;
@@ -600,28 +622,35 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
                   'F1: ${f1.toStringAsFixed(1)}%',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: f1 >= 75
-                        ? Colors.green.shade700
-                        : Colors.amber.shade800,
+                    color: f1 >= 75 ? semantic.success : semantic.warning,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Mede a taxa de captura de cada produto individual da nota e conferência do preço exato em centavos.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
             const Divider(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildMiniStat(
+                  context,
                   'Recall (Captura)',
                   '${recall.toStringAsFixed(1)}%',
                 ),
-                _buildMiniStat('Precisão', '${precision.toStringAsFixed(1)}%'),
-                _buildMiniStat('F1-Score', '${f1.toStringAsFixed(1)}%'),
+                _buildMiniStat(
+                  context,
+                  'Precisão',
+                  '${precision.toStringAsFixed(1)}%',
+                ),
+                _buildMiniStat(
+                  context,
+                  'F1-Score',
+                  '${f1.toStringAsFixed(1)}%',
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -630,54 +659,63 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
               runSpacing: 8,
               children: [
                 Chip(
-                  backgroundColor: Colors.blue.shade50,
+                  backgroundColor: scheme.primaryContainer,
                   label: Text(
                     'Esperados: $expected',
-                    style: TextStyle(fontSize: 12, color: Colors.blue.shade900),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
                 Chip(
-                  backgroundColor: Colors.indigo.shade50,
+                  backgroundColor: scheme.secondaryContainer,
                   label: Text(
                     'Detectados: $detected',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.indigo.shade900,
+                      color: scheme.onSecondaryContainer,
                     ),
                   ),
                 ),
                 Chip(
-                  backgroundColor: Colors.green.shade50,
+                  backgroundColor: semantic.successContainer,
                   label: Text(
                     'Perfeitos (Nome+Preço): $correct',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.green.shade900,
+                      color: semantic.onSuccessContainer,
                     ),
                   ),
                 ),
                 Chip(
-                  backgroundColor: Colors.amber.shade50,
+                  backgroundColor: semantic.warningContainer,
                   label: Text(
                     'Preço Divergente: $priceDiff',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.amber.shade900,
+                      color: semantic.onWarningContainer,
                     ),
                   ),
                 ),
                 Chip(
-                  backgroundColor: Colors.red.shade50,
+                  backgroundColor: scheme.errorContainer,
                   label: Text(
                     'Não Detectados: $missing',
-                    style: TextStyle(fontSize: 12, color: Colors.red.shade900),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onErrorContainer,
+                    ),
                   ),
                 ),
                 Chip(
-                  backgroundColor: Colors.grey.shade100,
+                  backgroundColor: scheme.surfaceContainerHighest,
                   label: Text(
                     'Falso Positivo: $spurious',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -690,6 +728,7 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
 
   Widget _buildReceiptsList(BuildContext context) {
     final receipts = _results!['receipts'] as List<_ReceiptBenchmarkEntry>;
+    final semantic = context.semanticColors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,7 +745,7 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
             child: ListTile(
               leading: Icon(
                 r.isAllOk ? AppIcons.check : AppIcons.warning,
-                color: r.isAllOk ? Colors.green : Colors.amber.shade800,
+                color: r.isAllOk ? semantic.success : semantic.warning,
               ),
               title: Text(
                 r.filename,
