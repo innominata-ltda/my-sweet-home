@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.11.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.10.0...v0.11.0) - 2026-12-31
+
+### Added
+- **core:** add locale-aware money and date formatters [#349] (a3eec52)
+- **ds:** add AppSemanticColors theme extension [#344] (22dba1f)
+
+### Fixed
+- **app:** fix single-point chart, overspend %, and affordances [#351] (af6cc61)
+- **l10n:** move hardcoded strings and DueBillsWidget branch [#348] (c32da54)
+- **prices:** remove hardcoded pt locale fallbacks in prices and products [#347] (03ad6a1)
+- **l10n:** add activeAppLocalizationsProvider (476bbd0)
+- **app:** use ErrorBoundaryScreen in main catch block [#346] (987b7a5)
+- **app:** eliminate double padding in stock AppCard [#345] (59913f7)
+- **ocr:** use semantic colors in OCR benchmark page [#344] (5c8c385)
+
+### Changed
+- **core:** share foldAccents and fix recipe diacritic search [#350] (22e49ca)
+- **ds:** adopt AppLoading SoftProgressBar and fix extras cards [#346] (3c73c2a)
+- **expenses:** remove double padding in budget AppCard [#345] (72effdf)
+
 ## [0.10.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.9.1...v0.10.0) - 2026-12-30
 
 ### Fixed
