@@ -170,21 +170,16 @@ void main() {
       expect(await manager.getStoredAccessToken(), 'fresh_tok');
     });
 
-    test(
-      'silent interactive: false fails without calling authenticate',
-      () async {
-        when(() => signIn.attemptLightweightAuthentication())
-            .thenAnswer((_) async => null);
-
-        await expectLater(
-          () => manager.getAuthHeaders(interactive: false),
-          throwsA(isA<PermissionFailure>()),
-        );
-        verifyNever(
-          () => signIn.authenticate(scopeHint: any(named: 'scopeHint')),
-        );
-      },
-    );
+    test('silent interactive: false fails without calling lightweight or interactive auth', () async {
+      await expectLater(
+        () => manager.getAuthHeaders(interactive: false),
+        throwsA(isA<PermissionFailure>()),
+      );
+      verifyNever(() => signIn.attemptLightweightAuthentication());
+      verifyNever(
+        () => signIn.authenticate(scopeHint: any(named: 'scopeHint')),
+      );
+    });
 
     test(
       'interactive: true falls back to authenticate() and handles null headers',

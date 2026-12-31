@@ -58,6 +58,11 @@ void main() {
     );
 
     test('interactive: false passes promptIfNecessary: false', () async {
+      storage[GoogleCalendarAdapter.keyAccessToken] = 'expired_tok';
+      storage[GoogleCalendarAdapter.keyTokenExpiry] = clock
+          .nowUtc()
+          .subtract(const Duration(minutes: 5))
+          .toIso8601String();
       when(() => googleSignIn.attemptLightweightAuthentication())
           .thenAnswer((_) async => account);
       when(
