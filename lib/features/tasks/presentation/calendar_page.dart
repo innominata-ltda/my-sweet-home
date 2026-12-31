@@ -154,33 +154,28 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
               ),
             ),
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: TextButton(
-                  onPressed: () async {
-                    final date = await showDatePicker(
-                      context: context,
-                      initialDate: _currentDate,
-                      currentDate: ref.read(clockProvider).todayLocal(),
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                    );
-                    if (date != null) {
-                      setState(() {
-                        _currentDate = DateTime(
-                          date.year,
-                          date.month,
-                          date.day,
-                        );
-                      });
-                    }
-                  },
-                  child: Text(
-                    '${_currentDate.month.toString().padLeft(2, '0')}/${_currentDate.year}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+              child: TextButton(
+                onPressed: () async {
+                  final date = await showDatePicker(
+                    context: context,
+                    initialDate: _currentDate,
+                    currentDate: ref.read(clockProvider).todayLocal(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+                  if (date != null) {
+                    setState(() {
+                      _currentDate = DateTime(date.year, date.month, date.day);
+                    });
+                  }
+                },
+                child: Text(
+                  '${_currentDate.month.toString().padLeft(2, '0')}/${_currentDate.year}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
