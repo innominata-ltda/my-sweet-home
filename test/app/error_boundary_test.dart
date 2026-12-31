@@ -22,7 +22,9 @@ class FaultyWidget extends ConsumerWidget {
 }
 
 void main() {
-  testWidgets('CA-7.1: Build exception displays AppErrorState', (tester) async {
+  testWidgets('CA-7.1: Build exception displays ErrorBoundaryScreen', (
+    tester,
+  ) async {
     final originalBuilder = ErrorWidget.builder;
     setupGlobalErrorHandling();
 
@@ -45,7 +47,7 @@ void main() {
     // In our setupGlobalErrorHandling, we redefine the builder.
     await tester.pump();
 
-    expect(find.byType(AppErrorState), findsOneWidget);
+    expect(find.byType(ErrorBoundaryScreen), findsOneWidget);
     expect(find.text('Ops! Ocorreu um erro inesperado.'), findsOneWidget);
 
     ErrorWidget.builder = originalBuilder;
