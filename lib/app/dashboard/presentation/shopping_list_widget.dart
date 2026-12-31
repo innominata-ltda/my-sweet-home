@@ -31,9 +31,7 @@ class ShoppingListWidget extends StatelessWidget {
           );
         }
 
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
 
         if (state is ShoppingListWidgetError) {
           final theme = Theme.of(context);

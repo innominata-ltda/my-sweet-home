@@ -43,9 +43,7 @@ class OcrReviewContainer extends ConsumerWidget {
 
     if (!context.mounted) return;
 
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     if (result.isOk) {
       await ref.read(receiptPhotoCleanerProvider).cleanUpPhoto(imagePath);
       if (!context.mounted) return;
@@ -134,14 +132,7 @@ class OcrReviewContainer extends ConsumerWidget {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: () => context.pop(),
-                  child: Text(
-                    (Localizations.of<AppLocalizations>(
-                              context,
-                              AppLocalizations,
-                            ) ??
-                            lookupAppLocalizations(const Locale('pt')))
-                        .commonBack,
-                  ),
+                  child: Text(AppLocalizations.of(context).commonBack),
                 ),
               ],
             ),

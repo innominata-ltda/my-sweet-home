@@ -63,9 +63,7 @@ class _RecipesDashboardCardState extends ConsumerState<RecipesDashboardCard> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final title = l10n.dashboardCardFavoriteRecipes;
     final count = _recipes?.length ?? 0;

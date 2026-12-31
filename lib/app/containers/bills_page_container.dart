@@ -133,12 +133,7 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
                   now.add(const Duration(days: 60)),
                 );
 
-                final l10n =
-                    Localizations.of<AppLocalizations>(
-                      context,
-                      AppLocalizations,
-                    ) ??
-                    lookupAppLocalizations(const Locale('pt'));
+                final l10n = AppLocalizations.of(context);
                 final scheduleUseCase = ScheduleBillRemindersUseCase(
                   billRepo: repo,
                   paymentRepo: paymentRepo,
@@ -155,12 +150,7 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
                 );
               } else if (newBillResult is Err<Bill, Failure>) {
                 if (!mounted) return;
-                final l10n =
-                    Localizations.of<AppLocalizations>(
-                      context,
-                      AppLocalizations,
-                    ) ??
-                    lookupAppLocalizations(const Locale('pt'));
+                final l10n = AppLocalizations.of(context);
                 scaffoldMessenger.showSnackBar(
                   SnackBar(
                     content: Text(
@@ -177,9 +167,7 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
       },
       onPayBill: (item) async {
         final messenger = ScaffoldMessenger.of(context);
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
         final amount = item.bill.amount ?? const Money(0);
         final useCase = DefaultPayBillUseCase(
           ref.read(billPaymentRepositoryProvider),
@@ -201,9 +189,7 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
       },
       onUnpayBill: (item) async {
         final messenger = ScaffoldMessenger.of(context);
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
         final useCase = DefaultUnpayBillUseCase(
           ref.read(billPaymentRepositoryProvider),
           ref.read(billRepositoryProvider),
@@ -222,9 +208,7 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
       },
       onPauseBill: (item) async {
         final messenger = ScaffoldMessenger.of(context);
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
         await _controller.pauseBill(item.bill.id);
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.billsPausedSuccess(item.bill.title))),
@@ -232,9 +216,7 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
       },
       onDeleteBill: (item) async {
         final messenger = ScaffoldMessenger.of(context);
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
         final res = await _controller.deleteBill(item.bill.id);
         if (!context.mounted) return;
         if (res.isOk) {
