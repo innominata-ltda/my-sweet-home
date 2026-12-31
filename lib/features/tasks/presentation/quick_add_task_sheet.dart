@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
+import 'package:my_sweet_home/design_system/components/app_confirm_sheet.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
 import 'package:my_sweet_home/features/tasks/domain/repositories.dart';
@@ -34,6 +35,35 @@ class _QuickAddTaskSheetState extends State<QuickAddTaskSheet> {
   bool _allDay = true;
   String? _selectedRecurrenceOption;
   String? _customDaysError;
+  late String _initialTitle;
+  late String _initialCustomDays;
+  bool _isDirty = false;
+
+  bool _computeDirty() =>
+      _titleController.text != _initialTitle ||
+      _customDaysController.text != _initialCustomDays;
+
+  void _syncDirty() {
+    final dirty = _computeDirty();
+    if (dirty != _isDirty && mounted) {
+      setState(() => _isDirty = dirty);
+    }
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = AppLocalizations.of(context);
+    final discard = await AppConfirmSheet.show(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscardAction,
+      cancelLabel: l10n.commonKeepEditing,
+      isDanger: true,
+    );
+    if (discard == true && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   void initState() {
@@ -65,6 +95,10 @@ class _QuickAddTaskSheetState extends State<QuickAddTaskSheet> {
     } else {
       _selectedDate = widget.initialDate;
     }
+    _initialTitle = _titleController.text;
+    _initialCustomDays = _customDaysController.text;
+    _titleController.addListener(_syncDirty);
+    _customDaysController.addListener(_syncDirty);
   }
 
   void _parseRecurrence(String? rrule) {
@@ -223,7 +257,7 @@ class _QuickAddTaskSheetState extends State<QuickAddTaskSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return SingleChildScrollView(
+    final sheet = SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.only(
           left: 16.0,
@@ -386,6 +420,14 @@ class _QuickAddTaskSheetState extends State<QuickAddTaskSheet> {
           ],
         ),
       ),
+    );
+    return PopScope<Object?>(
+      key: const Key('quick_add_task_pop_scope'),
+      canPop: !_isDirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: sheet,
     );
   }
 }

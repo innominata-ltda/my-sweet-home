@@ -2404,5 +2404,9 @@
   "shoppingMarketModeTooltip": "Market mode",
   "shoppingMarketModeOther": "Other",
   "aboutLegalese": "Made by Innominata Ltda",
-  "ocrDefaultCategoryFood": "Food"
+  "ocrDefaultCategoryFood": "Food",
+  "commonDiscardTitle": "Discard changes?",
+  "commonDiscardMessage": "You have unsaved changes. If you leave now, they will be lost.",
+  "commonDiscardAction": "Discard",
+  "commonKeepEditing": "Keep editing"
 }
