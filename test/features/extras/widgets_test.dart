@@ -29,6 +29,8 @@ import '../../fakes/fake_bill_repository.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/sequential_id_generator.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 class FakeShoppingListRepository implements ShoppingListRepository {
   final List<ShoppingList> lists;
   FakeShoppingListRepository([this.lists = const []]);
@@ -363,6 +365,9 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: DueBillsWidget(controller: controller)),
           ),
         );
@@ -406,6 +411,9 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: DueBillsWidget(controller: controller)),
           ),
         );
@@ -428,6 +436,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: DueBillsWidget(controller: controller)),
         ),
       );
@@ -497,6 +508,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: ShoppingListWidget(controller: controller)),
         ),
       );
@@ -517,6 +531,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: ShoppingListWidget(controller: controller)),
         ),
       );
@@ -573,6 +590,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: TodayTasksWidget(controller: controller)),
         ),
       );
@@ -596,6 +616,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: TodayTasksWidget(controller: controller)),
         ),
       );
@@ -657,6 +680,9 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: MonthBalanceWidget(controller: controller)),
           ),
         );

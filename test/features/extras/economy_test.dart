@@ -18,6 +18,7 @@ import 'package:my_sweet_home/features/extras/domain/models/savings_goal.dart';
 import 'package:my_sweet_home/features/extras/domain/policies/neutral_economy_policy.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_providers.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_screen.dart';
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 void main() {
   group('T-08 — Meta de economia com linguagem neutra (RF-103, RN-254)', () {
@@ -266,7 +267,12 @@ void main() {
               databaseProvider.overrideWithValue(db),
               savingsGoalRepositoryProvider.overrideWithValue(fakeSavingsRepo),
             ],
-            child: const MaterialApp(home: EconomyScreen()),
+            child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: EconomyScreen(),
+            ),
           ),
         );
 
