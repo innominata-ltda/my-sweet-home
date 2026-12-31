@@ -6898,6 +6898,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Alimentos'**
   String get ocrDefaultCategoryFood;
+
+  /// No description provided for @commonDiscardTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar alterações?'**
+  String get commonDiscardTitle;
+
+  /// No description provided for @commonDiscardMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você tem alterações não salvas. Se sair agora, elas serão perdidas.'**
+  String get commonDiscardMessage;
+
+  /// No description provided for @commonDiscardAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get commonDiscardAction;
+
+  /// No description provided for @commonKeepEditing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar editando'**
+  String get commonKeepEditing;
 }
 
 class _AppLocalizationsDelegate

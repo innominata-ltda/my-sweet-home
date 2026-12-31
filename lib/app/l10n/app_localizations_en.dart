@@ -3917,4 +3917,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ocrDefaultCategoryFood => 'Food';
+
+  @override
+  String get commonDiscardTitle => 'Discard changes?';
+
+  @override
+  String get commonDiscardMessage =>
+      'You have unsaved changes. If you leave now, they will be lost.';
+
+  @override
+  String get commonDiscardAction => 'Discard';
+
+  @override
+  String get commonKeepEditing => 'Keep editing';
 }
