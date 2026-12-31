@@ -67,7 +67,7 @@ void main() {
           ProviderScope(
             overrides: [
               storeListProvider.overrideWith((ref) => Future.value([store])),
-              productListProvider.overrideWith(
+              allProductsProvider.overrideWith(
                 (ref) => Future.value([product]),
               ),
             ],

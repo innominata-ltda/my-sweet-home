@@ -33,7 +33,8 @@ final receiptItemMatcherProvider = Provider<ReceiptItemMatcher>((ref) {
   return const ReceiptItemMatcher();
 });
 
-final parseReceiptProvider = FutureProvider.family<ReceiptDraft, String>((
+final parseReceiptProvider = FutureProvider.autoDispose
+    .family<ReceiptDraft, String>((
   ref,
   imagePath,
 ) async {

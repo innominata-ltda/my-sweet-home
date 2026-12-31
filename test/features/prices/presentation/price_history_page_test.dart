@@ -36,7 +36,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          productListProvider.overrideWith((ref) => Future.value([])),
+          allProductsProvider.overrideWith((ref) => Future.value([])),
         ],
         child: const MaterialApp(
           locale: const Locale('pt'),
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          productListProvider.overrideWith((ref) => Future.value(testProducts)),
+          allProductsProvider.overrideWith((ref) => Future.value(testProducts)),
           storeListProvider.overrideWith(
             (ref) => Future.value([
               Store(
@@ -115,7 +115,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          productListProvider.overrideWith((ref) => Future.value(testProducts)),
+          allProductsProvider.overrideWith((ref) => Future.value(testProducts)),
           storeListProvider.overrideWith((ref) => Future.value([])),
           priceHistoryProvider.overrideWith((ref, args) => Future.value([])),
           priceStatsProvider.overrideWith(
