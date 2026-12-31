@@ -9,6 +9,8 @@ import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.
 
 import '../../fakes/recording_background_runner.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 class _MockBackupService extends Mock implements BackupService {}
 
 void main() {
@@ -31,6 +33,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: ExportBackupScreen(
               backupService: service,
               shareBackup: (content, name) async {
@@ -74,6 +79,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: ExportBackupScreen(
               backupService: service,
               shareBackup: (_, _) async {},
@@ -112,6 +120,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: ImportBackupScreen(
               backupService: service,
               runner: RecordingBackgroundRunner(),
@@ -144,6 +155,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: ImportBackupScreen(
               backupService: service,
               runner: RecordingBackgroundRunner(),
