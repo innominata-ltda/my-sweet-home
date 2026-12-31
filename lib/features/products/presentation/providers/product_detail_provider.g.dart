@@ -181,7 +181,7 @@ final class ProductAliasControllerProvider
 }
 
 String _$productAliasControllerHash() =>
-    r'b33fb6358bfd5781ac10cf02c5a3d4c994c0fa32';
+    r'303019dbe15adb5f333e927d8f333a574035c61d';
 
 abstract class _$ProductAliasController extends $AsyncNotifier<void> {
   FutureOr<void> build();
