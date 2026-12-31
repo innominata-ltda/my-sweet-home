@@ -134,7 +134,9 @@ class MascotCustomizationController
   @override
   Future<Result<Unit, Failure>> save() async {
     if (_isSaving || _disposed) {
-      return const Err(ValidationFailure(message: 'Save already in progress'));
+      return const Err(
+        ValidationFailure(fields: {'save': 'Save already in progress'}),
+      );
     }
     _isSaving = true;
     _syncData(isSaving: true);
