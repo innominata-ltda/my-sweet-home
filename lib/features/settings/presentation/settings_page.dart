@@ -103,24 +103,32 @@ class _SettingsPageState extends State<SettingsPage> {
       );
       _syncNotifications = container.read(syncNotificationsEnabledProvider);
 
-      final repo = container.read(settingsRepositoryProvider);
-      repo.isDeleteReceiptPhotoEnabled().then((v) {
-        if (mounted) setState(() => _deleteReceiptPhoto = v);
-      });
-      repo.isRetentionNotificationsEnabled().then((v) {
-        if (mounted) setState(() => _retentionNotifications = v);
-      });
-      repo.getAppLocale().then((v) {
-        if (mounted) setState(() => _appLocale = v);
-      });
-      repo.getThemeMode().then((v) {
-        if (mounted) setState(() => _appThemeMode = v);
-      });
-      repo.getReceiptFormat().then((v) {
-        if (mounted) setState(() => _receiptFormat = v);
-      });
+      unawaited(_loadExtraPreferences(container));
     } catch (_) {
       // No ProviderScope found (isolated widget unit tests without Riverpod)
+    }
+  }
+
+  Future<void> _loadExtraPreferences(ProviderContainer container) async {
+    try {
+      final repo = container.read(settingsRepositoryProvider);
+      final results = await Future.wait<Object>([
+        repo.isDeleteReceiptPhotoEnabled(),
+        repo.isRetentionNotificationsEnabled(),
+        repo.getAppLocale(),
+        repo.getThemeMode(),
+        repo.getReceiptFormat(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _deleteReceiptPhoto = results[0] as bool;
+        _retentionNotifications = results[1] as bool;
+        _appLocale = results[2] as String;
+        _appThemeMode = results[3] as String;
+        _receiptFormat = results[4] as String;
+      });
+    } catch (_) {
+      // Ignore unavailable/errored preferences without unhandled async rejection.
     }
   }
 
