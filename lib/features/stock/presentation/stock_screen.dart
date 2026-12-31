@@ -10,6 +10,7 @@ import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_scaffold.dart';
 import 'package:my_sweet_home/design_system/components/app_text_field.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/stock/domain/stock_item.dart';
 import 'package:my_sweet_home/features/products/presentation/providers/product_detail_provider.dart';
 
@@ -262,10 +263,11 @@ class _StockScreenState extends ConsumerState<StockScreen> {
             itemBuilder: (context, index) {
               final item = stockState.items[index];
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: Spacing.sm),
                 child: AppCard(
+                  padding: EdgeInsets.zero,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(Spacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
