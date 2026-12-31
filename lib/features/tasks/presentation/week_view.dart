@@ -111,13 +111,7 @@ class WeekView extends StatelessWidget {
                                   ListTile(
                                     leading: const Icon(AppIcons.edit),
                                     title: Text(
-                                      (Localizations.of<AppLocalizations>(
-                                                context,
-                                                AppLocalizations,
-                                              ) ??
-                                              lookupAppLocalizations(
-                                                const Locale('pt'),
-                                              ))
+                                      AppLocalizations.of(context)
                                           .calendarEditTaskAction,
                                     ),
                                     onTap: () {
@@ -131,13 +125,7 @@ class WeekView extends StatelessWidget {
                                       color: Theme.of(ctx).colorScheme.error,
                                     ),
                                     title: Text(
-                                      (Localizations.of<AppLocalizations>(
-                                                context,
-                                                AppLocalizations,
-                                              ) ??
-                                              lookupAppLocalizations(
-                                                const Locale('pt'),
-                                              ))
+                                      AppLocalizations.of(context)
                                           .calendarDeleteTaskAction,
                                       style: TextStyle(
                                         color: Theme.of(ctx).colorScheme.error,
@@ -145,14 +133,7 @@ class WeekView extends StatelessWidget {
                                     ),
                                     onTap: () async {
                                       Navigator.of(ctx).pop();
-                                      final l10n =
-                                          Localizations.of<AppLocalizations>(
-                                            context,
-                                            AppLocalizations,
-                                          ) ??
-                                          lookupAppLocalizations(
-                                            const Locale('pt'),
-                                          );
+                                      final l10n = AppLocalizations.of(context);
                                       final confirm = await showDialog<bool>(
                                         context: context,
                                         builder: (c) => AlertDialog(
