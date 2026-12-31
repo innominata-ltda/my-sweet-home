@@ -12,7 +12,7 @@ import 'package:my_sweet_home/design_system/theme/spacing.dart';
 ///
 /// Displays version information, authorship, link to open-source licenses
 /// (fulfilling RF-008 and RN-013) and asset/third-party attributions.
-class AboutPage extends ConsumerWidget {
+class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key, this.onLicensesTap, this.onAttributionsTap});
 
   static const appName = 'My Sweet Home';
@@ -31,39 +31,55 @@ class AboutPage extends ConsumerWidget {
   /// When null, navigates to [AttributionsPage].
   final VoidCallback? onAttributionsTap;
 
+  @override
+  ConsumerState<AboutPage> createState() => _AboutPageState();
+}
+
+class _AboutPageState extends ConsumerState<AboutPage> {
+  bool _checkingUpdates = false;
+
   Future<void> _handleCheckForUpdates(
     BuildContext context,
     WidgetRef ref,
   ) async {
-    final service = ref.read(appUpdateServiceProvider);
-    final result = await service.checkManually();
+    if (_checkingUpdates) return;
+    setState(() => _checkingUpdates = true);
+    try {
+      final service = ref.read(appUpdateServiceProvider);
+      final result = await service.checkManually();
 
-    if (!context.mounted) return;
+      if (!context.mounted) return;
 
-    result.fold(
-      (info) {
-        if (info.updateAvailable) {
-          showAppUpdateDialog(
-            context: context,
-            updateInfo: info,
-            service: service,
-          );
-        } else {
+      result.fold(
+        (info) {
+          if (info.updateAvailable) {
+            showAppUpdateDialog(
+              context: context,
+              updateInfo: info,
+              service: service,
+            );
+          } else {
+            final l10n =
+                Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+                lookupAppLocalizations(const Locale('pt'));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l10n.aboutUpToDate)));
+          }
+        },
+        (failure) {
           final l10n =
               Localizations.of<AppLocalizations>(context, AppLocalizations) ??
               lookupAppLocalizations(const Locale('pt'));
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.aboutUpToDate)));
-        }
-      },
-      (failure) {
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.aboutUpdateCheckFailed)));
-      },
-    );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.aboutUpdateCheckFailed)));
+        },
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _checkingUpdates = false);
+      }
+    }
   }
 
   Future<void> _handleOpenExternalUrl(
@@ -86,7 +102,7 @@ class AboutPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
         lookupAppLocalizations(const Locale('pt'));
@@ -116,7 +132,7 @@ class AboutPage extends ConsumerWidget {
               children: [
                 const SizedBox(height: Spacing.md),
                 Text(
-                  appName,
+                  AboutPage.appName,
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -141,7 +157,7 @@ class AboutPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: Spacing.xs),
                 Text(
-                  legalese,
+                  AboutPage.legalese,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -156,15 +172,15 @@ class AboutPage extends ConsumerWidget {
             title: Text(l10n.aboutLicensesTitle),
             subtitle: Text(l10n.aboutLicensesSubtitle),
             onTap:
-                onLicensesTap ??
+                widget.onLicensesTap ??
                 () {
                   showLicensePage(
                     context: context,
-                    applicationName: appName,
+                    applicationName: AboutPage.appName,
                     applicationVersion: appVersion.isNotEmpty
                         ? appVersion
                         : null,
-                    applicationLegalese: legalese,
+                    applicationLegalese: AboutPage.legalese,
                   );
                 },
           ),
@@ -173,7 +189,7 @@ class AboutPage extends ConsumerWidget {
             title: Text(l10n.aboutAttributionsTitle),
             subtitle: Text(l10n.aboutAttributionsSubtitle),
             onTap:
-                onAttributionsTap ??
+                widget.onAttributionsTap ??
                 () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -190,7 +206,7 @@ class AboutPage extends ConsumerWidget {
             onTap: () => _handleOpenExternalUrl(
               context,
               ref,
-              url: githubRepoUrl,
+              url: AboutPage.githubRepoUrl,
               fallbackMessage: l10n.aboutGithubCopied,
             ),
           ),
@@ -202,13 +218,13 @@ class AboutPage extends ConsumerWidget {
             onTap: () => _handleOpenExternalUrl(
               context,
               ref,
-              url: wikiUrl,
+              url: AboutPage.wikiUrl,
               fallbackMessage: l10n.aboutDocsCopied,
             ),
           ),
           ListTile(
             key: const Key('about_update_tile'),
-            enabled: isPlayStoreInstall,
+            enabled: isPlayStoreInstall && !_checkingUpdates,
             leading: const Icon(AppIcons.sync),
             title: Text(l10n.aboutCheckUpdatesTitle),
             subtitle: Text(
@@ -216,7 +232,7 @@ class AboutPage extends ConsumerWidget {
                   ? l10n.aboutCheckUpdatesSubtitle
                   : l10n.aboutCheckUpdatesPlayStoreOnly,
             ),
-            onTap: isPlayStoreInstall
+            onTap: isPlayStoreInstall && !_checkingUpdates
                 ? () => _handleCheckForUpdates(context, ref)
                 : null,
           ),

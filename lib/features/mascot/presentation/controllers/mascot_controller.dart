@@ -60,6 +60,7 @@ class MascotCustomizationController
   MascotConfig _currentDraft;
   MascotConfig _initialConfig;
   bool _disposed = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -132,28 +133,37 @@ class MascotCustomizationController
 
   @override
   Future<Result<Unit, Failure>> save() async {
+    if (_isSaving || _disposed) {
+      return const Err(ValidationFailure(message: 'Save already in progress'));
+    }
+    _isSaving = true;
     _syncData(isSaving: true);
-    final effectiveName = _currentDraft.name.trim().isEmpty
-        ? MascotConfig.defaultMomo.name
-        : _currentDraft.name.trim();
-    final configToSave = _currentDraft.copyWith(name: effectiveName);
+    try {
+      final effectiveName = _currentDraft.name.trim().isEmpty
+          ? MascotConfig.defaultMomo.name
+          : _currentDraft.name.trim();
+      final configToSave = _currentDraft.copyWith(name: effectiveName);
 
-    final result = await repository.saveConfig(configToSave);
-    switch (result) {
-      case Ok():
-        _currentDraft = configToSave;
-        _initialConfig = configToSave;
-        _syncData();
-        return const Ok(null);
-      case Err(:final failure):
-        _syncData(errorMessage: _formatFailure(failure));
-        return Err(failure);
+      final result = await repository.saveConfig(configToSave);
+      switch (result) {
+        case Ok():
+          _currentDraft = configToSave;
+          _initialConfig = configToSave;
+          _syncData();
+          return const Ok(null);
+        case Err(:final failure):
+          _syncData(errorMessage: _formatFailure(failure));
+          return Err(failure);
+      }
+    } finally {
+      _isSaving = false;
     }
   }
 
   static String _formatFailure(Failure failure) => userMessageFor(failure);
 
   void _syncData({bool isSaving = false, String? errorMessage}) {
+    if (_disposed) return;
     value = MascotCustomizationData(
       config: _currentDraft,
       initialConfig: _initialConfig,
