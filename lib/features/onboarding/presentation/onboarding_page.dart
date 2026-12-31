@@ -193,7 +193,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final isLastPage = _currentPage == _pageCount - 1;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -442,6 +442,19 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           ],
         ),
       ),
+    );
+    return PopScope<Object?>(
+      key: const Key('onboarding_pop_scope'),
+      canPop: _currentPage == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentPage > 0) {
+          _pageController.previousPage(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      },
+      child: scaffold,
     );
   }
 }
