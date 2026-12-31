@@ -164,6 +164,7 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _recurrenceCycle,
                 decoration: InputDecoration(
                   labelText: l10n.billsFrequencyLabel,
@@ -198,6 +199,7 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
               if (widget.categories.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<CategoryId>(
+                  isExpanded: true,
                   initialValue:
                       widget.categories.any((c) => c.id == _selectedCategoryId)
                       ? _selectedCategoryId
