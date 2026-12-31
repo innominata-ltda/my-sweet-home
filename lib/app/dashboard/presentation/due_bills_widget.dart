@@ -158,7 +158,7 @@ class DueBillsWidget extends StatelessWidget {
                   Column(
                     children: successState.items.map((item) {
                       final isLate = item.status == BillStatus.late;
-                      final isDueToday = item.dueLabel == 'Vence hoje';
+                      final isDueToday = item.isDueToday;
 
                       Color statusColor;
                       if (isLate) {
