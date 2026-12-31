@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
 import 'package:my_sweet_home/features/task_presets/domain/ports/task_from_preset_port.dart';
@@ -140,7 +141,7 @@ class _OnboardingRoutineStepState extends ConsumerState<OnboardingRoutineStep> {
     final theme = Theme.of(context);
 
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoading();
     }
 
     final filtered = _search.filter(presets: _allPresets, query: _query);

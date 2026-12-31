@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_providers.dart';
@@ -77,17 +78,12 @@ class ChecklistDashboardCard extends ConsumerWidget {
                   if (state.isLoading && state.items.isEmpty)
                     const Center(child: AppLoading())
                   else ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(Radius.sm),
-                      child: LinearProgressIndicator(
-                        value: state.progress,
-                        minHeight: 6,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          theme.colorScheme.primary,
-                        ),
-                      ),
+                    SoftProgressBar(
+                      value: state.progress,
+                      height: 6,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                      color: theme.colorScheme.primary,
                     ),
                     const SizedBox(height: Spacing.xs),
                     Text(

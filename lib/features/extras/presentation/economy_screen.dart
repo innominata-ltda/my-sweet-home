@@ -7,7 +7,9 @@ import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_money_field.dart';
 import 'package:my_sweet_home/design_system/components/app_scaffold.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/spacing.dart';
 
 import 'economy_providers.dart';
 
@@ -91,8 +93,9 @@ class _EconomyScreenState extends ConsumerState<EconomyScreen> {
               children: [
                 // Card 1: Meta de Economia
                 AppCard(
+                  padding: EdgeInsets.zero,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(Spacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -137,8 +140,9 @@ class _EconomyScreenState extends ConsumerState<EconomyScreen> {
                 // Card 2: Progresso em Linguagem Neutra (RN-254)
                 if (assessment != null) ...[
                   AppCard(
+                    padding: EdgeInsets.zero,
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(Spacing.md),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -152,16 +156,10 @@ class _EconomyScreenState extends ConsumerState<EconomyScreen> {
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           if (assessment.progressRatio != null) ...[
-                            const SizedBox(height: 12),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: assessment.progressRatio!.clamp(
-                                  0.0,
-                                  1.0,
-                                ),
-                                minHeight: 8,
-                              ),
+                            const SizedBox(height: Spacing.sm),
+                            SoftProgressBar(
+                              value: assessment.progressRatio!.clamp(0.0, 1.0),
+                              height: Spacing.sm,
                             ),
                           ],
                         ],
@@ -172,8 +170,9 @@ class _EconomyScreenState extends ConsumerState<EconomyScreen> {
 
                   // Card 3: Dicas Contextuais (RF-103, RN-254)
                   AppCard(
+                    padding: EdgeInsets.zero,
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(Spacing.md),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

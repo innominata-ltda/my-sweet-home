@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/month_summary.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
@@ -167,7 +168,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.byType(SoftProgressBar), findsOneWidget);
 
         final cardSize = tester.getSize(
           find.byKey(const Key('checklist_dashboard_card')),

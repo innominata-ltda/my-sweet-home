@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/components/app_button.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/app_palette.dart';
@@ -122,7 +123,7 @@ class _MascotCustomizationPageState
           body: switch (state) {
             MascotCustomizationLoading() => const Center(
               key: Key('mascot_loading'),
-              child: CircularProgressIndicator(),
+              child: AppLoading(),
             ),
             MascotCustomizationError(:final message) => _buildErrorView(
               context,

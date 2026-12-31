@@ -63,7 +63,7 @@ void main() async {
         );
     }
   } catch (_) {
-    runApp(const AppErrorState());
+    runApp(const ErrorBoundaryScreen());
   }
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/features/recipes/data/recipe_repository_provider.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/recipe.dart';
 import 'package:my_sweet_home/features/recipes/domain/repositories/recipe_repository.dart';
@@ -92,7 +93,7 @@ class _RecipePreparationScreenState
       appBar: AppBar(title: Text(l10n.recipePreparationTitle)),
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const AppLoading()
             : errorMessage != null
             ? Center(
                 child: Text(

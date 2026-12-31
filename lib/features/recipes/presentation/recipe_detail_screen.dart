@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/recipes/domain/models/ingredient.dart';
@@ -71,9 +72,7 @@ class RecipeDetailScreen extends StatelessWidget {
         valueListenable: controller,
         builder: (context, state, _) {
           return switch (state) {
-            RecipeDetailLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            RecipeDetailLoading() => const Center(child: AppLoading()),
             RecipeDetailError() => Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
