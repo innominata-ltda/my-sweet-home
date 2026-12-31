@@ -46,11 +46,24 @@ class _MainShellPageState extends State<MainShellPage> {
     return 0;
   }
 
+  bool _isAtTabRoot(int index, String location) {
+    final path = Uri.parse(location).path;
+    return switch (index) {
+      0 => path == '/',
+      1 => path == '/compras' || path == '/listas',
+      2 => path == '/tarefas',
+      3 => path == '/contas',
+      4 => path == '/despesas',
+      _ => true,
+    };
+  }
+
   void _navigateToIndex(int index, BuildContext context) {
     if (index < 0 || index > 4) return;
 
     final currentIndex = _calculateSelectedIndex(context);
-    if (currentIndex == index) return;
+    final currentLocation = GoRouterState.of(context).uri.toString();
+    if (currentIndex == index && _isAtTabRoot(index, currentLocation)) return;
 
     _dragDistance = 0.0;
     _overscrollAccumulated = 0.0;
