@@ -144,9 +144,14 @@ class ProductDetailPage extends ConsumerWidget {
                                         ),
                                       ),
                                       TextButton(
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .error,
+                                        ),
                                         onPressed: () =>
                                             Navigator.pop(context, 'remove'),
-                                        child: Text(l10n.productSave),
+                                        child: Text(l10n.commonDelete),
                                       ),
                                     ],
                                   ),
