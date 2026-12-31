@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/time/date_format_helper.dart';
 import 'package:my_sweet_home/design_system/components/app_error_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
@@ -94,13 +95,12 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
     final scheme = Theme.of(context).colorScheme;
     final semantic = context.semanticColors;
     final isPaid = payment.paidOn != null;
-    final amountStr = payment.paidAmount?.formatPtBr() ?? '--';
+    final amountStr =
+        payment.paidAmount?.formatForLocale(l10n.localeName) ?? '--';
 
-    // Simplistic date format, since no specific requirement
-    final dueStr =
-        '${payment.dueOn.day.toString().padLeft(2, '0')}/${payment.dueOn.month.toString().padLeft(2, '0')}/${payment.dueOn.year}';
+    final dueStr = formatShortDate(payment.dueOn, l10n.localeName);
     final paidStr = isPaid
-        ? '${payment.paidOn!.day.toString().padLeft(2, '0')}/${payment.paidOn!.month.toString().padLeft(2, '0')}/${payment.paidOn!.year}'
+        ? formatShortDate(payment.paidOn!, l10n.localeName)
         : '--';
 
     return ListTile(
