@@ -56,6 +56,7 @@ class _OcrReviewScreenState extends State<OcrReviewScreen> {
   late ReceiptDraft _draft;
   late List<Product> _availableProducts;
   SemanticsHandle? _semanticsHandle;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -137,6 +138,18 @@ class _OcrReviewScreenState extends State<OcrReviewScreen> {
   }
 
   Future<void> _handleSave() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      await _performSave();
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  Future<void> _performSave() async {
     final loc = AppLocalizations.of(context);
     // RN-196 / CA-4.1: If total value diverges, asks confirmation before saving.
     if (_draft.isDivergent()) {
@@ -479,7 +492,7 @@ class _OcrReviewScreenState extends State<OcrReviewScreen> {
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(0, 48),
                       ),
-                      onPressed: _handleSave,
+                      onPressed: _isSaving ? null : _handleSave,
                       child: Text(loc.ocrReviewSave),
                     ),
                   ),
