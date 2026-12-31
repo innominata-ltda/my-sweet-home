@@ -9,6 +9,45 @@ part of 'product_detail_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(productIndex)
+final productIndexProvider = ProductIndexProvider._();
+
+final class ProductIndexProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProductIndex?>,
+          ProductIndex?,
+          FutureOr<ProductIndex?>
+        >
+    with $FutureModifier<ProductIndex?>, $FutureProvider<ProductIndex?> {
+  ProductIndexProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productIndexProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$productIndexHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ProductIndex?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProductIndex?> create(Ref ref) {
+    return productIndex(ref);
+  }
+}
+
+String _$productIndexHash() => r'd93d7762977d0f3e5e3af702f0d0f8cd26ed0e47';
+
 @ProviderFor(productAliases)
 final productAliasesProvider = ProductAliasesFamily._();
 
@@ -66,7 +105,7 @@ final class ProductAliasesProvider
   }
 }
 
-String _$productAliasesHash() => r'060f167c2dba95f9fa00cc36d8f3622f81e76a5f';
+String _$productAliasesHash() => r'14ac0bf75e696e061b03314941aee003bf68fc61';
 
 final class ProductAliasesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<ProductAlias>>, ProductId> {
@@ -136,7 +175,7 @@ final class ProductDetailProvider
   }
 }
 
-String _$productDetailHash() => r'cca6efa40568cb7d1203bd967b326f8e41746ddd';
+String _$productDetailHash() => r'a8d16662b62805ad640d2daecd22cd24af41b669';
 
 final class ProductDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Product?>, ProductId> {
@@ -181,7 +220,7 @@ final class ProductAliasControllerProvider
 }
 
 String _$productAliasControllerHash() =>
-    r'303019dbe15adb5f333e927d8f333a574035c61d';
+    r'4d9ec8e078100cb31d4ecf4795e6f8648dd2b362';
 
 abstract class _$ProductAliasController extends $AsyncNotifier<void> {
   FutureOr<void> build();

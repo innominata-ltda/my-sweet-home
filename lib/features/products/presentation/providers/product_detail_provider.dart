@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:my_sweet_home/features/products/domain/matcher.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 
 import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
@@ -7,22 +8,24 @@ import 'package:my_sweet_home/features/products/presentation/providers/product_l
 part 'product_detail_provider.g.dart';
 
 @riverpod
-Future<List<ProductAlias>> productAliases(Ref ref, ProductId id) async {
+Future<ProductIndex?> productIndex(Ref ref) async {
   final repository = ref.watch(productRepositoryProvider);
   final indexResult = await repository.buildIndex();
-  if (indexResult.isErr) return [];
+  if (indexResult.isErr) return null;
+  return indexResult.valueOrNull;
+}
 
-  final index = indexResult.valueOrNull!;
+@riverpod
+Future<List<ProductAlias>> productAliases(Ref ref, ProductId id) async {
+  final index = await ref.watch(productIndexProvider.future);
+  if (index == null) return [];
   return index.aliases.where((a) => a.productId == id).toList();
 }
 
 @riverpod
 Future<Product?> productDetail(Ref ref, ProductId id) async {
-  final repository = ref.watch(productRepositoryProvider);
-  final indexResult = await repository.buildIndex();
-  if (indexResult.isErr) return null;
-
-  final index = indexResult.valueOrNull!;
+  final index = await ref.watch(productIndexProvider.future);
+  if (index == null) return null;
   return index.products.where((p) => p.id == id).firstOrNull;
 }
 
@@ -42,6 +45,7 @@ class ProductAliasController extends _$ProductAliasController {
         AliasSource.user,
       );
       if (result.isOk) {
+        ref.invalidate(productIndexProvider);
         ref.invalidate(productAliasesProvider(productId));
         ref.invalidate(productListProvider);
         ref.invalidate(allProductsProvider);
@@ -71,6 +75,7 @@ class ProductAliasController extends _$ProductAliasController {
       );
       if (result.isOk) {
         ref.invalidate(productDetailProvider(productId));
+        ref.invalidate(productIndexProvider);
         ref.invalidate(productAliasesProvider(productId));
         ref.invalidate(productListProvider);
         ref.invalidate(allProductsProvider);
@@ -94,6 +99,7 @@ class ProductAliasController extends _$ProductAliasController {
       final result = await repository.separateAlias(aliasId);
       if (result.isOk) {
         ref.invalidate(productDetailProvider(productId));
+        ref.invalidate(productIndexProvider);
         ref.invalidate(productAliasesProvider(productId));
         ref.invalidate(productListProvider);
         ref.invalidate(allProductsProvider);
@@ -118,6 +124,7 @@ class ProductAliasController extends _$ProductAliasController {
       final repository = ref.read(productRepositoryProvider);
       final result = await repository.removeAlias(aliasId);
       if (result.isOk) {
+        ref.invalidate(productIndexProvider);
         ref.invalidate(productAliasesProvider(productId));
         ref.invalidate(productListProvider);
         ref.invalidate(allProductsProvider);
