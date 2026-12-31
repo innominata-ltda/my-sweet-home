@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.14.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.12.0...v0.14.0) - 2026-12-31
+
+### Added
+- **ds:** expand Momo mascot presence in empty states [#446] (ff11969)
+- **app:** add gentle haptics to FAB and celebration overlay [#445] (7d1fe69)
+- **app:** apply gentle fade transitions to shell tabs [#444] (d826fbe)
+- **app:** add PopScope discard guards to bill and task forms [#438] (c4b046f)
+- **app:** migrate last MaterialPageRoute calls to GoRouter [#437] (c343b70)
+
+### Fixed
+- **sync:** stop background Google Sign-In prompts and retry loops [#436] (228f95f)
+
 ## [0.12.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.11.0...v0.12.0) - 2026-12-31
 
 ### Fixed

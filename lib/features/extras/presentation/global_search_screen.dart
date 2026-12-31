@@ -98,20 +98,20 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                 const Expanded(child: AppLoading())
               else if (!hasQuery)
                 Expanded(
-                  child: AppEmptyState(
+                  child: AppEmptyState.mascot(
+                    mascotExpression: MascotExpression.thinking,
                     title: l10n.searchGlobalEmptyTitle,
                     description: l10n.searchGlobalEmptyDescription,
-                    icon: AppIcons.search,
                   ),
                 )
               else if (totalResults == 0)
                 Expanded(
-                  child: AppEmptyState(
+                  child: AppEmptyState.mascot(
+                    mascotExpression: MascotExpression.worried,
                     title: l10n.searchGlobalNoResultsTitle,
                     description: l10n.searchGlobalNoResultsForQuery(
                       state.query,
                     ),
-                    icon: AppIcons.search,
                   ),
                 )
               else

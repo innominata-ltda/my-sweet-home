@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/id/deterministic_id.dart';
@@ -234,27 +235,23 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
         }
       },
       onTapBill: (item) {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => _BillHistoryRoutePage(billId: item.bill.id),
-          ),
-        );
+        context.push('/bills/${Uri.encodeComponent(item.bill.id)}/history');
       },
     );
   }
 }
 
-class _BillHistoryRoutePage extends ConsumerStatefulWidget {
-  const _BillHistoryRoutePage({required this.billId});
+class BillHistoryRoutePage extends ConsumerStatefulWidget {
+  const BillHistoryRoutePage({super.key, required this.billId});
 
   final String billId;
 
   @override
-  ConsumerState<_BillHistoryRoutePage> createState() =>
+  ConsumerState<BillHistoryRoutePage> createState() =>
       _BillHistoryRoutePageState();
 }
 
-class _BillHistoryRoutePageState extends ConsumerState<_BillHistoryRoutePage> {
+class _BillHistoryRoutePageState extends ConsumerState<BillHistoryRoutePage> {
   late final BillHistoryController _controller;
 
   @override

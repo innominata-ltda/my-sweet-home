@@ -52,6 +52,7 @@ class CalendarSyncCoordinator {
   bool _disposed = false, _suppressMutations = false, _pendingResync = false;
   int _consecutiveFailures = 0;
   DateTime? _nextRetryAt;
+  bool _authRequired = false;
 
   CalendarSyncCoordinator({
     required TaskSyncService syncService,
@@ -104,7 +105,7 @@ class CalendarSyncCoordinator {
   }
 
   Future<void> _runBackgroundSync() async {
-    if (_disposed) return;
+    if (_disposed || _authRequired) return;
     if (_nextRetryAt != null && _clock.nowUtc().isBefore(_nextRetryAt!)) {
       return;
     }
@@ -121,6 +122,7 @@ class CalendarSyncCoordinator {
     if (interactive) {
       _consecutiveFailures = 0;
       _nextRetryAt = null;
+      _authRequired = false;
     }
     while (_inFlightSync != null) {
       final inFlight = _inFlightSync!;
@@ -156,6 +158,7 @@ class CalendarSyncCoordinator {
       if (res.isOk) {
         _consecutiveFailures = 0;
         _nextRetryAt = null;
+        _authRequired = false;
         final syncedAt =
             await _settingsRepository.getCalendarLastSyncAt() ??
             _clock.nowUtc();
@@ -163,11 +166,16 @@ class CalendarSyncCoordinator {
       } else {
         final failure = res.failureOrNull!;
         if (!interactive) {
-          _consecutiveFailures++;
-          final shift = (_consecutiveFailures - 1).clamp(0, 10);
-          var delay = _baseBackoff * (1 << shift);
-          if (delay > _maxBackoff) delay = _maxBackoff;
-          _nextRetryAt = _clock.nowUtc().add(delay);
+          if (failure is PermissionFailure) {
+            _authRequired = true;
+            _nextRetryAt = null;
+          } else {
+            _consecutiveFailures++;
+            final shift = (_consecutiveFailures - 1).clamp(0, 10);
+            var delay = _baseBackoff * (1 << shift);
+            if (delay > _maxBackoff) delay = _maxBackoff;
+            _nextRetryAt = _clock.nowUtc().add(delay);
+          }
         }
         _emitStatus(_status.copyWith(isSyncing: false, lastError: failure));
       }

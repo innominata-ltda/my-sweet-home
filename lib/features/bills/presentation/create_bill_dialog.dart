@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/recurrence/recurrence_rule.dart';
+import 'package:my_sweet_home/design_system/components/app_confirm_sheet.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 
 class CreateBillDialog extends StatefulWidget {
@@ -34,6 +35,35 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
   final _dueDayController = TextEditingController(text: '10');
   late CategoryId _selectedCategoryId;
   String _recurrenceCycle = 'FREQ=MONTHLY;INTERVAL=1';
+  bool _isDirty = false;
+
+  bool _computeDirty() =>
+      _titleController.text.trim().isNotEmpty ||
+      _amountController.text.trim().isNotEmpty ||
+      _dueDayController.text.trim() != '10' ||
+      _recurrenceCycle != 'FREQ=MONTHLY;INTERVAL=1';
+
+  void _syncDirty() {
+    final dirty = _computeDirty();
+    if (dirty != _isDirty && mounted) {
+      setState(() => _isDirty = dirty);
+    }
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = AppLocalizations.of(context);
+    final discard = await AppConfirmSheet.show(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscardAction,
+      cancelLabel: l10n.commonKeepEditing,
+      isDanger: true,
+    );
+    if (discard == true && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   void initState() {
@@ -43,6 +73,9 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
         (widget.categories.isNotEmpty
             ? widget.categories.first.id
             : const CategoryId('cat_housing'));
+    _titleController.addListener(_syncDirty);
+    _amountController.addListener(_syncDirty);
+    _dueDayController.addListener(_syncDirty);
   }
 
   @override
@@ -77,7 +110,7 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    final dialog = AlertDialog(
       title: Text(l10n.billsNewDialogTitle),
       content: Form(
         key: _formKey,
@@ -131,6 +164,7 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _recurrenceCycle,
                 decoration: InputDecoration(
                   labelText: l10n.billsFrequencyLabel,
@@ -157,6 +191,7 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
                   if (val != null) {
                     setState(() {
                       _recurrenceCycle = val;
+                      _isDirty = _computeDirty();
                     });
                   }
                 },
@@ -164,6 +199,7 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
               if (widget.categories.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<CategoryId>(
+                  isExpanded: true,
                   initialValue:
                       widget.categories.any((c) => c.id == _selectedCategoryId)
                       ? _selectedCategoryId
@@ -194,6 +230,14 @@ class _CreateBillDialogState extends State<CreateBillDialog> {
         ),
         ElevatedButton(onPressed: _submit, child: Text(l10n.billsSaveButton)),
       ],
+    );
+    return PopScope<Object?>(
+      key: const Key('create_bill_pop_scope'),
+      canPop: !_isDirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: dialog,
     );
   }
 }

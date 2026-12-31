@@ -2404,5 +2404,9 @@
   "shoppingMarketModeTooltip": "Modo mercado",
   "shoppingMarketModeOther": "Outros",
   "aboutLegalese": "Feito por Innominata Ltda",
-  "ocrDefaultCategoryFood": "Alimentos"
+  "ocrDefaultCategoryFood": "Alimentos",
+  "commonDiscardTitle": "Descartar alterações?",
+  "commonDiscardMessage": "Você tem alterações não salvas. Se sair agora, elas serão perdidas.",
+  "commonDiscardAction": "Descartar",
+  "commonKeepEditing": "Continuar editando"
 }

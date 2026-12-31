@@ -3956,4 +3956,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ocrDefaultCategoryFood => 'Alimentos';
+
+  @override
+  String get commonDiscardTitle => 'Descartar alterações?';
+
+  @override
+  String get commonDiscardMessage =>
+      'Você tem alterações não salvas. Se sair agora, elas serão perdidas.';
+
+  @override
+  String get commonDiscardAction => 'Descartar';
+
+  @override
+  String get commonKeepEditing => 'Continuar editando';
 }

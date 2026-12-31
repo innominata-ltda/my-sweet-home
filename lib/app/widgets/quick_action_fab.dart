@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 
@@ -130,7 +131,10 @@ class QuickActionFab extends StatelessWidget {
         ),
         FloatingActionButton(
           key: const Key('home_quick_action_fab'),
-          onPressed: onToggle,
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            onToggle();
+          },
           tooltip: isOpen ? closeTooltip : tooltip,
           child: AnimatedRotation(
             duration: duration,

@@ -13,6 +13,7 @@ final _presentationImport = RegExp(
 );
 final _colorsLiteral = RegExp(r'\bColors\.(?!transparent\b)\w+');
 final _hexColorLiteral = RegExp(r'\bColor\(\s*0x[0-9a-fA-F]+');
+final _materialPageRoute = RegExp(r'\bMaterialPageRoute\b');
 
 const _colorLiteralExceptions = <String>{
   'lib/features/ocr/presentation/ocr_capture_screen.dart',
@@ -37,6 +38,8 @@ bool hasDataToPresentationImport(String source) =>
 
 bool hasDisallowedColorLiteral(String source) =>
     _colorsLiteral.hasMatch(source) || _hexColorLiteral.hasMatch(source);
+
+bool hasMaterialPageRoute(String source) => _materialPageRoute.hasMatch(source);
 
 List<String> findAppErrorStateDefinitions(Map<String, String> files) => [
   for (final entry in files.entries)
@@ -122,6 +125,14 @@ void main() {
       expect(hasDisallowedColorLiteral('color: Colors.transparent'), isFalse);
       expect(hasDisallowedColorLiteral('color: colorScheme.primary'), isFalse);
     });
+
+    test('detects imperative MaterialPageRoute usages', () {
+      expect(
+        hasMaterialPageRoute('MaterialPageRoute<void>(builder: (_) => Page())'),
+        isTrue,
+      );
+      expect(hasMaterialPageRoute("context.push('/about');"), isFalse);
+    });
   });
 
   group('repository architecture guardrails', () {
@@ -191,6 +202,15 @@ void main() {
           violations.add(rel);
         }
       }
+      expect(violations, isEmpty);
+    });
+
+    test('no imperative MaterialPageRoute usages in lib/', () {
+      final violations = [
+        for (final file in _dartFilesIn('lib'))
+          if (hasMaterialPageRoute(file.readAsStringSync()))
+            _relativePath(file),
+      ];
       expect(violations, isEmpty);
     });
   });

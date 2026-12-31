@@ -310,8 +310,8 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppEmptyState(
-              icon: AppIcons.household,
+            AppEmptyState.mascot(
+              mascotExpression: MascotExpression.waving,
               title: l10n?.householdEmptyTitle ?? 'Compartilhe a sua casa',
               description: l10n?.householdEmptyDescription ?? 'Sincronize com quem mora com você sem intermediários, sem criar conta e com segurança de ponta a ponta na rede local.',
             ),
