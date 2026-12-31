@@ -11,7 +11,6 @@ import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/core/settings/settings_repository.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
-import 'package:my_sweet_home/features/settings/presentation/about_page.dart';
 
 /// Main settings and adjustments screen of My Sweet Home app (SPEC-015, RF-012, RF-014, RN-387..389).
 class SettingsPage extends StatefulWidget {
@@ -580,9 +579,7 @@ class _SettingsPageState extends State<SettingsPage> {
             onTap:
                 widget.onAboutTap ??
                 () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const AboutPage()),
-                  );
+                  context.push('/about');
                 },
           ),
         ],

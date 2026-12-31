@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/settings/presentation/about_page.dart';
@@ -25,13 +26,26 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      final router = GoRouter(
+        initialLocation: '/settings',
+        routes: [
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsPage(),
+          ),
+          GoRoute(
+            path: '/about',
+            builder: (context, state) => const AboutPage(),
+          ),
+        ],
+      );
       await tester.pumpWidget(
-        MaterialApp(
+        MaterialApp.router(
           locale: const Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: lightTheme(),
-          home: const SettingsPage(),
+          routerConfig: router,
         ),
       );
 
@@ -101,13 +115,26 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      final router = GoRouter(
+        initialLocation: '/settings',
+        routes: [
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsPage(),
+          ),
+          GoRoute(
+            path: '/about',
+            builder: (context, state) => const AboutPage(),
+          ),
+        ],
+      );
       await tester.pumpWidget(
-        MaterialApp(
+        MaterialApp.router(
           locale: const Locale('pt'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: lightTheme(),
-          home: const SettingsPage(),
+          routerConfig: router,
         ),
       );
 
@@ -184,15 +211,30 @@ void main() {
     testWidgets('Tapping Attributions navigates to AttributionsPage', (
       tester,
     ) async {
+      final router = GoRouter(
+        initialLocation: '/about',
+        routes: [
+          GoRoute(
+            path: '/about',
+            builder: (context, state) => const AboutPage(),
+            routes: [
+              GoRoute(
+                path: 'attributions',
+                builder: (context, state) => const AttributionsPage(),
+              ),
+            ],
+          ),
+        ],
+      );
       await tester.pumpWidget(
         DefaultAssetBundle(
           bundle: _FakeAttributionsBundle(),
-          child: MaterialApp(
+          child: MaterialApp.router(
             locale: const Locale('pt'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: lightTheme(),
-            home: const AboutPage(),
+            routerConfig: router,
           ),
         ),
       );
@@ -212,13 +254,26 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
+        final router = GoRouter(
+          initialLocation: '/settings',
+          routes: [
+            GoRoute(
+              path: '/settings',
+              builder: (context, state) => const SettingsPage(),
+            ),
+            GoRoute(
+              path: '/about',
+              builder: (context, state) => const AboutPage(),
+            ),
+          ],
+        );
         await tester.pumpWidget(
-          MaterialApp(
+          MaterialApp.router(
             locale: const Locale('pt'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: darkTheme(),
-            home: const SettingsPage(),
+            routerConfig: router,
           ),
         );
 
