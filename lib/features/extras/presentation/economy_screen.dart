@@ -22,9 +22,7 @@ class EconomyScreen extends ConsumerStatefulWidget {
 
 class _EconomyScreenState extends ConsumerState<EconomyScreen> {
   void _showSetGoalDialog(BuildContext context, Money? currentTarget) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     int targetCents = currentTarget?.cents ?? 0;
 
     showDialog<void>(
@@ -64,9 +62,7 @@ class _EconomyScreenState extends ConsumerState<EconomyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final controller = ref.watch(economyControllerProvider);
 
     return AppScaffold(

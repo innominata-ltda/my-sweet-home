@@ -66,9 +66,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
   }
 
   void _showAddStockDialog() {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (dialogCtx) {
@@ -219,9 +217,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final controller = ref.watch(stockControllerProvider);
 
     return AppScaffold(

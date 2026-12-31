@@ -186,9 +186,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final visualEffectsEnabled = ref.watch(visualEffectsEnabledProvider);
     final animationsDisabled =
         widget.disableAnimations ?? !visualEffectsEnabled;

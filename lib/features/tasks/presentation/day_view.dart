@@ -72,11 +72,7 @@ class DayView extends StatelessWidget {
               if (billsForDay.isNotEmpty)
                 Badge(
                   label: Text(
-                    (Localizations.of<AppLocalizations>(
-                              context,
-                              AppLocalizations,
-                            ) ??
-                            lookupAppLocalizations(const Locale('pt')))
+                    AppLocalizations.of(context)
                         .calendarDayBillsCount(billsForDay.length),
                   ),
                   backgroundColor: context.semanticColors.warning,
@@ -104,11 +100,7 @@ class DayView extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      (Localizations.of<AppLocalizations>(
-                                context,
-                                AppLocalizations,
-                              ) ??
-                              lookupAppLocalizations(const Locale('pt')))
+                      AppLocalizations.of(context)
                           .calendarBillsDueToday(billsForDay.length),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -141,7 +133,7 @@ class DayView extends StatelessWidget {
                           const SizedBox(width: 16.0),
                           Expanded(
                             child: Text(
-                              '• ${b.title}${b.amountCents != null ? ' — ${Money(b.amountCents!).formatPtBr()}' : ''} ${b.paidOn != null ? (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPaidStatus : (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPendingStatus}',
+                              '• ${b.title}${b.amountCents != null ? ' — ${Money(b.amountCents!).formatPtBr()}' : ''} ${b.paidOn != null ? AppLocalizations.of(context).calendarBillPaidStatus : AppLocalizations.of(context).calendarBillPendingStatus}',
                               style: TextStyle(
                                 color: b.paidOn != null
                                     ? context.semanticColors.onSuccessContainer
@@ -227,14 +219,7 @@ class DayView extends StatelessWidget {
                                     await onToggleComplete?.call(task, val) ??
                                     false;
                                 if (ok && shouldCelebrate && context.mounted) {
-                                  final l10n =
-                                      Localizations.of<AppLocalizations>(
-                                        context,
-                                        AppLocalizations,
-                                      ) ??
-                                      lookupAppLocalizations(
-                                        const Locale('pt'),
-                                      );
+                                  final l10n = AppLocalizations.of(context);
                                   CelebrationOverlay.show(
                                     context,
                                     message: l10n.todayTasksAllDoneMessage,
@@ -259,14 +244,7 @@ class DayView extends StatelessWidget {
                                 if (action == 'edit') {
                                   onEditTask?.call(task);
                                 } else if (action == 'delete') {
-                                  final l10n =
-                                      Localizations.of<AppLocalizations>(
-                                        context,
-                                        AppLocalizations,
-                                      ) ??
-                                      lookupAppLocalizations(
-                                        const Locale('pt'),
-                                      );
+                                  final l10n = AppLocalizations.of(context);
                                   final confirm = await showDialog<bool>(
                                     context: context,
                                     builder: (ctx) => AlertDialog(
@@ -296,12 +274,7 @@ class DayView extends StatelessWidget {
                                 }
                               },
                               itemBuilder: (context) {
-                                final l10n =
-                                    Localizations.of<AppLocalizations>(
-                                      context,
-                                      AppLocalizations,
-                                    ) ??
-                                    lookupAppLocalizations(const Locale('pt'));
+                                final l10n = AppLocalizations.of(context);
                                 return [
                                   PopupMenuItem(
                                     value: 'edit',
