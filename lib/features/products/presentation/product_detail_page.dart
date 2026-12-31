@@ -1,3 +1,4 @@
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,7 +178,7 @@ class ProductDetailPage extends ConsumerWidget {
                     }).toList(),
                   );
                 },
-                loading: () => const CircularProgressIndicator(),
+                loading: () => const AppLoading.spinner(),
                 error: (error, stack) => Text(l10n.productDetailError),
               ),
               const SizedBox(height: 16),
@@ -190,7 +191,7 @@ class ProductDetailPage extends ConsumerWidget {
             ],
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoading(),
         error: (error, stack) => Center(child: Text(l10n.productDetailError)),
       ),
     );

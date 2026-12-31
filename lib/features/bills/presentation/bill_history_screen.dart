@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/design_system/components/app_error_state.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 
@@ -54,22 +56,14 @@ class _BillHistoryScreenState extends State<BillHistoryScreen> {
     AppLocalizations l10n,
   ) {
     if (state is BillHistoryLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoading();
     }
 
     if (state is BillHistoryError) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(l10n.billHistoryError),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: widget.controller.load,
-              child: Text(l10n.billHistoryRetry),
-            ),
-          ],
-        ),
+      return AppErrorState(
+        message: l10n.billHistoryError,
+        retryLabel: l10n.billHistoryRetry,
+        onRetry: widget.controller.load,
       );
     }
 
