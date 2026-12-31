@@ -62,6 +62,59 @@ abstract class _$ProductSearchQuery extends $Notifier<String> {
   }
 }
 
+/// Unfiltered product catalog independent of [productSearchQueryProvider].
+///
+/// Use this provider in modal pickers, OCR review, and cross-feature screens
+/// so an active search on `ProductsPage` does not hide products elsewhere.
+
+@ProviderFor(allProducts)
+final allProductsProvider = AllProductsProvider._();
+
+/// Unfiltered product catalog independent of [productSearchQueryProvider].
+///
+/// Use this provider in modal pickers, OCR review, and cross-feature screens
+/// so an active search on `ProductsPage` does not hide products elsewhere.
+
+final class AllProductsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Product>>,
+          List<Product>,
+          FutureOr<List<Product>>
+        >
+    with $FutureModifier<List<Product>>, $FutureProvider<List<Product>> {
+  /// Unfiltered product catalog independent of [productSearchQueryProvider].
+  ///
+  /// Use this provider in modal pickers, OCR review, and cross-feature screens
+  /// so an active search on `ProductsPage` does not hide products elsewhere.
+  AllProductsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'allProductsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$allProductsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<Product>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<Product>> create(Ref ref) {
+    return allProducts(ref);
+  }
+}
+
+String _$allProductsHash() => r'7e9866e6fec8b7cc3a392dfd9a878b33aebccf86';
+
 @ProviderFor(productList)
 final productListProvider = ProductListProvider._();
 

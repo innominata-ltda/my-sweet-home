@@ -8,21 +8,13 @@ import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/budget.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
+import 'package:my_sweet_home/features/expenses/domain/repositories/budget_repository.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/current_month_provider.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard_provider.dart';
 
-class MonthBudgetIncome {
-  final Money baseIncome;
-  final Money extraIncome;
-
-  const MonthBudgetIncome({
-    this.baseIncome = const Money(0),
-    this.extraIncome = const Money(0),
-  });
-
-  Money get totalBudget => Money(baseIncome.cents + extraIncome.cents);
-}
+export 'package:my_sweet_home/features/expenses/domain/repositories/budget_repository.dart'
+    show MonthBudgetIncome;
 
 final budgetsForMonthProvider = FutureProvider.family<List<Budget>, YearMonth>((
   ref,
@@ -39,23 +31,8 @@ final budgetsForMonthProvider = FutureProvider.family<List<Budget>, YearMonth>((
 final incomeForMonthProvider =
     FutureProvider.family<MonthBudgetIncome, YearMonth>((ref, month) async {
       final repo = ref.watch(budgetRepositoryProvider);
-      try {
-        final Object dynamicRepo = repo;
-        // ignore: avoid_dynamic_calls
-        final dynamic result = await (dynamicRepo as dynamic).getIncome(month);
-        // ignore: avoid_dynamic_calls
-        if (result.isOk == true && result.valueOrNull != null) {
-          // ignore: avoid_dynamic_calls
-          final dynamic inc = result.valueOrNull;
-          return MonthBudgetIncome(
-            // ignore: avoid_dynamic_calls
-            baseIncome: inc.baseIncome as Money,
-            // ignore: avoid_dynamic_calls
-            extraIncome: inc.extraIncome as Money,
-          );
-        }
-      } catch (_) {}
-      return const MonthBudgetIncome();
+      final result = await repo.getIncome(month);
+      return result.valueOrNull ?? const MonthBudgetIncome();
     });
 
 class BudgetScreen extends ConsumerStatefulWidget {
@@ -171,37 +148,23 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     String initialBase = '';
     String initialExtra = '';
 
-    try {
-      final Object dynamicRepo = repo;
-      // ignore: avoid_dynamic_calls
-      final dynamic res = await (dynamicRepo as dynamic).getIncome(
-        _selectedMonth,
-      );
-      // ignore: avoid_dynamic_calls
-      if (res.isOk == true && res.valueOrNull != null) {
-        // ignore: avoid_dynamic_calls
-        final dynamic inc = res.valueOrNull;
-        // ignore: avoid_dynamic_calls
-        final base = inc.baseIncome as Money;
-        // ignore: avoid_dynamic_calls
-        final extra = inc.extraIncome as Money;
-        if (base.cents > 0) {
-          initialBase = (base.cents / 100)
-              .toStringAsFixed(2)
-              .replaceAll('.', ',');
-        }
-        if (extra.cents > 0) {
-          initialExtra = (extra.cents / 100)
-              .toStringAsFixed(2)
-              .replaceAll('.', ',');
-        }
-      }
-    } catch (_) {
-      if (currentLimit != null && currentLimit.cents > 0) {
-        initialBase = (currentLimit.cents / 100)
+    final res = await repo.getIncome(_selectedMonth);
+    final inc = res.valueOrNull;
+    if (inc != null) {
+      if (inc.baseIncome.cents > 0) {
+        initialBase = (inc.baseIncome.cents / 100)
             .toStringAsFixed(2)
             .replaceAll('.', ',');
       }
+      if (inc.extraIncome.cents > 0) {
+        initialExtra = (inc.extraIncome.cents / 100)
+            .toStringAsFixed(2)
+            .replaceAll('.', ',');
+      }
+    } else if (currentLimit != null && currentLimit.cents > 0) {
+      initialBase = (currentLimit.cents / 100)
+          .toStringAsFixed(2)
+          .replaceAll('.', ',');
     }
 
     final baseController = TextEditingController(text: initialBase);
@@ -340,29 +303,15 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       final extraCents =
           (Money.tryParseFlexible(extraController.text) ?? Money.zero).cents;
 
-      var savedViaIncome = false;
-      try {
-        final Object dynamicRepo = repo;
-        // ignore: avoid_dynamic_calls
-        await (dynamicRepo as dynamic).saveIncome(
-          month: _selectedMonth,
-          baseIncome: Money(baseCents),
-          extraIncome: Money(extraCents),
-        );
-        savedViaIncome = true;
-      } catch (_) {}
+      await repo.saveIncome(
+        month: _selectedMonth,
+        baseIncome: Money(baseCents),
+        extraIncome: Money(extraCents),
+      );
 
-      if (!savedViaIncome) {
-        await repo.setLimit(
-          _selectedMonth,
-          null,
-          Money(baseCents + extraCents),
-        );
-      }
-
-      ref.invalidate(budgetsForMonthProvider(_selectedMonth));
-      ref.invalidate(incomeForMonthProvider(_selectedMonth));
-      ref.invalidate(dashboardSummaryProvider(_selectedMonth));
+      ref.invalidate(budgetsForMonthProvider);
+      ref.invalidate(incomeForMonthProvider);
+      ref.invalidate(dashboardSummaryProvider);
     }
   }
 

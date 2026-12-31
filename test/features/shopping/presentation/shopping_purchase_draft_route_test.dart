@@ -150,7 +150,7 @@ void main() {
           pricePointRepositoryProvider.overrideWithValue(
             _FakePricePointRepository(),
           ),
-          productListProvider.overrideWith(
+          allProductsProvider.overrideWith(
             (ref) => Future.value([sampleProduct, sampleProductFeijao]),
           ),
           storeListProvider.overrideWith((ref) => Future.value([])),

@@ -47,6 +47,26 @@ class FakeBudgetRepository implements BudgetRepository {
     }
   }
 
+  final Map<String, MonthBudgetIncome> _incomes = {};
+
+  @override
+  Future<Result<MonthBudgetIncome, Failure>> getIncome(YearMonth m) async {
+    return Ok(_incomes[m.iso] ?? const MonthBudgetIncome());
+  }
+
+  @override
+  Future<Result<Budget, Failure>> saveIncome({
+    required YearMonth month,
+    required Money baseIncome,
+    required Money extraIncome,
+  }) async {
+    _incomes[month.iso] = MonthBudgetIncome(
+      baseIncome: baseIncome,
+      extraIncome: extraIncome,
+    );
+    return setLimit(month, null, Money(baseIncome.cents + extraIncome.cents));
+  }
+
   void seed(Budget budget) {
     _data[budget.id] = budget;
   }

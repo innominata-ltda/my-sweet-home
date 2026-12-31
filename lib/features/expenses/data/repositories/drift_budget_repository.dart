@@ -9,17 +9,8 @@ import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/core/time/year_month.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/budget_repository.dart';
 
-class MonthBudgetIncome {
-  final Money baseIncome;
-  final Money extraIncome;
-
-  const MonthBudgetIncome({
-    this.baseIncome = const Money(0),
-    this.extraIncome = const Money(0),
-  });
-
-  Money get totalBudget => Money(baseIncome.cents + extraIncome.cents);
-}
+export 'package:my_sweet_home/features/expenses/domain/repositories/budget_repository.dart'
+    show MonthBudgetIncome;
 
 class DriftBudgetRepository implements BudgetRepository {
   final AppDatabase db;
@@ -93,6 +84,7 @@ class DriftBudgetRepository implements BudgetRepository {
   }
 
   /// Returns income composition for month (recurring base and one-offs)
+  @override
   Future<Result<MonthBudgetIncome, Failure>> getIncome(YearMonth m) async {
     try {
       final query = db.select(db.budgets)
@@ -123,6 +115,7 @@ class DriftBudgetRepository implements BudgetRepository {
   }
 
   /// Saves base and one-off income for month, updating total budget limit
+  @override
   Future<Result<domain.Budget, Failure>> saveIncome({
     required YearMonth month,
     required Money baseIncome,

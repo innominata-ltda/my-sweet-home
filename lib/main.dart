@@ -10,6 +10,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
 import 'package:my_sweet_home/app/task_presets/task_preset_di_overrides.dart';
+import 'package:my_sweet_home/app/tasks/calendar_bills_di_overrides.dart';
 import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
 import 'package:my_sweet_home/app/sync/sync_di_overrides.dart';
 import 'package:my_sweet_home/features/sync/data/household_repository_provider.dart';
@@ -115,6 +116,7 @@ Future<void> _runAppWithDatabase(AppDatabase db) async {
           buildAppDerivedDataRebuilders,
         ),
         householdBackupPortProvider.overrideWith(buildAppHouseholdBackupPort),
+        ...calendarBillsDiOverrides,
       ],
       child: const MySweetHomeApp(),
     ),

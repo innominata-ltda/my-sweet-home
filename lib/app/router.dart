@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +17,9 @@ import 'package:my_sweet_home/features/tasks/presentation/calendar_page.dart';
 import 'package:my_sweet_home/features/products/presentation/products_page.dart';
 import 'package:my_sweet_home/features/products/presentation/product_detail_page.dart';
 import 'package:my_sweet_home/features/expenses/presentation/expenses_screen.dart';
+import 'package:my_sweet_home/app/containers/purchase_registration_container.dart';
 import 'package:my_sweet_home/app/containers/shopping_list_container.dart';
+import 'package:my_sweet_home/app/containers/stock_screen_container.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_item.dart';
 import 'package:my_sweet_home/features/ocr/presentation/ocr_capture_screen.dart';
 import 'package:my_sweet_home/features/backup/presentation/backup_menu_page.dart';
@@ -24,22 +27,12 @@ import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.
 import 'package:my_sweet_home/features/backup/presentation/wipe_all_data_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/economy_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/checklist_screen.dart';
-import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
-import 'package:my_sweet_home/features/stock/domain/sync_purchase_to_stock_usecase.dart';
-import 'package:my_sweet_home/core/quantity/quantity.dart';
-import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
-import 'package:my_sweet_home/features/products/domain/product.dart';
-import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
-import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
-import 'package:my_sweet_home/features/stock/presentation/stock_screen.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
 import 'package:my_sweet_home/app/dashboard/domain/dashboard_layout.dart';
 import 'package:my_sweet_home/app/dashboard/presentation/dashboard_layout_providers.dart';
 import 'package:my_sweet_home/features/recipes/presentation/recipe_preparation_screen.dart';
 import 'package:my_sweet_home/features/recipes/presentation/recipe_draft_screen.dart';
 import 'package:my_sweet_home/core/id/id_generator.dart';
-import 'package:my_sweet_home/features/prices/presentation/purchase_registration_page.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/purchase_registration_state.dart';
 import 'package:my_sweet_home/features/prices/presentation/price_history_page.dart';
 
@@ -112,32 +105,8 @@ GoRouter appRouter(Ref ref) {
                         ),
                       )
                       .toList();
-                  return Consumer(
-                    builder: (context, ref, _) => PurchaseRegistrationPage(
-                      initialItems: initialItems,
-                      onSyncPurchaseToStock: (items) async {
-                        final deltas = items
-                            .where(
-                              (i) => i.product != null && i.quantity != null,
-                            )
-                            .map(
-                              (i) => PurchasedStockDelta(
-                                productId: i.product!.id,
-                                quantity: i.quantity!,
-                              ),
-                            )
-                            .toList(growable: false);
-                        if (deltas.isEmpty) return false;
-                        final useCase = SyncPurchaseToStockUseCase(
-                          ref.read(stockRepositoryProvider),
-                        );
-                        final report = await useCase(
-                          deltas,
-                          restockedAtUtc: ref.read(clockProvider).nowUtc(),
-                        );
-                        return report.hasWarnings;
-                      },
-                    ),
+                  return PurchaseRegistrationContainer(
+                    initialItems: initialItems,
                   );
                 },
               ),
@@ -363,10 +332,11 @@ GoRouter appRouter(Ref ref) {
               return OcrReviewContainer(imagePath: path);
             },
           ),
-          GoRoute(
-            path: 'benchmark',
-            builder: (context, state) => const OcrBenchmarkPage(),
-          ),
+          if (!kReleaseMode)
+            GoRoute(
+              path: 'benchmark',
+              builder: (context, state) => const OcrBenchmarkPage(),
+            ),
         ],
       ),
 
@@ -377,62 +347,7 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/estoque',
-        builder: (context, state) => Consumer(
-          builder: (context, ref, _) => StockScreen(
-            onResolveOrCreateProductId: ({required name, required unit}) async {
-              final productRepo = ref.read(productRepositoryProvider);
-              final searchRes = await productRepo.search(name);
-              final existing = searchRes.valueOrNull
-                  ?.where(
-                    (p) => p.canonicalName.toLowerCase() == name.toLowerCase(),
-                  )
-                  .firstOrNull;
-              if (existing != null) return existing.id;
-              final created = await productRepo.create(
-                NewProduct(
-                  canonicalName: name,
-                  categoryId: 'cat_food',
-                  defaultUnit: unit,
-                ),
-              );
-              return created.valueOrNull?.id ?? name;
-            },
-            onAddToShoppingList:
-                ({
-                  required productId,
-                  required displayName,
-                  required unit,
-                  required defaultListName,
-                }) async {
-                  final now = ref.read(clockProvider).nowUtc();
-                  final repo = ref.read(shoppingListRepositoryProvider);
-                  final listRes = await repo.getById('default');
-                  final currentList =
-                      listRes.valueOrNull ??
-                      ShoppingList(
-                        id: 'default',
-                        name: defaultListName,
-                        items: const [],
-                        createdAt: now,
-                      );
-                  final newItem = ShoppingItem(
-                    id: 'stock-${now.microsecondsSinceEpoch}',
-                    rawText: '1 $displayName',
-                    parsedName: displayName,
-                    parsedQuantity: Quantity(1000, unit),
-                    productId: productId,
-                  );
-                  final saveRes = await repo.save(
-                    currentList.copyWith(
-                      items: [...currentList.items, newItem],
-                    ),
-                  );
-                  return saveRes.isErr
-                      ? Err(saveRes.failureOrNull!)
-                      : Ok(currentList.name);
-                },
-          ),
-        ),
+        builder: (context, state) => const StockScreenContainer(),
       ),
       GoRoute(
         path: '/busca',

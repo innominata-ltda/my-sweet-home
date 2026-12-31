@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart' show ThemeMode;
+
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:my_sweet_home/app/providers.dart';
@@ -30,21 +33,27 @@ bool _isUnconfiguredDatabaseError(Object error) {
 /// test containers.
 mixin _PersistedSettingNotifier<T> on Notifier<T> {
   bool _hasExplicitUpdate = false;
+  int _loadGeneration = 0;
+  Future<void> _writeTail = Future<void>.value();
 
   void resetExplicitUpdate() {
     _hasExplicitUpdate = false;
+    _loadGeneration++;
   }
 
   Future<void> loadInitialSetting(
     Future<T> Function(SettingsRepository repo) load,
   ) async {
+    final generation = _loadGeneration;
     try {
       final repo = ref.read(settingsRepositoryProvider);
       final value = await load(repo);
-      if (!ref.mounted || _hasExplicitUpdate) return;
+      if (!ref.mounted || _hasExplicitUpdate || generation != _loadGeneration) {
+        return;
+      }
       state = value;
-    } catch (_) {
-      // Ignored in test environments where databaseProvider is unconfigured.
+    } catch (e) {
+      if (_isUnconfiguredDatabaseError(e)) return;
     }
   }
 
@@ -61,15 +70,26 @@ mixin _PersistedSettingNotifier<T> on Notifier<T> {
       repo = ref.read(settingsRepositoryProvider);
     } catch (e) {
       if (_isUnconfiguredDatabaseError(e)) return;
-      if (ref.mounted) state = previous;
+      if (ref.mounted && state == next) state = previous;
       rethrow;
     }
 
+    final prevWrite = _writeTail;
+    final currentDone = Completer<void>();
+    _writeTail = prevWrite.whenComplete(() => currentDone.future);
+
+    await prevWrite;
     try {
-      await save(repo, next);
-    } catch (_) {
-      if (ref.mounted) state = previous;
-      rethrow;
+      try {
+        await save(repo, next);
+      } catch (_) {
+        if (ref.mounted && state == next) state = previous;
+        rethrow;
+      }
+    } finally {
+      if (!currentDone.isCompleted) {
+        currentDone.complete();
+      }
     }
   }
 }

@@ -17,10 +17,11 @@ import 'package:my_sweet_home/features/expenses/presentation/providers/dashboard
 import 'package:my_sweet_home/features/expenses/presentation/providers/expense_list_provider.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/purchases_history_provider.dart';
+import 'package:my_sweet_home/features/prices/presentation/providers/store_list_provider.dart';
 
 final ocrAvailableProductsProvider = FutureProvider<List<Product>>((ref) async {
   try {
-    return await ref.watch(productListProvider.future);
+    return await ref.watch(allProductsProvider.future);
   } catch (_) {
     return const [];
   }
@@ -54,6 +55,9 @@ class OcrReviewContainer extends ConsumerWidget {
       ref.invalidate(expenseListProvider);
       ref.invalidate(dashboardSummaryProvider);
       ref.invalidate(purchasesListProvider);
+      ref.invalidate(storeListProvider);
+      ref.invalidate(allProductsProvider);
+      ref.invalidate(productListProvider);
       ref.invalidate(expenseCategoriesProvider);
 
       ref.read(selectedYearMonthProvider.notifier).setMonth(purchaseMonth);

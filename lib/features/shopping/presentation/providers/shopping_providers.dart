@@ -7,14 +7,12 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
-import 'package:my_sweet_home/features/prices/data/prices_repository_provider.dart';
-import 'package:my_sweet_home/features/products/data/product_repository_provider.dart';
+import 'package:my_sweet_home/app/di/cross_feature_providers.dart';
 import 'package:my_sweet_home/features/products/domain/product.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/list_estimate.dart';
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
 import 'package:my_sweet_home/features/shopping/domain/services/estimate_policy.dart';
-import 'package:my_sweet_home/features/shopping/domain/services/shopping_item_parser.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/add_shopping_item_usecase.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/archive_shopping_list_usecase.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/create_shopping_list_usecase.dart';
@@ -24,9 +22,8 @@ import 'package:my_sweet_home/features/shopping/domain/usecases/toggle_shopping_
 
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
 
-final shoppingItemParserProvider = Provider<ShoppingItemParser>((ref) {
-  return const DefaultShoppingItemParser();
-});
+export 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart'
+    show shoppingItemParserProvider;
 
 final estimatePolicyProvider = Provider<EstimatePolicy>((ref) {
   return const DefaultEstimatePolicy();
@@ -320,7 +317,11 @@ class ShoppingListDetailNotifier
   }
 }
 
-const Set<String> _shoppingSyncTables = {'shopping_lists', 'shopping_items'};
+const Set<String> _shoppingSyncTables = {
+  'shopping_lists',
+  'shopping_items',
+  'price_points',
+};
 
 /// Emits touched table sets whenever shopping tables change in SQLite
 /// (including remote sync applies via `db.notifyUpdates`).

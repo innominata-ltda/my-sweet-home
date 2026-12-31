@@ -345,16 +345,8 @@ List<String> _findCrossFeatureImports({
 }
 
 /// Legacy cross-feature `presentation/ -> data/` provider imports ratcheted
-/// to prevent regressions while sibling provider tokens live in `data/`.
-const _legacyCrossFeaturePresentationDataAllowlist = <String>{
-  'lib/features/extras/presentation/checklist_providers.dart->shopping',
-  'lib/features/extras/presentation/economy_providers.dart->expenses',
-  'lib/features/ocr/presentation/providers/ocr_providers.dart->products',
-  'lib/features/onboarding/presentation/onboarding_page.dart->task_presets',
-  'lib/features/recipes/presentation/recipe_providers.dart->shopping',
-  'lib/features/shopping/presentation/providers/shopping_providers.dart->prices',
-  'lib/features/shopping/presentation/providers/shopping_providers.dart->products',
-};
+/// to prevent regressions. Keep empty (all legacy entries drained in #334).
+const _legacyCrossFeaturePresentationDataAllowlist = <String>{};
 
 List<String> _findCrossFeaturePresentationDataImports({
   required String content,

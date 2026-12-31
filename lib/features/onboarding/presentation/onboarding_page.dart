@@ -10,7 +10,7 @@ import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/mascot/domain/entities/mascot_config.dart';
 import 'package:my_sweet_home/features/mascot/presentation/widgets/mascot_widget.dart';
 import 'package:my_sweet_home/features/onboarding/presentation/onboarding_step.dart';
-import 'package:my_sweet_home/features/task_presets/data/task_preset_providers.dart';
+import 'package:my_sweet_home/app/di/cross_feature_providers.dart';
 import 'package:my_sweet_home/features/task_presets/domain/ports/task_from_preset_port.dart';
 import 'package:my_sweet_home/features/task_presets/domain/ports/task_preset_catalog_port.dart';
 import 'package:my_sweet_home/features/task_presets/domain/task_preset.dart';

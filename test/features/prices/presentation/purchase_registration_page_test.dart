@@ -83,7 +83,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            productListProvider.overrideWith(
+            allProductsProvider.overrideWith(
               (ref) => Future.value([testProduct]),
             ),
             storeListProvider.overrideWith(

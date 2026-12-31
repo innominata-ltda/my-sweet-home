@@ -77,7 +77,7 @@ class _PurchaseRegistrationPageState
     final items = widget.initialItems;
     if (items != null && items.isNotEmpty) {
       _initializedItems = true;
-      final products = await ref.read(productListProvider.future);
+      final products = await ref.read(allProductsProvider.future);
       ref
           .read(purchaseRegistrationProvider.notifier)
           .loadInitialItems(items, products);
@@ -240,7 +240,7 @@ class _DraftItemCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productsAsync = ref.watch(productListProvider);
+    final productsAsync = ref.watch(allProductsProvider);
     final l10n = AppLocalizations.of(context);
 
     return Card(

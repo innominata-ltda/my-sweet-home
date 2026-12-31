@@ -47,7 +47,7 @@ class _PriceHistoryPageState extends ConsumerState<PriceHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final productsAsync = ref.watch(productListProvider);
+    final productsAsync = ref.watch(allProductsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.pricesTitle)),

@@ -11,7 +11,7 @@ import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
 import 'package:my_sweet_home/core/time/date_range.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/expense.dart';
 import 'package:my_sweet_home/features/expenses/domain/services/expense_exporter.dart';
-import 'package:my_sweet_home/features/expenses/domain/services/default_expense_exporter.dart';
+import 'package:my_sweet_home/features/expenses/data/services/default_expense_exporter.dart';
 
 import '../../fakes/fake_clock.dart';
 

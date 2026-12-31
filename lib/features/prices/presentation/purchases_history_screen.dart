@@ -222,7 +222,7 @@ class _PurchaseDetailsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final productsAsync = ref.watch(productListProvider);
+    final productsAsync = ref.watch(allProductsProvider);
     final products = productsAsync.asData?.value ?? [];
     final productMap = {for (final p in products) p.id: p.canonicalName};
 
