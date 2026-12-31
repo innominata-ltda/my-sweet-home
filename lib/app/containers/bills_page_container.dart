@@ -254,17 +254,45 @@ class _BillsPageContainerState extends ConsumerState<BillsPageContainer> {
       onTapBill: (item) {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) {
-              final historyController = BillHistoryController(
-                billId: item.bill.id,
-                billRepository: ref.read(billRepositoryProvider),
-                paymentRepository: ref.read(billPaymentRepositoryProvider),
-              );
-              return BillHistoryScreen(controller: historyController);
-            },
+            builder: (_) => _BillHistoryRoutePage(billId: item.bill.id),
           ),
         );
       },
     );
+  }
+}
+
+class _BillHistoryRoutePage extends ConsumerStatefulWidget {
+  const _BillHistoryRoutePage({required this.billId});
+
+  final String billId;
+
+  @override
+  ConsumerState<_BillHistoryRoutePage> createState() =>
+      _BillHistoryRoutePageState();
+}
+
+class _BillHistoryRoutePageState extends ConsumerState<_BillHistoryRoutePage> {
+  late final BillHistoryController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = BillHistoryController(
+      billId: widget.billId,
+      billRepository: ref.read(billRepositoryProvider),
+      paymentRepository: ref.read(billPaymentRepositoryProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BillHistoryScreen(controller: _controller);
   }
 }

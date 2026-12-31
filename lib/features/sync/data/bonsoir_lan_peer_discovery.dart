@@ -150,6 +150,7 @@ class BonsoirLanPeerDiscovery implements LanPeerDiscoveryPort {
   }
 
   void _emitCandidates() {
+    if (_candidatesController.isClosed) return;
     _candidatesController.add(List.unmodifiable(_candidatesByService.values));
   }
 
@@ -181,6 +182,14 @@ class BonsoirLanPeerDiscovery implements LanPeerDiscoveryPort {
           cause: e,
         ),
       );
+    }
+  }
+
+  /// Releases mDNS resources and closes the candidates stream controller.
+  Future<void> dispose() async {
+    await stop();
+    if (!_candidatesController.isClosed) {
+      await _candidatesController.close();
     }
   }
 

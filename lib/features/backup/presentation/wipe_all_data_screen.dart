@@ -74,7 +74,7 @@ class _WipeAllDataScreenState extends ConsumerState<WipeAllDataScreen> {
           actions: [
             // Default non-destructive action
             TextButton(
-              focusNode: FocusNode()..requestFocus(),
+              autofocus: true,
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(l10n.commonCancel),
             ),
