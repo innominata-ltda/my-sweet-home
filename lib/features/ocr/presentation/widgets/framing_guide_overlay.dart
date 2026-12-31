@@ -13,9 +13,7 @@ class FramingGuideOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final effectiveInstruction =
         instructionText ?? l10n.ocrFramingDefaultInstruction;
     return Semantics(
