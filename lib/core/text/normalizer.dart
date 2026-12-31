@@ -79,15 +79,25 @@ const _accentMap = <String, String>{
 // Public API
 // ---------------------------------------------------------------------------
 
+/// Lowercases [input] and transliterates common Latin diacritics to ASCII.
+String foldAccents(String input) {
+  final lower = input.toLowerCase();
+  final buf = StringBuffer();
+  for (var i = 0; i < lower.length; i++) {
+    final ch = lower[i];
+    buf.write(_accentMap[ch] ?? ch);
+  }
+  return buf.toString();
+}
+
 /// Normalizes raw product name for comparison and search.
 ///
 /// Steps (in order):
-/// 1. Lowercase
-/// 2. Accent transliteration
-/// 3. Remove quantity/unit patterns (e.g., `1L`, `500G`, `12X1L`)
-/// 4. Remove punctuation and non-alphanumeric characters
-/// 5. Remove pt-BR stopwords
-/// 6. Collapse whitespace and trim
+/// 1. Lowercase and accent transliteration ([foldAccents])
+/// 2. Remove quantity/unit patterns (e.g., `1L`, `500G`, `12X1L`)
+/// 3. Remove punctuation and non-alphanumeric characters
+/// 4. Remove pt-BR stopwords
+/// 5. Collapse whitespace and trim
 ///
 /// Examples:
 /// ```dart
@@ -97,16 +107,8 @@ const _accentMap = <String, String>{
 String normalizeProductName(String raw) {
   if (raw.trim().isEmpty) return '';
 
-  // 1. Lowercase
-  var s = raw.toLowerCase();
-
-  // 2. Transliterate accents (char by char via runes — safe for ASCII)
-  final buf = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    final ch = s[i];
-    buf.write(_accentMap[ch] ?? ch);
-  }
-  s = buf.toString();
+  // 1-2. Lowercase + transliterate accents
+  var s = foldAccents(raw);
 
   // 3. Remove unit/quantity patterns
   s = s.replaceAll(_unitPattern, ' ');

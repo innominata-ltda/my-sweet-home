@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
+import 'package:my_sweet_home/core/text/normalizer.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
 import 'package:my_sweet_home/data/database/database.dart' as db;
@@ -131,16 +132,18 @@ class DriftRecipeRepository implements RecipeRepository {
   }) async {
     try {
       final recipesQuery = _db.select(_db.recipes);
-      if (query != null && query.trim().isNotEmpty) {
-        recipesQuery.where(
-          (t) => t.title.lower().contains(query.trim().toLowerCase()),
-        );
-      }
       if (favorite != null) {
         recipesQuery.where((t) => t.isFavorite.equals(favorite));
       }
 
-      final recipeRows = await recipesQuery.get();
+      var recipeRows = await recipesQuery.get();
+      final trimmedQuery = query?.trim() ?? '';
+      if (trimmedQuery.isNotEmpty) {
+        final foldedQuery = foldAccents(trimmedQuery);
+        recipeRows = recipeRows
+            .where((r) => foldAccents(r.title).contains(foldedQuery))
+            .toList();
+      }
       if (recipeRows.isEmpty) {
         return const Ok([]);
       }
@@ -180,7 +183,10 @@ class DriftRecipeRepository implements RecipeRepository {
         results = results.where((r) => r.tags.containsAll(tags)).toList();
       }
 
-      results.sort((a, b) => a.title.compareTo(b.title));
+      results.sort((a, b) {
+        final cmp = foldAccents(a.title).compareTo(foldAccents(b.title));
+        return cmp != 0 ? cmp : a.title.compareTo(b.title);
+      });
       return Ok(results);
     } catch (e) {
       return Err(StorageFailure(detail: e.toString()));
