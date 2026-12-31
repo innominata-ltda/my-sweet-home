@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
@@ -244,7 +245,10 @@ class CuteCheckboxState extends ConsumerState<CuteCheckbox>
       height: Spacing.touchTarget,
       child: InkResponse(
         onTap: widget.onChanged != null
-            ? () => widget.onChanged!(!widget.value)
+            ? () {
+                HapticFeedback.selectionClick();
+                widget.onChanged!(!widget.value);
+              }
             : null,
         radius: Spacing.touchTarget / 2,
         splashFactory: InkRipple.splashFactory,

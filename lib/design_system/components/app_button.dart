@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_sweet_home/design_system/theme/app_motion.dart';
 import 'package:my_sweet_home/design_system/theme/spacing.dart';
 
 /// Available variants for [AppButton].
@@ -105,6 +106,24 @@ class AppButton extends StatelessWidget {
       content = Text(label, textAlign: TextAlign.center);
     }
 
+    final button = _buildButton(
+      theme,
+      minSize,
+      effectiveBorderRadius,
+      effectiveOnPressed,
+      content,
+    );
+    if (effectiveOnPressed == null) return button;
+    return _PressScale(child: button);
+  }
+
+  Widget _buildButton(
+    ThemeData theme,
+    Size minSize,
+    BorderRadius effectiveBorderRadius,
+    VoidCallback? effectiveOnPressed,
+    Widget content,
+  ) {
     switch (variant) {
       case AppButtonVariant.primary:
         return ElevatedButton(
@@ -189,5 +208,41 @@ class AppButton extends StatelessWidget {
       case AppButtonVariant.danger:
         return theme.colorScheme.onError;
     }
+  }
+}
+
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value && mounted) {
+      setState(() => _pressed = value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion) return widget.child;
+    return Listener(
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1.0,
+        duration: AppMotion.fast,
+        curve: AppMotion.soft,
+        child: widget.child,
+      ),
+    );
   }
 }
