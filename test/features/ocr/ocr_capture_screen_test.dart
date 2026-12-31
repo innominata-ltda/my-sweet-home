@@ -11,6 +11,8 @@ import 'package:my_sweet_home/features/ocr/presentation/widgets/quality_warning_
 import '../../fakes/fake_image_picker.dart';
 import '../../fakes/fake_image_quality_checker.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 void main() {
   group('FramingGuideOverlay (T-15, RF-040, A11Y-10)', () {
     testWidgets(
@@ -18,7 +20,10 @@ void main() {
       (tester) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
-          const MaterialApp(
+          MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: FramingGuideOverlay(
                 instructionText: 'Alinhe o cupom no retângulo',
@@ -54,6 +59,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 imagePickerPort: fakePicker,
                 imageQualityPort: fakeQualityChecker,
@@ -80,6 +88,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 imagePickerPort: fakePicker,
                 imageQualityPort: fakeQualityChecker,
@@ -115,6 +126,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 imagePickerPort: fakePicker,
                 imageQualityPort: fakeQualityChecker,
@@ -145,6 +159,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 imagePickerPort: fakePicker,
                 imageQualityPort: fakeQualityChecker,
@@ -184,6 +201,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 imagePickerPort: fakePicker,
                 imageQualityPort: fakeQualityChecker,
@@ -215,6 +235,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 imagePickerPort: fakePicker,
                 imageQualityPort: fakeQualityChecker,
@@ -238,6 +261,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 imagePickerPort: fakePicker,
                 imageQualityPort: fakeQualityChecker,
@@ -275,6 +301,9 @@ void main() {
               imageQualityCheckerProvider.overrideWithValue(fakeQualityChecker),
             ],
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: OcrCaptureScreen(
                 onImageCaptured: (path) => capturedPath = path,
               ),

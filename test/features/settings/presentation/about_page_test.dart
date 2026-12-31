@@ -8,6 +8,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/settings/presentation/about_page.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -99,7 +100,13 @@ void main() {
           overrides: [
             appVersionProvider.overrideWith((ref) async => '0.4.2+7'),
           ],
-          child: MaterialApp(theme: lightTheme(), home: const AboutPage()),
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: lightTheme(),
+            home: const AboutPage(),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -117,7 +124,13 @@ void main() {
           overrides: [
             appVersionProvider.overrideWith((ref) => completer.future),
           ],
-          child: MaterialApp(theme: lightTheme(), home: const AboutPage()),
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: lightTheme(),
+            home: const AboutPage(),
+          ),
         ),
       );
 
@@ -135,7 +148,13 @@ void main() {
           overrides: [
             appVersionProvider.overrideWith((ref) async => '0.4.2+7'),
           ],
-          child: MaterialApp(theme: lightTheme(), home: const AboutPage()),
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: lightTheme(),
+            home: const AboutPage(),
+          ),
         ),
       );
       await tester.pumpAndSettle();

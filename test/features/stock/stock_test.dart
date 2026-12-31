@@ -20,6 +20,8 @@ import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_stock_repository.dart';
 import '../../fakes/sequential_id_generator.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 void main() {
   group('T-03 — Household Stock FakeRepository (RF-101, RN-251, CA-2.2)', () {
     late FakeStockRepository repository;
@@ -127,7 +129,12 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [stockRepositoryProvider.overrideWithValue(repository)],
-            child: const MaterialApp(home: StockScreen()),
+            child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: StockScreen(),
+            ),
           ),
         );
 
@@ -208,7 +215,12 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [stockRepositoryProvider.overrideWithValue(repository)],
-            child: const MaterialApp(home: StockScreen()),
+            child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: StockScreen(),
+            ),
           ),
         );
 
