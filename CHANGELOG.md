@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.12.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.11.0...v0.12.0) - 2026-12-31
+
+### Fixed
+- **tasks:** remove hardcoded pt locale fallbacks in week_view [#359] (4c930eb)
+- **app:** remove FittedBox scaleDown from text headers [#358] (19a2968)
+- **app:** exclude collapsed FAB semantics and 48dp checkbox [#357] (18bd617)
+- **app:** improve form IME, decimals, and search ergonomics [#356] (17117cb)
+- **app:** pop nested tabs to root and use GoRouter for OCR [#355] (df48703)
+- **app:** standardize AppErrorState retry views [#354] (cbfcf5a)
+- **app:** add PopScope guards to onboarding and wipe screen [#353] (d486acb)
+- **app:** add delete confirmation and fix destructive labels [#352] (4f7f959)
+
 ## [0.11.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.10.0...v0.11.0) - 2026-12-31
 
 ### Added

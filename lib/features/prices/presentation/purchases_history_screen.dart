@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/design_system/components/app_error_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/prices/data/prices_repository_provider.dart';
@@ -41,8 +42,11 @@ class PurchasesHistoryScreen extends ConsumerWidget {
       ),
       body: purchasesAsync.when(
         loading: () => const AppLoading(),
-        error: (err, stack) =>
-            Center(child: Text(l10n.purchasesLoadError('$err'))),
+        error: (err, stack) => AppErrorState(
+          message: l10n.purchasesLoadError('$err'),
+          retryLabel: l10n.commonRetry,
+          onRetry: () => ref.invalidate(purchasesListProvider),
+        ),
         data: (purchases) {
           if (purchases.isEmpty) {
             return Center(

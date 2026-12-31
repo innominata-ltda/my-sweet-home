@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/motion/reduced_motion.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/tasks/task_draft.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
@@ -188,12 +189,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final visualEffectsEnabled = ref.watch(visualEffectsEnabledProvider);
-    final animationsDisabled =
-        widget.disableAnimations ?? !visualEffectsEnabled;
+    final animationsDisabled = shouldReduceMotion(
+      context,
+      disableAnimationsOverride: widget.disableAnimations,
+      visualEffectsEnabled: visualEffectsEnabled,
+    );
     final isLastPage = _currentPage == _pageCount - 1;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -211,13 +215,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 ),
               ),
               onPressed: _finish,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  l10n.onboardingSkip,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+              child: Text(
+                l10n.onboardingSkip,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
@@ -442,6 +443,19 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           ],
         ),
       ),
+    );
+    return PopScope<Object?>(
+      key: const Key('onboarding_pop_scope'),
+      canPop: _currentPage == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentPage > 0) {
+          _pageController.previousPage(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      },
+      child: scaffold,
     );
   }
 }

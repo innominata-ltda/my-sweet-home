@@ -123,7 +123,7 @@ class _WipeAllDataScreenState extends ConsumerState<WipeAllDataScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(title: Text(l10n.backupClearAllSection)),
       body: ValueListenableBuilder<WipeAllDataState>(
         valueListenable: _controller,
@@ -267,6 +267,14 @@ class _WipeAllDataScreenState extends ConsumerState<WipeAllDataScreen> {
           );
         },
       ),
+    );
+    return ValueListenableBuilder<WipeAllDataState>(
+      valueListenable: _controller,
+      builder: (context, state, child) => PopScope<Object?>(
+        canPop: state is! WipeAllDataLoading,
+        child: child!,
+      ),
+      child: scaffold,
     );
   }
 }

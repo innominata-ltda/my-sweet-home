@@ -5,6 +5,7 @@ import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/components/app_button.dart';
 import 'package:my_sweet_home/design_system/components/app_card.dart';
+import 'package:my_sweet_home/design_system/components/app_confirm_sheet.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_scaffold.dart';
@@ -80,13 +81,17 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                   AppTextField(
                     label: l10n.stockProductNameLabel,
                     hint: l10n.stockProductNameHint,
+                    textInputAction: TextInputAction.next,
                     controller: _productNameController,
                   ),
                   const SizedBox(height: 12),
                   AppTextField(
                     label: l10n.stockApproxQuantityLabel,
                     hint: l10n.stockApproxQuantityHint,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
                     controller: _quantityController,
                   ),
                   const SizedBox(height: 12),
@@ -291,10 +296,31 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                             ),
                             IconButton(
                               icon: const Icon(AppIcons.delete, size: 20),
-                              onPressed: () {
-                                ref
-                                    .read(stockControllerProvider)
-                                    .deleteItem(item.id);
+                              tooltip: l10n.commonDelete,
+                              onPressed: () async {
+                                final confirmed = await AppConfirmSheet.show(
+                                  context,
+                                  title: l10n.commonDelete,
+                                  message:
+                                      ref
+                                          .read(
+                                            productDetailProvider(
+                                              item.productId,
+                                            ),
+                                          )
+                                          .value
+                                          ?.canonicalName ??
+                                      l10n.stockProductFallback(item.productId),
+                                  confirmLabel: l10n.commonDelete,
+                                  cancelLabel: l10n.commonCancel,
+                                  isDanger: true,
+                                  icon: AppIcons.delete,
+                                );
+                                if (confirmed == true && context.mounted) {
+                                  ref
+                                      .read(stockControllerProvider)
+                                      .deleteItem(item.id);
+                                }
                               },
                             ),
                           ],

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/features/ocr/domain/ports/image_picker_port.dart';
@@ -12,7 +13,6 @@ import 'package:my_sweet_home/features/ocr/presentation/providers/ocr_providers.
 import 'package:my_sweet_home/features/ocr/presentation/widgets/framing_guide_overlay.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/quality_warning_dialog.dart';
 import 'package:my_sweet_home/features/ocr/presentation/widgets/live_camera_preview.dart';
-import 'package:my_sweet_home/features/ocr/presentation/ocr_benchmark_page.dart';
 
 /// Receipt capture screen with framing guide, gallery option
 /// and manual entry as accessibility alternative (RF-040, RN-204, A11Y-10).
@@ -160,11 +160,7 @@ class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
               icon: const Icon(AppIcons.priceHistory, color: Colors.white),
               tooltip: AppLocalizations.of(context).ocrBenchmarkTooltip,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const OcrBenchmarkPage(),
-                ),
-              ),
+              onPressed: () => context.push('/ocr/benchmark'),
             ),
         ],
       ),

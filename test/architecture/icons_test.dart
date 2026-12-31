@@ -228,25 +228,24 @@ void main() {
 
     // ── Architecture rule: features do not use Icons directly ─────────────
 
-    test('Nenhum arquivo em lib/features/ importa Icons diretamente', () {
-      final featuresDir = Directory('${Directory.current.path}/lib/features');
-
-      // If directory does not exist yet, rule cannot be violated.
-      if (!featuresDir.existsSync()) {
-        return;
-      }
-
-      final dartFiles = featuresDir
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.dart'));
+    test('No file in lib/features/ or lib/app/ uses Icons directly', () {
+      final roots = [
+        Directory('${Directory.current.path}/lib/features'),
+        Directory('${Directory.current.path}/lib/app'),
+      ];
 
       final violations = <String>[];
-      for (final file in dartFiles) {
-        final content = file.readAsStringSync();
-        // Detecta uso de Icons.<algo> sem passar por AppIcons
-        if (content.contains(RegExp(r'(?<!App)Icons\.'))) {
-          violations.add(file.path);
+      for (final root in roots) {
+        if (!root.existsSync()) continue;
+        final dartFiles = root
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'));
+        for (final file in dartFiles) {
+          final content = file.readAsStringSync();
+          if (content.contains(RegExp(r'(?<!App)Icons\.'))) {
+            violations.add(file.path);
+          }
         }
       }
 
@@ -254,8 +253,8 @@ void main() {
         violations,
         isEmpty,
         reason:
-            'Os arquivos abaixo usam Icons. diretamente. '
-            'Use AppIcons em vez disso:\n${violations.join('\n')}',
+            'The files below use Icons. directly. '
+            'Use AppIcons instead:\n${violations.join('\n')}',
       );
     });
 

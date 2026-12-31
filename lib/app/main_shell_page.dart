@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/motion/reduced_motion.dart';
 import 'package:my_sweet_home/app/widgets/quick_action_fab.dart';
 import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
@@ -46,11 +47,24 @@ class _MainShellPageState extends State<MainShellPage> {
     return 0;
   }
 
+  bool _isAtTabRoot(int index, String location) {
+    final path = Uri.parse(location).path;
+    return switch (index) {
+      0 => path == '/',
+      1 => path == '/compras' || path == '/listas',
+      2 => path == '/tarefas',
+      3 => path == '/contas',
+      4 => path == '/despesas',
+      _ => true,
+    };
+  }
+
   void _navigateToIndex(int index, BuildContext context) {
     if (index < 0 || index > 4) return;
 
     final currentIndex = _calculateSelectedIndex(context);
-    if (currentIndex == index) return;
+    final currentLocation = GoRouterState.of(context).uri.toString();
+    if (currentIndex == index && _isAtTabRoot(index, currentLocation)) return;
 
     _dragDistance = 0.0;
     _overscrollAccumulated = 0.0;
@@ -146,13 +160,17 @@ class _MainShellPageState extends State<MainShellPage> {
   }
 
   Widget _buildQuickActionFab(BuildContext context, AppLocalizations l10n) {
-    bool disableAnimations = false;
+    bool visualEffectsEnabled = true;
     try {
       final container = ProviderScope.containerOf(context, listen: false);
-      disableAnimations = !container.read(visualEffectsEnabledProvider);
+      visualEffectsEnabled = container.read(visualEffectsEnabledProvider);
     } catch (_) {
-      disableAnimations = false;
+      visualEffectsEnabled = true;
     }
+    final disableAnimations = shouldReduceMotion(
+      context,
+      visualEffectsEnabled: visualEffectsEnabled,
+    );
     return QuickActionFab(
       isOpen: _quickActionsOpen,
       disableAnimations: disableAnimations,

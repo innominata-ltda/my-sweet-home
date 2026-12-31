@@ -50,72 +50,80 @@ class QuickActionFab extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        IgnorePointer(
-          ignoring: !isOpen,
-          child: AnimatedOpacity(
-            duration: duration,
-            opacity: isOpen ? 1.0 : 0.0,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: Spacing.sm),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final action in actions)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Spacing.sm),
-                      child: Semantics(
-                        button: true,
-                        label: action.label,
-                        child: Material(
-                          color: theme.colorScheme.secondaryContainer,
-                          elevation: 2,
-                          borderRadius: BorderRadius.circular(16),
-                          child: InkWell(
-                            key: action.itemKey,
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () {
-                              onClose();
-                              action.onPressed();
-                            },
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 48),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: Spacing.md,
-                                  vertical: Spacing.sm,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      action.icon,
-                                      size: 20,
-                                      color: theme
-                                          .colorScheme
-                                          .onSecondaryContainer,
+        ExcludeSemantics(
+          excluding: !isOpen,
+          child: ExcludeFocus(
+            excluding: !isOpen,
+            child: IgnorePointer(
+              ignoring: !isOpen,
+              child: AnimatedOpacity(
+                duration: duration,
+                opacity: isOpen ? 1.0 : 0.0,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Spacing.sm),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final action in actions)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Spacing.sm),
+                          child: Semantics(
+                            button: true,
+                            label: action.label,
+                            child: Material(
+                              color: theme.colorScheme.secondaryContainer,
+                              elevation: 2,
+                              borderRadius: BorderRadius.circular(16),
+                              child: InkWell(
+                                key: action.itemKey,
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () {
+                                  onClose();
+                                  action.onPressed();
+                                },
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 48,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: Spacing.md,
+                                      vertical: Spacing.sm,
                                     ),
-                                    const SizedBox(width: Spacing.sm),
-                                    Flexible(
-                                      child: Text(
-                                        action.label,
-                                        style: theme.textTheme.labelLarge
-                                            ?.copyWith(
-                                              color: theme
-                                                  .colorScheme
-                                                  .onSecondaryContainer,
-                                            ),
-                                      ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          action.icon,
+                                          size: 20,
+                                          color: theme
+                                              .colorScheme
+                                              .onSecondaryContainer,
+                                        ),
+                                        const SizedBox(width: Spacing.sm),
+                                        Flexible(
+                                          child: Text(
+                                            action.label,
+                                            style: theme.textTheme.labelLarge
+                                                ?.copyWith(
+                                                  color: theme
+                                                      .colorScheme
+                                                      .onSecondaryContainer,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

@@ -8,6 +8,7 @@ import 'package:my_sweet_home/core/errors/user_message.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
+import 'package:my_sweet_home/design_system/components/app_error_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/components/app_undo_snack_bar.dart';
 import 'package:my_sweet_home/features/expenses/data/expense_providers.dart';
@@ -126,15 +127,13 @@ class ExpensesScreen extends ConsumerWidget {
               },
             ),
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  _formatMonthYear(loc, currentMonth),
-                  maxLines: 1,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+              child: Text(
+                _formatMonthYear(loc, currentMonth),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
@@ -245,7 +244,11 @@ class ExpensesScreen extends ConsumerWidget {
             error: (error, stack) => [
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(child: Text(loc.expensesError)),
+                child: AppErrorState(
+                  message: loc.expensesError,
+                  retryLabel: loc.expensesRetry,
+                  onRetry: () => ref.invalidate(expenseListProvider),
+                ),
               ),
             ],
             data: (expenses) {
