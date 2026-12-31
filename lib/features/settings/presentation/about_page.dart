@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/update/app_update_providers.dart';
@@ -185,11 +186,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             onTap:
                 widget.onAttributionsTap ??
                 () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AttributionsPage(),
-                    ),
-                  );
+                  context.push('/about/attributions');
                 },
           ),
           ListTile(

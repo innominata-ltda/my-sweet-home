@@ -262,7 +262,22 @@ GoRouter appRouter(Ref ref) {
           return '/ajustes/casa?invite=${Uri.encodeComponent(raw)}';
         },
       ),
-      GoRoute(path: '/about', builder: (context, state) => const AboutPage()),
+      GoRoute(
+        path: '/about',
+        builder: (context, state) => const AboutPage(),
+        routes: [
+          GoRoute(
+            path: 'attributions',
+            builder: (context, state) => const AttributionsPage(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/bills/:billId/history',
+        builder: (context, state) => BillHistoryRoutePage(
+          billId: Uri.decodeComponent(state.pathParameters['billId']!),
+        ),
+      ),
 
       // 002 — Products
       GoRoute(
