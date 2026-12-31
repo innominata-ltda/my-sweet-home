@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [0.10.0](https://github.com/innominata-ltda/my-sweet-home/compare/v0.9.1...v0.10.0) - 2026-12-30
+
+### Fixed
+- **app:** read settings repository before awaiting write queue [#342] (0f38366)
+- **app:** gate /ocr/benchmark route out of release builds [#341] (134324d)
+- **extras:** pass fields map to ValidationFailure [#340] (5bc3282)
+- **app:** eliminate build side effects and EconomyController race [#339] (3ecce92)
+- **app:** dispose FocusNode, BillHistoryController, and Bonsoir stream [#338] (8fc83c5)
+- **tasks:** use CalendarSyncCoordinator.status getter [#337] (101cc7c)
+- **app:** add autoDispose to transient providers and update tests [#336] (1864f85)
+- **app:** import ShoppingItem in StockScreenContainer [#334] (f2b9d62)
+
+### Performance
+- **app:** wire background exporter and optimize product lookup [#343] (0091a81)
+
+### Changed
+- **tasks:** move calendar bills Drift query to app root [#335] (5a826d7)
+- **app:** delegate purchase and stock routes to containers [#334] (95ee936)
+
 ## [0.9.1](https://github.com/innominata-ltda/my-sweet-home/compare/v0.9.0...v0.9.1) - 2026-12-30
 
 ### Changed
