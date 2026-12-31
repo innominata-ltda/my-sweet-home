@@ -249,8 +249,8 @@ class _StockScreenState extends ConsumerState<StockScreen> {
           }
 
           if (stockState.items.isEmpty) {
-            return AppEmptyState(
-              icon: AppIcons.stock,
+            return AppEmptyState.mascot(
+              mascotExpression: MascotExpression.shopping,
               title: l10n.stockEmptyTitle,
               description: l10n.stockEmptyDescription,
               actionLabel: l10n.stockAddProductButton,

@@ -66,10 +66,10 @@ class ChecklistScreen extends ConsumerWidget {
                         _buildCategoryFilterChips(context, controller, state),
                         const SizedBox(height: 16),
                         if (state.filteredItems.isEmpty)
-                          AppEmptyState(
+                          AppEmptyState.mascot(
+                            mascotExpression: MascotExpression.happy,
                             title: l10n.checklistEmpty,
                             description: l10n.checklistEmptyDescription,
-                            icon: AppIcons.check,
                           )
                         else
                           ..._buildItemsList(
