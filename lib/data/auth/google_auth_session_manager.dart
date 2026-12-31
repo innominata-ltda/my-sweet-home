@@ -155,14 +155,20 @@ class GoogleAuthSessionManager {
     if (!forceRefresh && hasValidCachedToken) return Map.of(_headers!);
     _headers = null;
     _expiry = null;
+    final storedToken = await getStoredAccessToken();
     if (!forceRefresh) {
-      final token = await getStoredAccessToken();
       final expiry = await getStoredTokenExpiry();
-      if (token != null && token.isNotEmpty && !_isExpired(expiry)) {
-        _headers = {'Authorization': 'Bearer $token'};
+      if (storedToken != null &&
+          storedToken.isNotEmpty &&
+          !_isExpired(expiry)) {
+        _headers = {'Authorization': 'Bearer $storedToken'};
         _expiry = expiry;
         return Map.of(_headers!);
       }
+    }
+    final hasPriorSession = storedToken != null && storedToken.isNotEmpty;
+    if (!interactive && !forceRefresh && !hasPriorSession) {
+      throw _permissionFailure();
     }
     await (_initFuture ??= _signIn.initialize(serverClientId: _clientId));
     final Map<String, String>? headers;

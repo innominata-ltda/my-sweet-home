@@ -314,7 +314,11 @@ class HouseholdSyncCoordinator {
             consecutiveFailures: _consecutiveFailures,
           ),
         );
-        if (!_resyncRequested && _hasActiveHousehold) _scheduleBackoff();
+        if (!_resyncRequested &&
+            _hasActiveHousehold &&
+            lastResult.failureOrNull is! PermissionFailure) {
+          _scheduleBackoff();
+        }
       }
     } while (_resyncRequested && !_disposed && _hasActiveHousehold);
     return lastResult;

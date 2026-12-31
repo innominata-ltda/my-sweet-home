@@ -45,6 +45,17 @@ final cloudStoragePortProvider = Provider<CloudStoragePort>((ref) {
   );
 });
 
+/// Non-interactive [CloudStoragePort] for background synchronization.
+///
+/// Reuses valid cached or persisted tokens and fails with [PermissionFailure]
+/// instead of prompting the user when no session is available.
+final silentCloudStoragePortProvider = Provider<CloudStoragePort>((ref) {
+  return GoogleDriveStorageAdapter(
+    secureStorage: ref.watch(secureStorageProvider),
+    interactive: false,
+  );
+});
+
 /// Formats a [PackageInfo] version string, appending `+buildNumber` when present.
 String formatAppVersion(PackageInfo info) {
   final version = info.version.trim();
