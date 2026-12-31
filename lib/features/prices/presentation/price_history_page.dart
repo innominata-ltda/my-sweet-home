@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/prices/domain/store/store.dart';
@@ -53,7 +54,7 @@ class _PriceHistoryPageState extends ConsumerState<PriceHistoryPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.pricesTitle)),
       body: productsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoading(),
         error: (e, st) => Center(child: Text(l10n.pricesLoadError)),
         data: (products) {
           if (products.isEmpty) {
@@ -215,7 +216,7 @@ class PriceHistoryWidget extends ConsumerWidget {
     final rankingsAsync = ref.watch(cheapestStoresProvider(productId));
 
     return historyAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppLoading(),
       error: (e, st) => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -243,7 +244,7 @@ class PriceHistoryWidget extends ConsumerWidget {
         }
 
         return statsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppLoading(),
           error: (e, st) => Center(child: Text(l10n.pricesLoadError)),
           data: (stats) {
             // Builds storeId -> Store map for name lookup in chart.
