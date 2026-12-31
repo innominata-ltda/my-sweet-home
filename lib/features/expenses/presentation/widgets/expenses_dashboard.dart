@@ -152,22 +152,21 @@ class ExpensesDashboard extends ConsumerWidget {
                   ),
                 ],
 
-                const SizedBox(height: Spacing.md),
-
-                ExcludeSemantics(
-                  child: SoftProgressBar(
-                    value: budget != null && budget.cents > 0
-                        ? (actual.cents / budget.cents).clamp(0.0, 1.0)
-                        : 0,
-                    height: 12,
-                    backgroundColor: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest,
-                    color: remaining != null && remaining.cents < 0
-                        ? Theme.of(context).colorScheme.error
-                        : context.semanticColors.success,
+                if (budget != null && budget.cents > 0) ...[
+                  const SizedBox(height: Spacing.md),
+                  ExcludeSemantics(
+                    child: SoftProgressBar(
+                      value: (actual.cents / budget.cents).clamp(0.0, 1.0),
+                      height: 12,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                      color: remaining != null && remaining.cents < 0
+                          ? Theme.of(context).colorScheme.error
+                          : context.semanticColors.success,
+                    ),
                   ),
-                ),
+                ],
 
                 if (summary.byCategory.isNotEmpty) ...[
                   const SizedBox(height: 16),

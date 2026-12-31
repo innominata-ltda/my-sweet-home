@@ -66,10 +66,11 @@ class MonthBalanceWidget extends StatelessWidget {
                   : summary.remaining!.formatPtBr())
             : 'N/A';
 
-        final double? progress =
+        final double? rawProgress =
             (summary.budget != null && summary.budget!.cents > 0)
-            ? (summary.actual.cents / summary.budget!.cents).clamp(0.0, 1.0)
+            ? summary.actual.cents / summary.budget!.cents
             : null;
+        final double? progress = rawProgress?.clamp(0.0, 1.0);
 
         return Semantics(
           container: true,
@@ -191,9 +192,11 @@ class MonthBalanceWidget extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${(progress * 100).toInt()}%',
+                        '${(rawProgress! * 100).round()}%',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: rawProgress > 1.0
+                              ? theme.colorScheme.error
+                              : theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
