@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/motion/gentle_page.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 
 import 'package:my_sweet_home/app/dashboard_screen.dart';
@@ -85,13 +86,21 @@ GoRouter appRouter(Ref ref) {
         routes: [
           GoRoute(
             path: '/',
-            builder: (context, state) => const DashboardScreen(),
+            pageBuilder: (context, state) => buildGentleFadePage(
+              context: context,
+              state: state,
+              child: const DashboardScreen(),
+            ),
           ),
 
           // 003 & 004 — Purchases / Lists
           GoRoute(
             path: '/compras',
-            builder: (context, state) => const PurchasesHistoryScreen(),
+            pageBuilder: (context, state) => buildGentleFadePage(
+              context: context,
+              state: state,
+              child: const PurchasesHistoryScreen(),
+            ),
             routes: [
               GoRoute(
                 path: 'nova',
@@ -175,7 +184,11 @@ GoRouter appRouter(Ref ref) {
           // 007 — Tasks / Calendar & 014 — Presets
           GoRoute(
             path: '/tarefas',
-            builder: (context, state) => const CalendarPage(),
+            pageBuilder: (context, state) => buildGentleFadePage(
+              context: context,
+              state: state,
+              child: const CalendarPage(),
+            ),
             routes: [
               GoRoute(
                 path: 'sugestoes',
