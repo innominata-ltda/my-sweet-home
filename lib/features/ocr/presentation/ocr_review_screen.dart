@@ -111,7 +111,7 @@ class _OcrReviewScreenState extends State<OcrReviewScreen> {
   @override
   void didUpdateWidget(covariant OcrReviewScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.draft != widget.draft) {
+    if (oldWidget.draft != widget.draft && _draft == oldWidget.draft) {
       _draft = widget.draft;
     }
     if (oldWidget.availableProducts != widget.availableProducts) {

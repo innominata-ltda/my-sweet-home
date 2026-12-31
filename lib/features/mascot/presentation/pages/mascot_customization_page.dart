@@ -46,6 +46,7 @@ class MascotCustomizationPage extends ConsumerStatefulWidget {
 class _MascotCustomizationPageState
     extends ConsumerState<MascotCustomizationPage> {
   late final TextEditingController _nameController;
+  MascotCustomizationController? _listenedController;
 
   MascotCustomizationController get _controller =>
       widget.controller ?? ref.read(mascotCustomizationControllerProvider);
@@ -54,8 +55,34 @@ class _MascotCustomizationPageState
   void initState() {
     super.initState();
     _nameController = TextEditingController();
-    if (widget.controller != null) {
-      _syncNameFromState(widget.controller!.value);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _attachControllerListener(_controller);
+  }
+
+  @override
+  void didUpdateWidget(covariant MascotCustomizationPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      _attachControllerListener(_controller);
+    }
+  }
+
+  void _attachControllerListener(MascotCustomizationController next) {
+    if (identical(_listenedController, next)) return;
+    _listenedController?.removeListener(_onControllerChanged);
+    _listenedController = next;
+    _listenedController!.addListener(_onControllerChanged);
+    _syncNameFromState(_listenedController!.value);
+  }
+
+  void _onControllerChanged() {
+    final ctrl = _listenedController;
+    if (ctrl != null) {
+      _syncNameFromState(ctrl.value);
     }
   }
 
@@ -69,6 +96,7 @@ class _MascotCustomizationPageState
 
   @override
   void dispose() {
+    _listenedController?.removeListener(_onControllerChanged);
     _nameController.dispose();
     super.dispose();
   }
@@ -82,8 +110,6 @@ class _MascotCustomizationPageState
     return ValueListenableBuilder<MascotCustomizationState>(
       valueListenable: controller,
       builder: (context, state, _) {
-        _syncNameFromState(state);
-
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.mascotCustomizeTitle),

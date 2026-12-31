@@ -52,6 +52,7 @@ class EconomyState {
 class EconomyController extends ValueNotifier<EconomyState> {
   final SavingsGoalRepository _savingsGoalRepo;
   final MonthSummaryRepository _monthSummaryRepo;
+  int _loadGeneration = 0;
 
   EconomyController({
     required this._savingsGoalRepo,
@@ -62,10 +63,13 @@ class EconomyController extends ValueNotifier<EconomyState> {
   }
 
   Future<void> load(YearMonth month) async {
+    final generation = ++_loadGeneration;
     value = value.copyWith(isLoading: true, clearFailure: true, month: month);
 
     final goalResult = await _savingsGoalRepo.getGoal(month);
+    if (generation != _loadGeneration) return;
     final summaryResult = await _monthSummaryRepo.summarize(month);
+    if (generation != _loadGeneration) return;
 
     if (goalResult is Err) {
       value = value.copyWith(
