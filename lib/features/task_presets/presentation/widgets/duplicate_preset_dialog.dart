@@ -22,7 +22,19 @@ class DuplicatePresetDialog extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(l10n.taskPresetsDuplicateTitle),
-      content: Text(l10n.taskPresetsDuplicateMessage),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            presetTitle,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.taskPresetsDuplicateMessage),
+        ],
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
