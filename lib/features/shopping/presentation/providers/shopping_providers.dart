@@ -13,7 +13,6 @@ import 'package:my_sweet_home/features/shopping/domain/models/list_estimate.dart
 import 'package:my_sweet_home/features/shopping/domain/models/shopping_list.dart';
 import 'package:my_sweet_home/features/shopping/domain/repositories/shopping_list_repository.dart';
 import 'package:my_sweet_home/features/shopping/domain/services/estimate_policy.dart';
-import 'package:my_sweet_home/features/shopping/domain/services/shopping_item_parser.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/add_shopping_item_usecase.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/archive_shopping_list_usecase.dart';
 import 'package:my_sweet_home/features/shopping/domain/usecases/create_shopping_list_usecase.dart';
@@ -23,9 +22,8 @@ import 'package:my_sweet_home/features/shopping/domain/usecases/toggle_shopping_
 
 import 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart';
 
-final shoppingItemParserProvider = Provider<ShoppingItemParser>((ref) {
-  return const DefaultShoppingItemParser();
-});
+export 'package:my_sweet_home/features/shopping/data/shopping_repository_provider.dart'
+    show shoppingItemParserProvider;
 
 final estimatePolicyProvider = Provider<EstimatePolicy>((ref) {
   return const DefaultEstimatePolicy();

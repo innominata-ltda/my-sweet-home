@@ -36,6 +36,20 @@ class _FakeBudgetRepo implements BudgetRepository {
     budgets.add(b);
     return Ok(b);
   }
+
+  @override
+  Future<Result<MonthBudgetIncome, Failure>> getIncome(YearMonth m) async {
+    return const Ok(MonthBudgetIncome());
+  }
+
+  @override
+  Future<Result<Budget, Failure>> saveIncome({
+    required YearMonth month,
+    required Money baseIncome,
+    required Money extraIncome,
+  }) {
+    return setLimit(month, null, Money(baseIncome.cents + extraIncome.cents));
+  }
 }
 
 class _FakeCatRepo implements CategoryRepository {

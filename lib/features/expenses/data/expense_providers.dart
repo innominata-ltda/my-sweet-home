@@ -10,7 +10,7 @@ import 'package:my_sweet_home/features/expenses/domain/repositories/category_rep
 import 'package:my_sweet_home/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
 import 'package:my_sweet_home/features/expenses/domain/models/category.dart';
-import 'package:my_sweet_home/features/expenses/domain/services/default_expense_exporter.dart';
+import 'package:my_sweet_home/features/expenses/data/services/default_expense_exporter.dart';
 import 'package:my_sweet_home/features/expenses/domain/services/expense_exporter.dart';
 
 final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {

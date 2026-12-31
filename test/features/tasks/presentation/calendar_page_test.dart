@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/app/tasks/calendar_bills_di_overrides.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/time/clock.dart';
@@ -135,6 +136,7 @@ void main() {
         databaseProvider.overrideWithValue(db),
         taskRepositoryProvider.overrideWithValue(repo),
         clockProvider.overrideWithValue(clock),
+        ...calendarBillsDiOverrides,
       ],
       child: const MaterialApp(
         locale: Locale('pt', 'BR'),
@@ -350,6 +352,7 @@ void main() {
             databaseProvider.overrideWithValue(db),
             taskRepositoryProvider.overrideWithValue(repo),
             clockProvider.overrideWithValue(clock),
+            ...calendarBillsDiOverrides,
           ],
           child: MaterialApp.router(
             locale: const Locale('pt', 'BR'),
