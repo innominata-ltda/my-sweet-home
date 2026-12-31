@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:my_sweet_home/design_system/components/soft_progress_bar.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
 import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/core/text/similarity.dart';
@@ -425,7 +426,7 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
             ),
             const SizedBox(height: 16),
             if (_isRunning) ...[
-              LinearProgressIndicator(value: _progress),
+              SoftProgressBar(value: _progress),
               const SizedBox(height: 8),
               Text(
                 _currentStatus,
@@ -574,7 +575,7 @@ class _OcrBenchmarkPageState extends ConsumerState<OcrBenchmarkPage> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    LinearProgressIndicator(
+                    SoftProgressBar(
                       value: f.total > 0 ? f.correct / f.total : 0.0,
                       backgroundColor: scheme.surfaceContainerHighest,
                       color: pct >= 85 ? semantic.success : semantic.warning,
