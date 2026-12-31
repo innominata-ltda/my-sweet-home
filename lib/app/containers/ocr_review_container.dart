@@ -20,7 +20,7 @@ import 'package:my_sweet_home/features/prices/presentation/providers/purchases_h
 
 final ocrAvailableProductsProvider = FutureProvider<List<Product>>((ref) async {
   try {
-    return await ref.watch(productListProvider.future);
+    return await ref.watch(allProductsProvider.future);
   } catch (_) {
     return const [];
   }
