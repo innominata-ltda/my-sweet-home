@@ -17,13 +17,13 @@ class DefaultProductMatcher implements ProductMatcher {
     final normText = normalizeProductName(rawText);
     if (normText.isEmpty) return const NoMatch();
 
-    bool isDenied(ProductId pid) {
-      for (final d in index.denials) {
-        if (normalizeProductName(d.rawText) == normText && d.productId == pid) {
-          return true;
-        }
-      }
-      return false;
+    final deniedIds = <ProductId>{
+      for (final d in index.denials)
+        if (normalizeProductName(d.rawText) == normText) d.productId,
+    };
+    final aliasesByProduct = <ProductId, List<ProductAlias>>{};
+    for (final a in index.aliases) {
+      (aliasesByProduct[a.productId] ??= []).add(a);
     }
 
     final exactUserMatches = <ProductMatch>[];
@@ -32,7 +32,7 @@ class DefaultProductMatcher implements ProductMatcher {
 
     for (final p in index.products) {
       if (p.isArchived) continue;
-      if (isDenied(p.id)) continue;
+      if (deniedIds.contains(p.id)) continue;
 
       final normCanonical = normalizeProductName(p.canonicalName);
 
@@ -43,7 +43,7 @@ class DefaultProductMatcher implements ProductMatcher {
         foundExactUser = true;
       }
 
-      final pAliases = index.aliases.where((a) => a.productId == p.id);
+      final pAliases = aliasesByProduct[p.id] ?? const [];
       for (final a in pAliases) {
         if (a.normalizedAlias == normText) {
           if (a.source == AliasSource.user || a.source == AliasSource.ocr) {

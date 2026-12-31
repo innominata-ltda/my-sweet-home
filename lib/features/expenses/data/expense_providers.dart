@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/providers.dart';
+import 'package:my_sweet_home/core/concurrency/background_runner_provider.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/features/expenses/data/repositories/drift_budget_repository.dart';
 import 'package:my_sweet_home/features/expenses/data/repositories/drift_category_repository.dart';
@@ -50,5 +51,6 @@ final expenseExporterProvider = Provider<ExpenseExporter>((ref) {
   return DefaultExpenseExporter(
     expenseRepository: ref.watch(expenseRepositoryProvider),
     categoryRepository: ref.watch(categoryRepositoryProvider),
+    runner: ref.watch(backgroundRunnerProvider),
   );
 });
