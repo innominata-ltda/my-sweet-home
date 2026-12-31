@@ -310,38 +310,41 @@ class _QuickAddExpenseScreenState extends State<QuickAddExpenseScreen> {
               ),
               if (_isRecurring) ...[
                 const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  key: const Key('recurrence_type_dropdown'),
-                  initialValue: _recurrenceType,
-                  decoration: InputDecoration(
-                    labelText: l10n.expensesRepeatFrequency,
-                    border: const OutlineInputBorder(),
+                KeyedSubtree(
+                  key: ValueKey(_recurrenceType),
+                  child: DropdownButtonFormField<String>(
+                    key: const Key('recurrence_type_dropdown'),
+                    initialValue: _recurrenceType,
+                    decoration: InputDecoration(
+                      labelText: l10n.expensesRepeatFrequency,
+                      border: const OutlineInputBorder(),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'FREQ=MONTHLY',
+                        child: Text(l10n.commonRepeatMonthly),
+                      ),
+                      DropdownMenuItem(
+                        value: 'FREQ=WEEKLY',
+                        child: Text(l10n.commonRepeatWeekly),
+                      ),
+                      DropdownMenuItem(
+                        value: 'FREQ=DAILY',
+                        child: Text(l10n.commonRepeatDaily),
+                      ),
+                      DropdownMenuItem(
+                        value: 'custom_days',
+                        child: Text(l10n.commonRepeatCustomDays),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() {
+                          _recurrenceType = val;
+                        });
+                      }
+                    },
                   ),
-                  items: [
-                    DropdownMenuItem(
-                      value: 'FREQ=MONTHLY',
-                      child: Text(l10n.commonRepeatMonthly),
-                    ),
-                    DropdownMenuItem(
-                      value: 'FREQ=WEEKLY',
-                      child: Text(l10n.commonRepeatWeekly),
-                    ),
-                    DropdownMenuItem(
-                      value: 'FREQ=DAILY',
-                      child: Text(l10n.commonRepeatDaily),
-                    ),
-                    DropdownMenuItem(
-                      value: 'custom_days',
-                      child: Text(l10n.commonRepeatCustomDays),
-                    ),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) {
-                      setState(() {
-                        _recurrenceType = val;
-                      });
-                    }
-                  },
                 ),
                 if (_recurrenceType == 'custom_days') ...[
                   const SizedBox(height: 12),

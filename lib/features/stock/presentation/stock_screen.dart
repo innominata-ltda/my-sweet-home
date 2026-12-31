@@ -81,13 +81,17 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                   AppTextField(
                     label: l10n.stockProductNameLabel,
                     hint: l10n.stockProductNameHint,
+                    textInputAction: TextInputAction.next,
                     controller: _productNameController,
                   ),
                   const SizedBox(height: 12),
                   AppTextField(
                     label: l10n.stockApproxQuantityLabel,
                     hint: l10n.stockApproxQuantityHint,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
                     controller: _quantityController,
                   ),
                   const SizedBox(height: 12),

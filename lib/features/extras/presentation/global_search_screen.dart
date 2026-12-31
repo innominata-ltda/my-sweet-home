@@ -79,7 +79,18 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   label: l10n.searchGlobalLabel,
                   hint: l10n.searchGlobalInputHint,
                   controller: _searchFieldController,
+                  textInputAction: TextInputAction.search,
                   prefixIcon: const Icon(AppIcons.search),
+                  suffixIcon: hasQuery
+                      ? IconButton(
+                          icon: const Icon(AppIcons.close),
+                          tooltip: l10n.commonCancel,
+                          onPressed: () {
+                            _searchFieldController.clear();
+                            controller.search('');
+                          },
+                        )
+                      : null,
                   onChanged: controller.search,
                 ),
               ),
@@ -106,6 +117,8 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               else
                 Expanded(
                   child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     children: [
                       for (final type in GlobalSearchResultType.values)
