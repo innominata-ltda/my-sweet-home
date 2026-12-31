@@ -77,7 +77,10 @@ final calendarSyncCoordinatorProvider = Provider<CalendarSyncCoordinator>((
   return coordinator;
 });
 
-final calendarSyncStatusProvider = StreamProvider<CalendarSyncStatus>((ref) {
+final calendarSyncStatusProvider = StreamProvider<CalendarSyncStatus>((
+  ref,
+) async* {
   final coordinator = ref.watch(calendarSyncCoordinatorProvider);
-  return coordinator.statusStream;
+  yield coordinator.currentStatus;
+  yield* coordinator.statusStream;
 });
