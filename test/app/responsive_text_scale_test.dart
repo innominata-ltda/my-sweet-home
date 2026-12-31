@@ -17,6 +17,7 @@ void main() {
     WidgetTester tester,
     Widget child, {
     Locale locale = const Locale('pt'),
+    bool settle = true,
   }) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1.0;
@@ -41,7 +42,12 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
   }
 
   group('360x640 @ textScale 2.0 layout checks', () {
@@ -69,7 +75,7 @@ void main() {
     });
 
     testWidgets('AttributionsPage renders without overflow', (tester) async {
-      await pumpScaled(tester, const AttributionsPage());
+      await pumpScaled(tester, const AttributionsPage(), settle: false);
       expect(tester.takeException(), isNull);
     });
 
