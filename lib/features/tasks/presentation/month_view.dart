@@ -1,3 +1,4 @@
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
@@ -175,14 +176,14 @@ class _MonthDayCell extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Colors.orange.shade800,
+                            color: context.semanticColors.warning,
                             shape: BoxShape.circle,
                           ),
                           child: Text(
                             '$billsCount',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  color: Colors.white,
+                                  color: context.semanticColors.onWarning,
                                   fontWeight: FontWeight.bold,
                                 ),
                           ),

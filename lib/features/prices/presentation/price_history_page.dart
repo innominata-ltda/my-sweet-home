@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/prices/domain/store/store.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/price_history_provider.dart';
 import 'package:my_sweet_home/features/prices/presentation/providers/store_list_provider.dart';
@@ -317,7 +318,9 @@ class PriceHistoryWidget extends ConsumerWidget {
                                 child: ListTile(
                                   leading: Icon(
                                     isWinner ? AppIcons.trophy : AppIcons.store,
-                                    color: isWinner ? Colors.amber : null,
+                                    color: isWinner
+                                        ? context.semanticColors.warning
+                                        : null,
                                   ),
                                   title: Text(ranking.store.name),
                                   subtitle: Text(

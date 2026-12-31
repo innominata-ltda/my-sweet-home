@@ -5,6 +5,7 @@ import 'package:my_sweet_home/design_system/components/app_empty_state.dart';
 import 'package:my_sweet_home/design_system/components/app_error_state.dart';
 import 'package:my_sweet_home/design_system/components/app_loading.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 
 import 'package:my_sweet_home/features/bills/domain/status_policy.dart';
 import 'package:my_sweet_home/features/bills/presentation/bills_list_controller.dart';
@@ -117,33 +118,50 @@ class _BillsListScreenState extends State<BillsListScreen> {
         );
       }
 
+      final scheme = Theme.of(context).colorScheme;
+      final semantic = context.semanticColors;
       return ListView(
         children: [
           if (state.lacksPermission)
             ListTile(
-              tileColor: Colors.amber.shade100,
-              leading: const Icon(AppIcons.warning, color: Colors.amber),
-              title: Text(l10n.billsNotificationPermissionDeniedWarning),
+              tileColor: semantic.warningContainer,
+              leading: Icon(
+                AppIcons.warning,
+                color: semantic.onWarningContainer,
+              ),
+              title: Text(
+                l10n.billsNotificationPermissionDeniedWarning,
+                style: TextStyle(color: semantic.onWarningContainer),
+              ),
               subtitle: TextButton(
                 onPressed: widget.controller.requestNotificationPermission,
                 child: Text(l10n.billsNotificationPermissionDeniedSettings),
               ),
               trailing: IconButton(
-                icon: const Icon(AppIcons.close),
+                icon: Icon(AppIcons.close, color: semantic.onWarningContainer),
                 tooltip: l10n.billsNotificationPermissionDeniedDismiss,
                 onPressed: widget.controller.dismissNotificationWarning,
               ),
             ),
           if (state.showBatteryOptimizationHint)
             ListTile(
-              tileColor: Colors.blue.shade50,
-              leading: const Icon(AppIcons.batteryWarning, color: Colors.blue),
-              title: Text(l10n.billsNotificationWarning),
+              tileColor: scheme.primaryContainer,
+              leading: Icon(
+                AppIcons.batteryWarning,
+                color: scheme.onPrimaryContainer,
+              ),
+              title: Text(
+                l10n.billsNotificationWarning,
+                style: TextStyle(color: scheme.onPrimaryContainer),
+              ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 4),
-                  Text(l10n.billsNotificationWarningExplanation),
+                  Text(
+                    l10n.billsNotificationWarningExplanation,
+                    style: TextStyle(color: scheme.onPrimaryContainer),
+                  ),
                   const SizedBox(height: 4),
                   TextButton(
                     onPressed: widget.controller.openBatterySettings,
@@ -158,19 +176,21 @@ class _BillsListScreenState extends State<BillsListScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.green.shade50,
+                color: semantic.successContainer,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.green.shade200),
+                border: Border.all(
+                  color: semantic.success.withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(AppIcons.paid, color: Colors.green.shade800),
+                  Icon(AppIcons.paid, color: semantic.onSuccessContainer),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       l10n.billsAllPaid,
                       style: TextStyle(
-                        color: Colors.green.shade900,
+                        color: semantic.onSuccessContainer,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -211,6 +231,8 @@ class _BillsListScreenState extends State<BillsListScreen> {
     BillListItem item,
     AppLocalizations l10n,
   ) {
+    final scheme = Theme.of(context).colorScheme;
+    final semantic = context.semanticColors;
     IconData statusIcon;
     Color statusColor;
     String statusText;
@@ -218,18 +240,18 @@ class _BillsListScreenState extends State<BillsListScreen> {
     switch (item.status) {
       case BillStatus.paid:
         statusIcon = AppIcons.paid;
-        statusColor = Colors.green;
+        statusColor = semantic.success;
         statusText = l10n.billsStatusPaid;
         break;
       case BillStatus.late:
         statusIcon = AppIcons.error;
-        statusColor = Colors.red;
+        statusColor = scheme.error;
         statusText = l10n.billsStatusOverdue;
         break;
       case BillStatus.pending:
       case BillStatus.skipped:
         statusIcon = AppIcons.pending;
-        statusColor = Colors.orange;
+        statusColor = semantic.warning;
         statusText = l10n.billsStatusPending;
         break;
     }

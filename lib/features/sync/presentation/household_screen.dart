@@ -290,7 +290,7 @@ class _HouseholdScreenState extends ConsumerState<HouseholdScreen> {
         error: (err, _) => Center(
           child: Text(
             l10n!.householdLoadError('$err'),
-            style: const TextStyle(color: Colors.red),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ),
         data: (household) {

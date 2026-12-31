@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/manual_purchase_args.dart';
 
 /// Warning dialog / screen displayed on total OCR failure (RF-047, RN-203, CA-7.1).
@@ -50,7 +51,7 @@ class OcrTotalFailureDialog extends StatelessWidget {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(AppIcons.warning, color: Colors.orange),
+          Icon(AppIcons.warning, color: context.semanticColors.warning),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -75,7 +76,11 @@ class OcrTotalFailureDialog extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(AppIcons.bill, size: 16, color: Colors.grey),
+                  Icon(
+                    AppIcons.bill,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -85,9 +90,9 @@ class OcrTotalFailureDialog extends StatelessWidget {
                               ) ??
                               lookupAppLocalizations(const Locale('pt')))
                           .ocrAttachedPhoto(args.attachedImagePath!),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontStyle: FontStyle.italic,
                       ),
                       overflow: TextOverflow.ellipsis,

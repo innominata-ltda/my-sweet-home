@@ -153,7 +153,11 @@ class _MascotCustomizationPageState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(AppIcons.error, size: 48, color: Colors.redAccent),
+            Icon(
+              AppIcons.error,
+              size: 48,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: Spacing.md),
             Text(
               message.isNotEmpty ? message : l10n.mascotSaveError,
@@ -418,7 +422,10 @@ class _MascotCustomizationPageState
               decoration: BoxDecoration(
                 color: appPalette.seedColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                  width: 1.5,
+                ),
               ),
             ),
             label: Text(label),

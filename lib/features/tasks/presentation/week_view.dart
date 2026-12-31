@@ -126,9 +126,9 @@ class WeekView extends StatelessWidget {
                                     },
                                   ),
                                   ListTile(
-                                    leading: const Icon(
+                                    leading: Icon(
                                       AppIcons.delete,
-                                      color: Colors.red,
+                                      color: Theme.of(ctx).colorScheme.error,
                                     ),
                                     title: Text(
                                       (Localizations.of<AppLocalizations>(
@@ -139,7 +139,9 @@ class WeekView extends StatelessWidget {
                                                 const Locale('pt'),
                                               ))
                                           .calendarDeleteTaskAction,
-                                      style: const TextStyle(color: Colors.red),
+                                      style: TextStyle(
+                                        color: Theme.of(ctx).colorScheme.error,
+                                      ),
                                     ),
                                     onTap: () async {
                                       Navigator.of(ctx).pop();

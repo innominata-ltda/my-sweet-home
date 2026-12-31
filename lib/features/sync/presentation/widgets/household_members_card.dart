@@ -114,7 +114,10 @@ void confirmRemoveMemberDialog(
           ),
           FilledButton(
             key: const Key('confirm_remove_member_button'),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
             onPressed: () async {
               Navigator.of(ctx).pop();
               try {

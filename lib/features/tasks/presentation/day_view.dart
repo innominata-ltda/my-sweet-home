@@ -5,6 +5,7 @@ import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/design_system/components/cute_checkbox.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/tasks/domain/models.dart';
 import 'package:my_sweet_home/features/tasks/presentation/calendar_page.dart';
 
@@ -78,7 +79,8 @@ class DayView extends StatelessWidget {
                             lookupAppLocalizations(const Locale('pt')))
                         .calendarDayBillsCount(billsForDay.length),
                   ),
-                  backgroundColor: Colors.orange.shade800,
+                  backgroundColor: context.semanticColors.warning,
+                  textColor: context.semanticColors.onWarning,
                 ),
             ],
           ),
@@ -89,13 +91,17 @@ class DayView extends StatelessWidget {
               horizontal: 16.0,
               vertical: 8.0,
             ),
-            color: Colors.orange.shade50,
+            color: context.semanticColors.warningContainer,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(AppIcons.bill, size: 16, color: Colors.orange),
+                    Icon(
+                      AppIcons.bill,
+                      size: 16,
+                      color: context.semanticColors.onWarningContainer,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       (Localizations.of<AppLocalizations>(
@@ -104,9 +110,9 @@ class DayView extends StatelessWidget {
                               ) ??
                               lookupAppLocalizations(const Locale('pt')))
                           .calendarBillsDueToday(billsForDay.length),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.brown,
+                        color: context.semanticColors.onWarningContainer,
                       ),
                     ),
                   ],
@@ -138,16 +144,16 @@ class DayView extends StatelessWidget {
                               '• ${b.title}${b.amountCents != null ? ' — ${Money(b.amountCents!).formatPtBr()}' : ''} ${b.paidOn != null ? (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPaidStatus : (Localizations.of<AppLocalizations>(context, AppLocalizations) ?? lookupAppLocalizations(const Locale('pt'))).calendarBillPendingStatus}',
                               style: TextStyle(
                                 color: b.paidOn != null
-                                    ? Colors.green.shade800
-                                    : Colors.red.shade800,
+                                    ? context.semanticColors.onSuccessContainer
+                                    : Theme.of(context).colorScheme.error,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             AppIcons.chevronRight,
                             size: 16,
-                            color: Colors.brown,
+                            color: context.semanticColors.onWarningContainer,
                           ),
                         ],
                       ),
@@ -168,8 +174,12 @@ class DayView extends StatelessWidget {
               }).toList();
 
               return Container(
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: Colors.black12)),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +197,11 @@ class DayView extends StatelessWidget {
                           textAlign: TextAlign.right,
                           maxLines: 1,
                           softWrap: false,
-                          style: const TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
