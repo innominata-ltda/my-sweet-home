@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
@@ -126,6 +127,7 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _confettiController;
   Timer? _dismissTimer;
+  bool _hapticFired = false;
   bool _dismissed = false;
   ProviderContainer? _providerContainer;
   ProviderSubscription<bool>? _visualEffectsSub;
@@ -194,6 +196,10 @@ class CelebrationOverlayState extends State<CelebrationOverlay>
       } else {
         _visualEffectsEnabled = true;
       }
+    }
+    if (!_hapticFired && shouldAnimate) {
+      _hapticFired = true;
+      HapticFeedback.mediumImpact();
     }
     _syncAnimationState();
   }
