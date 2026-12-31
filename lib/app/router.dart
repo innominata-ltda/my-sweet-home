@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -331,10 +332,11 @@ GoRouter appRouter(Ref ref) {
               return OcrReviewContainer(imagePath: path);
             },
           ),
-          GoRoute(
-            path: 'benchmark',
-            builder: (context, state) => const OcrBenchmarkPage(),
-          ),
+          if (!kReleaseMode)
+            GoRoute(
+              path: 'benchmark',
+              builder: (context, state) => const OcrBenchmarkPage(),
+            ),
         ],
       ),
 
