@@ -119,6 +119,8 @@ class ProductAliasController extends _$ProductAliasController {
       final result = await repository.removeAlias(aliasId);
       if (result.isOk) {
         ref.invalidate(productAliasesProvider(productId));
+        ref.invalidate(productListProvider);
+        ref.invalidate(allProductsProvider);
         state = const AsyncValue.data(null);
       } else {
         state = AsyncValue.error(

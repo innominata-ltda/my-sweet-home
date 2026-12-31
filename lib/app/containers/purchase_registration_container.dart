@@ -5,6 +5,7 @@ import 'package:my_sweet_home/features/prices/presentation/providers/purchase_re
 import 'package:my_sweet_home/features/prices/presentation/purchase_registration_page.dart';
 import 'package:my_sweet_home/features/stock/data/stock_repository_provider.dart';
 import 'package:my_sweet_home/features/stock/domain/sync_purchase_to_stock_usecase.dart';
+import 'package:my_sweet_home/features/stock/presentation/stock_providers.dart';
 
 /// Composition-root container wiring [PurchaseRegistrationPage] with stock
 /// synchronization on purchase completion.
@@ -35,6 +36,7 @@ class PurchaseRegistrationContainer extends ConsumerWidget {
           deltas,
           restockedAtUtc: ref.read(clockProvider).nowUtc(),
         );
+        ref.invalidate(stockControllerProvider);
         return report.hasWarnings;
       },
     );

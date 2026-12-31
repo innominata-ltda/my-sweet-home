@@ -317,7 +317,11 @@ class ShoppingListDetailNotifier
   }
 }
 
-const Set<String> _shoppingSyncTables = {'shopping_lists', 'shopping_items'};
+const Set<String> _shoppingSyncTables = {
+  'shopping_lists',
+  'shopping_items',
+  'price_points',
+};
 
 /// Emits touched table sets whenever shopping tables change in SQLite
 /// (including remote sync applies via `db.notifyUpdates`).

@@ -309,9 +309,9 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         extraIncome: Money(extraCents),
       );
 
-      ref.invalidate(budgetsForMonthProvider(_selectedMonth));
-      ref.invalidate(incomeForMonthProvider(_selectedMonth));
-      ref.invalidate(dashboardSummaryProvider(_selectedMonth));
+      ref.invalidate(budgetsForMonthProvider);
+      ref.invalidate(incomeForMonthProvider);
+      ref.invalidate(dashboardSummaryProvider);
     }
   }
 
