@@ -2,18 +2,17 @@ part of '../ocr_review_screen.dart';
 
 extension _OcrReviewDialogs on _OcrReviewScreenState {
   Future<void> _showEditHeaderDialog(BuildContext context) async {
+    final loc = AppLocalizations.of(context);
     final storeNameCtrl = TextEditingController(text: _draft.store.name ?? '');
     final cnpjCtrl = TextEditingController(
       text: _draft.store.cnpj ?? _draft.store.rawCnpj ?? '',
     );
     final dateCtrl = TextEditingController(
       text: _draft.purchasedAt != null
-          ? _formatDateTime(_draft.purchasedAt!)
+          ? formatDateTime(_draft.purchasedAt!, loc.localeName)
           : '',
     );
     final accessKeyCtrl = TextEditingController(text: _draft.accessKey ?? '');
-
-    final loc = AppLocalizations.of(context);
     final formKey = GlobalKey<FormState>();
 
     final result = await showDialog<bool>(
