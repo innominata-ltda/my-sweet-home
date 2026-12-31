@@ -65,21 +65,21 @@ mixin _PersistedSettingNotifier<T> on Notifier<T> {
     _hasExplicitUpdate = true;
     state = next;
 
+    final SettingsRepository repo;
+    try {
+      repo = ref.read(settingsRepositoryProvider);
+    } catch (e) {
+      if (_isUnconfiguredDatabaseError(e)) return;
+      if (ref.mounted && state == next) state = previous;
+      rethrow;
+    }
+
     final prevWrite = _writeTail;
     final currentDone = Completer<void>();
     _writeTail = prevWrite.whenComplete(() => currentDone.future);
 
     await prevWrite;
     try {
-      final SettingsRepository repo;
-      try {
-        repo = ref.read(settingsRepositoryProvider);
-      } catch (e) {
-        if (_isUnconfiguredDatabaseError(e)) return;
-        if (ref.mounted && state == next) state = previous;
-        rethrow;
-      }
-
       try {
         await save(repo, next);
       } catch (_) {
