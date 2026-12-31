@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:my_sweet_home/app/l10n/active_localizations_provider.dart';
 import 'package:my_sweet_home/app/notifications/notification_providers.dart';
 import 'package:my_sweet_home/core/notifications/scheduled_notification.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
@@ -11,7 +12,9 @@ import 'package:my_sweet_home/features/tasks/domain/task_reminder_planner.dart';
 TaskCreatedHook buildAppTaskCreatedHook(Ref ref) {
   final scheduler = ref.watch(notificationSchedulerProvider);
   final clock = ref.watch(clockProvider);
-  const planner = DefaultTaskReminderPlanner();
+  final planner = taskReminderPlannerFor(
+    ref.watch(activeAppLocalizationsProvider),
+  );
 
   return (created) async {
     final perm = await scheduler.permission();

@@ -220,15 +220,15 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
     Unit? initialUnit,
     String? initialCategory,
   }) async {
+    final loc = AppLocalizations.of(context);
     final nameCtrl = TextEditingController(text: initialName ?? '');
     final categoryCtrl = TextEditingController(
       text: (initialCategory != null && initialCategory.isNotEmpty)
           ? initialCategory
-          : 'Alimentos',
+          : loc.ocrDefaultCategoryFood,
     );
     final aliasesCtrl = TextEditingController();
     Unit selectedUnit = initialUnit ?? Unit.un;
-    final loc = AppLocalizations.of(context);
     final formKey = GlobalKey<FormState>();
 
     final createdMatch = await showDialog<ProductMatch>(

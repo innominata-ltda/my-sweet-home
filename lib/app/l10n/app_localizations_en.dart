@@ -3911,4 +3911,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingMarketModeOther => 'Other';
+
+  @override
+  String get aboutLegalese => 'Made by Innominata Ltda';
+
+  @override
+  String get ocrDefaultCategoryFood => 'Food';
 }

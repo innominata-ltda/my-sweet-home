@@ -6886,6 +6886,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Outros'**
   String get shoppingMarketModeOther;
+
+  /// No description provided for @aboutLegalese.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feito por Innominata Ltda'**
+  String get aboutLegalese;
+
+  /// No description provided for @ocrDefaultCategoryFood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alimentos'**
+  String get ocrDefaultCategoryFood;
 }
 
 class _AppLocalizationsDelegate

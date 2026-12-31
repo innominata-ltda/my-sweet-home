@@ -17,7 +17,6 @@ class AboutPage extends ConsumerStatefulWidget {
   const AboutPage({super.key, this.onLicensesTap, this.onAttributionsTap});
 
   static const appName = 'My Sweet Home';
-  static const legalese = 'Feito por Innominata Ltda';
   static const githubRepoUrl =
       'https://github.com/innominata-ltda/my-sweet-home';
   static const wikiUrl = 'https://innominata-ltda.github.io/my-sweet-home/';
@@ -152,7 +151,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                 ),
                 const SizedBox(height: Spacing.xs),
                 Text(
-                  AboutPage.legalese,
+                  l10n.aboutLegalese,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -175,7 +174,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                     applicationVersion: appVersion.isNotEmpty
                         ? appVersion
                         : null,
-                    applicationLegalese: AboutPage.legalese,
+                    applicationLegalese: l10n.aboutLegalese,
                   );
                 },
           ),
