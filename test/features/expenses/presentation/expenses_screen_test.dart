@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/core/concurrency/background_runner_provider.dart';
 import 'package:my_sweet_home/core/money/money.dart';
 import 'package:my_sweet_home/core/result/result.dart';
 import 'package:my_sweet_home/core/trash/trash_policy.dart';
@@ -15,6 +16,8 @@ import 'package:my_sweet_home/features/expenses/domain/repositories/expense_repo
 import 'package:my_sweet_home/features/expenses/domain/repositories/month_summary_repository.dart';
 import 'package:my_sweet_home/features/expenses/presentation/expenses_screen.dart';
 import 'package:my_sweet_home/features/expenses/presentation/providers/current_month_provider.dart';
+
+import '../../../fakes/recording_background_runner.dart';
 
 class _FakeMonthSummaryRepo implements MonthSummaryRepository {
   final MonthSummary summary;
@@ -209,6 +212,9 @@ void main() {
             ),
             expenseRepositoryProvider.overrideWithValue(_FakeExpenseRepo([])),
             categoryRepositoryProvider.overrideWithValue(_FakeCategoryRepo()),
+            backgroundRunnerProvider.overrideWithValue(
+              RecordingBackgroundRunner(),
+            ),
           ],
           child: const MaterialApp(
             locale: const Locale('pt'),
@@ -252,6 +258,9 @@ void main() {
             ),
             expenseRepositoryProvider.overrideWithValue(_FakeExpenseRepo([])),
             categoryRepositoryProvider.overrideWithValue(_FakeCategoryRepo()),
+            backgroundRunnerProvider.overrideWithValue(
+              RecordingBackgroundRunner(),
+            ),
           ],
           child: const MaterialApp(
             locale: const Locale('pt'),
@@ -294,6 +303,9 @@ void main() {
             ),
             expenseRepositoryProvider.overrideWithValue(_FakeExpenseRepo([])),
             categoryRepositoryProvider.overrideWithValue(_FakeCategoryRepo()),
+            backgroundRunnerProvider.overrideWithValue(
+              RecordingBackgroundRunner(),
+            ),
           ],
           child: MaterialApp(
             locale: const Locale('pt'),
@@ -354,6 +366,9 @@ void main() {
             ),
             expenseRepositoryProvider.overrideWithValue(_FakeExpenseRepo([])),
             categoryRepositoryProvider.overrideWithValue(_FakeCategoryRepo()),
+            backgroundRunnerProvider.overrideWithValue(
+              RecordingBackgroundRunner(),
+            ),
           ],
           child: const MaterialApp(
             locale: const Locale('pt'),
