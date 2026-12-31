@@ -5,12 +5,12 @@ import 'package:my_sweet_home/features/extras/presentation/global_search_control
 
 final globalSearchControllerProvider =
     Provider.autoDispose<GlobalSearchController>((ref) {
-  final repository = ref.watch(globalSearchRepositoryProvider);
-  final limits = ref.watch(securityLimitsProvider);
-  final controller = GlobalSearchController(
-    repository,
-    debounce: limits.searchDebounce,
-  );
-  ref.onDispose(controller.dispose);
-  return controller;
-});
+      final repository = ref.watch(globalSearchRepositoryProvider);
+      final limits = ref.watch(securityLimitsProvider);
+      final controller = GlobalSearchController(
+        repository,
+        debounce: limits.searchDebounce,
+      );
+      ref.onDispose(controller.dispose);
+      return controller;
+    });

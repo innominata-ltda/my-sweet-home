@@ -23,25 +23,28 @@ Product _makeProduct(String id, String name) {
 }
 
 void main() {
-  test('allProductsProvider ignores active productSearchQueryProvider', () async {
-    final repo = _MockProductRepository();
-    final milk = _makeProduct('p1', 'Milk');
-    final bread = _makeProduct('p2', 'Bread');
+  test(
+    'allProductsProvider ignores active productSearchQueryProvider',
+    () async {
+      final repo = _MockProductRepository();
+      final milk = _makeProduct('p1', 'Milk');
+      final bread = _makeProduct('p2', 'Bread');
 
-    when(() => repo.search('')).thenAnswer((_) async => Ok([milk, bread]));
-    when(() => repo.search('Milk')).thenAnswer((_) async => Ok([milk]));
+      when(() => repo.search('')).thenAnswer((_) async => Ok([milk, bread]));
+      when(() => repo.search('Milk')).thenAnswer((_) async => Ok([milk]));
 
-    final container = ProviderContainer(
-      overrides: [productRepositoryProvider.overrideWithValue(repo)],
-    );
-    addTearDown(container.dispose);
+      final container = ProviderContainer(
+        overrides: [productRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
 
-    container.read(productSearchQueryProvider.notifier).setQuery('Milk');
+      container.read(productSearchQueryProvider.notifier).setQuery('Milk');
 
-    final filtered = await container.read(productListProvider.future);
-    final unfiltered = await container.read(allProductsProvider.future);
+      final filtered = await container.read(productListProvider.future);
+      final unfiltered = await container.read(allProductsProvider.future);
 
-    expect(filtered.map((p) => p.id), ['p1']);
-    expect(unfiltered.map((p) => p.id), ['p1', 'p2']);
-  });
+      expect(filtered.map((p) => p.id), ['p1']);
+      expect(unfiltered.map((p) => p.id), ['p1', 'p2']);
+    },
+  );
 }
