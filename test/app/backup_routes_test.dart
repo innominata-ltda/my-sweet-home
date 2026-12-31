@@ -5,6 +5,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/data/database/database.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 void main() {
   group('T-I01 — Backup Routes Test', () {
@@ -17,6 +18,9 @@ void main() {
             final router = ref.watch(appRouterProvider);
             router.go(initialLocation);
             return MaterialApp.router(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               theme: lightTheme(),
               routerConfig: router,
             );

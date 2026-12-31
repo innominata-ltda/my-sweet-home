@@ -27,9 +27,7 @@ class MonthBalanceWidget extends StatelessWidget {
     return ValueListenableBuilder<MonthBalanceWidgetState>(
       valueListenable: controller,
       builder: (context, state, child) {
-        final l10n =
-            Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(const Locale('pt'));
+        final l10n = AppLocalizations.of(context);
         if (state is MonthBalanceWidgetLoading) {
           return const AppCard(
             child: SizedBox(height: 100, child: Center(child: AppLoading())),

@@ -6,6 +6,9 @@ import 'package:my_sweet_home/app/bootstrap.dart';
 import 'package:my_sweet_home/app/database_recovery_screen.dart';
 import 'package:my_sweet_home/app/error_boundary.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_registry.dart';
+import 'package:my_sweet_home/app/l10n/active_localizations_provider.dart';
+import 'package:my_sweet_home/app/notifications/notification_providers.dart';
+import 'package:my_sweet_home/app/settings/settings_providers.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/app/router.dart';
 import 'package:my_sweet_home/app/home_widgets/home_widget_providers.dart';
@@ -116,6 +119,10 @@ Future<void> _runAppWithDatabase(AppDatabase db) async {
           buildAppDerivedDataRebuilders,
         ),
         householdBackupPortProvider.overrideWith(buildAppHouseholdBackupPort),
+        activeAppLocalizationsProvider.overrideWith(
+          (ref) =>
+              resolveNotificationLocalizations(ref.watch(appLocaleProvider)),
+        ),
         ...calendarBillsDiOverrides,
       ],
       child: const MySweetHomeApp(),

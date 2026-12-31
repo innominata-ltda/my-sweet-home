@@ -6,6 +6,7 @@ import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/settings/presentation/about_page.dart';
 import 'package:my_sweet_home/features/settings/presentation/settings_page.dart';
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 class _FakeAttributionsBundle extends AssetBundle {
   @override
@@ -25,7 +26,13 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        MaterialApp(theme: lightTheme(), home: const SettingsPage()),
+        MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: lightTheme(),
+          home: const SettingsPage(),
+        ),
       );
 
       expect(find.text('Ajustes'), findsOneWidget);
@@ -46,6 +53,9 @@ void main() {
         var tapped = false;
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: lightTheme(),
             home: SettingsPage(onBackupTap: () => tapped = true),
           ),
@@ -69,6 +79,9 @@ void main() {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: lightTheme(),
           home: SettingsPage(onAboutTap: () => tapped = true),
         ),
@@ -89,7 +102,13 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        MaterialApp(theme: lightTheme(), home: const SettingsPage()),
+        MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: lightTheme(),
+          home: const SettingsPage(),
+        ),
       );
 
       await tester.tap(find.text('Sobre'));
@@ -107,7 +126,13 @@ void main() {
           overrides: [
             appVersionProvider.overrideWith((ref) async => '0.4.2+7'),
           ],
-          child: MaterialApp(theme: lightTheme(), home: const AboutPage()),
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: lightTheme(),
+            home: const AboutPage(),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -122,7 +147,13 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(theme: lightTheme(), home: const AboutPage()),
+        MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: lightTheme(),
+          home: const AboutPage(),
+        ),
       );
 
       expect(find.text('Licenças de código aberto'), findsOneWidget);
@@ -133,7 +164,13 @@ void main() {
       'Tapping licenses invokes showLicensePage and displays LicensePage',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(theme: lightTheme(), home: const AboutPage()),
+          MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: lightTheme(),
+            home: const AboutPage(),
+          ),
         );
 
         await tester.tap(find.text('Licenças de código aberto'));
@@ -150,7 +187,13 @@ void main() {
       await tester.pumpWidget(
         DefaultAssetBundle(
           bundle: _FakeAttributionsBundle(),
-          child: MaterialApp(theme: lightTheme(), home: const AboutPage()),
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: lightTheme(),
+            home: const AboutPage(),
+          ),
         ),
       );
 
@@ -170,7 +213,13 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         await tester.pumpWidget(
-          MaterialApp(theme: darkTheme(), home: const SettingsPage()),
+          MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: darkTheme(),
+            home: const SettingsPage(),
+          ),
         );
 
         // Toque 1: Ajustes → Sobre

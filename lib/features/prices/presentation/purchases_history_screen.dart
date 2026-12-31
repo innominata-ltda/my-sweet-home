@@ -15,9 +15,7 @@ class PurchasesHistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final purchasesAsync = ref.watch(purchasesListProvider);
     final storesAsync = ref.watch(storeListProvider);
     final theme = Theme.of(context);
@@ -157,9 +155,7 @@ class PurchasesHistoryScreen extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, WidgetRef ref, Purchase purchase) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -265,12 +261,7 @@ class _PurchaseDetailsSheet extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    (Localizations.of<AppLocalizations>(
-                              context,
-                              AppLocalizations,
-                            ) ??
-                            lookupAppLocalizations(const Locale('pt')))
-                        .purchasesTotalLabel,
+                    AppLocalizations.of(context).purchasesTotalLabel,
                     style: theme.textTheme.titleMedium,
                   ),
                   Text(
@@ -288,12 +279,7 @@ class _PurchaseDetailsSheet extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      (Localizations.of<AppLocalizations>(
-                                context,
-                                AppLocalizations,
-                              ) ??
-                              lookupAppLocalizations(const Locale('pt')))
-                          .purchasesDiscountLabel,
+                      AppLocalizations.of(context).purchasesDiscountLabel,
                       style: theme.textTheme.bodyMedium,
                     ),
                     Text(
@@ -307,11 +293,7 @@ class _PurchaseDetailsSheet extends ConsumerWidget {
               ],
               const Divider(height: 24),
               Text(
-                (Localizations.of<AppLocalizations>(
-                          context,
-                          AppLocalizations,
-                        ) ??
-                        lookupAppLocalizations(const Locale('pt')))
+                AppLocalizations.of(context)
                     .purchasesItemsCount(purchase.items.length),
                 style: theme.textTheme.titleMedium,
               ),
@@ -320,12 +302,7 @@ class _PurchaseDetailsSheet extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: Text(
-                    (Localizations.of<AppLocalizations>(
-                              context,
-                              AppLocalizations,
-                            ) ??
-                            lookupAppLocalizations(const Locale('pt')))
-                        .purchasesNoDetailedItems,
+                    AppLocalizations.of(context).purchasesNoDetailedItems,
                   ),
                 )
               else
@@ -338,13 +315,7 @@ class _PurchaseDetailsSheet extends ConsumerWidget {
                       : (canonical ??
                             (item.productId.isNotEmpty
                                 ? item.productId
-                                : (Localizations.of<AppLocalizations>(
-                                            context,
-                                            AppLocalizations,
-                                          ) ??
-                                          lookupAppLocalizations(
-                                            const Locale('pt'),
-                                          ))
+                                : AppLocalizations.of(context)
                                       .purchasesProductFallback));
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6.0),
@@ -382,27 +353,13 @@ class _PurchaseDetailsSheet extends ConsumerWidget {
                         ),
                         if (item.productId.isNotEmpty)
                           Semantics(
-                            label:
-                                (Localizations.of<AppLocalizations>(
-                                          context,
-                                          AppLocalizations,
-                                        ) ??
-                                        lookupAppLocalizations(
-                                          const Locale('pt'),
-                                        ))
-                                    .purchasesItemPriceHistoryTooltip,
+                            label: AppLocalizations.of(context)
+                                .purchasesItemPriceHistoryTooltip,
                             button: true,
                             child: IconButton(
                               icon: const Icon(AppIcons.priceHistory, size: 20),
-                              tooltip:
-                                  (Localizations.of<AppLocalizations>(
-                                            context,
-                                            AppLocalizations,
-                                          ) ??
-                                          lookupAppLocalizations(
-                                            const Locale('pt'),
-                                          ))
-                                      .purchasesItemPriceHistoryTooltip,
+                              tooltip: AppLocalizations.of(context)
+                                  .purchasesItemPriceHistoryTooltip,
                               onPressed: () {
                                 Navigator.of(context).pop();
                                 context.push(

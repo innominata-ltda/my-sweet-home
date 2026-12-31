@@ -76,29 +76,19 @@ class QualityWarningDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: onContinue,
-          child: Text(
-            (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                    lookupAppLocalizations(const Locale('pt')))
-                .ocrQualityContinueAnyway,
-          ),
+          child: Text(AppLocalizations.of(context).ocrQualityContinueAnyway),
         ),
         ElevatedButton.icon(
           onPressed: onRetake,
           icon: const Icon(AppIcons.camera),
-          label: Text(
-            (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                    lookupAppLocalizations(const Locale('pt')))
-                .ocrRetakePhotoButton,
-          ),
+          label: Text(AppLocalizations.of(context).ocrRetakePhotoButton),
         ),
       ],
     );
   }
 
   Widget _buildIssueTile(BuildContext context, QualityIssue issue) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final (icon, text) = switch (issue) {
       QualityIssue.blur => (AppIcons.qualityBlur, l10n.ocrQualityBlur),
       QualityIssue.tooDark => (AppIcons.qualityDark, l10n.ocrQualityTooDark),

@@ -135,17 +135,12 @@ class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(AppIcons.back, color: Colors.white),
-          tooltip:
-              (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                      lookupAppLocalizations(const Locale('pt')))
-                  .commonBack,
+          tooltip: AppLocalizations.of(context).commonBack,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                  lookupAppLocalizations(const Locale('pt')))
-              .ocrScanReceiptTitle,
+          AppLocalizations.of(context).ocrScanReceiptTitle,
           style: const TextStyle(color: Colors.white, fontSize: 18),
         ),
         actions: [
@@ -155,31 +150,15 @@ class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
               color: _isFlashOn ? Colors.yellow : Colors.white,
             ),
             tooltip: _isFlashOn
-                ? (Localizations.of<AppLocalizations>(
-                            context,
-                            AppLocalizations,
-                          ) ??
-                          lookupAppLocalizations(const Locale('pt')))
-                      .ocrDisableFlashTooltip
-                : (Localizations.of<AppLocalizations>(
-                            context,
-                            AppLocalizations,
-                          ) ??
-                          lookupAppLocalizations(const Locale('pt')))
-                      .ocrEnableFlashTooltip,
+                ? AppLocalizations.of(context).ocrDisableFlashTooltip
+                : AppLocalizations.of(context).ocrEnableFlashTooltip,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: _toggleFlash,
           ),
           if (kDebugMode)
             IconButton(
               icon: const Icon(AppIcons.priceHistory, color: Colors.white),
-              tooltip:
-                  (Localizations.of<AppLocalizations>(
-                            context,
-                            AppLocalizations,
-                          ) ??
-                          lookupAppLocalizations(const Locale('pt')))
-                      .ocrBenchmarkTooltip,
+              tooltip: AppLocalizations.of(context).ocrBenchmarkTooltip,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -245,15 +224,8 @@ class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
                             color: Colors.white,
                             size: 28,
                           ),
-                          tooltip:
-                              (Localizations.of<AppLocalizations>(
-                                        context,
-                                        AppLocalizations,
-                                      ) ??
-                                      lookupAppLocalizations(
-                                        const Locale('pt'),
-                                      ))
-                                  .ocrGalleryTooltip,
+                          tooltip: AppLocalizations.of(context)
+                              .ocrGalleryTooltip,
                           constraints: const BoxConstraints(
                             minWidth: 48,
                             minHeight: 48,
@@ -262,12 +234,7 @@ class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          (Localizations.of<AppLocalizations>(
-                                    context,
-                                    AppLocalizations,
-                                  ) ??
-                                  lookupAppLocalizations(const Locale('pt')))
-                              .ocrGalleryLabel,
+                          AppLocalizations.of(context).ocrGalleryLabel,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -278,13 +245,7 @@ class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
 
                     // Central photo capture button (RF-040)
                     Semantics(
-                      label:
-                          (Localizations.of<AppLocalizations>(
-                                    context,
-                                    AppLocalizations,
-                                  ) ??
-                                  lookupAppLocalizations(const Locale('pt')))
-                              .ocrTakePhotoSemantics,
+                      label: AppLocalizations.of(context).ocrTakePhotoSemantics,
                       button: true,
                       child: InkWell(
                         onTap: _isProcessing ? null : _captureFromCamera,
@@ -316,15 +277,8 @@ class _OcrCaptureScreenState extends ConsumerState<OcrCaptureScreen> {
                             color: Colors.white,
                             size: 28,
                           ),
-                          tooltip:
-                              (Localizations.of<AppLocalizations>(
-                                        context,
-                                        AppLocalizations,
-                                      ) ??
-                                      lookupAppLocalizations(
-                                        const Locale('pt'),
-                                      ))
-                                  .ocrManualEntryTooltip,
+                          tooltip: AppLocalizations.of(context)
+                              .ocrManualEntryTooltip,
                           constraints: const BoxConstraints(
                             minWidth: 48,
                             minHeight: 48,

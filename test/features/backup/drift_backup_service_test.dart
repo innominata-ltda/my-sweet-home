@@ -27,6 +27,8 @@ import 'package:my_sweet_home/features/sync/domain/sync_batch.dart';
 import '../../fakes/fake_file_store.dart';
 import '../../fakes/recording_background_runner.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 class _FakeCategoryRepo implements CategoryRepository {
   @override
   Future<Result<List<Category>, Failure>> all({
@@ -190,6 +192,9 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: EncryptedBackupExportDialog(
                 stageNotifier: stageNotifier,

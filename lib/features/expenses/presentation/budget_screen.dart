@@ -87,9 +87,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
     final formKey = GlobalKey<FormState>();
 
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -185,9 +183,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               Money.tryParseFlexible(extraController.text) ?? Money.zero;
           final totalMoney = baseMoney + extraMoney;
 
-          final l10n =
-              Localizations.of<AppLocalizations>(ctx, AppLocalizations) ??
-              lookupAppLocalizations(const Locale('pt'));
+          final l10n = AppLocalizations.of(ctx);
           return AlertDialog(
             title: Text(l10n.budgetTotalDialogTitle(_selectedMonth.iso)),
             content: SingleChildScrollView(
@@ -327,9 +323,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     final budgets = budgetsAsync.asData?.value ?? [];
     final categories = categoriesAsync.asData?.value ?? [];
 
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final overallBudget = budgets.where((b) => b.category == null).firstOrNull;
 
     return Scaffold(

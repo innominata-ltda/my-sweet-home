@@ -55,9 +55,7 @@ class OcrTotalFailureDialog extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                      lookupAppLocalizations(const Locale('pt')))
-                  .ocrTotalFailureTitle,
+              AppLocalizations.of(context).ocrTotalFailureTitle,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
@@ -84,11 +82,7 @@ class OcrTotalFailureDialog extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      (Localizations.of<AppLocalizations>(
-                                context,
-                                AppLocalizations,
-                              ) ??
-                              lookupAppLocalizations(const Locale('pt')))
+                      AppLocalizations.of(context)
                           .ocrAttachedPhoto(args.attachedImagePath!),
                       style: TextStyle(
                         fontSize: 12,
@@ -109,20 +103,12 @@ class OcrTotalFailureDialog extends StatelessWidget {
           TextButton.icon(
             onPressed: onRetake,
             icon: const Icon(AppIcons.camera, size: 18),
-            label: Text(
-              (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                      lookupAppLocalizations(const Locale('pt')))
-                  .ocrRetakePhotoButton,
-            ),
+            label: Text(AppLocalizations.of(context).ocrRetakePhotoButton),
           ),
         ElevatedButton.icon(
           onPressed: onManualEntry,
           icon: const Icon(AppIcons.edit, size: 18),
-          label: Text(
-            (Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                    lookupAppLocalizations(const Locale('pt')))
-                .ocrManualEntryTooltip,
-          ),
+          label: Text(AppLocalizations.of(context).ocrManualEntryTooltip),
         ),
       ],
     );

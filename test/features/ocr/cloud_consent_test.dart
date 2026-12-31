@@ -5,6 +5,8 @@ import 'package:my_sweet_home/features/ocr/presentation/widgets/cloud_ocr_consen
 
 import '../../fakes/fake_settings_repository.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 void main() {
   group('CloudOcrConsentEvaluator (T-22, RN-190, RN-207, CA-1.2, CA-1.3)', () {
     late FakeSettingsRepository fakeSettings;
@@ -93,6 +95,9 @@ void main() {
 
           await tester.pumpWidget(
             MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: CloudOcrConsentDialog(
                   action: CloudOcrConsentAction.requestOperationConfirmation,
@@ -133,6 +138,9 @@ void main() {
 
           await tester.pumpWidget(
             MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: CloudOcrConsentDialog(
                   action: CloudOcrConsentAction.requestOperationConfirmation,
@@ -161,6 +169,9 @@ void main() {
 
           await tester.pumpWidget(
             MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: CloudOcrConsentDialog(
                   action: CloudOcrConsentAction.suggestNewPhoto,
@@ -208,6 +219,9 @@ void main() {
 
           await tester.pumpWidget(
             MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: Builder(
                   builder: (context) => ElevatedButton(
@@ -248,6 +262,9 @@ void main() {
 
           await tester.pumpWidget(
             MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: Builder(
                   builder: (context) => ElevatedButton(

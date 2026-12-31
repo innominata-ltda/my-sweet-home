@@ -15,6 +15,8 @@ import 'package:my_sweet_home/features/backup/presentation/import_backup_screen.
 
 import '../../fakes/recording_background_runner.dart';
 
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 void main() {
   group('T-03 — ImportBackupScreen Widget Tests (RN-232)', () {
     late AppDatabase db;
@@ -36,6 +38,9 @@ void main() {
           backupServiceProvider.overrideWithValue(backupService),
         ],
         child: MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: ImportBackupScreen(
             jsonContent: jsonContent,
             backupService: backupService,
@@ -258,6 +263,9 @@ void main() {
               backupServiceProvider.overrideWithValue(DriftBackupService(db)),
             ],
             child: MaterialApp(
+              locale: const Locale('pt'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: ImportBackupScreen(
                 runner: runner,
                 pickBackupContent: () async =>

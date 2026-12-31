@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+import 'package:my_sweet_home/app/l10n/active_localizations_provider.dart';
 import 'package:my_sweet_home/app/providers.dart';
 import 'package:my_sweet_home/core/providers/core_providers.dart';
 import 'package:my_sweet_home/core/result/result.dart';
@@ -207,11 +206,7 @@ class ShoppingListDetailNotifier
     );
 
     if (result.isErr) {
-      final l10n = lookupAppLocalizations(
-        PlatformDispatcher.instance.locale.languageCode == 'en'
-            ? const Locale('en')
-            : const Locale('pt'),
-      );
+      final l10n = ref.read(activeAppLocalizationsProvider);
       value = value.copyWith(
         list: currentList,
         errorMessage: l10n.shoppingErrorSaveChange,
@@ -234,11 +229,7 @@ class ShoppingListDetailNotifier
     if (result.isOk) {
       await loadList(silent: true);
     } else {
-      final l10n = lookupAppLocalizations(
-        PlatformDispatcher.instance.locale.languageCode == 'en'
-            ? const Locale('en')
-            : const Locale('pt'),
-      );
+      final l10n = ref.read(activeAppLocalizationsProvider);
       value = value.copyWith(errorMessage: l10n.shoppingErrorAddItem);
     }
   }
@@ -274,11 +265,7 @@ class ShoppingListDetailNotifier
         ? await (repo as ShoppingItemMutationPort).deleteItems(listId, [itemId])
         : await repo.save(updatedList);
     if (result.isErr) {
-      final l10n = lookupAppLocalizations(
-        PlatformDispatcher.instance.locale.languageCode == 'en'
-            ? const Locale('en')
-            : const Locale('pt'),
-      );
+      final l10n = ref.read(activeAppLocalizationsProvider);
       value = value.copyWith(errorMessage: l10n.shoppingErrorRemoveItem);
     } else {
       await loadList(silent: true);
@@ -305,11 +292,7 @@ class ShoppingListDetailNotifier
           )
         : await repo.save(updatedList);
     if (result.isErr) {
-      final l10n = lookupAppLocalizations(
-        PlatformDispatcher.instance.locale.languageCode == 'en'
-            ? const Locale('en')
-            : const Locale('pt'),
-      );
+      final l10n = ref.read(activeAppLocalizationsProvider);
       value = value.copyWith(errorMessage: l10n.shoppingErrorClearCompleted);
     } else {
       await loadList(silent: true);

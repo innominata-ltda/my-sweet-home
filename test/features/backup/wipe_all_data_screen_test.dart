@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_sweet_home/design_system/theme/app_theme.dart';
 import 'package:my_sweet_home/features/backup/domain/wipe_all_data_use_case.dart';
 import 'package:my_sweet_home/features/backup/presentation/wipe_all_data_screen.dart';
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 class FakeWipeAllDataUseCase implements WipeAllDataUseCase {
   int callCount = 0;
@@ -29,6 +30,9 @@ void main() {
     Widget buildTestApp() {
       return ProviderScope(
         child: MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: lightTheme(),
           home: WipeAllDataScreen(wipeAllDataUseCase: fakeUseCase),
         ),
@@ -127,6 +131,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: lightTheme(),
             home: WipeAllDataScreen(
               wipeAllDataUseCase: fakeUseCase,
@@ -156,6 +163,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: lightTheme(),
             home: WipeAllDataScreen(wipeAllDataUseCase: failUseCase),
           ),

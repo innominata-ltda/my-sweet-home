@@ -17,6 +17,9 @@ import 'package:my_sweet_home/features/shopping/data/shopping_repository_provide
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/sequential_id_generator.dart';
+
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
+
 import '../shopping/domain/usecases/create_shopping_list_usecase_test.dart'
     show FakeShoppingListRepository;
 
@@ -380,7 +383,12 @@ void main() {
           checklistRepositoryProvider.overrideWithValue(fakeRepo),
           shoppingListRepositoryProvider.overrideWithValue(fakeShoppingRepo),
         ],
-        child: const MaterialApp(home: ChecklistScreen()),
+        child: MaterialApp(
+          locale: const Locale('pt'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ChecklistScreen(),
+        ),
       );
     }
 

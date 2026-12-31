@@ -60,17 +60,13 @@ class _AboutPageState extends ConsumerState<AboutPage> {
               service: service,
             );
           } else {
-            final l10n =
-                Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-                lookupAppLocalizations(const Locale('pt'));
+            final l10n = AppLocalizations.of(context);
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(l10n.aboutUpToDate)));
           }
         },
         (failure) {
-          final l10n =
-              Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-              lookupAppLocalizations(const Locale('pt'));
+          final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(l10n.aboutUpdateCheckFailed)));
@@ -104,9 +100,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     var isPlayStoreInstall = true;
     try {
@@ -283,9 +277,7 @@ class _AttributionsPageState extends State<AttributionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n =
-        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(const Locale('pt'));
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aboutAttributionsTitle)),
       body: FutureBuilder<String>(

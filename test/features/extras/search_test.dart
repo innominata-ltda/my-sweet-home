@@ -11,6 +11,7 @@ import '../../fakes/fake_global_search_repository.dart';
 
 import 'package:my_sweet_home/features/extras/domain/models/global_search_result.dart';
 import 'package:my_sweet_home/features/extras/presentation/global_search_screen.dart';
+import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 
 Future<void> _seedLargeSearchDatabase(AppDatabase db) async {
   // Batch population of large database
@@ -315,7 +316,12 @@ void main() {
           overrides: [
             globalSearchRepositoryProvider.overrideWithValue(fakeRepo),
           ],
-          child: const MaterialApp(home: GlobalSearchScreen()),
+          child: MaterialApp(
+            locale: const Locale('pt'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: GlobalSearchScreen(),
+          ),
         ),
       );
 
