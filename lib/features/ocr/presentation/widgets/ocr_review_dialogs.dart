@@ -401,7 +401,10 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
                     const SizedBox(height: 8),
                     ListTile(
                       dense: true,
-                      leading: const Icon(AppIcons.add, color: Colors.blue),
+                      leading: Icon(
+                        AppIcons.add,
+                        color: Theme.of(dialogCtx).colorScheme.primary,
+                      ),
                       title: Text(
                         queryCtrl.text.trim().isNotEmpty
                             ? loc.ocrRegisterNamedAsNew(queryCtrl.text.trim())
@@ -455,9 +458,11 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Text(
                           loc.ocrNoExistingProductFound,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: Theme.of(dialogCtx)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -712,7 +717,7 @@ extension _OcrReviewDialogs on _OcrReviewScreenState {
                         matchedName,
                         style: TextStyle(
                           color: clearMatch || currentMatch == null
-                              ? Colors.grey.shade700
+                              ? Theme.of(context).colorScheme.onSurfaceVariant
                               : Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w500,
                         ),

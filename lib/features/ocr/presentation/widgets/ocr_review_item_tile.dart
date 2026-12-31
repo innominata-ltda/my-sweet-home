@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_sweet_home/app/l10n/app_localizations.dart';
 import 'package:my_sweet_home/core/quantity/quantity.dart';
 import 'package:my_sweet_home/design_system/icons/app_icons.dart';
+import 'package:my_sweet_home/design_system/theme/app_semantic_colors.dart';
 import 'package:my_sweet_home/features/ocr/domain/models/receipt_item_draft.dart';
 import 'package:my_sweet_home/features/products/domain/matcher.dart';
 
@@ -71,13 +72,13 @@ class OcrReviewItemTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(8.0),
         side: BorderSide(
           color: item.isLowConfidence
-              ? Colors.amber.shade700
+              ? context.semanticColors.warning
               : theme.dividerColor.withValues(alpha: 0.5),
           width: item.isLowConfidence ? 1.5 : 1.0,
         ),
       ),
       color: item.isLowConfidence
-          ? Colors.amber.shade50.withValues(alpha: 0.3)
+          ? context.semanticColors.warningContainer.withValues(alpha: 0.45)
           : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(8.0),
@@ -221,7 +222,7 @@ class OcrReviewItemTile extends StatelessWidget {
                       Icon(
                         AppIcons.qualityWarning,
                         size: 18.0,
-                        color: Colors.amber.shade800,
+                        color: context.semanticColors.onWarningContainer,
                       ),
                       const SizedBox(width: 6.0),
                       Text(
@@ -229,7 +230,7 @@ class OcrReviewItemTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12.0,
                           fontWeight: FontWeight.bold,
-                          color: Colors.amber.shade900,
+                          color: context.semanticColors.onWarningContainer,
                         ),
                       ),
                     ],
