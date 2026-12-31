@@ -107,6 +107,7 @@ Future<Product?> showCreateProductDialog(
                           }
                         }
                         ref.invalidate(productListProvider);
+                        ref.invalidate(allProductsProvider);
                         if (ctx.mounted) Navigator.of(ctx).pop(product);
                       } else if (ctx.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(

@@ -242,7 +242,7 @@ class ProductDetailPage extends ConsumerWidget {
     Product currentProduct,
     AppLocalizations l10n,
   ) async {
-    final allProducts = await ref.read(productListProvider.future);
+    final allProducts = await ref.read(allProductsProvider.future);
     final candidates = allProducts
         .where((p) => p.id != currentProduct.id)
         .toList();

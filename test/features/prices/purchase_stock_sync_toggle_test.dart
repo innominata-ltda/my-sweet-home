@@ -58,7 +58,7 @@ Future<ProviderContainer> _pumpPage(
     overrides: [
       purchaseRepositoryProvider.overrideWithValue(_FakePurchaseRepo()),
       storeListProvider.overrideWith((_) async => [_store]),
-      productListProvider.overrideWith((_) async => [_product]),
+      allProductsProvider.overrideWith((_) async => [_product]),
     ],
   );
   addTearDown(container.dispose);

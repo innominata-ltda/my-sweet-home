@@ -44,6 +44,7 @@ class ProductAliasController extends _$ProductAliasController {
       if (result.isOk) {
         ref.invalidate(productAliasesProvider(productId));
         ref.invalidate(productListProvider);
+        ref.invalidate(allProductsProvider);
         state = const AsyncValue.data(null);
       } else {
         state = AsyncValue.error(
@@ -72,6 +73,7 @@ class ProductAliasController extends _$ProductAliasController {
         ref.invalidate(productDetailProvider(productId));
         ref.invalidate(productAliasesProvider(productId));
         ref.invalidate(productListProvider);
+        ref.invalidate(allProductsProvider);
         state = const AsyncValue.data(null);
       } else {
         state = AsyncValue.error(
@@ -94,6 +96,7 @@ class ProductAliasController extends _$ProductAliasController {
         ref.invalidate(productDetailProvider(productId));
         ref.invalidate(productAliasesProvider(productId));
         ref.invalidate(productListProvider);
+        ref.invalidate(allProductsProvider);
         state = const AsyncValue.data(null);
         return result.valueOrNull;
       } else {
@@ -143,6 +146,7 @@ class ProductAliasController extends _$ProductAliasController {
         ref.invalidate(productAliasesProvider(loserId));
         ref.invalidate(productAliasesProvider(winnerId));
         ref.invalidate(productListProvider);
+        ref.invalidate(allProductsProvider);
         state = const AsyncValue.data(null);
         return result.valueOrNull;
       } else {
@@ -173,6 +177,7 @@ class ProductAliasController extends _$ProductAliasController {
         ref.invalidate(productAliasesProvider(loserId));
         ref.invalidate(productAliasesProvider(winnerId));
         ref.invalidate(productListProvider);
+        ref.invalidate(allProductsProvider);
         state = const AsyncValue.data(null);
       } else {
         state = AsyncValue.error(

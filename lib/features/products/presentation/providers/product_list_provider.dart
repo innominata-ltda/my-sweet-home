@@ -15,6 +15,20 @@ class ProductSearchQuery extends _$ProductSearchQuery {
   }
 }
 
+/// Unfiltered product catalog independent of [productSearchQueryProvider].
+///
+/// Use this provider in modal pickers, OCR review, and cross-feature screens
+/// so an active search on `ProductsPage` does not hide products elsewhere.
+@riverpod
+Future<List<Product>> allProducts(Ref ref) async {
+  final repository = ref.watch(productRepositoryProvider);
+  final result = await repository.search('');
+  return switch (result) {
+    Ok(:final value) => value,
+    Err(:final failure) => throw failure,
+  };
+}
+
 @riverpod
 Future<List<Product>> productList(Ref ref) async {
   final query = ref.watch(productSearchQueryProvider);
